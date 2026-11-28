@@ -97,21 +97,14 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
     // avoiding any delays or missed state updates from the complex scroll manager.
     val isAtBottom by remember {
         derivedStateOf {
-            val layoutInfo = listState.layoutInfo
-            val lastVisible = layoutInfo.visibleItemsInfo.lastOrNull()
-
-            // If the list is empty or no items are visible, assume we are at the bottom
-            if (lastVisible == null) return@derivedStateOf true
-
-            // 1. Check if the absolute last item (the bottom spacer) is visible
-            val isLastItemVisible = lastVisible.index >= layoutInfo.totalItemsCount - 1
-
-            // 2. Check if the second to last item (the last message) is fully visible
-            // We allow a 5px tolerance for viewport offsets
-            val isSecondLastItemFullyVisible = lastVisible.index == layoutInfo.totalItemsCount - 2 &&
-                    (lastVisible.offset + lastVisible.size <= layoutInfo.viewportEndOffset + 5)
-
-            isLastItemVisible || isSecondLastItemFullyVisible
+            // HINT: ask Compose directly whether there is still content below the
+            // viewport. This is the very same signal the ChatScrollManager uses,
+            // so the FAB and stick-to-bottom can never disagree.
+            //
+            // The old index/offset arithmetic reported "at bottom" in cases where
+            // another message was already below the fold, so the FAB stayed hidden
+            // even though the list was not at the bottom.
+            !listState.canScrollForward
         }
     }
 

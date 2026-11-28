@@ -38,8 +38,22 @@ class ChatScrollManager(
     var prevMsgSize by mutableStateOf(0)
         private set
 
-    var suppressScrollDetection by mutableStateOf(false)
-        private set
+    // -------------------------------------------------------------------
+    // HINT: how many programmatic scrolls are running RIGHT NOW.
+    //
+    // Several effects can scroll at the same time (smooth follow, safety
+    // valve, initial snap, layout shift compensation). A simple true/false
+    // flag was wrong: the first one to finish cleared the flag while another
+    // one was still animating. The bottom monitor then mistook that ongoing
+    // animation for a USER scroll and detached stick-to-bottom.
+    //
+    // Counting instead means detection stays suppressed until the LAST
+    // programmatic scroll has finished.
+    // -------------------------------------------------------------------
+    private var programmaticScrollDepth by mutableStateOf(0)
+
+    val suppressScrollDetection: Boolean
+        get() = programmaticScrollDepth > 0
 
     // -------------------------------------------------------------------
     // NEW STATE:
@@ -148,7 +162,7 @@ class ChatScrollManager(
     }
 
     suspend fun safeProgrammaticScroll(block: suspend () -> Unit) {
-        suppressScrollDetection = true
+        programmaticScrollDepth++
         scrollDebugState.programmaticScrollActive = true
         var interrupted = false
 
@@ -168,8 +182,9 @@ class ChatScrollManager(
                 delay(50.milliseconds)
             }
 
-            suppressScrollDetection = false
-            scrollDebugState.programmaticScrollActive = false
+            // HINT: only the LAST programmatic scroll re-enables detection.
+            programmaticScrollDepth = (programmaticScrollDepth - 1).coerceAtLeast(0)
+            scrollDebugState.programmaticScrollActive = programmaticScrollDepth > 0
         }
     }
 
@@ -406,9 +421,6 @@ class ChatScrollManager(
             var prevFirstOffset = listState.firstVisibleItemScrollOffset
 
             snapshotFlow {
-                val layoutInfo = listState.layoutInfo
-                val lastVisibleItem = layoutInfo.visibleItemsInfo.lastOrNull()
-                val totalItems = layoutInfo.totalItemsCount
                 val isScrolling = listState.isScrollInProgress
                 val firstVisible = listState.firstVisibleItemIndex
                 val firstOffset = listState.firstVisibleItemScrollOffset
@@ -416,24 +428,34 @@ class ChatScrollManager(
                 // NEW: include scrollbar drag state so this flow also reacts to scrollbar drags
                 val scrollbarDragging = isScrollbarDragging
 
-                // We define "atBottom" as:
-                // - The very last item (spacer) is visible
-                // - OR the second to last item (last message) is fully visible
-                val atBottom = lastVisibleItem == null ||
-                        lastVisibleItem.index == totalItems - 1 ||
-                        (lastVisibleItem.index == totalItems - 2 &&
-                                lastVisibleItem.offset + lastVisibleItem.size <= layoutInfo.viewportEndOffset + 5)
+                // HINT: ask Compose directly whether there is still content below
+                // the viewport. "canScrollForward" is recomputed on every measure
+                // pass, so it is always correct, also right after the item count
+                // changed. The old index/offset arithmetic could call a list
+                // "at bottom" while one more message was already below the fold.
+                val atBottom = !listState.canScrollForward
 
                 listOf(isScrolling, firstVisible, firstOffset, atBottom, scrollbarDragging)
             }.collect { state ->
-                // Do not process if a programmatic scroll is currently suppressing detection
-                if (suppressScrollDetection) return@collect
-
                 val isScrolling = state[0] as Boolean
                 val firstVisible = state[1] as Int
                 val firstOffset = state[2] as Int
                 val atBottom = state[3] as Boolean
                 val scrollbarDragging = state[4] as Boolean
+
+                // HINT: remember where we are BEFORE the suppression check.
+                // Previously we returned early while a programmatic scroll was
+                // running, so prevFirstVisible/prevFirstOffset kept the values
+                // from before that scroll. When detection resumed, the next
+                // comparison used that stale baseline and looked like a big
+                // user scroll upwards, which wrongly detached stick-to-bottom.
+                val prevIndex = prevFirstVisible
+                val prevOffset = prevFirstOffset
+                prevFirstVisible = firstVisible
+                prevFirstOffset = firstOffset
+
+                // Do not process if a programmatic scroll is currently suppressing detection
+                if (suppressScrollDetection) return@collect
 
                 // NEW:
                 // A real user scroll is either normal wheel/touch scrolling
@@ -444,12 +466,12 @@ class ChatScrollManager(
                     // User is actively and manually scrolling
 
                     // Determine if user is scrolling away from bottom (upwards)
-                    val scrollingUp = firstVisible < prevFirstVisible ||
-                            (firstVisible == prevFirstVisible && firstOffset < prevFirstOffset)
+                    val scrollingUp = firstVisible < prevIndex ||
+                            (firstVisible == prevIndex && firstOffset < prevOffset)
 
                     // Determine if user is scrolling towards bottom (downwards)
-                    val scrollingDown = firstVisible > prevFirstVisible ||
-                            (firstVisible == prevFirstVisible && firstOffset > prevFirstOffset)
+                    val scrollingDown = firstVisible > prevIndex ||
+                            (firstVisible == prevIndex && firstOffset > prevOffset)
 
                     if (scrollingUp && !atBottom) {
                         // User manually scrolled up and is no longer at the bottom -> detach
@@ -511,9 +533,47 @@ class ChatScrollManager(
                     }
                 }
 
-                // Update previous state for the next frame
-                prevFirstVisible = firstVisible
-                prevFirstOffset = firstOffset
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------
+    // HINT: SAFETY NET for stick-to-bottom.
+    //
+    // The follow logic above is driven by several separate flows. If any of
+    // them misses an update (a message arrives while another scroll is still
+    // running, a bubble changes height, the capped list swaps items, ...),
+    // the list could stay a few pixels above the bottom forever.
+    //
+    // This watchdog is the single place that guarantees the invariant:
+    //   "stickToBottom is on, the user is not scrolling, and we are not at
+    //    the bottom"  =>  scroll to the bottom.
+    //
+    // It never runs while the user is scrolling, so it cannot fight the user.
+    // -------------------------------------------------------------------
+    fun startStickToBottomWatchdog(scope: CoroutineScope) {
+        scope.launch {
+            while (true) {
+                delay(120.milliseconds)
+
+                if (!stickToBottom) continue
+                if (suppressScrollDetection) continue
+                if (layoutShiftCompensationActive) continue
+                if (listState.isScrollInProgress || isScrollbarDragging) continue
+                if (!listState.canScrollForward) continue
+
+                if (DEBUG_MESSAGE_SCROLLING) {
+                    println("[STICK WATCHDOG] stickToBottom is on but we are not at the bottom. Correcting.")
+                }
+
+                layoutShiftCompensationActive = true
+                try {
+                    safeProgrammaticScroll {
+                        smoothScrollToBottom(prevMsgSize)
+                    }
+                } finally {
+                    layoutShiftCompensationActive = false
+                }
             }
         }
     }
@@ -680,6 +740,7 @@ fun rememberChatScrollManager(
 
     LaunchedEffect(Unit) {
         manager.startScrollMonitoring(this)
+        manager.startStickToBottomWatchdog(this)
     }
 
     LaunchedEffect(messagesSize, lastSerial) {
