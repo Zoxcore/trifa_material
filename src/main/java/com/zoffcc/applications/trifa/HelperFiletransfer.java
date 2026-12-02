@@ -421,6 +421,37 @@ public class HelperFiletransfer {
         return false;
     }
 
+    // File extensions we treat as audio. The MIME table built into the JDK
+    // does not know some of them (for example ".opus" and ".m4a"), so we keep
+    // our own small list here instead of relying on it.
+    private static final String[] AUDIO_FILE_EXTENSIONS = {
+        ".wav", ".wave", ".mp3", ".m4a", ".m4b", ".aac", ".ogg", ".oga",
+        ".opus", ".flac", ".aiff", ".aif", ".au", ".snd", ".amr", ".wma", ".mka"
+    };
+
+    public static boolean check_filename_is_audio(String filename_full_path)
+    {
+        try
+        {
+            if (filename_full_path == null)
+            {
+                return false;
+            }
+            String lower_case_name = filename_full_path.toLowerCase();
+            for (String extension : AUDIO_FILE_EXTENSIONS)
+            {
+                if (lower_case_name.endsWith(extension))
+                {
+                    return true;
+                }
+            }
+        }
+        catch (Exception e)
+        {
+        }
+        return false;
+    }
+
     public static boolean check_auto_accept_incoming_filetransfer(Message message)
     {
         try

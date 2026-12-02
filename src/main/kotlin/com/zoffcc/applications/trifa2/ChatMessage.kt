@@ -86,6 +86,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vanniktech.emoji.emojiInformation
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
+import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
 import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.HelperGeneric.cancel_ft_from_ui
@@ -535,10 +536,18 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                 }
             } else
             {
-                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                    icon = Icons.Default.Attachment,
-                    tint = MaterialTheme.colors.primary,
-                    fullpath = message.filename_fullpath, description = "File")
+                val audio_path = message.filename_fullpath
+                if ((audio_path != null) && check_filename_is_audio(audio_path))
+                {
+                    AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
+                }
+                else
+                {
+                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                        icon = Icons.Default.Attachment,
+                        tint = MaterialTheme.colors.primary,
+                        fullpath = message.filename_fullpath, description = "File")
+                }
             }
             // filetransfer finished (either because of CANCEL or OK) ------------
             // filetransfer finished (either because of CANCEL or OK) ------------
@@ -694,10 +703,18 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                 }
             } else
             {
-                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                    icon = Icons.Default.Attachment,
-                    tint = MaterialTheme.colors.primary,
-                    fullpath = message.filename_fullpath, description = "File")
+                val audio_path = message.filename_fullpath
+                if ((audio_path != null) && check_filename_is_audio(audio_path))
+                {
+                    AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
+                }
+                else
+                {
+                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                        icon = Icons.Default.Attachment,
+                        tint = MaterialTheme.colors.primary,
+                        fullpath = message.filename_fullpath, description = "File")
+                }
             }
         } else
         {

@@ -487,10 +487,18 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
         }
         else
         {
-            group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                icon = Icons.Default.Attachment,
-                tint = MaterialTheme.colors.primary,
-                fullpath = groupmessage.filename_fullpath, description = "File")
+            val audio_path = groupmessage.filename_fullpath
+            if ((audio_path != null) && HelperFiletransfer.check_filename_is_audio(audio_path))
+            {
+                AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
+            }
+            else
+            {
+                group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                    icon = Icons.Default.Attachment,
+                    tint = MaterialTheme.colors.primary,
+                    fullpath = groupmessage.filename_fullpath, description = "File")
+            }
         }
     }
     else
@@ -585,10 +593,18 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
         }
         else
         {
-            group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                icon = Icons.Default.Attachment,
-                tint = MaterialTheme.colors.primary,
-                fullpath = groupmessage.filename_fullpath, description = "File")
+            val audio_path = groupmessage.filename_fullpath
+            if ((audio_path != null) && HelperFiletransfer.check_filename_is_audio(audio_path))
+            {
+                AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
+            }
+            else
+            {
+                group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                    icon = Icons.Default.Attachment,
+                    tint = MaterialTheme.colors.primary,
+                    fullpath = groupmessage.filename_fullpath, description = "File")
+            }
         }
     }
     else
