@@ -15,8 +15,9 @@ import kotlin.math.abs
 // data itself. Everything here runs away from the UI thread and the result is
 // cached, which keeps a long list of audio messages cheap to scroll.
 //
-// Only formats the JDK can already decode are handled here. That means WAV,
-// AIFF and AU, and it needs no extra dependency at all.
+// WAV, AIFF and AU are decoded by the JDK itself. MP3 is decoded by the
+// mp3spi service provider added to the build. Anything else keeps the
+// placeholder waveform.
 // ---------------------------------------------------------------------------
 
 /**
@@ -42,9 +43,11 @@ object AudioWaveformExtractor
     // Read chunk size.
     private const val READ_BUFFER_SIZE = 16 * 1024
 
-    // Formats the JDK decodes on its own, without any extra library.
+    // Formats we can read. WAV, AIFF and AU are decoded by the JDK itself.
+    // MP3 is decoded by the mp3spi service provider, which registers itself
+    // with javax.sound.sampled, so the very same code below reads it too.
     private val SUPPORTED_EXTENSIONS = arrayOf(
-        ".wav", ".wave", ".aiff", ".aif", ".au", ".snd"
+        ".wav", ".wave", ".aiff", ".aif", ".au", ".snd", ".mp3"
     )
 
     // Cache of finished results. A null entry means "we tried and it did not
