@@ -171,7 +171,9 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
                 is_enabled = can_play && !is_loading,
                 ui_scale = ui_scale,
                 on_click = {
-                    AudioBubblePlayer.toggle(fullpath)
+                    // Hand over the length we already show. Compressed files
+                    // do not report it, and the player needs it for seeking.
+                    AudioBubblePlayer.toggle(fullpath, shown_duration)
                 }
             )
             Spacer(Modifier.width(AUDIO_PLAY_BUTTON_GAP * ui_scale))
