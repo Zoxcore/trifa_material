@@ -19,6 +19,11 @@ import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -87,6 +92,23 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
 {
     val player_width = AUDIO_BUBBLE_WIDTH * ui_scale
 
+    // Load the waveform in the background. Until it arrives, and for formats
+    // we cannot read, the strip stays a flat placeholder.
+    var waveform by remember(fullpath) { mutableStateOf<AudioWaveformData?>(null) }
+    LaunchedEffect(fullpath) {
+        waveform = AudioWaveformExtractor.load(fullpath)
+    }
+
+    val peaks = waveform?.peaks
+    val time_text = if (waveform == null)
+    {
+        AUDIO_TIME_UNKNOWN
+    }
+    else
+    {
+        format_audio_time(0L) + " / " + format_audio_time(waveform!!.duration_ms)
+    }
+
     Column(
         modifier = Modifier
             .width(player_width)
@@ -111,7 +133,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             )
             Spacer(Modifier.width(AUDIO_PLAY_BUTTON_GAP * ui_scale))
             AudioWaveformStrip(
-                peaks = null,
+                peaks = peaks,
                 played_fraction = 0f,
                 show_handle = false,
                 modifier = Modifier
@@ -125,12 +147,15 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         // ---- row 2: time on the left, status chip on the right ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = AUDIO_TIME_UNKNOWN,
+                text = time_text,
                 fontSize = 10.sp * ui_scale,
                 color = ChatColorsConfig.TIME_TEXT
             )
             Spacer(Modifier.weight(1f))
-            AudioChip(text = "no preview", ui_scale = ui_scale)
+            if (peaks == null)
+            {
+                AudioChip(text = "no preview", ui_scale = ui_scale)
+            }
         }
 
         Spacer(Modifier.height(2.dp * ui_scale))
