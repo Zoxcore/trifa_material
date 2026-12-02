@@ -30,10 +30,15 @@ object AudioBubblePlayer
     // Playback speeds offered by the chip in the bubble.
     val SPEEDS = floatArrayOf(1.0f, 1.5f, 2.0f)
 
-    // Upper limit for the decoded clip. 64 MB is roughly six minutes of
-    // stereo CD quality audio. Longer files keep the placeholder and can
-    // still be opened with an external player by clicking the bubble.
-    private const val MAX_PCM_BYTES = 64L * 1024L * 1024L
+    // Upper limit for the decoded clip. 32 MB is roughly three minutes of
+    // stereo CD quality audio, or six minutes of mono voice. Longer files
+    // keep the placeholder and can still be opened with an external player
+    // by clicking the bubble.
+    //
+    // The decoder below collects the pieces and then copies them into one
+    // array, so the peak while decoding is about twice this number. Keep
+    // that in mind before raising it.
+    private const val MAX_PCM_BYTES = 32L * 1024L * 1024L
 
     // How much data we hand to the sound line in one go.
     private const val WRITE_CHUNK_BYTES = 8192
@@ -434,6 +439,14 @@ object AudioBubblePlayer
      */
     private fun decode_into_memory(fullpath: String): Boolean
     {
+        // Reject oversized files before opening them. The decoded data can
+        // be much larger than the file itself, so this is only a first gate;
+        // MAX_PCM_BYTES below is the real limit.
+        if (!audio_file_size_is_ok(fullpath))
+        {
+            return false
+        }
+
         var raw_stream: AudioInputStream? = null
         var pcm_stream: AudioInputStream? = null
         try
