@@ -1,8 +1,9 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.concurrent.Executors
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioInputStream
 import javax.sound.sampled.AudioSystem
@@ -26,6 +27,32 @@ import kotlin.math.abs
 class AudioWaveformData(val peaks: FloatArray,
                         val duration_ms: Long)
 
+// Cheap upper limit on the size of a file we are willing to look at. A remote
+// peer can send us any file, so this is checked before anything is opened.
+// Both the waveform extractor and the player use it.
+const val AUDIO_MAX_FILE_BYTES = 100L * 1024L * 1024L
+
+/**
+ * True when the file is small enough for us to look at. Used by the waveform
+ * extractor and by the player before they open anything.
+ */
+fun audio_file_size_is_ok(fullpath: String): Boolean
+{
+    try
+    {
+        val file = File(fullpath)
+        if (!file.isFile)
+        {
+            return false
+        }
+        return file.length() <= AUDIO_MAX_FILE_BYTES
+    }
+    catch(_: Exception)
+    {
+        return false
+    }
+}
+
 object AudioWaveformExtractor
 {
     // How many samples we fold into one intermediate peak. The intermediate
@@ -36,6 +63,27 @@ object AudioWaveformExtractor
 
     // Safety stop so a very long file cannot spin forever.
     private const val MAX_SAMPLES_TO_READ = 200_000_000L
+
+    // Upper bound on the intermediate peaks we keep. When the list reaches
+    // this size, neighbouring peaks are merged and the block size doubles.
+    // That keeps memory fixed no matter how long the file is.
+    private const val MAX_BLOCKS = 4096
+
+    // Wall clock budget for one file. Decoding is CPU work, so a long file
+    // must not be allowed to burn the CPU. When the budget runs out we give
+    // up and the bubble keeps its placeholder.
+    private const val EXTRACT_TIME_BUDGET_MS = 15_000L
+
+    // One background thread for all waveform work. Dispatchers.IO would allow
+    // 64 decodes at once, so a chat full of audio messages could otherwise
+    // start 64 decodes just by being scrolled. One thread keeps that bounded.
+    private val extract_dispatcher = Executors.newSingleThreadExecutor { runnable ->
+        val thread = Thread(runnable)
+        thread.name = "AudioWaveformExtractor"
+        thread.isDaemon = true
+        thread.priority = Thread.MIN_PRIORITY
+        thread
+    }.asCoroutineDispatcher()
 
     // How many finished waveforms we keep. Old ones drop out automatically.
     private const val CACHE_MAX_ENTRIES = 64
@@ -94,7 +142,7 @@ object AudioWaveformExtractor
      */
     suspend fun load(fullpath: String): AudioWaveformData?
     {
-        return withContext(Dispatchers.IO) {
+        return withContext(extract_dispatcher) {
             load_blocking(fullpath)
         }
     }
@@ -106,6 +154,12 @@ object AudioWaveformExtractor
     fun load_blocking(fullpath: String): AudioWaveformData?
     {
         if (!is_supported(fullpath))
+        {
+            return null
+        }
+
+        // Reject oversized files before opening them at all.
+        if (!audio_file_size_is_ok(fullpath))
         {
             return null
         }
@@ -194,6 +248,8 @@ object AudioWaveformExtractor
             var block_max = 0
             var samples_in_block = 0
             var total_samples = 0L
+            var samples_per_block = SAMPLES_PER_BLOCK
+            val started_at_ms = System.currentTimeMillis()
 
             // A read can split a 16 bit sample across two chunks, so remember
             // a leftover byte between reads.
@@ -215,6 +271,12 @@ object AudioWaveformExtractor
                 if (total_samples >= MAX_SAMPLES_TO_READ)
                 {
                     break
+                }
+                if ((System.currentTimeMillis() - started_at_ms) > EXTRACT_TIME_BUDGET_MS)
+                {
+                    // Too slow to be worth it. Keep the placeholder instead
+                    // of holding up the single extractor thread.
+                    return null
                 }
 
                 var index = 0
@@ -242,11 +304,20 @@ object AudioWaveformExtractor
                     total_samples = total_samples + 1
                     index = index + 2
 
-                    if (samples_in_block >= SAMPLES_PER_BLOCK)
+                    if (samples_in_block >= samples_per_block)
                     {
                         block_peaks.add(block_max.toFloat() / 32768f)
                         block_max = 0
                         samples_in_block = 0
+
+                        if (block_peaks.size >= MAX_BLOCKS)
+                        {
+                            // Fold neighbouring peaks together and use twice
+                            // as many samples per block from now on. Memory
+                            // stays fixed however long the file turns out to be.
+                            decimate_blocks(block_peaks)
+                            samples_per_block = samples_per_block * 2
+                        }
                     }
                 }
 
@@ -275,6 +346,35 @@ object AudioWaveformExtractor
         {
             close_quietly(pcm_stream)
             close_quietly(raw_stream)
+        }
+    }
+
+    /**
+     * Halves the number of stored peaks by keeping the louder of each pair.
+     * Used to keep memory fixed while reading a very long file.
+     */
+    private fun decimate_blocks(block_peaks: ArrayList<Float>)
+    {
+        var write_index = 0
+        var read_index = 0
+        while (read_index < block_peaks.size)
+        {
+            var louder = block_peaks[read_index]
+            if ((read_index + 1) < block_peaks.size)
+            {
+                val other = block_peaks[read_index + 1]
+                if (other > louder)
+                {
+                    louder = other
+                }
+            }
+            block_peaks[write_index] = louder
+            write_index = write_index + 1
+            read_index = read_index + 2
+        }
+        while (block_peaks.size > write_index)
+        {
+            block_peaks.removeAt(block_peaks.size - 1)
         }
     }
 
