@@ -55,11 +55,19 @@ fun audio_file_size_is_ok(fullpath: String): Boolean
 
 object AudioWaveformExtractor
 {
-    // How many samples we fold into one intermediate peak. The intermediate
-    // peaks are folded again into the final bar count at the end. Doing it in
-    // two steps means we never have to hold the whole decoded file in memory
-    // and we do not need to know the length before we start.
+    // How many samples we fold into one intermediate peak on the first pass.
+    // The intermediate peaks are folded again into the final bar count at the
+    // end. Doing it in two steps means we never have to hold the whole decoded
+    // file in memory and we do not need to know the length before we start.
+    //
+    // This is only a starting value. A short file needs a smaller block, see
+    // extract() below, otherwise a 0.22 s voice note ends up with a single
+    // peak that gets copied into every bar.
     private const val SAMPLES_PER_BLOCK = 2048
+
+    // How many intermediate peaks we want for each drawn bar. More than one,
+    // so a bar is the loudest of a few peaks instead of one exact slice.
+    private const val BLOCKS_PER_BAR = 4
 
     // Safety stop so a very long file cannot spin forever.
     private const val MAX_SAMPLES_TO_READ = 200_000_000L
@@ -215,9 +223,86 @@ object AudioWaveformExtractor
     }
 
     /**
+     * One pass over a file: the intermediate peaks, plus what we learned about
+     * the file while reading it.
+     */
+    private class BlockPeaks(val peaks: ArrayList<Float>,
+                             val total_samples: Long,
+                             val channels: Int,
+                             val sample_rate: Float)
+
+    /**
      * Decodes the file and folds it down to one peak per bar.
+     *
+     * The first pass uses a fixed block size. That is right for long files but
+     * far too coarse for short ones: a 0.22 s 8 kHz mono file is only 1760
+     * samples, so a 2048 sample block yields exactly ONE peak. fold_to_bars()
+     * then copies that one peak into all 40 bars and scales it against itself,
+     * so every bar comes out at full height. That is the "waveform is just full
+     * bars" bug.
+     *
+     * After the first pass we know the real sample count, so for a short file
+     * we read it again with a block size that gives us BLOCKS_PER_BAR peaks per
+     * bar. Only short files ever need the second pass, and both passes share
+     * one time budget.
      */
     private fun extract(fullpath: String): AudioWaveformData?
+    {
+        val deadline_ms = System.currentTimeMillis() + EXTRACT_TIME_BUDGET_MS
+
+        var pass = read_block_peaks(fullpath, SAMPLES_PER_BLOCK, deadline_ms)
+        if (pass == null)
+        {
+            return null
+        }
+
+        val wanted_peaks = AUDIO_WAVEFORM_BAR_COUNT * BLOCKS_PER_BAR
+        if (pass.peaks.size < wanted_peaks)
+        {
+            val smaller_block = samples_per_block_for(pass.total_samples)
+            // Only worth another read when the block really gets smaller and
+            // there are more samples than peaks to gain.
+            if ((smaller_block < SAMPLES_PER_BLOCK) && (pass.total_samples > pass.peaks.size))
+            {
+                val second_pass = read_block_peaks(fullpath, smaller_block, deadline_ms)
+                if ((second_pass != null) && (second_pass.peaks.size > pass.peaks.size))
+                {
+                    pass = second_pass
+                }
+            }
+        }
+
+        val duration_ms = ((pass.total_samples / pass.channels) * 1000L) / pass.sample_rate.toLong()
+        val peaks = fold_to_bars(pass.peaks, AUDIO_WAVEFORM_BAR_COUNT)
+        return AudioWaveformData(peaks, duration_ms)
+    }
+
+    /**
+     * Picks a block size that gives us BLOCKS_PER_BAR peaks for every bar.
+     * Never larger than the normal block size and never smaller than 1.
+     */
+    private fun samples_per_block_for(total_samples: Long): Int
+    {
+        val wanted = total_samples / (AUDIO_WAVEFORM_BAR_COUNT.toLong() * BLOCKS_PER_BAR.toLong())
+        if (wanted < 1L)
+        {
+            return 1
+        }
+        if (wanted > SAMPLES_PER_BLOCK.toLong())
+        {
+            return SAMPLES_PER_BLOCK
+        }
+        return wanted.toInt()
+    }
+
+    /**
+     * Reads the file once and folds every [samples_per_block_start] samples
+     * into one peak. Returns null when the file cannot be read or the shared
+     * time budget runs out.
+     */
+    private fun read_block_peaks(fullpath: String,
+                                 samples_per_block_start: Int,
+                                 deadline_ms: Long): BlockPeaks?
     {
         var raw_stream: AudioInputStream? = null
         var pcm_stream: AudioInputStream? = null
@@ -248,8 +333,7 @@ object AudioWaveformExtractor
             var block_max = 0
             var samples_in_block = 0
             var total_samples = 0L
-            var samples_per_block = SAMPLES_PER_BLOCK
-            val started_at_ms = System.currentTimeMillis()
+            var samples_per_block = samples_per_block_start
 
             // A read can split a 16 bit sample across two chunks, so remember
             // a leftover byte between reads.
@@ -272,7 +356,7 @@ object AudioWaveformExtractor
                 {
                     break
                 }
-                if ((System.currentTimeMillis() - started_at_ms) > EXTRACT_TIME_BUDGET_MS)
+                if (System.currentTimeMillis() > deadline_ms)
                 {
                     // Too slow to be worth it. Keep the placeholder instead
                     // of holding up the single extractor thread.
@@ -338,9 +422,7 @@ object AudioWaveformExtractor
                 return null
             }
 
-            val duration_ms = ((total_samples / channels) * 1000L) / sample_rate.toLong()
-            val peaks = fold_to_bars(block_peaks, AUDIO_WAVEFORM_BAR_COUNT)
-            return AudioWaveformData(peaks, duration_ms)
+            return BlockPeaks(block_peaks, total_samples, channels, sample_rate)
         }
         finally
         {
