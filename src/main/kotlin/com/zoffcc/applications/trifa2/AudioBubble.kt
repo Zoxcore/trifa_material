@@ -2,8 +2,10 @@
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,6 +19,7 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,6 +33,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
@@ -44,8 +48,9 @@ import java.io.File
 // transfer bubble are different: a play button, a waveform strip, a time row
 // and the file name.
 //
-// This file only draws. It never decodes audio and it never opens a file
-// handle, so a long list of audio messages stays cheap to scroll.
+// This file only draws and forwards clicks. Decoding lives in
+// AudioWaveformExtractor and playback lives in AudioBubblePlayer, so a long
+// list of audio messages stays cheap to scroll.
 // ---------------------------------------------------------------------------
 
 // Total width of the player block inside the bubble.
@@ -84,7 +89,7 @@ const val AUDIO_TIME_UNKNOWN = "--:--"
  * [fullpath] is the file on disk. [ui_scale] is the normal chat UI scale.
  *
  * Clicking the block still opens the file, exactly like the old paperclip
- * icon did, so nothing is lost for formats we cannot play yet.
+ * icon did, so nothing is lost for formats we cannot play.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -100,13 +105,51 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
     }
 
     val peaks = waveform?.peaks
-    val time_text = if (waveform == null)
+    val can_play = AudioWaveformExtractor.is_supported(fullpath)
+
+    // Reading these here makes the bubble recompose while the clip plays.
+    val is_active = AudioBubblePlayer.is_active(fullpath)
+    val is_playing = is_active && AudioBubblePlayer.is_playing
+    val is_loading = is_active && AudioBubblePlayer.is_loading
+    val has_error = is_active && AudioBubblePlayer.has_error
+
+    // While the user drags on the strip we show the drag position instead of
+    // the playback position. -1 means "not dragging".
+    var scrub_fraction by remember(fullpath) { mutableStateOf(-1f) }
+
+    var shown_duration = 0L
+    if (waveform != null)
+    {
+        shown_duration = waveform!!.duration_ms
+    }
+    if (is_active && (AudioBubblePlayer.duration_ms > 0L))
+    {
+        shown_duration = AudioBubblePlayer.duration_ms
+    }
+
+    var shown_position = 0L
+    if (is_active)
+    {
+        shown_position = AudioBubblePlayer.position_ms
+    }
+
+    var played_fraction = 0f
+    if (shown_duration > 0L)
+    {
+        played_fraction = shown_position.toFloat() / shown_duration.toFloat()
+    }
+    if (scrub_fraction >= 0f)
+    {
+        played_fraction = scrub_fraction
+    }
+
+    val time_text = if ((waveform == null) && !is_active)
     {
         AUDIO_TIME_UNKNOWN
     }
     else
     {
-        format_audio_time(0L) + " / " + format_audio_time(waveform!!.duration_ms)
+        format_audio_time(shown_position) + " / " + format_audio_time(shown_duration)
     }
 
     Column(
@@ -124,18 +167,36 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         // ---- row 1: play button + waveform ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             AudioPlayButton(
-                is_playing = false,
-                is_enabled = false,
+                is_playing = is_playing,
+                is_enabled = can_play && !is_loading,
                 ui_scale = ui_scale,
                 on_click = {
-                    // Playback is added in a later step.
+                    AudioBubblePlayer.toggle(fullpath)
                 }
             )
             Spacer(Modifier.width(AUDIO_PLAY_BUTTON_GAP * ui_scale))
             AudioWaveformStrip(
                 peaks = peaks,
-                played_fraction = 0f,
-                show_handle = false,
+                played_fraction = played_fraction,
+                show_handle = scrub_fraction >= 0f,
+                on_scrub = if (is_active && !is_loading && !has_error)
+                {
+                    { fraction, commit ->
+                        if (commit)
+                        {
+                            scrub_fraction = -1f
+                            AudioBubblePlayer.seek(fraction)
+                        }
+                        else
+                        {
+                            scrub_fraction = fraction
+                        }
+                    }
+                }
+                else
+                {
+                    null
+                },
                 modifier = Modifier
                     .weight(1f)
                     .height(AUDIO_WAVEFORM_HEIGHT * ui_scale)
@@ -144,7 +205,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
 
         Spacer(Modifier.height(6.dp * ui_scale))
 
-        // ---- row 2: time on the left, status chip on the right ----
+        // ---- row 2: time on the left, status or speed on the right ----
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 text = time_text,
@@ -152,7 +213,21 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
                 color = ChatColorsConfig.TIME_TEXT
             )
             Spacer(Modifier.weight(1f))
-            if (peaks == null)
+            if (has_error)
+            {
+                AudioChip(text = "cannot play", ui_scale = ui_scale)
+            }
+            else if (is_active)
+            {
+                AudioChip(
+                    text = AudioBubblePlayer.speed_label(),
+                    ui_scale = ui_scale,
+                    on_click = {
+                        AudioBubblePlayer.cycle_speed()
+                    }
+                )
+            }
+            else if (peaks == null)
             {
                 AudioChip(text = "no preview", ui_scale = ui_scale)
             }
@@ -204,7 +279,7 @@ fun audio_file_label(fullpath: String): String
 /**
  * The round play / pause button. When [is_enabled] is false it is drawn in a
  * muted colour and does nothing, which is the state for formats we cannot
- * decode yet.
+ * decode.
  */
 @Composable
 fun AudioPlayButton(is_playing: Boolean,
@@ -221,6 +296,15 @@ fun AudioPlayButton(is_playing: Boolean,
         Color.Black.copy(alpha = 0.18f)
     }
 
+    val icon = if (is_playing)
+    {
+        Icons.Filled.Pause
+    }
+    else
+    {
+        Icons.Filled.PlayArrow
+    }
+
     Surface(
         shape = CircleShape,
         color = background,
@@ -231,8 +315,15 @@ fun AudioPlayButton(is_playing: Boolean,
             }
     ) {
         Icon(
-            imageVector = Icons.Filled.PlayArrow,
-            contentDescription = "play",
+            imageVector = icon,
+            contentDescription = if (is_playing)
+            {
+                "pause"
+            }
+            else
+            {
+                "play"
+            },
             tint = Color.White,
             modifier = Modifier.padding(6.dp * ui_scale)
         )
@@ -240,12 +331,26 @@ fun AudioPlayButton(is_playing: Boolean,
 }
 
 /**
- * A small rounded label, used for the playback speed and for the
- * "no preview" hint.
+ * A small rounded label, used for the playback speed and for status hints.
+ * When [on_click] is given the label can be tapped.
  */
 @Composable
-fun AudioChip(text: String, ui_scale: Float)
+fun AudioChip(text: String, ui_scale: Float, on_click: (() -> Unit)? = null)
 {
+    // The click handler goes on first so the whole chip is clickable,
+    // including its padding.
+    var modifier: Modifier = Modifier
+    if (on_click != null)
+    {
+        modifier = modifier.clickable {
+            on_click()
+        }
+    }
+    modifier = modifier.padding(start = 8.dp * ui_scale,
+        end = 8.dp * ui_scale,
+        top = 2.dp * ui_scale,
+        bottom = 2.dp * ui_scale)
+
     Surface(
         shape = CircleShape,
         color = Color.Black.copy(alpha = 0.06f)
@@ -254,12 +359,58 @@ fun AudioChip(text: String, ui_scale: Float)
             text = text,
             fontSize = 9.sp * ui_scale,
             color = ChatColorsConfig.TIME_TEXT,
-            modifier = Modifier.padding(start = 8.dp * ui_scale,
-                end = 8.dp * ui_scale,
-                top = 2.dp * ui_scale,
-                bottom = 2.dp * ui_scale)
+            modifier = modifier
         )
     }
+}
+
+/**
+ * Works out where the bars start and how wide they are all together.
+ *
+ * The drawing code and the touch code both use this, so a tap or a drag maps
+ * to exactly the position the bars are drawn at.
+ *
+ * Returns [start_x, total_width] in pixels.
+ */
+fun audio_waveform_bar_area(width: Float, bar_width: Float, bar_gap: Float): FloatArray
+{
+    var scaled_bar_width = bar_width
+    var scaled_bar_gap = bar_gap
+    var total = (AUDIO_WAVEFORM_BAR_COUNT * scaled_bar_width) +
+            ((AUDIO_WAVEFORM_BAR_COUNT - 1) * scaled_bar_gap)
+    if (total > width)
+    {
+        val scale = width / total
+        scaled_bar_width = scaled_bar_width * scale
+        scaled_bar_gap = scaled_bar_gap * scale
+        total = width
+    }
+    val start_x = (width - total) / 2f
+    return floatArrayOf(start_x, total, scaled_bar_width, scaled_bar_gap)
+}
+
+/**
+ * Turns an x position inside the strip into a fraction of the clip, 0..1.
+ */
+fun audio_waveform_fraction_at(x: Float, width: Float, bar_width: Float, bar_gap: Float): Float
+{
+    val area = audio_waveform_bar_area(width, bar_width, bar_gap)
+    val start_x = area[0]
+    val total = area[1]
+    if (total <= 0f)
+    {
+        return 0f
+    }
+    var fraction = (x - start_x) / total
+    if (fraction < 0f)
+    {
+        fraction = 0f
+    }
+    if (fraction > 1f)
+    {
+        fraction = 1f
+    }
+    return fraction
 }
 
 /**
@@ -271,19 +422,63 @@ fun AudioChip(text: String, ui_scale: Float)
  * [played_fraction] is how much of the clip has been played, 0..1. Bars left
  * of that position use the accent colour, the rest use a neutral track.
  *
+ * [on_scrub] is called while the user taps or drags on the strip. The second
+ * argument is true when the gesture finished and the player should seek.
+ * When it is null the strip does not react to touch.
+ *
  * This composable does no I/O. It only draws the array it is given.
  */
 @Composable
 fun AudioWaveformStrip(peaks: FloatArray?,
                        played_fraction: Float,
                        show_handle: Boolean,
+                       on_scrub: ((Float, Boolean) -> Unit)?,
                        modifier: Modifier = Modifier)
 {
     val played_color = MaterialTheme.colors.primary
     val unplayed_color = Color.Black.copy(alpha = 0.13f)
     val has_peaks = (peaks != null) && (peaks.size > 0)
 
-    Canvas(modifier = modifier) {
+    var touch_modifier: Modifier = Modifier
+    if (on_scrub != null)
+    {
+        touch_modifier = Modifier
+            .pointerInput(Unit) {
+                detectTapGestures { offset ->
+                    val fraction = audio_waveform_fraction_at(
+                        offset.x, size.width.toFloat(),
+                        AUDIO_WAVEFORM_BAR_WIDTH.toPx(), AUDIO_WAVEFORM_BAR_GAP.toPx())
+                    on_scrub(fraction, true)
+                }
+            }
+            .pointerInput(Unit) {
+                // Remember the last dragged position so releasing the drag
+                // seeks to where the user actually let go.
+                var last_fraction = 0f
+                detectHorizontalDragGestures(
+                    onDragStart = { offset ->
+                        last_fraction = audio_waveform_fraction_at(
+                            offset.x, size.width.toFloat(),
+                            AUDIO_WAVEFORM_BAR_WIDTH.toPx(), AUDIO_WAVEFORM_BAR_GAP.toPx())
+                        on_scrub(last_fraction, false)
+                    },
+                    onDragEnd = {
+                        on_scrub(last_fraction, true)
+                    },
+                    onDragCancel = {
+                        on_scrub(last_fraction, true)
+                    },
+                    onHorizontalDrag = { change, _ ->
+                        last_fraction = audio_waveform_fraction_at(
+                            change.position.x, size.width.toFloat(),
+                            AUDIO_WAVEFORM_BAR_WIDTH.toPx(), AUDIO_WAVEFORM_BAR_GAP.toPx())
+                        on_scrub(last_fraction, false)
+                    }
+                )
+            }
+    }
+
+    Canvas(modifier = modifier.then(touch_modifier)) {
         val width = size.width
         val height = size.height
         if ((width <= 0f) || (height <= 0f))
@@ -291,22 +486,14 @@ fun AudioWaveformStrip(peaks: FloatArray?,
             return@Canvas
         }
 
-        val bar_count = AUDIO_WAVEFORM_BAR_COUNT
-        var bar_width = AUDIO_WAVEFORM_BAR_WIDTH.toPx()
-        var bar_gap = AUDIO_WAVEFORM_BAR_GAP.toPx()
-        var total = (bar_count * bar_width) + ((bar_count - 1) * bar_gap)
+        val area = audio_waveform_bar_area(width,
+            AUDIO_WAVEFORM_BAR_WIDTH.toPx(), AUDIO_WAVEFORM_BAR_GAP.toPx())
+        val start_x = area[0]
+        val total = area[1]
+        val bar_width = area[2]
+        val bar_gap = area[3]
 
-        if (total > width)
-        {
-            // Scale the strip down so every bar always fits.
-            val scale = width / total
-            bar_width = bar_width * scale
-            bar_gap = bar_gap * scale
-            total = width
-        }
-
-        var x = (width - total) / 2f
-        val start_x = x
+        var x = start_x
         var fraction = played_fraction
         if (fraction < 0f)
         {
@@ -321,7 +508,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
         val max_bar_height = height - (6.dp.toPx())
         val min_bar_height = AUDIO_WAVEFORM_MIN_BAR_HEIGHT.toPx()
 
-        for (i in 0 until bar_count)
+        for (i in 0 until AUDIO_WAVEFORM_BAR_COUNT)
         {
             var amplitude = AUDIO_WAVEFORM_PLACEHOLDER_AMPLITUDE
             if (has_peaks && (i < peaks!!.size))
