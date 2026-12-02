@@ -213,6 +213,19 @@ dependencies {
     implementation("io.github.alexzhirkevich:qrose:1.3.1")
     implementation("com.vanniktech:emoji-ios:0.21.0")
     implementation("org.nibor.autolink:autolink:0.12.0")
+
+    // ------- MP3 decoding for the audio chat bubbles -------
+    // Pure Java, no native code. These register themselves with
+    // javax.sound.sampled through META-INF/services, so the waveform
+    // extractor can read MP3 files with the same code it uses for WAV.
+    // jlayer declares junit at compile scope by mistake, so it is excluded
+    // here to keep a test library out of the shipped application.
+    implementation("com.googlecode.soundlibs:mp3spi:1.9.5.4")
+    implementation("com.googlecode.soundlibs:tritonus-share:0.3.7.4")
+    implementation("com.googlecode.soundlibs:jlayer:1.0.1.4") {
+        exclude(group = "junit", module = "junit")
+    }
+    // ------- MP3 decoding for the audio chat bubbles -------
     // implementation("io.github.theapache64:rebugger:1.0.0-rc02")
 }
 
