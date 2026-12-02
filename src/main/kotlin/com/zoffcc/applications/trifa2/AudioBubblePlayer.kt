@@ -28,6 +28,14 @@ import javax.sound.sampled.SourceDataLine
 // the requested place, discarding the samples. The bubble shows its loading
 // state while that runs.
 //
+// Each start gets its OWN PlaybackWorker. A worker owns its cancel flag, its
+// sound line, its pause state and its seek request. Only the worker that is
+// still the current one may update the UI. This matters because a sound-line
+// write can survive an interrupt: if an old worker shared one global "keep
+// running" flag, the next start could set that flag back to true and the old
+// worker would resume beside the new one. That produced two copies of the
+// same audio and a play time that flickered between two values.
+//
 // The app already uses javax.sound.sampled for calls, so this needs no new
 // audio backend and no new dependency.
 // ---------------------------------------------------------------------------
@@ -78,27 +86,94 @@ object AudioBubblePlayer
 
     // ---- internal playback state ----
 
-    private var pcm_sample_rate = 44100f
-    private var pcm_channels = 2
-    private var frame_size = 4
+    // Guards which worker is current and all UI state changes. A worker may
+    // only publish state while it holds this lock and is still current.
+    private val state_lock = Any()
 
-    // Length handed to us by the bubble, which already shows it. Compressed
-    // formats do not report their length, so this is where it comes from.
-    private var known_duration_ms = 0L
+    private var worker: PlaybackWorker? = null
 
-    private var worker: Thread? = null
+    /**
+     * One playback attempt. Everything that belongs to a single start lives
+     * here, not in the shared player object, so an old attempt cannot steer
+     * a new one.
+     */
+    private class PlaybackWorker(val fullpath: String,
+                                 val clip_duration_ms: Long,
+                                 initial_seek_ms: Long)
+    {
+        val seek_request_ms = AtomicLong(initial_seek_ms)
 
-    @Volatile
-    private var keep_running = false
+        @Volatile
+        var keep_running = true
 
-    @Volatile
-    private var paused = false
+        @Volatile
+        var paused = false
 
-    // A seek request from the UI, in milliseconds. -1 means "no request".
-    private val seek_request_ms = AtomicLong(-1L)
+        @Volatile
+        var loading = true
 
-    // The speed the sound line is currently opened with.
-    private var line_speed_index = 0
+        @Volatile
+        var finished = false
+
+        @Volatile
+        var line: SourceDataLine? = null
+
+        lateinit var thread: Thread
+
+        var sample_rate = 44100f
+        var channels = 2
+        var frame_size = 4
+        var line_speed_index = 0
+
+        /**
+         * Silences this attempt for good. Called with state_lock held when
+         * the player detaches this worker, so no later UI update can come
+         * from it. The line is stopped, flushed and closed because a blocked
+         * write does not always react to Thread.interrupt().
+         */
+        fun cancel()
+        {
+            synchronized(this) {
+                keep_running = false
+                val old_line = line
+                line = null
+                try
+                {
+                    old_line?.stop()
+                }
+                catch(_: Exception)
+                {
+                }
+                try
+                {
+                    // Discard queued audio as well, otherwise a stopped line
+                    // can still hold a fraction of a second of sound.
+                    old_line?.flush()
+                }
+                catch(_: Exception)
+                {
+                }
+                try
+                {
+                    old_line?.close()
+                }
+                catch(_: Exception)
+                {
+                }
+            }
+
+            if (Thread.currentThread() !== thread)
+            {
+                try
+                {
+                    thread.interrupt()
+                }
+                catch(_: Exception)
+                {
+                }
+            }
+        }
+    }
 
     /**
      * True when [fullpath] is the clip this player currently holds.
@@ -146,53 +221,48 @@ object AudioBubblePlayer
     {
         try
         {
-            if (is_active(fullpath))
-            {
-                if (is_loading)
+            synchronized(state_lock) {
+                val current = worker
+                if ((current != null) &&
+                    (current.fullpath == fullpath) &&
+                    current.keep_running &&
+                    !current.finished &&
+                    current.thread.isAlive)
                 {
+                    if (current.loading)
+                    {
+                        return
+                    }
+
+                    if (is_playing)
+                    {
+                        current.paused = true
+                        is_playing = false
+                    }
+                    else
+                    {
+                        current.paused = false
+                        is_playing = true
+                    }
                     return
                 }
 
-                val worker_alive = (worker != null) && (worker!!.isAlive)
-                if (!worker_alive)
-                {
-                    // The clip finished or failed earlier and its thread is
-                    // gone. Start over from the beginning. The file has to be
-                    // opened again, because streaming keeps no decoded data.
-                    has_error = false
-                    position_ms = 0L
-                    is_loading = true
-                    seek_request_ms.set(-1L)
-                    known_duration_ms = clip_duration_ms
-                    start_worker(fullpath)
-                    return
-                }
-
-                if (is_playing)
-                {
-                    paused = true
-                    is_playing = false
-                }
-                else
-                {
-                    paused = false
-                    is_playing = true
-                }
-                return
+                stop_locked()
+                active_path = fullpath
+                has_error = false
+                position_ms = 0L
+                duration_ms = 0L
+                is_loading = true
+                start_worker(fullpath, clip_duration_ms, -1L)
             }
-
-            stop()
-            active_path = fullpath
-            has_error = false
-            position_ms = 0L
-            duration_ms = 0L
-            is_loading = true
-            known_duration_ms = clip_duration_ms
-            start_worker(fullpath)
         }
         catch(_: Exception)
         {
-            fail()
+            synchronized(state_lock) {
+                stop_locked()
+                active_path = fullpath
+                has_error = true
+            }
         }
     }
 
@@ -215,34 +285,46 @@ object AudioBubblePlayer
     {
         try
         {
-            val total_ms = duration_ms
-            if (total_ms <= 0L)
-            {
-                return
-            }
-            var value = fraction
-            if (value < 0f)
-            {
-                value = 0f
-            }
-            if (value > 1f)
-            {
-                value = 1f
-            }
-            val target_ms = (total_ms.toDouble() * value.toDouble()).toLong()
-            seek_request_ms.set(target_ms)
+            synchronized(state_lock) {
+                val current = worker
+                if (current == null)
+                {
+                    return
+                }
+                val total_ms = duration_ms
+                if (total_ms <= 0L)
+                {
+                    return
+                }
+                var value = fraction
+                if (value < 0f)
+                {
+                    value = 0f
+                }
+                if (value > 1f)
+                {
+                    value = 1f
+                }
+                val target_ms = (total_ms.toDouble() * value.toDouble()).toLong()
 
-            val path = active_path
-            val worker_alive = (worker != null) && (worker!!.isAlive)
-            if ((path != null) && !worker_alive && !is_loading)
-            {
-                // The clip had finished, so its thread is gone and nobody
-                // would pick the request up. Start it again; the loop applies
-                // the pending seek before it plays anything.
+                if (current.keep_running && !current.finished && current.thread.isAlive)
+                {
+                    current.seek_request_ms.set(target_ms)
+                    return
+                }
+
+                // The clip had finished, so its thread is gone or going.
+                // Start a fresh attempt at the requested place instead of
+                // leaving a seek request nobody will ever read.
+                val path = current.fullpath
+                val known_ms = current.clip_duration_ms
+                stop_locked()
+                active_path = path
                 has_error = false
-                is_loading = true
                 position_ms = target_ms
-                start_worker(path)
+                duration_ms = 0L
+                is_loading = true
+                start_worker(path, known_ms, target_ms)
             }
         }
         catch(_: Exception)
@@ -255,56 +337,94 @@ object AudioBubblePlayer
      */
     fun stop()
     {
-        keep_running = false
+        synchronized(state_lock) {
+            stop_locked()
+        }
+    }
+
+    /**
+     * Detaches and cancels the current worker and clears the shared UI state.
+     * Must be called with state_lock held.
+     */
+    private fun stop_locked()
+    {
         val old_worker = worker
         worker = null
-        try
+        if (old_worker != null)
         {
-            // The worker owns the file streams and closes them in its finally
-            // block, so interrupting it is what releases the file.
-            old_worker?.interrupt()
+            old_worker.keep_running = false
         }
-        catch(_: Exception)
-        {
-        }
-        paused = false
         is_playing = false
         is_loading = false
         position_ms = 0L
         duration_ms = 0L
         active_path = null
-        known_duration_ms = 0L
-        seek_request_ms.set(-1L)
+        if (old_worker != null)
+        {
+            old_worker.cancel()
+        }
     }
 
-    private fun fail()
+    /**
+     * Reports a failure, but only if this worker is still the current one.
+     * A late failure from an already replaced attempt must not erase the
+     * state of the clip that is playing now.
+     */
+    private fun fail(playback: PlaybackWorker)
     {
-        // Keep the path, otherwise the bubble would no longer know the error
-        // belongs to it and the user would see nothing happen at all.
-        val failed_path = active_path
-        stop()
-        active_path = failed_path
-        has_error = true
+        synchronized(state_lock) {
+            if ((worker !== playback) || !playback.keep_running)
+            {
+                return
+            }
+            val failed_path = playback.fullpath
+            worker = null
+            playback.keep_running = false
+            is_playing = false
+            is_loading = false
+            position_ms = 0L
+            duration_ms = 0L
+            active_path = failed_path
+            has_error = true
+            playback.cancel()
+        }
+    }
+
+    /**
+     * Runs [action] only when [playback] is still the current attempt. This
+     * is the single gate for worker-to-UI updates, so an old worker cannot
+     * make the position flicker between its value and the new worker's.
+     */
+    private fun if_current(playback: PlaybackWorker, action: () -> Unit)
+    {
+        synchronized(state_lock) {
+            if ((worker === playback) && playback.keep_running)
+            {
+                action()
+            }
+        }
     }
 
     /**
      * Starts the background thread that opens the file and plays it.
+     * Must be called with state_lock held.
      */
-    private fun start_worker(fullpath: String)
+    private fun start_worker(fullpath: String, clip_duration_ms: Long, initial_seek_ms: Long)
     {
-        keep_running = true
-        line_speed_index = speed_index
+        val playback = PlaybackWorker(fullpath, clip_duration_ms, initial_seek_ms)
+        playback.line_speed_index = speed_index
         val thread = Thread {
-            run_worker(fullpath)
+            run_worker(playback)
         }
         thread.name = "AudioBubblePlayer"
         // A daemon thread never keeps the application alive on exit.
         thread.isDaemon = true
-        worker = thread
+        playback.thread = thread
+        worker = playback
         thread.start()
     }
 
-    private fun run_worker(fullpath: String)
+    private fun run_worker(playback: PlaybackWorker)
     {
         // Held only so the finally block can always close things, even after
         // the line was reopened for a speed change or the file for a seek.
@@ -312,26 +432,36 @@ object AudioBubblePlayer
         var source_for_cleanup: PcmSource? = null
         try
         {
+            if (!playback.keep_running)
+            {
+                return
+            }
+
             // Only play what we can really decode. The bubble already greys
             // out the button for other formats, but the MP3 reader will
             // happily claim an M4A file and then hand back nothing, which
             // would look like a clip that plays but makes no sound.
-            if (!AudioWaveformExtractor.is_supported(fullpath))
+            if (!AudioWaveformExtractor.is_supported(playback.fullpath))
             {
-                fail()
+                fail(playback)
                 return
             }
 
-            if (!audio_file_size_is_ok(fullpath))
+            if (!audio_file_size_is_ok(playback.fullpath))
             {
-                fail()
+                fail(playback)
                 return
             }
 
-            val first_source = open_pcm(fullpath)
+            val first_source = open_pcm(playback.fullpath)
             if (first_source == null)
             {
-                fail()
+                fail(playback)
+                return
+            }
+            if (!playback.keep_running)
+            {
+                close_pcm(first_source)
                 return
             }
             // Non-null local, so the loop below needs no !! or ?. everywhere.
@@ -339,52 +469,69 @@ object AudioBubblePlayer
             var source: PcmSource = first_source
             source_for_cleanup = source
 
-            pcm_sample_rate = source.sample_rate
-            pcm_channels = source.channels
-            frame_size = source.frame_size
+            playback.sample_rate = source.sample_rate
+            playback.channels = source.channels
+            playback.frame_size = source.frame_size
 
-            duration_ms = find_duration_ms(source, fullpath)
-            is_loading = false
-            is_playing = true
-            paused = false
+            val found_duration_ms = find_duration_ms(playback, source)
+            if (!playback.keep_running)
+            {
+                return
+            }
+            if_current(playback) {
+                duration_ms = found_duration_ms
+                is_loading = false
+                playback.loading = false
+                is_playing = true
+                playback.paused = false
+            }
 
-            val opened = open_line(SPEEDS[line_speed_index])
+            val opened = open_line(playback, SPEEDS[playback.line_speed_index])
             if (opened == null)
             {
-                fail()
+                fail(playback)
                 return
             }
             // From here on the line is never null, which keeps the loop
             // below simple to read.
             var line: SourceDataLine = opened
             line_for_cleanup = line
-            line.start()
+            playback.line = line
+            if (!start_line_if_running(playback, line))
+            {
+                return
+            }
 
             var frames_played = 0L
             var wrote_anything = false
             var last_reported_ms = -1L
             val buffer = ByteArray(WRITE_CHUNK_BYTES)
 
-            while (keep_running)
+            while (playback.keep_running)
             {
                 // ---- a new speed means reopening the line ----
-                if (line_speed_index != speed_index)
+                if (playback.line_speed_index != speed_index)
                 {
-                    line_speed_index = speed_index
+                    playback.line_speed_index = speed_index
                     close_line(line)
-                    val reopened = open_line(SPEEDS[line_speed_index])
+                    playback.line = null
+                    val reopened = open_line(playback, SPEEDS[playback.line_speed_index])
                     if (reopened == null)
                     {
-                        fail()
+                        fail(playback)
                         return
                     }
                     line = reopened
                     line_for_cleanup = line
-                    line.start()
+                    playback.line = line
+                    if (!start_line_if_running(playback, line))
+                    {
+                        return
+                    }
                 }
 
                 // ---- a seek request from the UI ----
-                val requested_ms = seek_request_ms.getAndSet(-1L)
+                val requested_ms = playback.seek_request_ms.getAndSet(-1L)
                 if (requested_ms >= 0L)
                 {
                     try
@@ -395,16 +542,26 @@ object AudioBubblePlayer
                     {
                     }
 
-                    is_loading = true
-                    val target_frames = ms_to_frames(requested_ms)
-                    val reopened_source = seek_source(fullpath, target_frames)
-                    is_loading = false
+                    if_current(playback) {
+                        is_loading = true
+                        playback.loading = true
+                    }
+                    val target_frames = ms_to_frames(playback, requested_ms)
+                    val reopened_source = seek_source(playback, target_frames)
+                    if_current(playback) {
+                        is_loading = false
+                        playback.loading = false
+                    }
 
                     if (reopened_source == null)
                     {
-                        // Could not get there. Stop instead of playing the
+                        // Could not get there, or we were stopped while
+                        // decoding forward. Stop instead of playing the
                         // wrong part of the file.
-                        fail()
+                        if (playback.keep_running)
+                        {
+                            fail(playback)
+                        }
                         return
                     }
                     close_pcm(source)
@@ -413,10 +570,12 @@ object AudioBubblePlayer
                     // Use where we really landed, not where we asked to go.
                     frames_played = source.start_frames
                     last_reported_ms = -1L
-                    position_ms = frames_to_ms(frames_played)
+                    if_current(playback) {
+                        position_ms = frames_to_ms(playback, frames_played)
+                    }
                 }
 
-                if (paused)
+                if (playback.paused)
                 {
                     try
                     {
@@ -429,15 +588,16 @@ object AudioBubblePlayer
                     continue
                 }
 
-                try
+                if (!start_line_if_running(playback, line))
                 {
-                    line.start()
-                }
-                catch(_: Exception)
-                {
+                    return
                 }
 
                 val read_count = source.pcm_stream.read(buffer)
+                if (!playback.keep_running)
+                {
+                    break
+                }
                 if (read_count == -1)
                 {
                     // Reached the end. Drain, then fall back to the start.
@@ -457,65 +617,98 @@ object AudioBubblePlayer
                 }
 
                 // Never write half a frame, otherwise the channels swap.
-                val count = read_count - (read_count % frame_size)
+                val count = read_count - (read_count % playback.frame_size)
                 if (count <= 0)
                 {
                     continue
                 }
 
                 line.write(buffer, 0, count)
+                if (!playback.keep_running)
+                {
+                    break
+                }
                 wrote_anything = true
-                frames_played = frames_played + (count / frame_size)
+                frames_played = frames_played + (count / playback.frame_size)
 
-                val now_ms = frames_to_ms(frames_played)
+                val now_ms = frames_to_ms(playback, frames_played)
                 if ((now_ms - last_reported_ms) >= POSITION_UPDATE_MS)
                 {
                     last_reported_ms = now_ms
-                    position_ms = now_ms
+                    if_current(playback) {
+                        position_ms = now_ms
+                    }
                 }
             }
 
             close_line(line)
             line_for_cleanup = null
+            playback.line = null
             close_pcm(source)
             source_for_cleanup = null
 
-            if (keep_running && !wrote_anything)
+            if (playback.keep_running && !wrote_anything && (frames_played == 0L))
             {
                 // The file opened but gave us no audio at all, for example an
                 // empty WAV. Say so instead of pretending it played.
-                fail()
+                fail(playback)
                 return
             }
 
-            if (keep_running)
+            if (playback.keep_running)
             {
                 // Finished normally: stay on this clip, ready to replay.
-                is_playing = false
-                paused = true
-                if (duration_ms > 0L)
-                {
-                    position_ms = duration_ms
+                playback.finished = true
+                playback.paused = true
+                if_current(playback) {
+                    is_playing = false
+                    playback.loading = false
+                    if (duration_ms > 0L)
+                    {
+                        position_ms = duration_ms
+                    }
                 }
-                seek_request_ms.set(-1L)
             }
         }
         catch(_: InterruptedException)
         {
-            // stop() interrupted us. Nothing to report.
+            // cancel() interrupted us. Nothing to report.
         }
         catch(_: Exception)
         {
-            fail()
+            fail(playback)
         }
         catch(_: Throwable)
         {
-            fail()
+            fail(playback)
         }
         finally
         {
             close_line(line_for_cleanup)
             close_pcm(source_for_cleanup)
+        }
+    }
+
+    /**
+     * Starts a line only while this attempt is still running. The lock is the
+     * same one cancel() takes, so a line cannot be started after it has been
+     * cancelled and closed.
+     */
+    private fun start_line_if_running(playback: PlaybackWorker, line: SourceDataLine): Boolean
+    {
+        synchronized(playback) {
+            if (!playback.keep_running)
+            {
+                return false
+            }
+            try
+            {
+                line.start()
+            }
+            catch(_: Exception)
+            {
+            }
+            return true
         }
     }
 
@@ -598,29 +791,33 @@ object AudioBubblePlayer
      *
      * WAV reports its length, so that is used first. MP3 does not, so we take
      * the length the bubble handed us, and if that is missing we ask the
-     * waveform extractor, which has usually already decoded the file and
+     * waveform extractor, which has usually decoded the file already and
      * cached the answer.
      */
-    private fun find_duration_ms(source: PcmSource, fullpath: String): Long
+    private fun find_duration_ms(playback: PlaybackWorker, source: PcmSource): Long
     {
         if (source.total_frames > 0L)
         {
-            return frames_to_ms(source.total_frames)
+            return frames_to_ms(playback, source.total_frames)
         }
-        if (known_duration_ms > 0L)
+        if (playback.clip_duration_ms > 0L)
         {
-            return known_duration_ms
+            return playback.clip_duration_ms
+        }
+        if (!playback.keep_running)
+        {
+            return 0L
         }
         try
         {
-            val cached = AudioWaveformExtractor.cached(fullpath)
+            val cached = AudioWaveformExtractor.cached(playback.fullpath)
             if (cached != null)
             {
                 return cached.duration_ms
             }
             // Not decoded yet. This runs on our own worker thread and the
             // extractor caches the result, so the bubble gets it for free.
-            val loaded = AudioWaveformExtractor.load_blocking(fullpath)
+            val loaded = AudioWaveformExtractor.load_blocking(playback.fullpath)
             if (loaded != null)
             {
                 return loaded.duration_ms
@@ -643,12 +840,12 @@ object AudioBubblePlayer
      * Returns the reopened source positioned there, or null if we were
      * stopped or the file could not be read again.
      */
-    private fun seek_source(fullpath: String, target_frames: Long): PcmSource?
+    private fun seek_source(playback: PlaybackWorker, target_frames: Long): PcmSource?
     {
         var source: PcmSource? = null
         try
         {
-            source = open_pcm(fullpath)
+            source = open_pcm(playback.fullpath)
             if (source == null)
             {
                 return null
@@ -657,7 +854,7 @@ object AudioBubblePlayer
             val wanted_bytes = target_frames * source.frame_size
             var bytes_to_skip = wanted_bytes
             val scratch = ByteArray(SKIP_CHUNK_BYTES)
-            while ((bytes_to_skip > 0L) && keep_running)
+            while ((bytes_to_skip > 0L) && playback.keep_running)
             {
                 var want = SKIP_CHUNK_BYTES.toLong()
                 if (bytes_to_skip < want)
@@ -682,7 +879,7 @@ object AudioBubblePlayer
                 bytes_to_skip = bytes_to_skip - read_count
             }
 
-            if (!keep_running)
+            if (!playback.keep_running)
             {
                 close_pcm(source)
                 return null
@@ -709,11 +906,11 @@ object AudioBubblePlayer
      * sample rate, which also raises the pitch. That is the simple approach
      * the desktop player uses; it needs no extra library.
      */
-    private fun open_line(speed: Float): SourceDataLine?
+    private fun open_line(playback: PlaybackWorker, speed: Float): SourceDataLine?
     {
         try
         {
-            val format = AudioFormat(pcm_sample_rate * speed, 16, pcm_channels, true, false)
+            val format = AudioFormat(playback.sample_rate * speed, 16, playback.channels, true, false)
             val info = DataLine.Info(SourceDataLine::class.java, format)
             if (!AudioSystem.isLineSupported(info))
             {
@@ -775,21 +972,21 @@ object AudioBubblePlayer
         }
     }
 
-    private fun frames_to_ms(frames: Long): Long
+    private fun frames_to_ms(playback: PlaybackWorker, frames: Long): Long
     {
-        if (pcm_sample_rate <= 0f)
+        if (playback.sample_rate <= 0f)
         {
             return 0L
         }
-        return (frames * 1000L) / pcm_sample_rate.toLong()
+        return (frames * 1000L) / playback.sample_rate.toLong()
     }
 
-    private fun ms_to_frames(milliseconds: Long): Long
+    private fun ms_to_frames(playback: PlaybackWorker, milliseconds: Long): Long
     {
-        if (pcm_sample_rate <= 0f)
+        if (playback.sample_rate <= 0f)
         {
             return 0L
         }
-        return (milliseconds * pcm_sample_rate.toLong()) / 1000L
+        return (milliseconds * playback.sample_rate.toLong()) / 1000L
     }
 }
