@@ -115,6 +115,7 @@ dependencyVerification {
         'io.modelcontextprotocol:kotlin-sdk-server-jvm:0.13.0:kotlin-sdk-server-jvm-0.13.0.jar:d3af56ad81e5049ef3daba89667b403ce34b5b93b6c49ac29df8f418323331fd',
         'io.sellmair:evas-compose-jvm:1.4.0:evas-compose-jvm-1.4.0.jar:ca98f5f1fc53bc24d65d612b02ddfe7cf7404dfad6ad7b67e07c8aba27d2c4e3',
         'io.sellmair:evas-jvm:1.4.0:evas-jvm-1.4.0.jar:fdc3fcdeedd422ad9baabf7d7d5ce4a6c2f26112776e2bd8067e59a780f29b08',
+        'junit:junit:3.8.2:junit-3.8.2.jar:ecdcc08183708ea3f7b0ddc96f19678a0db8af1fb397791d484aed63200558b0',
         'net.java.dev.jna:jna-platform:5.12.1:jna-platform-5.12.1.jar:8ce969116cac95bd61b07a8d5e07174b352e63301473caac72c395e3c08488d2',
         'net.java.dev.jna:jna:5.12.1:jna-5.12.1.jar:91a814ac4f40d60dee91d842e1a8ad874c62197984403d0e3c30d39e55cf53b3',
         'org.ajoberstar.grgit:grgit-core:5.3.3:grgit-core-5.3.3.jar:0205a5150321eccbcae80fa317ec1cbe038c86889057336d72f6e22173b6f04d',
