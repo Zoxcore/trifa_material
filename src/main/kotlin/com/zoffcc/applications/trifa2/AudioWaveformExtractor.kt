@@ -156,6 +156,26 @@ object AudioWaveformExtractor
     }
 
     /**
+     * Returns an already loaded waveform, or null when it is not in the
+     * cache. This never starts a decode, so the player can ask for the clip
+     * length without doing any work of its own.
+     */
+    fun cached(fullpath: String): AudioWaveformData?
+    {
+        try
+        {
+            val key = cache_key(fullpath)
+            synchronized(cache_lock) {
+                return cache[key]
+            }
+        }
+        catch(_: Exception)
+        {
+            return null
+        }
+    }
+
+    /**
      * The same work without coroutines, so it can also be called from plain
      * Java or from a test. Never throws: a failure simply returns null.
      */
