@@ -1224,9 +1224,23 @@ class MainActivity
         @JvmStatic
         external fun set_audio_play_volume_percent(volume_percent: Int)
 
-        // buffer is for incoming video (call)
+        // buffer is for incoming video (call). Legacy single-slot entry point,
+        // kept for compatibility; the new JNI forwards it to call slot 0.
+        // New code should go through JniCallSlotCompat instead.
         @JvmStatic
         external fun set_JNI_video_buffer(buffer: ByteBuffer?, frame_width_px: Int, frame_height_px: Int): Long
+
+        // New slot-based JNI API (jni-c-toxcore 0001-0016). These are declared
+        // here because JNI binds the symbols to MainActivity, but all call-site
+        // logic lives in the JniCallSlotCompat wrapper.
+        @JvmStatic
+        external fun set_JNI_video_buffer_slot(buffer: ByteBuffer?, frame_width_px: Int, frame_height_px: Int, slot: Int): Long
+
+        @JvmStatic
+        external fun set_call_slot(friend_number: Long, slot: Int)
+
+        @JvmStatic
+        external fun set_call_audio_play_gain(slot: Int, percent: Int)
 
         // buffer2 is for sending video (call)
         @JvmStatic
@@ -1317,7 +1331,7 @@ class MainActivity
             if (video_buffer_1 == null) {
                 Log.i(TAG, "android_toxav_callback_video_receive_frame_cb_method:11:1")
                 video_buffer_1 = ByteBuffer.allocateDirect(buffer_size_in_bytes)
-                set_JNI_video_buffer(video_buffer_1, frame_width_px1, frame_height_px1)
+                JniCallSlotCompat.setIncomingVideoBuffer(video_buffer_1, frame_width_px1, frame_height_px1)
                 VideoManager.currentInWidth = frame_width_px1
                 VideoManager.currentInHeight = frame_height_px1
                 Log.i(TAG, "android_toxav_callback_video_receive_frame_cb_method:11:2")
@@ -1325,7 +1339,7 @@ class MainActivity
                 if (VideoManager.currentInWidth != frame_width_px1 || VideoManager.currentInHeight != frame_height_px1) {
                     Log.i(TAG, "android_toxav_callback_video_receive_frame_cb_method:22:1")
                     video_buffer_1 = ByteBuffer.allocateDirect(buffer_size_in_bytes)
-                    set_JNI_video_buffer(video_buffer_1, frame_width_px1, frame_height_px1)
+                    JniCallSlotCompat.setIncomingVideoBuffer(video_buffer_1, frame_width_px1, frame_height_px1)
                     VideoManager.currentInWidth = frame_width_px1
                     VideoManager.currentInHeight = frame_height_px1
                     Log.i(TAG, "android_toxav_callback_video_receive_frame_cb_method:22:2")
@@ -1378,6 +1392,8 @@ class MainActivity
                         ToxVars.TOXAV_FRIEND_CALL_STATE.TOXAV_FRIEND_CALL_STATE_ACCEPTING_V.value > 0)
                     {
                         Log.i(TAG, "toxav_call_state:from=$friend_number call starting")
+                        // Register the call in the JNI slot via the wrapper.
+                        JniCallSlotCompat.callStarted(friend_number)
                     } else if (a_TOXAV_FRIEND_CALL_STATE and ToxVars.TOXAV_FRIEND_CALL_STATE.TOXAV_FRIEND_CALL_STATE_FINISHED.value > 0)
                     {
                         Log.i(TAG, "toxav_call_state:from=$friend_number call ending(1)")
@@ -1407,10 +1423,28 @@ class MainActivity
 
         fun on_call_ended_actions()
         {
+            // Capture the friend BEFORE we clear the call state.
+            val ending_friend_pubkey = avstatestore.state.call_with_friend_pubkey_get()
             avstatestore.state.calling_state_set(AVState.CALL_STATUS.CALL_STATUS_NONE)
             avstatestore.state.call_with_friend_pubkey_set(null)
             set_av_call_status(0)
             Thread.sleep(100)
+            // Release the JNI slot + native video buffer via the wrapper. Done
+            // after the drain sleep so in-flight media callbacks cannot touch
+            // the buffer while it is being released.
+            try
+            {
+                var ending_friend_number = -1L
+                if (ending_friend_pubkey != null)
+                {
+                    ending_friend_number = tox_friend_by_public_key(ending_friend_pubkey)
+                }
+                JniCallSlotCompat.callEnded(ending_friend_number)
+                video_buffer_1 = null
+            }
+            catch (_: Exception)
+            {
+            }
             try
             {
                 val collection: ArrayList<ByteArray> = ArrayList<ByteArray>()
