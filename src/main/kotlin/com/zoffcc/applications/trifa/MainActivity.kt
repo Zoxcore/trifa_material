@@ -3052,6 +3052,16 @@ class MainActivity
             Log.i(TAG, "file_recv:incoming regular file:999")
         }
 
+        /**
+         * Stop a filetransfer that can not work anymore, because the file on our disk
+         * can not be read or written. Tells the friend, then cleans up on our side.
+         */
+        private fun cancel_broken_filetransfer(friend_number: Long, file_number: Long)
+        {
+            tox_file_control(friend_number, file_number, ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value)
+            HelperFiletransfer.cancel_filetransfer(friend_number, file_number)
+        }
+
         @OptIn(DelicateCoroutinesApi::class)
         @JvmStatic
         @Suppress("unused")
@@ -3149,7 +3159,12 @@ class MainActivity
                             // FTv2 chunks start with the file id
                             data_offset = TOX_FILE_ID_LENGTH
                         }
-                        write_chunk_to_SD_file(f.path_name + "/" + f.file_name, position, data!!, data_offset)
+                        if (!write_chunk_to_SD_file(f.path_name + "/" + f.file_name, position, data!!, data_offset))
+                        {
+                            Log.i(TAG, "file_recv_chunk:can not write to disk, cancel file")
+                            cancel_broken_filetransfer(friend_number, file_number)
+                            return
+                        }
                         if (f.filesize < UPDATE_MESSAGE_PROGRESS_SMALL_FILE_IS_LESS_THAN_BYTES)
                         {
                             if ((f.current_position + UPDATE_MESSAGE_PROGRESS_AFTER_BYTES_SMALL_FILES) < position)
