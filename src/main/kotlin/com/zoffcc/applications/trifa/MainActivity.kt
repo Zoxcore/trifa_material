@@ -1801,7 +1801,8 @@ class MainActivity
                         add_pushurl_for_friend(pushurl, fpubkey)
                     } else
                     {
-                        if (length == 0L)
+                        // HINT: only the 1 byte packet type and no url
+                        if (length == 1L)
                         {
                             remove_pushurl_for_friend(fpubkey)
                         }
