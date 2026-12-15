@@ -40,10 +40,19 @@ class VideoStreamProcessor {
                 val w = frame.width
                 val h = frame.height
 
-                if (isFrameComplete(frame)) {
-                    updateResolution(w, h)
-                    convertYuvToArgbFast(frame.yuvData, w, h)
-                    composeBitmap = awtImage!!.toComposeImageBitmap()
+                // HINT: one bad frame must not end this thread, or there is no video until the next app start
+                try
+                {
+                    if (isFrameComplete(frame))
+                    {
+                        updateResolution(w, h)
+                        convertYuvToArgbFast(frame.yuvData, w, h)
+                        composeBitmap = awtImage!!.toComposeImageBitmap()
+                    }
+                }
+                catch (e: Throwable)
+                {
+                    e.printStackTrace()
                 }
             }
 
