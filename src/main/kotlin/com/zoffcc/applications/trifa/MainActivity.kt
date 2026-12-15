@@ -2532,7 +2532,7 @@ class MainActivity
                    fname = "unknown"
                    try {
                       val fname2 = main_get_friend(original_sender_pubkey).name
-                      if (fname2.isNullOrEmpty()) {
+                      if (!fname2.isNullOrEmpty()) {
                           fname = fname2
                       }
                    } catch (_: Exception) {}
