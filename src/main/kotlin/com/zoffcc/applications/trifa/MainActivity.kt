@@ -3099,14 +3099,19 @@ class MainActivity
                 try
                 {
                     var filedb_id: Long = -1
+                    var final_path_name = VFS_FILE_DIR + "/" + f.tox_public_key_string + "/"
                     if (f.kind != ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_AVATAR.value)
                     {
-                        move_tmp_file_to_real_file(f.path_name, f.file_name, VFS_FILE_DIR + "/" + f.tox_public_key_string + "/", f.file_name)
+                        if (!move_tmp_file_to_real_file(f.path_name, f.file_name, final_path_name, f.file_name))
+                        {
+                            // HINT: the file is still in the temp directory, so use it from there
+                            final_path_name = f.path_name
+                        }
                         val file_ = FileDB()
                         file_.kind = f.kind
                         file_.direction = f.direction
                         file_.tox_public_key_string = f.tox_public_key_string
-                        file_.path_name = VFS_FILE_DIR + "/" + f.tox_public_key_string + "/"
+                        file_.path_name = final_path_name
                         file_.file_name = f.file_name
                         file_.filesize = f.filesize
                         val row_id = orma!!.insertIntoFileDB(file_)
@@ -3120,7 +3125,7 @@ class MainActivity
                     else
                     {
                         val msg_id: Long = HelperMessage.get_message_id_from_filetransfer_id_and_friendnum(f.id, friend_number) // Log.i(TAG, "file_recv_chunk:file_READY:001a:msg_id=" + msg_id);
-                        HelperMessage.update_message_in_db_filename_fullpath_friendnum_and_filenum(friend_number, file_number, (VFS_FILE_DIR + "/" + f.tox_public_key_string + "/" + f.file_name))
+                        HelperMessage.update_message_in_db_filename_fullpath_friendnum_and_filenum(friend_number, file_number, (final_path_name + f.file_name))
                         HelperMessage.set_message_state_from_friendnum_and_filenum(friend_number, file_number, ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value)
                         HelperMessage.set_message_filedb_from_friendnum_and_filenum(friend_number, file_number, filedb_id)
                         HelperFiletransfer.set_filetransfer_for_message_from_friendnum_and_filenum(friend_number, file_number, -1)
@@ -3129,7 +3134,7 @@ class MainActivity
                             if (f.id != -1L)
                             {
                                 update_single_message_from_messge_id(msg_id, f.filesize, true)
-                                Log.i(TAG, "update FT ----==========>>> file DONE " + VFS_FILE_DIR + "/" + f.tox_public_key_string + "/" + f.file_name)
+                                Log.i(TAG, "update FT ----==========>>> file DONE " + final_path_name + f.file_name)
                             }
                         } catch (_: java.lang.Exception)
                         {

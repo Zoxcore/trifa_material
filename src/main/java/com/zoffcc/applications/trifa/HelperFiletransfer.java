@@ -10,6 +10,8 @@ import java.math.BigInteger;
 import java.net.URLConnection;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.sql.ResultSet;
@@ -98,7 +100,11 @@ public class HelperFiletransfer {
         }
     }
 
-    static void move_tmp_file_to_real_file(String src_path_name, String src_file_name, String dst_path_name, String dst_file_name)
+    /*
+     * return true if the file was moved
+     *        false if not, then the source file is still where it was
+     */
+    static boolean move_tmp_file_to_real_file(String src_path_name, String src_file_name, String dst_path_name, String dst_file_name)
     {
         // Log.i(TAG, "move_tmp_file_to_real_file:" + src_path_name + "/" + src_file_name + " -> " + dst_path_name + "/" +
         //           dst_file_name);
@@ -108,14 +114,17 @@ public class HelperFiletransfer {
             File f2 = new File(dst_path_name + "/" + dst_file_name);
             File dst_dir = new File(dst_path_name + "/");
             dst_dir.mkdirs();
-            f1.renameTo(f2);
+            // HINT: this also works when the directories are on different disks
+            Files.move(f1.toPath(), f2.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
             // Log.i(TAG, "move_tmp_file_to_real_file:OK");
+            return true;
         }
         catch (Exception e)
         {
-            // Log.i(TAG, "move_tmp_file_to_real_file:EE:" + e.getMessage());
+            Log.i(TAG, "move_tmp_file_to_real_file:EE:" + e.getMessage());
             e.printStackTrace();
+            return false;
         }
     }
 
