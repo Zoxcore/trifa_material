@@ -2005,13 +2005,6 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_friend_message_cb_method(friend_number: Long, message_type: Int, friend_message: String?, length: Long, msgV3hash_bin: ByteArray?, message_timestamp: Long)
         {
-            run_native_callback("friend_message") {
-                handle_friend_message(friend_number, message_type, friend_message, length, msgV3hash_bin, message_timestamp)
-            }
-        }
-
-        private fun handle_friend_message(friend_number: Long, message_type: Int, friend_message: String?, length: Long, msgV3hash_bin: ByteArray?, message_timestamp: Long)
-        {
             // Log.i(TAG, "friend_message_cb_method: fn=" + friend_number + " friend_message=" + friend_message)
             val toxpk = tox_friend_get_public_key(friend_number)!!.uppercase()
             if ((toxpk == null) || (toxpk.equals("-1", true)))
@@ -2154,13 +2147,6 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_friend_message_v2_cb_method(friend_number: Long, friend_message: String?, length: Long, ts_sec: Long, ts_ms: Long, raw_message: ByteArray?, raw_message_length: Long)
         {
-            run_native_callback("friend_message_v2") {
-                handle_friend_message_v2(friend_number, friend_message, length, ts_sec, ts_ms, raw_message, raw_message_length)
-            }
-        }
-
-        private fun handle_friend_message_v2(friend_number: Long, friend_message: String?, length: Long, ts_sec: Long, ts_ms: Long, raw_message: ByteArray?, raw_message_length: Long)
-        {
             val toxpk = tox_friend_get_public_key(friend_number)!!.uppercase()
             if ((toxpk == null) || (toxpk.equals("-1", true)))
             {
@@ -2232,13 +2218,6 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_friend_sync_message_v2_cb_method(friend_number: Long, ts_sec: Long, ts_ms: Long, raw_message: ByteArray?, raw_message_length: Long, raw_data: ByteArray?, raw_data_length: Long)
-        {
-            run_native_callback("friend_sync_message_v2") {
-                handle_friend_sync_message_v2(friend_number, ts_sec, ts_ms, raw_message, raw_message_length, raw_data, raw_data_length)
-            }
-        }
-
-        private fun handle_friend_sync_message_v2(friend_number: Long, ts_sec: Long, ts_ms: Long, raw_message: ByteArray?, raw_message_length: Long, raw_data: ByteArray?, raw_data_length: Long)
         {
             // Log.i(TAG, "friend_sync_message_v2_cb::IN:fn=" + get_friend_name_from_num(friend_number))
 
@@ -2523,13 +2502,6 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_friend_read_receipt_message_v2_cb_method(friend_number: Long, ts_sec: Long, msg_id: ByteArray?)
-        {
-            run_native_callback("friend_read_receipt_message_v2") {
-                handle_friend_read_receipt_message_v2(friend_number, ts_sec, msg_id)
-            }
-        }
-
-        private fun handle_friend_read_receipt_message_v2(friend_number: Long, ts_sec: Long, msg_id: ByteArray?)
         {
             val msg_id_buffer = ByteBuffer.allocateDirect(TOX_HASH_LENGTH)
             msg_id_buffer.put(msg_id, 0, TOX_HASH_LENGTH)
