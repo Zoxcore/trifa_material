@@ -1435,10 +1435,15 @@ public class HelperGroup {
                                             String message, long length, long sent_timestamp_in_ms,
                                             String message_id, int sync_type, final String peer_name)
     {
+        String used_peer_name = peer_name;
         // HINT: if peername is null or empty, lets try to get the last know peername from this groups messages
         if ((peer_name == null) || (peer_name.length() < 1))
         {
              final String last_know_peername = group_get_last_know_peername(group_identifier, peer_pubkey);
+             if (last_know_peername != null)
+             {
+                 used_peer_name = last_know_peername;
+             }
         }
 
         // Log.i(TAG,
@@ -1478,7 +1483,7 @@ public class HelperGroup {
         m.direction = TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value;
         m.TOX_MESSAGE_TYPE = 0;
         m.read = false;
-        m.tox_group_peername = peer_name;
+        m.tox_group_peername = used_peer_name;
         m.group_identifier = group_identifier;
         m.TRIFA_MESSAGE_TYPE = TRIFA_MSG_TYPE_TEXT.value;
         m.sent_timestamp = sent_timestamp_in_ms;
