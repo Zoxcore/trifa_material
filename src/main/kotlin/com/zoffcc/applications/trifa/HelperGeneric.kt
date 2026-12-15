@@ -286,6 +286,11 @@ object HelperGeneric {
         return null
     }
 
+    /**
+     * Read one part of an outgoing file from disk.
+     *
+     * @return exactly file_chunk_length bytes, or null if they can not be read
+     */
     fun read_chunk_from_SD_file(file_name_with_path: String?, position: Long, file_chunk_length: Long): ByteArray?
     {
         if (file_name_with_path == null)
@@ -296,20 +301,18 @@ object HelperGeneric {
         val out = ByteArray(file_chunk_length.toInt())
         try
         {
-            val fis = FileInputStream(File(file_name_with_path))
-            fis.channel.position(position)
-            val actually_read = fis.read(out, 0, file_chunk_length.toInt())
-            try
-            {
-                fis.close()
-            } catch (_: java.lang.Exception)
-            {
+            RandomAccessFile(file_name_with_path, "r").use { file ->
+                file.seek(position)
+                // HINT: this throws if the file is shorter than expected
+                file.readFully(out)
             }
-        } catch (e: java.lang.Exception)
+            return out
+        }
+        catch (e: java.lang.Exception)
         {
             e.printStackTrace()
+            return null
         }
-        return out
     }
 
     /**

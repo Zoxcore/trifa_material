@@ -2689,6 +2689,8 @@ class MainActivity
                         var bytes_chunk: ByteArray? = read_chunk_from_SD_file(fname, position, file_chunk_length)
                         if (bytes_chunk == null)
                         {
+                            Log.i(TAG, "file_chunk_request:can not read from disk, cancel file")
+                            cancel_broken_filetransfer(friend_number, file_number)
                             return
                         }
                         var file_chunk = ByteBuffer.allocateDirect((file_chunk_length + TOX_FILE_ID_LENGTH).toInt())
@@ -2808,6 +2810,8 @@ class MainActivity
                         val bytes_chunk: ByteArray? = read_chunk_from_SD_file(fname, position, file_chunk_length)
                         if (bytes_chunk == null)
                         {
+                            Log.i(TAG, "file_chunk_request:can not read from disk, cancel file")
+                            cancel_broken_filetransfer(friend_number, file_number)
                             return
                         }
                         // byte[] bytes_chunck = new byte[(int) file_chunk_length];
