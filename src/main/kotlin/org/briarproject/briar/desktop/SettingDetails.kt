@@ -90,7 +90,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import avstatestorecallstate
 import com.zoffcc.applications.sorm.OrmaDatabase
-import com.zoffcc.applications.sorm.OrmaDatabase.set_schema_upgrade_callback
 import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend.get_g_opts
 import com.zoffcc.applications.trifa.HelperFriend.set_g_opts
@@ -109,9 +108,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__open_files_
 import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__send_push_notifications
 import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__use_other_toxproxies
 import com.zoffcc.applications.trifa.MainActivity.Companion.HALT_TOX_THREAD
-import com.zoffcc.applications.trifa.MainActivity.Companion.ORMA_CURRENT_DB_SCHEMA_VERSION
-import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__DB_wal_mode
-import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__database_files_dir
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__ngc_mid_active
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
@@ -124,9 +120,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_set_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_set_nospam
 import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_running
 import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.TrifaToxService
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
-import com.zoffcc.applications.trifa.upgrade_db_schema_do
 import global_prefs
 import globalstore
 import kotlinx.coroutines.GlobalScope
@@ -1160,7 +1154,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                     //    HINT: this throws on any error, so we never delete a database without a good copy
                                     DatabasePassword.export_encrypted_copy(encryptedDbPath, newPasswordInput)
 
-                                    // 2. swap files: delete original, rename encrypted -> original
+                                    // 2. swap files: the encrypted file replaces the original in one step
                                     val originalFile = File(originalDbPath)
                                     val encryptedFile = File(encryptedDbPath)
 
@@ -1171,11 +1165,16 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                         e.printStackTrace()
                                     }
 
-                                    if (originalFile.exists()) originalFile.delete()
-                                    val renamed = encryptedFile.renameTo(originalFile)
-                                    if (!renamed) {
-                                        HALT_TOX_THREAD = false
-                                        throw java.lang.Exception("Failed to rename encrypted database file")
+                                    try
+                                    {
+                                        DatabasePassword.replace_file(encryptedFile, originalFile)
+                                    }
+                                    catch (e: Exception)
+                                    {
+                                        // the original is still there, so keep using it with the old password
+                                        encryptedFile.delete()
+                                        DatabasePassword.open_database(db_password)
+                                        throw java.lang.Exception("Failed to replace the database file: ${e.message}")
                                     }
 
                                     // update global passwords + re-encrypt tox save
@@ -1185,12 +1184,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
 
                                     // re-initialize orma with the new password
                                     try {
-                                        set_schema_upgrade_callback { old_version, new_version ->
-                                            Log.i(TrifaToxService.TAG, "REAL:rekey:trying to upgrade schema from " + old_version + " to " + new_version)
-                                            upgrade_db_schema_do(old_version, new_version)
-                                        }
-                                        orma = OrmaDatabase(PREF__database_files_dir + "/main.db", db_password, PREF__DB_wal_mode);
-                                        OrmaDatabase.init(ORMA_CURRENT_DB_SCHEMA_VERSION)
+                                        DatabasePassword.open_database(db_password)
                                     } catch (e: Exception) {
                                         e.printStackTrace()
                                         HALT_TOX_THREAD = false

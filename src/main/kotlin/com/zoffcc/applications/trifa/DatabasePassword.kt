@@ -4,6 +4,8 @@ package com.zoffcc.applications.trifa
 
 import com.zoffcc.applications.sorm.OrmaDatabase
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.sql.Connection
 import java.sql.DriverManager
 
@@ -16,6 +18,8 @@ import java.sql.DriverManager
  */
 object DatabasePassword
 {
+    private const val TAG = "trifa.DbPassword"
+
     // sqlite's own internal tables are not always copied, so do not count them
     private const val COUNT_TABLES_SQL =
         "SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
@@ -104,6 +108,28 @@ object DatabasePassword
             }
             return count_tables(connection)
         }
+    }
+
+    /**
+     * Put new_file in the place of old_file. If this throws, old_file is still there.
+     */
+    fun replace_file(new_file: File, old_file: File)
+    {
+        Files.move(new_file.toPath(), old_file.toPath(), StandardCopyOption.REPLACE_EXISTING)
+    }
+
+    /**
+     * Open the main database again, after its file was replaced.
+     */
+    fun open_database(password: String)
+    {
+        OrmaDatabase.set_schema_upgrade_callback { old_version, new_version ->
+            Log.i(TAG, "REAL:rekey:trying to upgrade schema from $old_version to $new_version")
+            upgrade_db_schema_do(old_version, new_version)
+        }
+        TrifaToxService.orma = OrmaDatabase(MainActivity.PREF__database_files_dir + "/main.db",
+            password, MainActivity.PREF__DB_wal_mode)
+        OrmaDatabase.init(MainActivity.ORMA_CURRENT_DB_SCHEMA_VERSION)
     }
 
     private fun count_tables(connection: Connection): Long
