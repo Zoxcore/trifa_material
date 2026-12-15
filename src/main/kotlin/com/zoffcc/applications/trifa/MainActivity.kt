@@ -1636,33 +1636,9 @@ class MainActivity
         // -------- called by native methods --------
         // -------- called by native methods --------
         // -------- called by native methods --------
-        /**
-         * Run the code of a native callback, and never let an exception get back into
-         * the native code. An exception there would end the tox thread, or the whole app.
-         */
-        private inline fun run_native_callback(name: String, callback_code: () -> Unit)
-        {
-            try
-            {
-                callback_code()
-            }
-            catch (e: Throwable)
-            {
-                Log.i(TAG, "run_native_callback:" + name + ":EE:" + e.message)
-                e.printStackTrace()
-            }
-        }
-
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_self_connection_status_cb_method(a_TOX_CONNECTION: Int)
-        {
-            run_native_callback("self_connection_status") {
-                handle_self_connection_status(a_TOX_CONNECTION)
-            }
-        }
-
-        private fun handle_self_connection_status(a_TOX_CONNECTION: Int)
         {
             global_self_connection_status = a_TOX_CONNECTION
             // Log.i(TAG, "android_tox_callback_self_connection_status_cb_method: " + a_TOX_CONNECTION)
@@ -1741,13 +1717,6 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_friend_lossless_packet_cb_method(friend_number: Long, data: ByteArray?, length: Long)
         {
-            run_native_callback("friend_lossless_packet") {
-                handle_friend_lossless_packet(friend_number, data, length)
-            }
-        }
-
-        private fun handle_friend_lossless_packet(friend_number: Long, data: ByteArray?, length: Long)
-        {
             if (length > 0)
             {
                 val fpubkey = tox_friend_get_public_key(friend_number)
@@ -1820,13 +1789,6 @@ class MainActivity
         @Suppress("unused")
         @JvmStatic
         fun android_tox_callback_friend_connection_status_cb_method(friend_number: Long, a_TOX_CONNECTION: Int)
-        {
-            run_native_callback("friend_connection_status") {
-                handle_friend_connection_status(friend_number, a_TOX_CONNECTION)
-            }
-        }
-
-        private fun handle_friend_connection_status(friend_number: Long, a_TOX_CONNECTION: Int)
         {
             // Log.i(TAG, "android_tox_callback_friend_connection_status_cb_method: friend number: " + friend_number + " " + a_TOX_CONNECTION)
             update_savedata_file_wrapper()
@@ -2004,13 +1966,6 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_friend_request_cb_method(friend_public_key: String?, friend_request_message: String?, length: Long)
-        {
-            run_native_callback("friend_request") {
-                handle_friend_request(friend_public_key, friend_request_message, length)
-            }
-        }
-
-        private fun handle_friend_request(friend_public_key: String?, friend_request_message: String?, length: Long)
         {
             Log.i(TAG, "android_tox_callback_friend_request_cb_method: friend_public_key=" + friend_public_key)
             val new_friendnumber = tox_friend_add_norequest(friend_public_key)
