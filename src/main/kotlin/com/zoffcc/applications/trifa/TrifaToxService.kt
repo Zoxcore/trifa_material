@@ -138,6 +138,25 @@ class TrifaToxService
     }
 
     /**
+     * Call tox_iterate() and survive any error from it.
+     *
+     * HINT: if one of our native callbacks throws, then the exception comes out here.
+     * Without the catch it would end the tox thread while the UI keeps running.
+     */
+    private fun tox_iterate_no_throw()
+    {
+        try
+        {
+            tox_iterate()
+        }
+        catch (e: Throwable)
+        {
+            Log.i(TAG, "tox_iterate:EE:" + e.message)
+            e.printStackTrace()
+        }
+    }
+
+    /**
      * The main tox loop. Runs until stop_me is set, and does a little bit of work
      * on every turn: wait, iterate toxcore, then the periodic background jobs.
      */
@@ -145,7 +164,7 @@ class TrifaToxService
     {
         var tox_iteration_interval_ms = tox_iteration_interval()
         Log.i(TAG, "tox_iteration_interval_ms=$tox_iteration_interval_ms")
-        tox_iterate()
+        tox_iterate_no_throw()
         global_self_connection_status = tox_self_get_connection_status()
 
         val health = read_initial_tox_health()
@@ -166,7 +185,7 @@ class TrifaToxService
 
             sleep_before_next_iterate(tox_iteration_interval_ms, tox_boost_active)
             check_if_need_bootstrap_again()
-            tox_iterate()
+            tox_iterate_no_throw()
 
             while (HALT_TOX_THREAD)
             {
@@ -175,10 +194,18 @@ class TrifaToxService
 
             tox_iteration_interval_ms = tox_iteration_interval()
 
-            health.check_if_due()
-            resend_pending_messages()
-            start_queued_outgoing_filetransfers()
-            refresh_friend_ip_info()
+            try
+            {
+                health.check_if_due()
+                resend_pending_messages()
+                start_queued_outgoing_filetransfers()
+                refresh_friend_ip_info()
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "run_main_tox_loop:EE:" + e.message)
+                e.printStackTrace()
+            }
         }
     }
 
