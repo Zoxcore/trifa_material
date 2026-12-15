@@ -2950,6 +2950,13 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_file_recv_cb_method(friend_number: Long, file_number: Long, a_TOX_FILE_KIND: Int, file_size: Long, filename: String?, filename_length: Long)
         {
+            run_native_callback("file_recv") {
+                handle_file_recv(friend_number, file_number, a_TOX_FILE_KIND, file_size, filename, filename_length)
+            }
+        }
+
+        private fun handle_file_recv(friend_number: Long, file_number: Long, a_TOX_FILE_KIND: Int, file_size: Long, filename: String?, filename_length: Long)
+        {
             if (a_TOX_FILE_KIND == ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_AVATAR.value)
             {
                 // Log.i(TAG, "file_recv:TOX_FILE_KIND_AVATAR");
@@ -3143,6 +3150,13 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_file_recv_chunk_cb_method(friend_number: Long, file_number: Long, position: Long, data: ByteArray?, length: Long)
+        {
+            run_native_callback("file_recv_chunk") {
+                handle_file_recv_chunk(friend_number, file_number, position, data, length)
+            }
+        }
+
+        private fun handle_file_recv_chunk(friend_number: Long, file_number: Long, position: Long, data: ByteArray?, length: Long)
         {
             global_last_activity_outgoung_ft_ts = System.currentTimeMillis()
             val friend_pk = tox_friend_get_public_key(friend_number)
