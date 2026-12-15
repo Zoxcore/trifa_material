@@ -1497,7 +1497,9 @@ class MainActivity
                 (sample_count.toInt() == 0))
             {
                 Log.i(TAG, "android_toxav_callback_audio_receive_frame_cb_method:11:1")
-                _recBuffer = ByteBuffer.allocateDirect((10000 * 2 * channels))
+                // HINT: always make room for stereo (2 channels, 2 bytes per sample). if the buffer is too small,
+                //       the JNI code drops the audio without calling us, and we could never make it larger
+                _recBuffer = ByteBuffer.allocateDirect(10000 * 2 * 2)
                 set_JNI_audio_buffer2(_recBuffer)
                 AudioSelectOutBox.init()
                 AudioSelectOutBox.change_audio_format(sampling_rate.toInt(), channels)
