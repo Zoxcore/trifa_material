@@ -128,6 +128,35 @@ public class HelperFiletransfer {
         }
     }
 
+    /*
+     * return true if another incoming file of this friend already uses this filename,
+     *        but is not finished yet (so it is not in the final directory)
+     */
+    private static boolean is_incoming_filename_in_use(String filename, String friend_pubkey_str)
+    {
+        File tmp_file = new File(VFS_TMP_FILE_DIR + "/" + friend_pubkey_str + "/" + filename);
+        if (tmp_file.exists())
+        {
+            return true;
+        }
+
+        try
+        {
+            // HINT: a file that was offered but not accepted yet, is only in the database
+            return TrifaToxService.Companion.getOrma().selectFromFiletransfer().
+                    tox_public_key_stringEq(friend_pubkey_str).
+                    directionEq(TRIFA_FT_DIRECTION_INCOMING.value).
+                    stateNotEq(TOX_FILE_CONTROL_CANCEL.value).
+                    file_nameEq(filename).
+                    count() > 0;
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+            return false;
+        }
+    }
+
     public static String get_incoming_filetransfer_local_filename(String incoming_filename, String friend_pubkey_str)
     {
         Log.i(TAG, "get_incoming_filetransfer_local_filename:000:" + incoming_filename);
@@ -142,7 +171,7 @@ public class HelperFiletransfer {
             e.printStackTrace();
         }
 
-        if (f1.exists())
+        if ((f1.exists()) || (is_incoming_filename_in_use(result, friend_pubkey_str)))
         {
             Random random = new Random();
             long new_random_log = (long) random.nextInt() + (1L << 31);
