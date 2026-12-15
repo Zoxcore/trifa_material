@@ -133,15 +133,37 @@ public class AudioSelectOutBox
     public synchronized static void change_device(Mixer.Info i)
     {
         Log.i(TAG, "____________change_device");
+        if (i == null)
+        {
+            Log.i(TAG, "change_device:no audio out device found");
+            return;
+        }
+
         try
         {
             semaphore_audio_device_changes.acquire();
         }
         catch (Exception e)
         {
+            // HINT: we did not get the semaphore, so we must not release it
             e.printStackTrace();
+            return;
         }
 
+        try
+        {
+            change_device_real(i);
+        }
+        finally
+        {
+            // HINT: always release, or the next call would wait here forever
+            semaphore_audio_device_changes.release();
+        }
+    }
+
+    // HINT: only call this from change_device(), it must own the semaphore
+    private static void change_device_real(Mixer.Info i)
+    {
         Log.i(TAG, "AA::OUT::change_device:001:" + i.getDescription() + " " + SAMPLE_RATE + " " + CHANNELS);
 
         audioformat = new AudioFormat(SAMPLE_RATE, SAMPLE_SIZE_BIT, CHANNELS, true, false);
@@ -246,7 +268,6 @@ public class AudioSelectOutBox
 
         Log.i(TAG, "change_device:099");
 
-        semaphore_audio_device_changes.release();
         Log.i(TAG, "AA::OUT::change_device:099");
     }
 }
