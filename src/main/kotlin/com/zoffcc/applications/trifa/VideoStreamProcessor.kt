@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.toComposeImageBitmap // <--- Required for th
 import java.awt.image.BufferedImage
 import java.awt.image.DataBufferInt
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
 class VideoStreamProcessor {
@@ -21,27 +22,27 @@ class VideoStreamProcessor {
     private var pixels: IntArray? = null
 
     // Threading: A single thread that only processes the LATEST frame
-    private var latestYuvData: ByteArray? = null
-    private var latestWidth = 0
-    private var latestHeight = 0
-    @Volatile private var hasNewFrame = false
+    // HINT: data and size must stay together in one object. as single variables the
+    //       thread could read the new size with the old data, and read out of bounds
+    private class VideoFrame(val yuvData: ByteArray, val width: Int, val height: Int)
+    private val latestFrame = AtomicReference<VideoFrame?>(null)
     @Volatile private var isRunning = true
 
     private val processingThread = thread(name = "VideoConverterThread", start = true) {
         var lastFrameReceivedTime = System.currentTimeMillis()
 
         while (isRunning) {
-            if (hasNewFrame) {
-                hasNewFrame = false
+            // take the latest frame out, so it is only shown once
+            val frame = latestFrame.getAndSet(null)
+            if (frame != null) {
                 lastFrameReceivedTime = System.currentTimeMillis() // Reset the timer on every new frame
 
-                val data = latestYuvData
-                val w = latestWidth
-                val h = latestHeight
+                val w = frame.width
+                val h = frame.height
 
-                if (data != null && w > 0 && h > 0) {
+                if (w > 0 && h > 0) {
                     updateResolution(w, h)
-                    convertYuvToArgbFast(data, w, h)
+                    convertYuvToArgbFast(frame.yuvData, w, h)
                     composeBitmap = awtImage!!.toComposeImageBitmap()
                 }
             }
@@ -67,10 +68,7 @@ class VideoStreamProcessor {
         val data = ByteArray(yuvBuffer.capacity())
         yuvBuffer.get(data)
 
-        latestYuvData = data
-        latestWidth = w
-        latestHeight = h
-        hasNewFrame = true
+        latestFrame.set(VideoFrame(data, w, h))
     }
 
     private fun updateResolution(w: Int, h: Int) {
