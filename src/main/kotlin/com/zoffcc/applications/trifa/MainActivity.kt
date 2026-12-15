@@ -3161,19 +3161,31 @@ class MainActivity
                     }
                     else
                     {
-                        // HINT: write it now and not in the background. all chunks must be on disk
-                        //       before the "FT finished" code above moves the file
                         var data_offset = 0
                         if (f.kind == ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_FTV2.value)
                         {
                             // FTv2 chunks start with the file id
                             data_offset = TOX_FILE_ID_LENGTH
                         }
-                        if (!write_chunk_to_SD_file(f.path_name + "/" + f.file_name, position, data!!, data_offset))
-                        {
-                            Log.i(TAG, "file_recv_chunk:can not write to disk, cancel file")
-                            cancel_broken_filetransfer(friend_number, file_number)
-                            return
+                        // HINT: write in the background, because waiting for the disk here is too slow
+                        // TODO: the "FT finished" code above can move the file before all chunks are written
+                        GlobalScope.launch(Dispatchers.IO) {
+                            try
+                            {
+                                if (!write_chunk_to_SD_file(f.path_name + "/" + f.file_name, position, data!!, data_offset))
+                                {
+                                    // HINT: other chunks can fail at the same time, only cancel if it is still active
+                                    if (orma!!.selectFromFiletransfer().idEq(f.id).count() > 0)
+                                    {
+                                        Log.i(TAG, "file_recv_chunk:can not write to disk, cancel file")
+                                        cancel_broken_filetransfer(friend_number, file_number)
+                                    }
+                                }
+                            }
+                            catch (e: Exception)
+                            {
+                                e.printStackTrace()
+                            }
                         }
                         if (f.filesize < UPDATE_MESSAGE_PROGRESS_SMALL_FILE_IS_LESS_THAN_BYTES)
                         {
