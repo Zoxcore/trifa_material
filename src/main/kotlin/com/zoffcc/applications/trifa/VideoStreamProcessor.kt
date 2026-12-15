@@ -40,7 +40,7 @@ class VideoStreamProcessor {
                 val w = frame.width
                 val h = frame.height
 
-                if (w > 0 && h > 0) {
+                if (isFrameComplete(frame)) {
                     updateResolution(w, h)
                     convertYuvToArgbFast(frame.yuvData, w, h)
                     composeBitmap = awtImage!!.toComposeImageBitmap()
@@ -71,6 +71,22 @@ class VideoStreamProcessor {
         latestFrame.set(VideoFrame(data, w, h))
     }
 
+    /**
+     * Check that the frame really contains as many bytes as its size needs.
+     */
+    private fun isFrameComplete(frame: VideoFrame): Boolean
+    {
+        // the U and V planes need at least 1 pixel
+        if ((frame.width < 2) || (frame.height < 2))
+        {
+            return false
+        }
+
+        val ySize = frame.width.toLong() * frame.height
+        val uvSize = (frame.width / 2).toLong() * (frame.height / 2)
+        return frame.yuvData.size >= (ySize + uvSize + uvSize)
+    }
+
     private fun updateResolution(w: Int, h: Int) {
         if (w != currentWidth || h != currentHeight) {
             currentWidth = w
@@ -84,16 +100,23 @@ class VideoStreamProcessor {
     private fun convertYuvToArgbFast(yuv: ByteArray, w: Int, h: Int) {
         val pixels = this.pixels ?: return
         val frameSize = w * h
+        // U and V have half the width and half the height, rounded down
+        val uvWidth = w / 2
+        val uvHeight = h / 2
+        val uvSize = uvWidth * uvHeight
 
         // Direct array access is 10x-50x faster than setRGB()
         for (j in 0 until h) {
             for (i in 0 until w) {
                 val yIndex = j * w + i
-                val uvIndex = (j / 2) * (w / 2) + (i / 2) + frameSize
+                // HINT: with an odd size the last row or column has no own U and V, so use the one before
+                val uvRow = minOf(j / 2, uvHeight - 1)
+                val uvColumn = minOf(i / 2, uvWidth - 1)
+                val uvIndex = uvRow * uvWidth + uvColumn + frameSize
 
                 val Y = (yuv[yIndex].toInt() and 0xFF)
                 val U = (yuv[uvIndex].toInt() and 0xFF)
-                val V = (yuv[uvIndex + frameSize / 4].toInt() and 0xFF)
+                val V = (yuv[uvIndex + uvSize].toInt() and 0xFF)
 
                 var R = (Y + 1.4075 * (V - 128)).toInt()
                 var G = (Y - 0.3455 * (U - 128) - (0.7169 * (V - 128))).toInt()
