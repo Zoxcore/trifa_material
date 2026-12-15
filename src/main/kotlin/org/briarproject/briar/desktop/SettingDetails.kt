@@ -91,6 +91,7 @@ import androidx.compose.ui.window.DialogProperties
 import avstatestorecallstate
 import com.zoffcc.applications.sorm.OrmaDatabase
 import com.zoffcc.applications.sorm.OrmaDatabase.set_schema_upgrade_callback
+import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend.get_g_opts
 import com.zoffcc.applications.trifa.HelperFriend.set_g_opts
 import com.zoffcc.applications.trifa.HelperGeneric
@@ -1155,17 +1156,11 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                     HALT_TOX_THREAD = true
                                     sleep(100)
 
-                                    // 1. attach a new encrypted database
-                                    val attachQuery = """ATTACH DATABASE '$encryptedDbPath' AS encrypted KEY '$safeSqlPass'"""
-                                    OrmaDatabase.run_query_for_single_result(attachQuery)
+                                    // 1. copy everything into a new encrypted database file, and check it
+                                    //    HINT: this throws on any error, so we never delete a database without a good copy
+                                    DatabasePassword.export_encrypted_copy(encryptedDbPath, newPasswordInput)
 
-                                    // 2. clone schema + data into the encrypted database
-                                    OrmaDatabase.run_query_for_single_result("""SELECT sqlcipher_export('encrypted')""")
-
-                                    // 3. detach to close the handle safely
-                                    OrmaDatabase.run_query_for_single_result("""DETACH DATABASE encrypted""")
-
-                                    // 4. swap files: delete original, rename encrypted -> original
+                                    // 2. swap files: delete original, rename encrypted -> original
                                     val originalFile = File(originalDbPath)
                                     val encryptedFile = File(encryptedDbPath)
 
