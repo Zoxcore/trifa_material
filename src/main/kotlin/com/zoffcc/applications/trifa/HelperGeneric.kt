@@ -84,6 +84,7 @@ import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
 import java.io.IOException
+import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
@@ -309,6 +310,31 @@ object HelperGeneric {
             e.printStackTrace()
         }
         return out
+    }
+
+    /**
+     * Write one part of an incoming file to disk.
+     *
+     * @param position where in the file to write
+     * @param data_offset skip this many bytes at the start of data
+     * @return true if everything was written
+     */
+    fun write_chunk_to_SD_file(file_name_with_path: String, position: Long, data: ByteArray, data_offset: Int): Boolean
+    {
+        try
+        {
+            RandomAccessFile(file_name_with_path, "rw").use { file ->
+                file.seek(position)
+                file.write(data, data_offset, data.size - data_offset)
+            }
+            return true
+        }
+        catch (e: Exception)
+        {
+            Log.i(TAG, "write_chunk_to_SD_file:EE:" + e.message)
+            e.printStackTrace()
+            return false
+        }
     }
 
     @JvmStatic fun update_savedata_file_wrapper() {

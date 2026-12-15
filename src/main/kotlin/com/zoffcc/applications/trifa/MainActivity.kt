@@ -46,6 +46,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.hexstring_to_bytebuffer
 import com.zoffcc.applications.trifa.HelperGeneric.io_file_copy
 import com.zoffcc.applications.trifa.HelperGeneric.play_ngc_incoming_audio_frame
 import com.zoffcc.applications.trifa.HelperGeneric.read_chunk_from_SD_file
+import com.zoffcc.applications.trifa.HelperGeneric.write_chunk_to_SD_file
 import com.zoffcc.applications.trifa.HelperGeneric.show_ngc_incoming_video_frame_v2
 import com.zoffcc.applications.trifa.HelperGeneric.shrink_image_file
 import com.zoffcc.applications.trifa.HelperGeneric.update_savedata_file_wrapper
@@ -141,7 +142,6 @@ import set_tox_online_state
 import toxdatastore
 import java.io.File
 import java.io.PrintWriter
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.util.*
@@ -3141,25 +3141,15 @@ class MainActivity
                     }
                     else
                     {
-                        GlobalScope.launch(Dispatchers.IO) {
-                            try
-                            {
-                                val fos = RandomAccessFile(f.path_name + "/" + f.file_name, "rw")
-                                if (f.kind == ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_FTV2.value)
-                                {
-                                    fos.seek(position)
-                                    fos.write(Arrays.copyOfRange(data, TOX_FILE_ID_LENGTH, data!!.size))
-                                    fos.close()
-                                } else
-                                {
-                                    fos.seek(position)
-                                    fos.write(data)
-                                    fos.close()
-                                }
-                            } catch (_: java.lang.Exception)
-                            {
-                            }
+                        // HINT: write it now and not in the background. all chunks must be on disk
+                        //       before the "FT finished" code above moves the file
+                        var data_offset = 0
+                        if (f.kind == ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_FTV2.value)
+                        {
+                            // FTv2 chunks start with the file id
+                            data_offset = TOX_FILE_ID_LENGTH
                         }
+                        write_chunk_to_SD_file(f.path_name + "/" + f.file_name, position, data!!, data_offset)
                         if (f.filesize < UPDATE_MESSAGE_PROGRESS_SMALL_FILE_IS_LESS_THAN_BYTES)
                         {
                             if ((f.current_position + UPDATE_MESSAGE_PROGRESS_AFTER_BYTES_SMALL_FILES) < position)
