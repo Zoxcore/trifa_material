@@ -1132,8 +1132,6 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                             isLoading = true
                             passwordError = ""
 
-                            val safeSqlPass = newPasswordInput.replace("'", "''")
-
                             if (isCurrentlyUnencrypted) {
                                 // =============================================
                                 //  UNENCRYPTED  ->  ENCRYPTED
@@ -1210,12 +1208,12 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                 // =============================================
                                 var dbSuccess = false
                                 try {
-                                    val query = """PRAGMA rekey = '$safeSqlPass'"""
-                                    OrmaDatabase.run_query_for_single_result(query)
+                                    // HINT: this throws on any error, so we only report success when it worked
+                                    DatabasePassword.change_password(newPasswordInput)
                                     dbSuccess = true
                                 } catch (e: Exception) {
                                         e.printStackTrace()
-                                        passwordError = "Failed to update database password."
+                                        passwordError = "Failed to update database password: ${e.message}"
                                 }
 
                                 if (dbSuccess) {

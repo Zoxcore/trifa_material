@@ -84,6 +84,16 @@ object DatabasePassword
     }
 
     /**
+     * Change the password of the open database, which must already be encrypted.
+     * Throws if the database can not be opened with the new password afterwards.
+     */
+    fun change_password(new_password: String)
+    {
+        run_sql_or_throw("PRAGMA rekey = " + sql_quote(new_password))
+        check_database_file(MainActivity.PREF__database_files_dir + "/main.db", new_password)
+    }
+
+    /**
      * Open a database file with the given password and let sqlite check it.
      * Throws if the file is missing, damaged, or the password is wrong.
      *
