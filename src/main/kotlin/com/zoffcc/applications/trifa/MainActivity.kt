@@ -3382,6 +3382,13 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_group_message_cb_method(group_number: Long, peer_id: Long, a_TOX_MESSAGE_TYPE: Int, message_orig: String?, length: Long, message_id: Long)
         {
+            run_native_callback("group_message") {
+                handle_group_message(group_number, peer_id, a_TOX_MESSAGE_TYPE, message_orig, length, message_id)
+            }
+        }
+
+        private fun handle_group_message(group_number: Long, peer_id: Long, a_TOX_MESSAGE_TYPE: Int, message_orig: String?, length: Long, message_id: Long)
+        {
             val res = tox_group_self_get_peer_id(group_number)
             if (res == peer_id)
             { // do not process our own sent group messages (again)
@@ -3427,6 +3434,13 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_group_private_message_cb_method(group_number: Long, peer_id: Long, a_TOX_MESSAGE_TYPE: Int, message_orig: String?, length: Long, message_id: Long)
+        {
+            run_native_callback("group_private_message") {
+                handle_group_private_message(group_number, peer_id, a_TOX_MESSAGE_TYPE, message_orig, length, message_id)
+            }
+        }
+
+        private fun handle_group_private_message(group_number: Long, peer_id: Long, a_TOX_MESSAGE_TYPE: Int, message_orig: String?, length: Long, message_id: Long)
         {
             val res = tox_group_self_get_peer_id(group_number)
             if (res == peer_id)
@@ -3490,6 +3504,13 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_group_invite_cb_method(friend_number: Long, invite_data: ByteArray?, invite_data_length: Long, group_name: String?)
         {
+            run_native_callback("group_invite") {
+                handle_group_invite(friend_number, invite_data, invite_data_length, group_name)
+            }
+        }
+
+        private fun handle_group_invite(friend_number: Long, invite_data: ByteArray?, invite_data_length: Long, group_name: String?)
+        {
             val invite_data_buf_wrapped = ByteBuffer.allocateDirect(invite_data_length.toInt())
             invite_data_buf_wrapped.put(invite_data, 0, invite_data_length.toInt())
             invite_data_buf_wrapped.rewind()
@@ -3525,6 +3546,13 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_group_peer_join_cb_method(group_number: Long, peer_id: Long)
+        {
+            run_native_callback("group_peer_join") {
+                handle_group_peer_join(group_number, peer_id)
+            }
+        }
+
+        private fun handle_group_peer_join(group_number: Long, peer_id: Long)
         {
             val group_id = tox_group_by_groupnum__wrapper(group_number).lowercase()
 
@@ -3768,6 +3796,13 @@ class MainActivity
         @Suppress("unused")
         fun android_tox_callback_group_custom_packet_cb_method(group_number: Long, peer_id: Long, data: ByteArray?, length: Long)
         {
+            run_native_callback("group_custom_packet") {
+                handle_group_custom_packet(group_number, peer_id, data, length)
+            }
+        }
+
+        private fun handle_group_custom_packet(group_number: Long, peer_id: Long, data: ByteArray?, length: Long)
+        {
             if (data == null)
             {
                 return
@@ -3905,6 +3940,13 @@ class MainActivity
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_group_custom_private_packet_cb_method(group_number: Long, peer_id: Long, data: ByteArray?, length: Long)
+        {
+            run_native_callback("group_custom_private_packet") {
+                handle_group_custom_private_packet(group_number, peer_id, data, length)
+            }
+        }
+
+        private fun handle_group_custom_private_packet(group_number: Long, peer_id: Long, data: ByteArray?, length: Long)
         {
             try
             {
