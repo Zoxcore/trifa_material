@@ -982,8 +982,12 @@ public class HelperGroup {
                     }
                 }
 
-                byte[] peername_byte_buf_stripped = Arrays.copyOfRange(name_byte_buf, start_index,end_index);
-                peer_name = new String(peername_byte_buf_stripped, StandardCharsets.UTF_8);
+                // HINT: if the name is only null bytes, then end_index is smaller than start_index
+                if (end_index > start_index)
+                {
+                    byte[] peername_byte_buf_stripped = Arrays.copyOfRange(name_byte_buf, start_index,end_index);
+                    peer_name = new String(peername_byte_buf_stripped, StandardCharsets.UTF_8);
+                }
                 Log.i(TAG,"handle_incoming_sync_group_file:peer_name str=" + peer_name);
                 //
                 //
