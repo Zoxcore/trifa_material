@@ -4651,6 +4651,9 @@ class MainActivity
             val call_answer = toxav_answer(friend_number, GLOBAL_AUDIO_BITRATE.toLong(), GLOBAL_VIDEO_BITRATE.toLong())
             if (call_answer == 1)
             {
+                // HINT: there is no "call started" callback when we answer a call, so set the call slot here.
+                //       without a call slot the JNI code does not play the audio of this friend
+                JniCallSlotCompat.callStarted(friend_number)
                 avstatestore.state.calling_state_set(AVState.CALL_STATUS.CALL_STATUS_CALLING)
                 avstatestore.state.call_with_friend_pubkey_set(tox_friend_get_public_key(friend_number))
                 avstatestore.state.start_av_call()
