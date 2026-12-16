@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
@@ -187,11 +188,18 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
                     }
                 }
             }
-            items(msgs.messages, key = { it.msgDatabaseId }) {
+            itemsIndexed(msgs.messages, key = { _, item -> item.msgDatabaseId }) { index, item ->
+                // HINT: messages of the same sender in a row form a cluster
+                val previous_message = msgs.messages.getOrNull(index - 1)
+                val next_message = msgs.messages.getOrNull(index + 1)
+                val is_first = (previous_message == null) || (previous_message.user != item.user)
+                val is_last = (next_message == null) || (next_message.user != item.user)
                 ChatMessage(
-                    isMyMessage = (it.user == myUser),
-                    message = it,
+                    isMyMessage = (item.user == myUser),
+                    message = item,
                     ui_scale = ui_scale,
+                    isFirstInCluster = is_first,
+                    isLastInCluster = is_last,
                     onReplySelected = onReplySelected,
                     onDeleteSelected = onDeleteSelected,
                     onEmojiSelected = onEmojiSelected

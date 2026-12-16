@@ -135,6 +135,8 @@ inline fun ChatMessage(isMyMessage: Boolean,
                        message: UIMessage,
                        ui_scale: Float,
                        modifier: Modifier = Modifier,
+                       isFirstInCluster: Boolean = true,
+                       isLastInCluster: Boolean = true,
                        crossinline onReplySelected: (UIMessage) -> Unit,
                        crossinline onDeleteSelected: (UIMessage) -> Unit,
                        crossinline onEmojiSelected: (UIMessage, String) -> Unit
@@ -183,7 +185,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                 var start_end = 10.dp
                 var start_bottom = 5.dp
                 Box(
-                    Modifier.clip(chat_bubble_shape(isMyMessage))
+                    Modifier.clip(chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
                         .background(color = if (!isMyMessage) ChatColorsConfig.OTHERS_MESSAGE else ChatColorsConfig.MY_MESSAGE)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
@@ -192,7 +194,9 @@ inline fun ChatMessage(isMyMessage: Boolean,
                     // -------- Message Content Box --------
                     Column(Modifier.padding(all = 0.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        if(!isMyMessage) {
+                        // HINT: the name is only shown on the first bubble of a cluster
+                        if (!isMyMessage && isFirstInCluster)
+                        {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(
                                     fontFamily = DefaultFont,
