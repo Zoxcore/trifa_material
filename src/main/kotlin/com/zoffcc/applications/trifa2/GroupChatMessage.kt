@@ -176,66 +176,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                     // -------- GroupMessage Content Box --------
                     Column(Modifier.randomDebugBorder().padding(all = 0.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        if(!isMyMessage) {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                if (groupmessage.is_private_msg == 1)
-                                {
-                                    Column() {
-                                        Tooltip(text = "private Message") {
-                                            Box(
-                                                modifier = Modifier
-                                                    .size(12.dp)
-                                                    .border(1.dp, Color.Black, CircleShape)
-                                                    .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
-                                                        CircleShape)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(3.dp))
-                                    }
-                                    Spacer(modifier = Modifier.width(5.dp))
-                                }
-                                // println("NNN:" + groupmessage.user.name + "CCC:" +groupmessage.user.color.luminance())
-                                Text(
-                                    text = groupmessage.user.name,
-                                    modifier = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-                                        Modifier.background(Color(NGC_PEER_SHADOW_COLOR), RoundedCornerShape(30)).padding(3.dp)
-                                    else
-                                        Modifier,
-                                    fontFamily = DefaultFont,
-                                    style = MaterialTheme.typography.body1.copy(
-                                        //shadow = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-                                        //    Shadow(Color.Black, offset = Offset.Zero, blurRadius = 2.1f)
-                                        //else
-                                        //    Shadow() ,
-                                        fontWeight = FontWeight.SemiBold,
-                                        lineHeight = TextUnit.Unspecified,
-                                        letterSpacing = 0.sp,
-                                        fontSize = ((MSG_TEXT_FONT_SIZE_MIXED * ui_scale / 1.285f).toDouble()).sp
-                                    ),
-                                    color = groupmessage.user.color
-                                )
-                            }
-                        }
-                        else
-                        {
-                            // HINT: own private messages also get marked with an "orange circle" icon
-                            if (groupmessage.is_private_msg == 1)
-                            {
-                                Column() {
-                                    Tooltip(text = "private Message") {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(12.dp)
-                                                .border(1.dp, Color.Black, CircleShape)
-                                                .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
-                                                    CircleShape)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.height(3.dp))
-                                }
-                                Spacer(modifier = Modifier.width(5.dp))
-                            }
-                        }
+                        group_sender_line(groupmessage, isMyMessage, ui_scale)
                         var show_link_click by remember { mutableStateOf(false) }
                         var link_str by remember { mutableStateOf("") }
                         if (!image_save_ui_space)
@@ -388,6 +329,75 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 }
             }
         )
+    }
+}
+
+/**
+ * The first line inside a group bubble: the sender name and the private
+ * marker. Own messages only show the private marker.
+ */
+@Composable
+fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scale: Float)
+{
+    if(!isMyMessage) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            if (groupmessage.is_private_msg == 1)
+            {
+                Column() {
+                    Tooltip(text = "private Message") {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .border(1.dp, Color.Black, CircleShape)
+                                .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
+                                    CircleShape)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
+                }
+                Spacer(modifier = Modifier.width(5.dp))
+            }
+            // println("NNN:" + groupmessage.user.name + "CCC:" +groupmessage.user.color.luminance())
+            Text(
+                text = groupmessage.user.name,
+                modifier = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
+                    Modifier.background(Color(NGC_PEER_SHADOW_COLOR), RoundedCornerShape(30)).padding(3.dp)
+                else
+                    Modifier,
+                fontFamily = DefaultFont,
+                style = MaterialTheme.typography.body1.copy(
+                    //shadow = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
+                    //    Shadow(Color.Black, offset = Offset.Zero, blurRadius = 2.1f)
+                    //else
+                    //    Shadow() ,
+                    fontWeight = FontWeight.SemiBold,
+                    lineHeight = TextUnit.Unspecified,
+                    letterSpacing = 0.sp,
+                    fontSize = ((MSG_TEXT_FONT_SIZE_MIXED * ui_scale / 1.285f).toDouble()).sp
+                ),
+                color = groupmessage.user.color
+            )
+        }
+    }
+    else
+    {
+        // HINT: own private messages also get marked with an "orange circle" icon
+        if (groupmessage.is_private_msg == 1)
+        {
+            Column() {
+                Tooltip(text = "private Message") {
+                    Box(
+                        modifier = Modifier
+                            .size(12.dp)
+                            .border(1.dp, Color.Black, CircleShape)
+                            .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
+                                CircleShape)
+                    )
+                }
+                Spacer(modifier = Modifier.height(3.dp))
+            }
+            Spacer(modifier = Modifier.width(5.dp))
+        }
     }
 }
 
