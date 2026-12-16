@@ -145,10 +145,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 Column {
                     PeerPic(groupmessage.user, ui_scale)
                 }
-                Spacer(Modifier.size(2.dp))
-                Column {
-                    GroupTriangle(true, groupmessage.peer_role, MESSAGE_BOX_BOTTOM_PADDING)
-                }
+                Spacer(Modifier.size(BUBBLE_AVATAR_GAP))
             }
             Column {
                 var image_save_ui_space = false
@@ -288,16 +285,6 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                     }
                 }
                 Box(Modifier.size(MESSAGE_BOX_BOTTOM_PADDING))
-            }
-            if (isMyMessage) {
-                Column {
-                    val border_color = when (groupmessage.peer_role) {
-                        ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value -> Color(NGC_FOUNDER_MESSAGE_COLOR)
-                        ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value -> Color(NGC_MODERATOR_MESSAGE_COLOR)
-                        else -> ChatColorsConfig.MY_MESSAGE
-                    }
-                    Triangle(false, groupmessage.peer_role, border_color, MESSAGE_BOX_BOTTOM_PADDING)
-                }
             }
         }
 

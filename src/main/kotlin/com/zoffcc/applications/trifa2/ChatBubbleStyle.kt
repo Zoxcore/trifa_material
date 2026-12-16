@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.dp
 // Change a value here and both kinds of bubbles follow.
 // ---------------------------------------------------------------------------
 
+// Space between the avatar and the bubble of another person.
+val BUBBLE_AVATAR_GAP = 6.dp
+
 // Radius of the three round corners of a bubble.
 val BUBBLE_CORNER_RADIUS = 16.dp
 

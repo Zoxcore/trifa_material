@@ -163,10 +163,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                 Column {
                     UserPic(message.user, ui_scale)
                 }
-                Spacer(Modifier.size(2.dp))
-                Column {
-                    Triangle(true, -1, ChatColorsConfig.OTHERS_MESSAGE, MESSAGE_BOX_BOTTOM_PADDING)
-                }
+                Spacer(Modifier.size(BUBBLE_AVATAR_GAP))
             }
             Column {
                 var image_save_ui_space = false
@@ -288,11 +285,6 @@ inline fun ChatMessage(isMyMessage: Boolean,
                     // -------- Message Content Box --------
                 }
                 Box(Modifier.size(MESSAGE_BOX_BOTTOM_PADDING))
-            }
-            if (isMyMessage) {
-                Column {
-                    Triangle(false, -1, ChatColorsConfig.MY_MESSAGE, MESSAGE_BOX_BOTTOM_PADDING)
-                }
             }
         }
 
