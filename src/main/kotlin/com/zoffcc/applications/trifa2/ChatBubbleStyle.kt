@@ -1,0 +1,40 @@
+@file:Suppress("FunctionName", "SpellCheckingInspection", "PackageDirectoryMismatch")
+
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.unit.dp
+
+// ---------------------------------------------------------------------------
+// Shape and size values shared by the friend and the group chat bubbles.
+// Change a value here and both kinds of bubbles follow.
+// ---------------------------------------------------------------------------
+
+// Radius of the three round corners of a bubble.
+val BUBBLE_CORNER_RADIUS = 16.dp
+
+// Radius of the small corner at the bottom, on the side of the sender.
+val BUBBLE_CORNER_RADIUS_SMALL = 4.dp
+
+/**
+ * The outline of a chat bubble.
+ *
+ * Own messages have the small corner at the bottom right.
+ * Messages of others have it at the bottom left, next to the avatar.
+ */
+fun chat_bubble_shape(isMyMessage: Boolean): RoundedCornerShape
+{
+    if (isMyMessage)
+    {
+        return RoundedCornerShape(
+            topStart = BUBBLE_CORNER_RADIUS,
+            topEnd = BUBBLE_CORNER_RADIUS,
+            bottomEnd = BUBBLE_CORNER_RADIUS_SMALL,
+            bottomStart = BUBBLE_CORNER_RADIUS
+        )
+    }
+    return RoundedCornerShape(
+        topStart = BUBBLE_CORNER_RADIUS,
+        topEnd = BUBBLE_CORNER_RADIUS,
+        bottomEnd = BUBBLE_CORNER_RADIUS,
+        bottomStart = BUBBLE_CORNER_RADIUS_SMALL
+    )
+}

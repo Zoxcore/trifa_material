@@ -170,14 +170,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 var start_end = 10.dp
                 var start_bottom = 5.dp
                 Box(
-                    FounderBorder(groupmessage).clip(
-                        RoundedCornerShape(
-                            10.dp,
-                            10.dp,
-                            if (!isMyMessage) 10.dp else 0.dp,
-                            if (!isMyMessage) 0.dp else 10.dp
-                        )
-                    )
+                    FounderBorder(groupmessage).clip(chat_bubble_shape(isMyMessage))
                         .background(color = if (!isMyMessage) col_msg_other else ChatColorsConfig.MY_MESSAGE)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
