@@ -1,6 +1,7 @@
 @file:Suppress("FunctionName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 // ---------------------------------------------------------------------------
@@ -19,6 +20,9 @@ val FILE_CARD_WIDTH = 300.dp
 
 // Size of the square tile with the file extension on the left of a file card.
 val FILE_CARD_TILE_SIZE = 36.dp
+
+// Dark pill behind the time that is drawn on top of a picture.
+val IMAGE_TIME_CHIP_COLOR = Color.Black.copy(alpha = 0.55f)
 
 // Corner radius of the picture preview inside a bubble.
 val IMAGE_PREVIEW_CORNER_RADIUS = 12.dp
