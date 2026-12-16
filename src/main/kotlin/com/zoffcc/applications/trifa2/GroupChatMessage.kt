@@ -162,8 +162,16 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                     }
                 }
 
-                val col_msg_other = if (groupmessage.is_private_msg == 0)
-                    ChatColorsConfig.OTHERS_MESSAGE else ChatColorsConfig.OTHERS_PRIVATE_MESSAGE
+                // HINT: private messages have the same background, sent or received
+                var col_msg_bubble = ChatColorsConfig.OTHERS_MESSAGE
+                if (groupmessage.is_private_msg == 1)
+                {
+                    col_msg_bubble = ChatColorsConfig.OTHERS_PRIVATE_MESSAGE
+                }
+                else if (isMyMessage)
+                {
+                    col_msg_bubble = ChatColorsConfig.MY_MESSAGE
+                }
                 var start_padding = 10.dp
                 var start_top = 5.dp
                 var start_end = 10.dp
@@ -171,7 +179,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 Box(
                     FounderBorder(groupmessage, isMyMessage, isFirstInCluster, isLastInCluster).clip(
                         chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-                        .background(color = if (!isMyMessage) col_msg_other else ChatColorsConfig.MY_MESSAGE)
+                        .background(color = col_msg_bubble)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
                     // -------- GroupMessage Content Box --------
