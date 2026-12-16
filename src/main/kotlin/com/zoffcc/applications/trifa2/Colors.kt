@@ -25,6 +25,8 @@ object ChatColorsConfig {
     val FILE_TILE_TEXT = Color(0xFF1F5F7A)
     val FILE_ERROR_BACKGROUND = Color(0xFFFBE4E1)
     val FILE_ERROR_TEXT = Color(0xFF8F1E17)
+    val FILE_SEND_BUTTON = Color(0xFF1B7A3E)
+    val FILE_CANCEL_BUTTON = Color(0xFFB3261E)
     val OTHERS_MESSAGE = Color(0xFFF3F3F3)
     val OTHERS_PRIVATE_MESSAGE = Color(0xFFFFF8E9)
     val TIME_TEXT = Color(0xFF707070)

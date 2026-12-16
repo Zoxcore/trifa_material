@@ -22,6 +22,7 @@ import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Security
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -396,4 +398,87 @@ fun file_view_is_card(fullpath: String?): Boolean
         return false
     }
     return true
+}
+
+/**
+ * A pill shaped button under a file card. A [filled] button has a solid
+ * [color], the other one only an outline in that color.
+ */
+@Composable
+fun FileActionButton(label: String,
+                     icon: ImageVector,
+                     color: Color,
+                     filled: Boolean,
+                     ui_scale: Float,
+                     on_click: () -> Unit)
+{
+    var content_color = color
+    var back_color = Color.Transparent
+    var border: BorderStroke? = BorderStroke(1.dp, color)
+    if (filled)
+    {
+        content_color = Color.White
+        back_color = color
+        border = null
+    }
+    Surface(
+        shape = CircleShape,
+        color = back_color,
+        border = border,
+        modifier = Modifier.clickable {
+            on_click()
+        }
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp * ui_scale, vertical = 6.dp * ui_scale),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = label,
+                tint = content_color,
+                modifier = Modifier.size(14.dp * ui_scale)
+            )
+            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            Text(
+                text = label,
+                color = content_color,
+                fontFamily = DefaultFont,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (12f * ui_scale).sp
+            )
+        }
+    }
+}
+
+/**
+ * An outgoing file that waits for the user: a file card with the buttons
+ * "Send file" and "Cancel" below it.
+ */
+@Composable
+fun WaitingFileCard(fullpath: String,
+                    fallback_name: String,
+                    ui_scale: Float,
+                    on_start: () -> Unit,
+                    on_cancel: () -> Unit)
+{
+    var sub_text = "Waiting for your OK"
+    val size_text = file_card_size_text(fullpath)
+    if (size_text.isNotEmpty())
+    {
+        sub_text = size_text + " \u00B7 " + sub_text
+    }
+    Column {
+        FileCard(
+            file_name = file_card_name(fullpath, fallback_name),
+            sub_text = sub_text,
+            ui_scale = ui_scale
+        )
+        Spacer(modifier = Modifier.height(8.dp * ui_scale))
+        Row {
+            FileActionButton("Send file", Icons.Filled.Check, ChatColorsConfig.FILE_SEND_BUTTON, true, ui_scale, on_start)
+            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            FileActionButton("Cancel", Icons.Filled.Close, ChatColorsConfig.FILE_CANCEL_BUTTON, false, ui_scale, on_cancel)
+        }
+    }
 }

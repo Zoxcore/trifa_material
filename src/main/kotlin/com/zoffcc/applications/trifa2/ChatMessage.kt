@@ -216,12 +216,12 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                         (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && message.filename_fullpath != null && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value))
 
                         // HINT: the file card shows the file name itself
+                        val is_waiting_outgoing_file = (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value) &&
+                                (message.filename_fullpath != null) &&
+                                (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)
                         val file_card_shown = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value) &&
                                 !isTransferring &&
-                                !((message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value) &&
-                                        (message.filename_fullpath != null) &&
-                                        (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)) &&
-                                file_view_is_card(message.filename_fullpath)
+                                (is_waiting_outgoing_file || file_view_is_card(message.filename_fullpath))
 
                         if (!image_save_ui_space && !isTransferring && !file_card_shown)
                         {
@@ -465,40 +465,17 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
         if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)
         {
             // we have the option to start or cancel the outgoing FT here
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (check_filename_is_image(message.filename_fullpath))
-                {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true, small = true,
-                        fullpath = message.filename_fullpath, description = "Image")
-                } else
-                {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true, small = true,
-                        icon = Icons.Default.Attachment,
-                        tint = MaterialTheme.colors.primary,
-                        fullpath = message.filename_fullpath, description = "File")
+            WaitingFileCard(
+                fullpath = message.filename_fullpath,
+                fallback_name = message.text,
+                ui_scale = ui_scale,
+                on_start = {
+                    set_message_queueing_from_id(message.msgDatabaseId, true)
+                },
+                on_cancel = {
+                    cancel_ft_from_ui(message)
                 }
-                Spacer(Modifier.width(4.dp))
-                IconButton(
-                    icon = Icons.Filled.Check,
-                    iconTint = Color.Green,
-                    iconSize = 20.dp,
-                    modifier = Modifier.size(24.dp),
-                    contentDescription = "start",
-                    onClick = {
-                        set_message_queueing_from_id(message.msgDatabaseId, true)
-                    }
-                )
-                IconButton(
-                    icon = Icons.Filled.Cancel,
-                    iconTint = Color.Red,
-                    iconSize = 20.dp,
-                    modifier = Modifier.size(24.dp),
-                    contentDescription = "cancel",
-                    onClick = {
-                        cancel_ft_from_ui(message)
-                    }
-                )
-            }
+            )
         } else if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value)
         {
             // filetransfer finished (either because of CANCEL or OK) ------------
