@@ -272,8 +272,12 @@ inline fun ChatMessage(isMyMessage: Boolean,
                             }
 
                             if (isMyMessage) {
-                                message_checkmarks(isMyMessage, message, msg_version_int)
                                 message_timestamp_and_info(message, msg_version_int)
+                                if (message.read || (message.sent_push == 1))
+                                {
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                }
+                                message_checkmarks(isMyMessage, message, msg_version_int)
                             } else {
                                 message_timestamp_and_info(message, msg_version_int)
                                 message_checkmarks(isMyMessage, message, msg_version_int)
@@ -441,7 +445,6 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                 onClick = {}
             )
         }
-        Spacer(modifier = Modifier.width(10.dp))
     }
 }
 
