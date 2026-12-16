@@ -482,3 +482,46 @@ fun WaitingFileCard(fullpath: String,
         }
     }
 }
+
+/**
+ * A file that is being sent or received: a file card with the percent,
+ * the speed and the size, a progress bar and a cancel button.
+ */
+@Composable
+fun TransferFileCard(file_name: String,
+                     filesize: Long,
+                     currentfilepos: Long,
+                     speed_text: String,
+                     ui_scale: Float,
+                     on_cancel: () -> Unit)
+{
+    var progress = 0.0f
+    if (filesize > 0L)
+    {
+        progress = currentfilepos.toFloat() / filesize.toFloat()
+    }
+    if (progress.isNaN() || (progress < 0f))
+    {
+        progress = 0.0f
+    }
+    if (progress > 1f)
+    {
+        progress = 1f
+    }
+
+    var sub_text = (progress * 100.0f).toInt().toString() + "% \u00B7 " + speed_text
+    try
+    {
+        sub_text = sub_text + " \u00B7 " + byteCountToDisplaySize(filesize)
+    }
+    catch(_: Exception)
+    {
+    }
+    FileCard(
+        file_name = file_name,
+        sub_text = sub_text,
+        ui_scale = ui_scale,
+        progress = progress,
+        on_cancel = on_cancel
+    )
+}

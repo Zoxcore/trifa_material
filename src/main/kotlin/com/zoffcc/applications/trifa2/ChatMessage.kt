@@ -255,19 +255,6 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                 .align(if (isMyMessage) Alignment.End else Alignment.Start),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (isTransferring && !image_save_ui_space) {
-                                Box(modifier = Modifier.padding(end = 4.dp)) {
-                                    message_text_block(message, ui_scale) { show_link_click_, link_str_ ->
-                                        show_link_click = show_link_click_
-                                        link_str = link_str_
-                                    }
-                                    show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
-                                        show_link_click = show_link_click_
-                                        link_str = link_str_
-                                    }
-                                }
-                            }
-
                             var msg_version_int: Int = 1
                             if (message.msg_version == 1) {
                                 msg_version_int = 2
@@ -523,62 +510,26 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
             // filetransfer finished (either because of CANCEL or OK) ------------
         } else // TOX_FILE_CONTROL_RESUME
         {
-            Row(modifier = Modifier.fillMaxWidth().padding(0.dp), verticalAlignment = Alignment.CenterVertically)
-            {
-                var progress_: Float = 0.0f
-                try
-                {
-                    progress_ = (message.currentfilepos.toFloat() / message.filesize.toFloat())
-                }
-                catch(_: Exception)
-                {
-                }
-                if (progress_ < 0)
-                {
-                    progress_ = 0.0f
-                }
-                if (progress_.isNaN()) {
-                    progress_ = 0.0f
-                }
-                LinearProgressIndicator(
-                    progress = {
-                        progress_
-                    },
-                    strokeCap = StrokeCap.Round,
-                    drawStopIndicator = {},
-                    modifier = Modifier.weight(1f).height(2.dp),
-                )
-                val currentTime = message.currentfileposTimeMs
-                val deltaBytes: Float = message.currentfilepos.toFloat() - message.startfilepos.toFloat()
-                val deltaTimeMs = currentTime - message.startfileposTimeMs
-                var transferSpeedKbps: Float = 0f
+            val currentTime = message.currentfileposTimeMs
+            val deltaBytes: Float = message.currentfilepos.toFloat() - message.startfilepos.toFloat()
+            val deltaTimeMs = currentTime - message.startfileposTimeMs
+            var transferSpeedKbps: Float = 0f
 
-                if (deltaTimeMs > 0) {
-                    val deltaTimeSeconds = deltaTimeMs / 1000f
-                    transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
-                }
-                /*
-                Log.i("XXXXXXXXXXXX", " deltabyte="+deltaBytes+" "+currentTime +
-                        " curpos="+message.currentfilepos +
-                        " startpos="+message.startfilepos +
-                        " "+message.startfileposTimeMs+" deltatime="+deltaTimeMs +" "+transferSpeedKbps)
-                */
-                Text(modifier = Modifier.padding(start = 2.dp),
-                    fontSize = 9.sp,
-                    text = "" + ((message.currentfilepos.toFloat() / message.filesize.toFloat()) * 100.0f).toLong() + "%" +
-                            " " + formatSpeed(transferSpeedKbps)
-                )
-                IconButton(
-                    icon = Icons.Filled.Cancel,
-                    iconTint = Color.Red,
-                    iconSize = 10.dp,
-                    modifier = Modifier.size(14.dp).padding(0.dp),
-                    contentDescription = "cancel",
-                    onClick = {
-                        cancel_ft_from_ui(message)
-                    }
-                )
+            if (deltaTimeMs > 0)
+            {
+                val deltaTimeSeconds = deltaTimeMs / 1000f
+                transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
             }
+            TransferFileCard(
+                file_name = file_card_name(message.filename_fullpath, message.text),
+                filesize = message.filesize,
+                currentfilepos = message.currentfilepos,
+                speed_text = formatSpeed(transferSpeedKbps),
+                ui_scale = ui_scale,
+                on_cancel = {
+                    cancel_ft_from_ui(message)
+                }
+            )
         }
     }
     else
@@ -593,57 +544,26 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
 {
     if (is_filetransfer_in_progress(message))
     {
-        Row(modifier = Modifier.fillMaxWidth().padding(0.dp), verticalAlignment = Alignment.CenterVertically)
+        val currentTime = message.currentfileposTimeMs
+        val deltaBytes: Float = message.currentfilepos.toFloat()
+        val deltaTimeMs = currentTime - message.startfileposTimeMs
+        var transferSpeedKbps: Float = 0f
+
+        if (deltaTimeMs > 0)
         {
-            var progress_: Float = 0.0f
-            try
-            {
-                progress_ = (message.currentfilepos.toFloat() / message.filesize.toFloat())
-            }
-            catch(_: Exception)
-            {
-            }
-            if (progress_ < 0)
-            {
-                progress_ = 0.0f
-            }
-            if (progress_.isNaN()) {
-                progress_ = 0.0f
-            }
-            LinearProgressIndicator(
-                progress = {
-                    progress_
-                },
-                strokeCap = StrokeCap.Round,
-                drawStopIndicator = {},
-                modifier = Modifier.weight(1f).height(2.dp),
-            )
-            val currentTime = message.currentfileposTimeMs
-            val deltaBytes: Float = message.currentfilepos.toFloat()
-            val deltaTimeMs = currentTime - message.startfileposTimeMs
-            var transferSpeedKbps: Float = 0f
-
-            if (deltaTimeMs > 0) {
-                val deltaTimeSeconds = deltaTimeMs / 1000f
-                transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
-            }
-
-            Text(modifier = Modifier.padding(start = 2.dp),
-                fontSize = 9.sp,
-                text = "" + ((message.currentfilepos.toFloat() / message.filesize.toFloat()) * 100.0f).toLong() + "%" +
-                        " " + formatSpeed(transferSpeedKbps)
-            )
-            IconButton(
-                icon = Icons.Filled.Cancel,
-                iconTint = Color.Red,
-                iconSize = 10.dp,
-                modifier = Modifier.size(14.dp).padding(0.dp),
-                contentDescription = "cancel",
-                onClick = {
-                    cancel_ft_from_ui(message)
-                }
-            )
+            val deltaTimeSeconds = deltaTimeMs / 1000f
+            transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
         }
+        TransferFileCard(
+            file_name = file_card_name(message.filename_fullpath, message.text),
+            filesize = message.filesize,
+            currentfilepos = message.currentfilepos,
+            speed_text = formatSpeed(transferSpeedKbps),
+            ui_scale = ui_scale,
+            on_cancel = {
+                cancel_ft_from_ui(message)
+            }
+        )
     } else
     {
         if (message.filename_fullpath != null)
