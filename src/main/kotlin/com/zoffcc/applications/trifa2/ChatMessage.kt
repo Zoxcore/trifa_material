@@ -386,7 +386,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int: Int)
+fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int: Int, tint_override: Color? = null)
 {
     if (isMyMessage)
     {
@@ -399,9 +399,9 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                         .background(Color.Transparent, CircleShape),
                 ) {
                     Tooltip(text = "Message delivery (confirmed)", textcolor = Color.Black) {
-                        Icon(Icons.Filled.Check, tint = DELIVERY_CHECKMARK_COLOR,
+                        Icon(Icons.Filled.Check, tint = tint_override ?: DELIVERY_CHECKMARK_COLOR,
                             contentDescription = "Message delivered")
-                        Icon(Icons.Filled.Check, tint = DELIVERY_CONFIRM_CHECKMARK_COLOR,
+                        Icon(Icons.Filled.Check, tint = tint_override ?: DELIVERY_CONFIRM_CHECKMARK_COLOR,
                             modifier = Modifier.padding(
                                 start = MESSAGE_CHECKMARKS_CONTAINER_SIZE * 0.4f),
                             contentDescription = "Message delivery (confirmed)")
@@ -413,7 +413,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                     modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
                         .background(Color.Transparent, CircleShape),
                     icon = Icons.Filled.Check,
-                    iconTint = DELIVERY_CHECKMARK_COLOR,
+                    iconTint = tint_override ?: DELIVERY_CHECKMARK_COLOR,
                     enabled = false,
                     iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
                     contentDescription = "Message delivered",
@@ -426,7 +426,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                 modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
                     .background(Color.Transparent, CircleShape),
                 icon = Icons.Filled.ArrowCircleUp,
-                iconTint = MESSAGE_PUSH_CHECKMARK_COLOR,
+                iconTint = tint_override ?: MESSAGE_PUSH_CHECKMARK_COLOR,
                 enabled = false,
                 iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
                 contentDescription = "Push Notification sent" + "\n"
@@ -690,7 +690,7 @@ private fun show_filetransfer_image(ui_scale: Float,
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int)
+fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_color: Color = ChatColorsConfig.TIME_TEXT)
 {
     var message_size_in_bytes = 0
     try
@@ -735,7 +735,7 @@ fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int)
             text = timeToString(message.timeMs),
             textAlign = TextAlign.End,
             style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
-            color = ChatColorsConfig.TIME_TEXT
+            color = text_color
         )
     }
 }

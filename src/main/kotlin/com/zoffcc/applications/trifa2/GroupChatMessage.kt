@@ -728,7 +728,7 @@ fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setL
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolean)
+fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolean, text_color: Color = ChatColorsConfig.TIME_TEXT)
 {
     var message_size_in_bytes = 0
     try
@@ -781,7 +781,7 @@ fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolea
             text = timeToString(groupmessage.timeMs),
             textAlign = TextAlign.End,
             style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
-            color = ChatColorsConfig.TIME_TEXT
+            color = text_color
         )
     }
 }
