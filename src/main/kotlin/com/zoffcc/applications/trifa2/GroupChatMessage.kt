@@ -167,7 +167,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 var start_end = 10.dp
                 var start_bottom = 5.dp
                 Box(
-                    FounderBorder(groupmessage).clip(chat_bubble_shape(isMyMessage))
+                    FounderBorder(groupmessage, isMyMessage).clip(chat_bubble_shape(isMyMessage))
                         .background(color = if (!isMyMessage) col_msg_other else ChatColorsConfig.MY_MESSAGE)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
@@ -413,18 +413,18 @@ fun ActionTooltip(text: String, ui_scale: Float) {
     }
 }
 
-fun FounderBorder(groupmessage: UIGroupMessage): Modifier =
+fun FounderBorder(groupmessage: UIGroupMessage, isMyMessage: Boolean): Modifier =
     if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
-        Modifier.border(width = 3.dp,
+        Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
             color = Color(NGC_FOUNDER_MESSAGE_COLOR),
-            shape = RoundedCornerShape(10.dp, 10.dp, 0.dp, 0.dp))
+            shape = chat_bubble_shape(isMyMessage))
     }
     else if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
-        Modifier.border(width = 2.dp,
+        Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
             color = Color(NGC_MODERATOR_MESSAGE_COLOR),
-            shape = RoundedCornerShape(10.dp, 10.dp, 0.dp, 0.dp))
+            shape = chat_bubble_shape(isMyMessage))
     }
     else
     {
