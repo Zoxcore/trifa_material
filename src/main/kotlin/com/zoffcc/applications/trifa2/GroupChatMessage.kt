@@ -402,6 +402,9 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         {
             Spacer(modifier = Modifier.width(6.dp * ui_scale))
             PrivateMarker(ui_scale)
+            // HINT: every private message shows its recipient, on every bubble of a cluster
+            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            PrivateRecipient(groupmessage, isMyMessage, ui_scale)
         }
     }
 }
