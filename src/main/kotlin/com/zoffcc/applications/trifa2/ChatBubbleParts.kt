@@ -15,12 +15,14 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Surface
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
@@ -29,21 +31,28 @@ import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
+import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import com.zoffcc.applications.trifa.ToxVars
 import org.briarproject.briar.desktop.ui.Tooltip
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.
@@ -128,6 +137,114 @@ fun PrivateMarker(ui_scale: Float)
                 fontSize = (11f * ui_scale).sp
             )
         }
+    }
+}
+
+/**
+ * The text after "Private ->". Every private message must name its
+ * recipient, so this never returns an empty text:
+ * - received message: "You"
+ * - sent message: "name / KEY", or only the short key if the name is unknown
+ * - sent message without a stored key: "unknown peer"
+ */
+fun private_recipient_text(isMyMessage: Boolean, recipient_pubkey: String?, peer_name: String?): String
+{
+    if (!isMyMessage)
+    {
+        return "You"
+    }
+    if (recipient_pubkey.isNullOrEmpty())
+    {
+        return "unknown peer"
+    }
+    val short_key = PubkeyShort(recipient_pubkey)
+    if (peer_name.isNullOrEmpty())
+    {
+        return short_key
+    }
+    return peer_name + " / " + short_key
+}
+
+/**
+ * The last name this peer used in this group, taken from the saved
+ * messages. Returns null if there is none. Reads the database, so only
+ * call it from a background thread.
+ */
+fun private_recipient_find_name(groupId: String, recipient_pubkey: String?): String?
+{
+    if (recipient_pubkey.isNullOrEmpty())
+    {
+        return null
+    }
+    try
+    {
+        return HelperGroup.group_get_last_know_peername(groupId, recipient_pubkey)
+    }
+    catch(_: Exception)
+    {
+        return null
+    }
+}
+
+/**
+ * The color of the recipient name. A known peer gets the same color as in
+ * the sender line, everything else gets the color of the "Private" label.
+ */
+fun private_recipient_color(isMyMessage: Boolean, recipient_pubkey: String?): Color
+{
+    if (!isMyMessage || recipient_pubkey.isNullOrEmpty())
+    {
+        return ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT
+    }
+    return ColorProvider.getColor(true, recipient_pubkey.uppercase())
+}
+
+/**
+ * An arrow and the name of the peer that gets a private message. It is
+ * drawn on every private message, because the reader must always see who
+ * can read it. The name is looked up in the background, until then the
+ * short key is shown.
+ */
+@Composable
+fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scale: Float)
+{
+    val recipient_pubkey = groupmessage.sent_privately_to_tox_group_peer_pubkey
+    val peer_name by produceState<String?>(initialValue = null, groupmessage.groupId, recipient_pubkey, isMyMessage)
+    {
+        if (isMyMessage)
+        {
+            value = withContext(Dispatchers.IO)
+            {
+                private_recipient_find_name(groupmessage.groupId, recipient_pubkey)
+            }
+        }
+    }
+    val name_color = private_recipient_color(isMyMessage, recipient_pubkey)
+    var name_modifier = Modifier.widthIn(max = 220.dp * ui_scale)
+    if (isMyMessage && name_color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
+    {
+        // HINT: light colors are hard to read, give them the dark background of the sender line
+        name_modifier = name_modifier.background(Color(NGC_PEER_SHADOW_COLOR), RoundedCornerShape(30)).padding(3.dp)
+    }
+    Row(verticalAlignment = Alignment.CenterVertically)
+    {
+        Icon(
+            imageVector = Icons.Filled.ArrowForward,
+            contentDescription = "sent privately to",
+            tint = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+            modifier = Modifier.size(12.dp * ui_scale)
+        )
+        Spacer(modifier = Modifier.width(4.dp * ui_scale))
+        Text(
+            text = private_recipient_text(isMyMessage, recipient_pubkey, peer_name),
+            color = name_color,
+            fontFamily = DefaultFont,
+            fontWeight = FontWeight.SemiBold,
+            fontSize = (11f * ui_scale).sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = name_modifier
+        )
     }
 }
 
