@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
@@ -184,11 +185,18 @@ internal fun GroupMessages(
                 }
             }
 
-            items(grpmsgs.groupmessages, key = { it.msgDatabaseId }) {
+            itemsIndexed(grpmsgs.groupmessages, key = { _, item -> item.msgDatabaseId }) { index, item ->
+                // HINT: messages of the same sender in a row form a cluster
+                val previous_message = grpmsgs.groupmessages.getOrNull(index - 1)
+                val next_message = grpmsgs.groupmessages.getOrNull(index + 1)
+                val is_first = (previous_message == null) || (previous_message.user != item.user)
+                val is_last = (next_message == null) || (next_message.user != item.user)
                 GroupChatMessage(
-                    isMyMessage = it.user == myUser,
-                    groupmessage = it,
+                    isMyMessage = item.user == myUser,
+                    groupmessage = item,
                     ui_scale = ui_scale,
+                    isFirstInCluster = is_first,
+                    isLastInCluster = is_last,
                     onReplySelected = onReplySelected,
                     onDeleteSelected = onDeleteSelected,
                     onEmojiSelected = onEmojiSelected

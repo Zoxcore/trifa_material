@@ -117,6 +117,8 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                             groupmessage: UIGroupMessage,
                             ui_scale: Float,
                             modifier: Modifier = Modifier,
+                            isFirstInCluster: Boolean = true,
+                            isLastInCluster: Boolean = true,
                             crossinline onReplySelected: (UIGroupMessage) -> Unit,
                             crossinline onDeleteSelected: (UIGroupMessage) -> Unit,
                             crossinline onEmojiSelected: (UIGroupMessage, String) -> Unit
@@ -167,7 +169,8 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 var start_end = 10.dp
                 var start_bottom = 5.dp
                 Box(
-                    FounderBorder(groupmessage, isMyMessage).clip(chat_bubble_shape(isMyMessage))
+                    FounderBorder(groupmessage, isMyMessage, isFirstInCluster, isLastInCluster).clip(
+                        chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
                         .background(color = if (!isMyMessage) col_msg_other else ChatColorsConfig.MY_MESSAGE)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
@@ -176,7 +179,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                     // -------- GroupMessage Content Box --------
                     Column(Modifier.randomDebugBorder().padding(all = 0.dp),
                         verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        group_sender_line(groupmessage, isMyMessage, ui_scale)
+                        group_sender_line(groupmessage, isMyMessage, ui_scale, isFirstInCluster)
                         var show_link_click by remember { mutableStateOf(false) }
                         var link_str by remember { mutableStateOf("") }
                         // HINT: file messages show the file name in their own view
@@ -353,14 +356,16 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
 
 /**
  * The first line inside a group bubble: the sender name, the role badge and
- * the private marker. Own messages have no name.
+ * the private marker. Own messages have no name. Name and role badge are
+ * only drawn on the first bubble of a cluster of one sender.
  */
 @Composable
-fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scale: Float)
+fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scale: Float, isFirstInCluster: Boolean)
 {
     Row(verticalAlignment = Alignment.CenterVertically)
     {
-        if (!isMyMessage)
+        // HINT: the name and the role are only shown on the first bubble of a cluster
+        if (!isMyMessage && isFirstInCluster)
         {
             // println("NNN:" + groupmessage.user.name + "CCC:" +groupmessage.user.color.luminance())
             Text(
@@ -380,7 +385,10 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
             )
             Spacer(modifier = Modifier.width(6.dp * ui_scale))
         }
-        RoleBadge(groupmessage.peer_role, ui_scale)
+        if (isFirstInCluster)
+        {
+            RoleBadge(groupmessage.peer_role, ui_scale)
+        }
         // HINT: own private messages also get marked with the "orange circle"
         if (groupmessage.is_private_msg == 1)
         {
@@ -412,18 +420,21 @@ fun ActionTooltip(text: String, ui_scale: Float) {
     }
 }
 
-fun FounderBorder(groupmessage: UIGroupMessage, isMyMessage: Boolean): Modifier =
+fun FounderBorder(groupmessage: UIGroupMessage,
+                  isMyMessage: Boolean,
+                  isFirstInCluster: Boolean,
+                  isLastInCluster: Boolean): Modifier =
     if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
         Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
             color = Color(NGC_FOUNDER_MESSAGE_COLOR),
-            shape = chat_bubble_shape(isMyMessage))
+            shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
     else if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
         Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
             color = Color(NGC_MODERATOR_MESSAGE_COLOR),
-            shape = chat_bubble_shape(isMyMessage))
+            shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
     else
     {
