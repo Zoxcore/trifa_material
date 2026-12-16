@@ -107,6 +107,7 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
  * The orange dot with the word "Private". It marks a group message that was
  * sent to one peer only.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PrivateMarker(ui_scale: Float)
 {
