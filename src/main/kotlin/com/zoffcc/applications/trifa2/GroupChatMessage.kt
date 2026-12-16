@@ -497,7 +497,7 @@ fun group_show_filetransfer_image(ui_scale: Float,
             HelperGeneric.loadImageBitmap(File(fullpath))
         }, painterFor = { remember { BitmapPainter(it) } },
             contentDescription = description,
-            modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale).combinedClickable(
+            modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
                 onClick = {
                     if (clickable)
                     {

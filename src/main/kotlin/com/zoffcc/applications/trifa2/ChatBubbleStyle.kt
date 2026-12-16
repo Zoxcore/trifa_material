@@ -14,6 +14,9 @@ val BUBBLE_AVATAR_GAP = 6.dp
 // Width of the colored border around bubbles of a group founder or moderator.
 val BUBBLE_ROLE_BORDER_WIDTH = 2.dp
 
+// Corner radius of the picture preview inside a bubble.
+val IMAGE_PREVIEW_CORNER_RADIUS = 12.dp
+
 // Radius of the three round corners of a bubble.
 val BUBBLE_CORNER_RADIUS = 16.dp
 
