@@ -708,6 +708,7 @@ private fun show_filetransfer_image(ui_scale: Float,
         HelperGeneric.AsyncImage(load = {
             HelperGeneric.loadImageBitmap(File(fullpath))
         }, painterFor = { remember { BitmapPainter(it) } },
+            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
             contentDescription = description,
             modifier = Modifier.size(imgSize).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
                 onClick = {

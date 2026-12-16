@@ -524,6 +524,7 @@ fun group_show_filetransfer_image(ui_scale: Float,
         HelperGeneric.AsyncImage(load = {
             HelperGeneric.loadImageBitmap(File(fullpath))
         }, painterFor = { remember { BitmapPainter(it) } },
+            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
             contentDescription = description,
             modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
                 onClick = {

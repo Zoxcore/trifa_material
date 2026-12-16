@@ -14,6 +14,9 @@ import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.painter.Painter
@@ -387,6 +390,7 @@ object HelperGeneric {
         contentDescription: String,
         modifier: Modifier = Modifier,
         contentScale: ContentScale = ContentScale.Fit,
+        placeholder_scale: Float = 1f,
     ) {
         val image: T? by produceState<T?>(null) {
             value = withContext(ImageloaderDispatcher) {
@@ -410,12 +414,16 @@ object HelperGeneric {
         }
         else
         {
-            Icon(
-                modifier = modifier,
-                imageVector = Icons.Default.Downloading,
-                contentDescription = "loading ...",
-                tint = MaterialTheme.colors.primary
-            )
+            // HINT: the icon only fills part of the reserved space
+            Box(modifier = modifier, contentAlignment = Alignment.Center)
+            {
+                Icon(
+                    modifier = Modifier.fillMaxSize(placeholder_scale),
+                    imageVector = Icons.Default.Downloading,
+                    contentDescription = "loading ...",
+                    tint = MaterialTheme.colors.primary
+                )
+            }
         }
     }
 

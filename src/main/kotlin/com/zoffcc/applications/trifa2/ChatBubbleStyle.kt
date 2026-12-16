@@ -24,6 +24,9 @@ val FILE_CARD_TILE_SIZE = 36.dp
 // Dark pill behind the time that is drawn on top of a picture.
 val IMAGE_TIME_CHIP_COLOR = Color.Black.copy(alpha = 0.55f)
 
+// Size of the loading icon, as a part of the picture preview (0.3 = 30 percent).
+const val IMAGE_PLACEHOLDER_SCALE = 0.3f
+
 // Corner radius of the picture preview inside a bubble.
 val IMAGE_PREVIEW_CORNER_RADIUS = 12.dp
 
