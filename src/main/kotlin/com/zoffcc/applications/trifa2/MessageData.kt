@@ -96,7 +96,7 @@ object ColorProvider {
     fun getColor(isGroupPeer: Boolean = false, peer_pubkey : String? = null): Color {
         return when(isGroupPeer)
         {
-            false -> Color(0xFFEA3468)
+            false -> Color(0xFFC8244F)
             true ->
             {
                 Color(ChatColors.get_ngc_peer_color(peer_pubkey))
