@@ -196,28 +196,48 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
 
                         // ---------------- Filetransfer ----------------
                         // ---------------- Filetransfer ----------------
-                        if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-                        {
-                            if (!isMyMessage)
+                        Box {
+                            if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
                             {
-                                group_incoming_filetransfer(groupmessage, ui_scale)
+                                if (!isMyMessage)
+                                {
+                                    group_incoming_filetransfer(groupmessage, ui_scale)
+                                }
+                                else
+                                {
+                                    group_outgoing_filetransfer(groupmessage, ui_scale)
+                                }
                             }
-                            else
+                            // HINT: a picture shows the time on top of the picture
+                            if (image_save_ui_space)
                             {
-                                group_outgoing_filetransfer(groupmessage, ui_scale)
+                                Row(
+                                    modifier = Modifier
+                                        .align(Alignment.BottomEnd)
+                                        .padding(6.dp)
+                                        .background(IMAGE_TIME_CHIP_COLOR, CircleShape)
+                                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    message_checkmarks(groupmessage, isMyMessage)
+                                    message_timestamp_and_info(groupmessage, isMyMessage, Color.White)
+                                }
                             }
                         }
                         // ---------------- Filetransfer ----------------
                         // ---------------- Filetransfer ----------------
 
-                        Row(
-                            horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
-                            modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            message_checkmarks(groupmessage, isMyMessage)
-                            message_timestamp_and_info(groupmessage, isMyMessage)
+                        if (!image_save_ui_space)
+                        {
+                            Row(
+                                horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
+                                modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
+                                    .align(if (isMyMessage) Alignment.End else Alignment.Start),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                message_checkmarks(groupmessage, isMyMessage)
+                                message_timestamp_and_info(groupmessage, isMyMessage)
+                            }
                         }
                         // -------- GroupMessage Content Box --------
                         // -------- GroupMessage Content Box --------
