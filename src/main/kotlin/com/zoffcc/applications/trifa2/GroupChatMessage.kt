@@ -210,15 +210,11 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                         Row(
                             horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
                             modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                .align(if (isMyMessage) Alignment.End else Alignment.Start)
+                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            if (isMyMessage) {
-                                message_checkmarks(groupmessage, isMyMessage)
-                                message_timestamp_and_info(groupmessage, isMyMessage)
-                            } else {
-                                message_timestamp_and_info(groupmessage, isMyMessage)
-                                message_checkmarks(groupmessage, isMyMessage)
-                            }
+                            message_checkmarks(groupmessage, isMyMessage)
+                            message_timestamp_and_info(groupmessage, isMyMessage)
                         }
                         // -------- GroupMessage Content Box --------
                         // -------- GroupMessage Content Box --------
@@ -804,9 +800,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
 {
     if (groupmessage.was_synced)
     {
-        if (!isMyMessage) {
-            Spacer(modifier = Modifier.width(10.dp))
-        }
+        // HINT: shown before the time: info icon, the word Synced and a dot
         IconButton(
             modifier = Modifier.size(15.dp),
             icon = Icons.Filled.Info,
@@ -817,9 +811,13 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
                     "Message contents can not be fully verified",
             onClick = {}
         )
-        if (isMyMessage) {
-            Spacer(modifier = Modifier.width(10.dp))
-        }
+        Spacer(modifier = Modifier.width(2.dp))
+        Text(
+            text = "Synced \u00B7 ",
+            fontFamily = DefaultFont,
+            style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
+            color = ChatColorsConfig.NGC_SYNCED_TEXT
+        )
     }
 }
 
