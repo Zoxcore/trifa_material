@@ -20,6 +20,7 @@ object ChatColorsConfig {
     val NGC_MODERATOR_BADGE_TEXT = Color(0xFF285A9A)
     val NGC_SYNCED_TEXT = Color(0xFF9C1F8F)
     val NGC_PRIVATE_MARKER_TEXT = Color(0xFF7A4B00)
+    val AUDIO_ACCENT = Color(0xFF2684A7)
     val OTHERS_MESSAGE = Color(0xFFF3F3F3)
     val OTHERS_PRIVATE_MESSAGE = Color(0xFFFFF8E9)
     val TIME_TEXT = Color(0xFF707070)

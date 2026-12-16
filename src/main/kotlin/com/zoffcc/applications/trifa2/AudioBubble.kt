@@ -291,7 +291,7 @@ fun AudioPlayButton(is_playing: Boolean,
 {
     val background = if (is_enabled)
     {
-        MaterialTheme.colors.primary
+        ChatColorsConfig.AUDIO_ACCENT
     }
     else
     {
@@ -437,7 +437,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
                        on_scrub: ((Float, Boolean) -> Unit)?,
                        modifier: Modifier = Modifier)
 {
-    val played_color = MaterialTheme.colors.primary
+    val played_color = ChatColorsConfig.AUDIO_ACCENT
     val unplayed_color = Color.Black.copy(alpha = 0.13f)
     val has_peaks = (peaks != null) && (peaks.size > 0)
 
