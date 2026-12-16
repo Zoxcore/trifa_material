@@ -37,6 +37,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
+import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
+import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
+import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
+import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import com.zoffcc.applications.trifa.ToxVars
 import org.briarproject.briar.desktop.ui.Tooltip
 import java.io.File
@@ -332,4 +336,64 @@ fun FileCard(file_name: String,
             )
         }
     }
+}
+
+/**
+ * A finished file as a card. When [fullpath] is null the file is not
+ * available and the card says so.
+ */
+@Composable
+fun FinishedFileCard(fullpath: String?, fallback_name: String, ui_scale: Float)
+{
+    val name = file_card_name(fullpath, fallback_name)
+    if (fullpath == null)
+    {
+        FileCard(
+            file_name = name,
+            sub_text = "File not available",
+            ui_scale = ui_scale,
+            sub_color = ChatColorsConfig.FILE_ERROR_TEXT,
+            is_missing = true
+        )
+        return
+    }
+
+    var sub_text = file_card_extension(name) + " \u00B7 Click to open"
+    val size_text = file_card_size_text(fullpath)
+    if (size_text.isNotEmpty())
+    {
+        sub_text = size_text + " \u00B7 " + sub_text
+    }
+    FileCard(
+        file_name = name,
+        sub_text = sub_text,
+        ui_scale = ui_scale,
+        on_click = {
+            show_file_in_explorer_or_open(fullpath)
+        },
+        on_long_click = {
+            show_containing_dir_in_explorer(fullpath)
+        }
+    )
+}
+
+/**
+ * True when a finished file is drawn as a file card. Pictures and audio
+ * files have their own view.
+ */
+fun file_view_is_card(fullpath: String?): Boolean
+{
+    if (fullpath == null)
+    {
+        return true
+    }
+    if (check_filename_is_image(fullpath))
+    {
+        return false
+    }
+    if (check_filename_is_audio(fullpath))
+    {
+        return false
+    }
+    return true
 }

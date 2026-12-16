@@ -215,7 +215,15 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                 ((message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && is_filetransfer_in_progress(message)) ||
                                         (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && message.filename_fullpath != null && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value))
 
-                        if (!image_save_ui_space && !isTransferring)
+                        // HINT: the file card shows the file name itself
+                        val file_card_shown = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value) &&
+                                !isTransferring &&
+                                !((message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value) &&
+                                        (message.filename_fullpath != null) &&
+                                        (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)) &&
+                                file_view_is_card(message.filename_fullpath)
+
+                        if (!image_save_ui_space && !isTransferring && !file_card_shown)
                         {
                             message_text_block(message, ui_scale) { show_link_click_, link_str_ ->
                                 show_link_click = show_link_click_
@@ -531,10 +539,7 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                 }
                 else
                 {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                        icon = Icons.Default.Attachment,
-                        tint = MaterialTheme.colors.primary,
-                        fullpath = message.filename_fullpath, description = "File")
+                    FinishedFileCard(message.filename_fullpath, message.text, ui_scale)
                 }
             }
             // filetransfer finished (either because of CANCEL or OK) ------------
@@ -598,6 +603,10 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                 )
             }
         }
+    }
+    else
+    {
+        FinishedFileCard(null, message.text, ui_scale)
     }
 }
 
@@ -698,15 +707,12 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                 }
                 else
                 {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                        icon = Icons.Default.Attachment,
-                        tint = MaterialTheme.colors.primary,
-                        fullpath = message.filename_fullpath, description = "File")
+                    FinishedFileCard(message.filename_fullpath, message.text, ui_scale)
                 }
             }
         } else
         {
-            show_filetransfer_image(ui_scale = ui_scale, tint = MaterialTheme.colors.primary)
+            FinishedFileCard(null, message.text, ui_scale)
         }
     }
 }
