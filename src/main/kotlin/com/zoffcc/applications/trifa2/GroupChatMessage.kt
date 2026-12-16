@@ -377,26 +377,32 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
                 ),
                 color = groupmessage.user.color
             )
+            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            RoleBadge(groupmessage.peer_role, ui_scale)
         }
     }
     else
     {
-        // HINT: own private messages also get marked with an "orange circle" icon
-        if (groupmessage.is_private_msg == 1)
+        Row(verticalAlignment = Alignment.CenterVertically)
         {
-            Column() {
-                Tooltip(text = "private Message") {
-                    Box(
-                        modifier = Modifier
-                            .size(12.dp)
-                            .border(1.dp, Color.Black, CircleShape)
-                            .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
-                                CircleShape)
-                    )
+            RoleBadge(groupmessage.peer_role, ui_scale)
+            // HINT: own private messages also get marked with an "orange circle" icon
+            if (groupmessage.is_private_msg == 1)
+            {
+                Column() {
+                    Tooltip(text = "private Message") {
+                        Box(
+                            modifier = Modifier
+                                .size(12.dp)
+                                .border(1.dp, Color.Black, CircleShape)
+                                .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
+                                    CircleShape)
+                        )
+                    }
+                    Spacer(modifier = Modifier.height(3.dp))
                 }
-                Spacer(modifier = Modifier.height(3.dp))
+                Spacer(modifier = Modifier.width(5.dp))
             }
-            Spacer(modifier = Modifier.width(5.dp))
         }
     }
 }
