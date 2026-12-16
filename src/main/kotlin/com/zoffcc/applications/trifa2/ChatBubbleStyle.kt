@@ -14,6 +14,12 @@ val BUBBLE_AVATAR_GAP = 6.dp
 // Width of the colored border around bubbles of a group founder or moderator.
 val BUBBLE_ROLE_BORDER_WIDTH = 2.dp
 
+// Width of a file card inside a bubble. Same as the audio player.
+val FILE_CARD_WIDTH = 300.dp
+
+// Size of the square tile with the file extension on the left of a file card.
+val FILE_CARD_TILE_SIZE = 36.dp
+
 // Corner radius of the picture preview inside a bubble.
 val IMAGE_PREVIEW_CORNER_RADIUS = 12.dp
 

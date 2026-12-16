@@ -1,28 +1,45 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.Surface
 import androidx.compose.material.Icon
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.ToxVars
 import org.briarproject.briar.desktop.ui.Tooltip
+import java.io.File
 
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.
@@ -104,6 +121,214 @@ fun PrivateMarker(ui_scale: Float)
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = (11f * ui_scale).sp
+            )
+        }
+    }
+}
+
+/**
+ * The name of a file for the file card. Uses the real file name when the
+ * path is known, otherwise the [fallback] text of the message.
+ */
+fun file_card_name(fullpath: String?, fallback: String): String
+{
+    if (fullpath != null)
+    {
+        try
+        {
+            val name = File(fullpath).name
+            if (name.isNotEmpty())
+            {
+                return name
+            }
+        }
+        catch(_: Exception)
+        {
+        }
+    }
+    return fallback
+}
+
+/**
+ * The file extension in capital letters, at most 4 characters.
+ * Files without an extension get "FILE".
+ */
+fun file_card_extension(file_name: String): String
+{
+    val dot = file_name.lastIndexOf('.')
+    if ((dot < 0) || (dot == (file_name.length - 1)))
+    {
+        return "FILE"
+    }
+    return file_name.substring(dot + 1).uppercase().take(4)
+}
+
+/**
+ * The size of a file on disk as text, for example "1.8 MB".
+ * Returns an empty text when the file can not be read.
+ */
+fun file_card_size_text(fullpath: String?): String
+{
+    if (fullpath == null)
+    {
+        return ""
+    }
+    try
+    {
+        return byteCountToDisplaySize(File(fullpath).length())
+    }
+    catch(_: Exception)
+    {
+    }
+    return ""
+}
+
+/**
+ * The small square tile on the left of a file card. It shows the file
+ * extension, or a broken image icon when the file is not available.
+ */
+@Composable
+fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
+{
+    var tile_color = ChatColorsConfig.FILE_TILE_BACKGROUND
+    if (is_missing)
+    {
+        tile_color = ChatColorsConfig.FILE_ERROR_BACKGROUND
+    }
+    Box(
+        modifier = Modifier
+            .size(FILE_CARD_TILE_SIZE * ui_scale)
+            .background(tile_color, RoundedCornerShape(10.dp * ui_scale)),
+        contentAlignment = Alignment.Center
+    ) {
+        if (is_missing)
+        {
+            Icon(
+                imageVector = Icons.Filled.BrokenImage,
+                contentDescription = "File not available",
+                tint = ChatColorsConfig.FILE_ERROR_TEXT,
+                modifier = Modifier.size(18.dp * ui_scale)
+            )
+        }
+        else
+        {
+            Text(
+                text = extension,
+                color = ChatColorsConfig.FILE_TILE_TEXT,
+                fontFamily = DefaultFont,
+                fontWeight = FontWeight.Bold,
+                fontSize = (10f * ui_scale).sp,
+                maxLines = 1
+            )
+        }
+    }
+}
+
+/**
+ * The card for a file inside a bubble: extension tile, file name and a
+ * second line with a short status.
+ *
+ * [progress] is 0..1 while a transfer is running. A value below 0 hides the
+ * progress bar. [on_click] opens the file, [on_long_click] shows its folder.
+ * [on_cancel] adds a round cancel button on the right.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FileCard(file_name: String,
+             sub_text: String,
+             ui_scale: Float,
+             sub_color: Color = ChatColorsConfig.TIME_TEXT,
+             is_missing: Boolean = false,
+             progress: Float = -1f,
+             on_click: (() -> Unit)? = null,
+             on_long_click: (() -> Unit)? = null,
+             on_cancel: (() -> Unit)? = null)
+{
+    var click_modifier: Modifier = Modifier
+    if (on_click != null)
+    {
+        click_modifier = Modifier.combinedClickable(
+            onClick = {
+                on_click()
+            },
+            onLongClick = {
+                if (on_long_click != null)
+                {
+                    on_long_click()
+                }
+            }
+        )
+    }
+
+    Row(
+        modifier = Modifier
+            .width(FILE_CARD_WIDTH * ui_scale)
+            .then(click_modifier),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        FileExtensionTile(file_card_extension(file_name), is_missing, ui_scale)
+        Spacer(modifier = Modifier.width(10.dp * ui_scale))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = file_name,
+                fontFamily = DefaultFont,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (13f * ui_scale).sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = sub_text,
+                fontFamily = DefaultFont,
+                fontSize = (11f * ui_scale).sp,
+                color = sub_color,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (progress >= 0f)
+            {
+                Spacer(modifier = Modifier.height(4.dp * ui_scale))
+                LinearProgressIndicator(
+                    progress = {
+                        progress
+                    },
+                    color = ChatColorsConfig.AUDIO_ACCENT,
+                    trackColor = Color.Black.copy(alpha = 0.08f),
+                    strokeCap = StrokeCap.Round,
+                    drawStopIndicator = {},
+                    modifier = Modifier.fillMaxWidth().height(4.dp * ui_scale)
+                )
+            }
+        }
+        if (on_cancel != null)
+        {
+            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            Surface(
+                shape = CircleShape,
+                color = Color.White,
+                border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.12f)),
+                modifier = Modifier
+                    .size(22.dp * ui_scale)
+                    .clickable {
+                        on_cancel()
+                    }
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Close,
+                    contentDescription = "cancel",
+                    tint = ChatColorsConfig.FILE_ERROR_TEXT,
+                    modifier = Modifier.padding(5.dp * ui_scale)
+                )
+            }
+        }
+        else if ((on_click != null) && !is_missing)
+        {
+            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            Icon(
+                imageVector = Icons.Filled.OpenInNew,
+                contentDescription = "open",
+                tint = ChatColorsConfig.TIME_TEXT,
+                modifier = Modifier.size(16.dp * ui_scale)
             )
         }
     }
