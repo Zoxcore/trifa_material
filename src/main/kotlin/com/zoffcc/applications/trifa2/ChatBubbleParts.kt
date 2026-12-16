@@ -39,8 +39,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
-import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
-import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import com.zoffcc.applications.trifa.ToxVars
@@ -377,27 +375,6 @@ fun FinishedFileCard(fullpath: String?, fallback_name: String, ui_scale: Float)
             show_containing_dir_in_explorer(fullpath)
         }
     )
-}
-
-/**
- * True when a finished file is drawn as a file card. Pictures and audio
- * files have their own view.
- */
-fun file_view_is_card(fullpath: String?): Boolean
-{
-    if (fullpath == null)
-    {
-        return true
-    }
-    if (check_filename_is_image(fullpath))
-    {
-        return false
-    }
-    if (check_filename_is_audio(fullpath))
-    {
-        return false
-    }
-    return true
 }
 
 /**

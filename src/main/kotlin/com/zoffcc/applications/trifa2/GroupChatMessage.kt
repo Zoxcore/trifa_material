@@ -179,11 +179,10 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                         group_sender_line(groupmessage, isMyMessage, ui_scale)
                         var show_link_click by remember { mutableStateOf(false) }
                         var link_str by remember { mutableStateOf("") }
-                        // HINT: the file card shows the file name itself
-                        val file_card_shown = (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value) &&
-                                file_view_is_card(groupmessage.filename_fullpath)
+                        // HINT: file messages show the file name in their own view
+                        val is_file_message = (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
 
-                        if (!image_save_ui_space && !file_card_shown)
+                        if (!image_save_ui_space && !is_file_message)
                         {
                             group_message_text_block(groupmessage, ui_scale) { show_link_click_, link_str_ ->
                                 show_link_click = show_link_click_

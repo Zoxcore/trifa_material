@@ -215,15 +215,10 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                 ((message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && is_filetransfer_in_progress(message)) ||
                                         (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && message.filename_fullpath != null && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value))
 
-                        // HINT: the file card shows the file name itself
-                        val is_waiting_outgoing_file = (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value) &&
-                                (message.filename_fullpath != null) &&
-                                (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)
-                        val file_card_shown = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value) &&
-                                !isTransferring &&
-                                (is_waiting_outgoing_file || file_view_is_card(message.filename_fullpath))
+                        // HINT: file messages show the file name in their own view
+                        val is_file_message = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
 
-                        if (!image_save_ui_space && !isTransferring && !file_card_shown)
+                        if (!image_save_ui_space && !isTransferring && !is_file_message)
                         {
                             message_text_block(message, ui_scale) { show_link_click_, link_str_ ->
                                 show_link_click = show_link_click_
