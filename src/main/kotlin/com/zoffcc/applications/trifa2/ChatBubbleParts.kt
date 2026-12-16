@@ -1,6 +1,8 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
@@ -20,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ToxVars
+import org.briarproject.briar.desktop.ui.Tooltip
 
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.
@@ -76,5 +79,32 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
             fontWeight = FontWeight.SemiBold,
             fontSize = (11f * ui_scale).sp
         )
+    }
+}
+
+/**
+ * The orange dot with the word "Private". It marks a group message that was
+ * sent to one peer only.
+ */
+@Composable
+fun PrivateMarker(ui_scale: Float)
+{
+    Tooltip(text = "private Message") {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                modifier = Modifier
+                    .size(12.dp * ui_scale)
+                    .border(1.dp, Color.Black, CircleShape)
+                    .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR), CircleShape)
+            )
+            Spacer(modifier = Modifier.width(5.dp * ui_scale))
+            Text(
+                text = "Private",
+                color = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+                fontFamily = DefaultFont,
+                fontWeight = FontWeight.SemiBold,
+                fontSize = (11f * ui_scale).sp
+            )
+        }
     }
 }

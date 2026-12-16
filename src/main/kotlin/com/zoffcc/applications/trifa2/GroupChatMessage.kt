@@ -333,30 +333,16 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
 }
 
 /**
- * The first line inside a group bubble: the sender name and the private
- * marker. Own messages only show the private marker.
+ * The first line inside a group bubble: the sender name, the role badge and
+ * the private marker. Own messages have no name.
  */
 @Composable
 fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scale: Float)
 {
-    if(!isMyMessage) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (groupmessage.is_private_msg == 1)
-            {
-                Column() {
-                    Tooltip(text = "private Message") {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .border(1.dp, Color.Black, CircleShape)
-                                .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
-                                    CircleShape)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
-                }
-                Spacer(modifier = Modifier.width(5.dp))
-            }
+    Row(verticalAlignment = Alignment.CenterVertically)
+    {
+        if (!isMyMessage)
+        {
             // println("NNN:" + groupmessage.user.name + "CCC:" +groupmessage.user.color.luminance())
             Text(
                 text = groupmessage.user.name,
@@ -366,10 +352,6 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
                     Modifier,
                 fontFamily = DefaultFont,
                 style = MaterialTheme.typography.body1.copy(
-                    //shadow = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-                    //    Shadow(Color.Black, offset = Offset.Zero, blurRadius = 2.1f)
-                    //else
-                    //    Shadow() ,
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = TextUnit.Unspecified,
                     letterSpacing = 0.sp,
@@ -378,31 +360,13 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
                 color = groupmessage.user.color
             )
             Spacer(modifier = Modifier.width(6.dp * ui_scale))
-            RoleBadge(groupmessage.peer_role, ui_scale)
         }
-    }
-    else
-    {
-        Row(verticalAlignment = Alignment.CenterVertically)
+        RoleBadge(groupmessage.peer_role, ui_scale)
+        // HINT: own private messages also get marked with the "orange circle"
+        if (groupmessage.is_private_msg == 1)
         {
-            RoleBadge(groupmessage.peer_role, ui_scale)
-            // HINT: own private messages also get marked with an "orange circle" icon
-            if (groupmessage.is_private_msg == 1)
-            {
-                Column() {
-                    Tooltip(text = "private Message") {
-                        Box(
-                            modifier = Modifier
-                                .size(12.dp)
-                                .border(1.dp, Color.Black, CircleShape)
-                                .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR),
-                                    CircleShape)
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(3.dp))
-                }
-                Spacer(modifier = Modifier.width(5.dp))
-            }
+            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            PrivateMarker(ui_scale)
         }
     }
 }
