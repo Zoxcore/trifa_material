@@ -85,6 +85,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)
     val locked_peer = find_group_peer(grouppeers.grouppeers, selectedGroupId, locked_pubkey)
     val notice = GroupPrivateLock.get_notice(selectedGroupId)
+    var show_peer_picker by remember(selectedGroupId) { mutableStateOf(false) }
 
     // HINT: hide the notice after a few seconds
     LaunchedEffect(notice)
@@ -106,10 +107,25 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                 peer_pubkey = locked_pubkey,
                 peer_name = locked_peer?.name,
                 peer_online = true,
+                onChange = { show_peer_picker = true },
                 onUnlock = {
+                    show_peer_picker = false
                     GroupPrivateLock.unlock(selectedGroupId, "Unlocked. Messages go to the whole group again", false)
                 }
             )
+            if (show_peer_picker)
+            {
+                PrivatePeerPicker(
+                    groupId = selectedGroupId,
+                    peers = grouppeers.grouppeers,
+                    current_pubkey = locked_pubkey,
+                    onPick = { picked_pubkey ->
+                        GroupPrivateLock.lock(selectedGroupId, picked_pubkey)
+                        show_peer_picker = false
+                    },
+                    onDismiss = { show_peer_picker = false }
+                )
+            }
         }
         else if (notice != null)
         {

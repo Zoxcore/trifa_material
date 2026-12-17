@@ -10,19 +10,30 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
+import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.LockOpen
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.SwapHoriz
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
@@ -30,10 +41,20 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
+import org.briarproject.briar.desktop.contact.ConnectionIndicator
 import org.briarproject.briar.desktop.contact.GroupPeerItem
+import org.briarproject.briar.desktop.contact.GroupPeerItemRoleCircle
 
 // ---------------------------------------------------------------------------
 // The pieces of the private chat lock that are drawn above the input bar.
@@ -106,13 +127,14 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
 
 /**
  * The orange strip above the input bar of a locked group. It tells with
- * which peer the private chat is and has the Unlock button.
+ * which peer the private chat is and has the Change and Unlock buttons.
  *
  * If the peer is offline the strip turns grey and says that sending is
  * not possible.
  */
 @Composable
-fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Boolean, onUnlock: () -> Unit)
+fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Boolean,
+                      onChange: () -> Unit, onUnlock: () -> Unit)
 {
     var banner_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
     if (!peer_online)
@@ -168,6 +190,15 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             )
             Spacer(modifier = Modifier.width(8.dp))
             PrivateLockButton(
+                label = "Change",
+                icon = Icons.Filled.SwapHoriz,
+                background_color = Color.White,
+                text_color = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+                border_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BORDER,
+                onClick = onChange
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            PrivateLockButton(
                 label = "Unlock",
                 icon = Icons.Filled.LockOpen,
                 background_color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON,
@@ -177,6 +208,195 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             )
         }
         Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(ChatColorsConfig.PRIVATE_LOCK_BANNER_BORDER))
+    }
+}
+
+/**
+ * Puts the peer picker right aligned above the input bar.
+ */
+private object PrivatePickerPositionProvider : PopupPositionProvider
+{
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize,
+                                   layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset
+    {
+        val x = maxOf(0, anchorBounds.right - popupContentSize.width)
+        val y = maxOf(0, anchorBounds.top - popupContentSize.height)
+        return IntOffset(x, y)
+    }
+}
+
+/**
+ * The peers of a group that can be picked for a private chat: not
+ * ourselves, and matching the search text in the name or the public key.
+ */
+fun private_pick_list(groupId: String, peers: List<GroupPeerItem>, search_text: String): List<GroupPeerItem>
+{
+    val query = search_text.trim().lowercase()
+    val result = mutableListOf<GroupPeerItem>()
+    for (peer in peers)
+    {
+        if (peer.groupID.lowercase() != groupId.lowercase())
+        {
+            continue
+        }
+        if (is_peer_self(peer.groupID, peer.pubkey))
+        {
+            continue
+        }
+        if (query.isNotEmpty())
+        {
+            val found = peer.name.lowercase().contains(query) || peer.pubkey.lowercase().contains(query)
+            if (!found)
+            {
+                continue
+            }
+        }
+        result.add(peer)
+    }
+    return result
+}
+
+/**
+ * One row of the peer picker. Offline peers are greyed out and can not be
+ * picked, because a private message to them can not be sent.
+ */
+@Composable
+fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () -> Unit)
+{
+    val is_online = (peer.connectionStatus != 0)
+    var row_color = Color.Transparent
+    if (is_current)
+    {
+        row_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
+    }
+    var row_modifier = Modifier.fillMaxWidth().height(36.dp).background(row_color, RoundedCornerShape(6.dp))
+    if (is_online)
+    {
+        row_modifier = row_modifier.clickable { onPick() }
+    }
+    else
+    {
+        row_modifier = row_modifier.alpha(0.45f)
+    }
+    row_modifier = row_modifier.padding(horizontal = 8.dp)
+
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = row_modifier)
+    {
+        GroupPeerItemRoleCircle(false, peer, Modifier.size(15.dp))
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = peer.name.ifEmpty { PubkeyShort(peer.pubkey) },
+            fontFamily = DefaultFont,
+            fontWeight = FontWeight.Medium,
+            fontSize = 13.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = PubkeyShort(peer.pubkey),
+            color = Color.Gray,
+            fontFamily = DefaultFont,
+            fontSize = 11.sp,
+            maxLines = 1
+        )
+        Spacer(modifier = Modifier.weight(1f))
+        if (is_current)
+        {
+            Icon(
+                imageVector = Icons.Filled.Check,
+                contentDescription = "current private chat peer",
+                tint = ChatColorsConfig.AUDIO_ACCENT,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        if (!is_online)
+        {
+            Text(
+                text = "offline",
+                color = Color.Gray,
+                fontFamily = DefaultFont,
+                fontSize = 11.sp,
+                maxLines = 1
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+        }
+        ConnectionIndicator(modifier = Modifier.size(9.dp), isConnected = peer.connectionStatus)
+    }
+}
+
+/**
+ * A list of the peers of a group with a search field. Picking a peer
+ * calls [onPick] with its public key, a click outside calls [onDismiss].
+ */
+@Composable
+fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubkey: String,
+                      onPick: (String) -> Unit, onDismiss: () -> Unit)
+{
+    var search_text by remember { mutableStateOf("") }
+    val shown_peers = private_pick_list(groupId, peers, search_text)
+
+    Popup(
+        popupPositionProvider = PrivatePickerPositionProvider,
+        onDismissRequest = onDismiss,
+        properties = PopupProperties(focusable = true)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(10.dp),
+            color = Color.White,
+            elevation = 8.dp,
+            border = BorderStroke(1.dp, Color(0xFFCFCFCF))
+        ) {
+            Column(modifier = Modifier.width(300.dp).padding(8.dp))
+            {
+                Text(
+                    text = "Private chat with...",
+                    color = Color.Gray,
+                    fontFamily = DefaultFont,
+                    fontWeight = FontWeight.SemiBold,
+                    fontSize = 11.sp,
+                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+                )
+                OutlinedTextField(
+                    value = search_text,
+                    onValueChange = { search_text = it },
+                    singleLine = true,
+                    placeholder = { Text(text = "Search peer", fontSize = 13.sp) },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Filled.Search,
+                            contentDescription = "search",
+                            modifier = Modifier.size(16.dp)
+                        )
+                    },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Spacer(modifier = Modifier.height(6.dp))
+                if (shown_peers.isEmpty())
+                {
+                    Text(
+                        text = "No other peers",
+                        color = Color.Gray,
+                        fontFamily = DefaultFont,
+                        fontSize = 13.sp,
+                        modifier = Modifier.padding(8.dp)
+                    )
+                }
+                LazyColumn(modifier = Modifier.heightIn(max = 220.dp))
+                {
+                    items(items = shown_peers, key = { peer -> peer.pubkey })
+                    { peer ->
+                        PrivatePeerPickerRow(
+                            peer = peer,
+                            is_current = (peer.pubkey.uppercase() == current_pubkey.uppercase()),
+                            onPick = { onPick(peer.pubkey) }
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
