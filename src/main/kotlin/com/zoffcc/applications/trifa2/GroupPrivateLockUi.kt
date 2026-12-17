@@ -32,10 +32,41 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import org.briarproject.briar.desktop.contact.GroupPeerItem
 
 // ---------------------------------------------------------------------------
 // The pieces of the private chat lock that are drawn above the input bar.
 // ---------------------------------------------------------------------------
+
+/**
+ * Find the peer with this public key in the peer list of this group.
+ * Returns null if the group or the key is missing or the peer is not in
+ * the list (for example because it is not loaded yet).
+ */
+fun find_group_peer(peers: List<GroupPeerItem>, groupId: String?, peer_pubkey: String?): GroupPeerItem?
+{
+    if ((groupId == null) || (peer_pubkey == null))
+    {
+        return null
+    }
+    return peers.firstOrNull {
+        (it.groupID.lowercase() == groupId.lowercase()) && (it.pubkey.uppercase() == peer_pubkey.uppercase())
+    }
+}
+
+/**
+ * A short name for the placeholder of the input bar: the peer name, or the
+ * short public key if the name is not known.
+ */
+fun private_lock_short_name(peer_pubkey: String, peer_name: String?): String
+{
+    if (peer_name.isNullOrEmpty())
+    {
+        return PubkeyShort(peer_pubkey)
+    }
+    return peer_name.take(20)
+}
 
 /**
  * A small round button with an icon and a label, used in the lock banner.

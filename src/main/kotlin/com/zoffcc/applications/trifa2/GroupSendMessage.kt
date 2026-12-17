@@ -32,6 +32,7 @@ import androidx.compose.material.icons.filled.InsertEmoticon
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -67,7 +68,10 @@ import org.briarproject.briar.desktop.ui.Tooltip
 
 private const val TAG = "trifa.SendGroupMessage"
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * The group input bar with the private chat lock on top of it. If the group
+ * is locked to a peer, the banner is shown and the input bar is tinted.
+ */
 @Composable
 fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                      replyingTo: UIGroupMessage?,
@@ -75,6 +79,65 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                      emojiingTo: UIGroupMessage?,
                      emojiText: String?,
                      onCancelEmoji: () -> Unit,
+                     sendGroupMessage: (String) -> Unit
+                     ) {
+    val grouppeers by grouppeerstore.stateFlow.collectAsState()
+    val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)
+    val locked_peer = find_group_peer(grouppeers.grouppeers, selectedGroupId, locked_pubkey)
+    val notice = GroupPrivateLock.get_notice(selectedGroupId)
+
+    // HINT: hide the notice after a few seconds
+    LaunchedEffect(notice)
+    {
+        if ((notice != null) && (selectedGroupId != null))
+        {
+            delay(5000)
+            GroupPrivateLock.clear_notice(selectedGroupId)
+        }
+    }
+
+    Column(modifier = Modifier.fillMaxWidth())
+    {
+        var private_to: String? = null
+        if ((locked_pubkey != null) && (selectedGroupId != null))
+        {
+            private_to = private_lock_short_name(locked_pubkey, locked_peer?.name)
+            PrivateLockBanner(
+                peer_pubkey = locked_pubkey,
+                peer_name = locked_peer?.name,
+                peer_online = true,
+                onUnlock = {
+                    GroupPrivateLock.unlock(selectedGroupId, "Unlocked. Messages go to the whole group again", false)
+                }
+            )
+        }
+        else if (notice != null)
+        {
+            PrivateLockNoticeStrip(notice)
+        }
+        GroupSendMessageField(
+            focusRequester = focusRequester,
+            selectedGroupId = selectedGroupId,
+            replyingTo = replyingTo,
+            onCancelReply = onCancelReply,
+            emojiingTo = emojiingTo,
+            emojiText = emojiText,
+            onCancelEmoji = onCancelEmoji,
+            privateTo = private_to,
+            sendGroupMessage = sendGroupMessage
+        )
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: String?,
+                     replyingTo: UIGroupMessage?,
+                     onCancelReply: () -> Unit,
+                     emojiingTo: UIGroupMessage?,
+                     emojiText: String?,
+                     onCancelEmoji: () -> Unit,
+                     privateTo: String?,
                      sendGroupMessage: (String) -> Unit
                      ) {
     var inputTextV by remember {
@@ -210,6 +273,20 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
             }
         }
     }
+    // HINT: a locked group has a tinted input bar and says that the message is private
+    var input_bg_color = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)
+    var placeholder_text = "Type Group Message..."
+    var send_label = "Send"
+    var send_icon_color = MaterialTheme.colors.primary
+    var send_text_color = Color.Unspecified
+    if (privateTo != null)
+    {
+        input_bg_color = ChatColorsConfig.PRIVATE_LOCK_INPUT_BACKGROUND
+        placeholder_text = "Private message to " + privateTo + "..."
+        send_label = "Send privately"
+        send_icon_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
+        send_text_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
+    }
     TextField(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colors.background)
@@ -259,14 +336,14 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                     else -> false
                 }
             },
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+        colors = TextFieldDefaults.textFieldColors(backgroundColor = input_bg_color),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrect = false,
         ),
         value = inputTextV,
         placeholder = {
-            Text(text = "Type Group Message...", fontSize = 14.sp)
+            Text(text = placeholder_text, fontSize = 14.sp)
         },
         onValueChange = {
             inputTextV = it
@@ -286,9 +363,9 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                         Icon(
                             imageVector = Icons.Default.Send,
                             contentDescription = "Send",
-                            tint = MaterialTheme.colors.primary
+                            tint = send_icon_color
                         )
-                        Text("Send")
+                        Text(send_label, color = send_text_color)
                     }
                     IconButton(
                         icon = Icons.Filled.InsertEmoticon,
