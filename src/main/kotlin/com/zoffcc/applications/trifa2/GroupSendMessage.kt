@@ -105,21 +105,12 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     // HINT: detect that the lock moved from one peer to another peer. This must be
     //       impossible to miss, because private messages now go to somebody else
     var tracked_pubkey by remember(selectedGroupId) { mutableStateOf<String?>(null) }
-    var tracked_name by remember(selectedGroupId) { mutableStateOf<String?>(null) }
     var switch_text by remember(selectedGroupId) { mutableStateOf<String?>(null) }
     var switch_counter by remember(selectedGroupId) { mutableStateOf(0) }
     val flash_value = remember { Animatable(0f) }
-    LaunchedEffect(locked_peer?.name)
-    {
-        if ((locked_peer != null) && (tracked_pubkey != null))
-        {
-            tracked_name = private_lock_short_name(locked_peer.pubkey, locked_peer.name)
-        }
-    }
     LaunchedEffect(locked_pubkey)
     {
         val old_pubkey = tracked_pubkey
-        val old_name = tracked_name
         var new_name: String? = null
         if (locked_pubkey != null)
         {
@@ -127,13 +118,12 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         }
         if ((old_pubkey != null) && (locked_pubkey != null) && (old_pubkey.uppercase() != locked_pubkey.uppercase()))
         {
-            val message = "Private chat switched: " + (old_name ?: "unknown peer") + " \u2192 " + (new_name ?: "unknown peer")
+            val message = "Private chat switched to " + (new_name ?: "unknown peer")
             switch_text = message
             switch_counter = switch_counter + 1
             SnackBarToast(message, 5000L)
         }
         tracked_pubkey = locked_pubkey
-        tracked_name = new_name
     }
     // HINT: the banner blinks three times and the orange strip stays for 6 seconds
     LaunchedEffect(switch_counter)
