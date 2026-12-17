@@ -29,6 +29,7 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Modifier
@@ -143,6 +144,34 @@ internal fun GroupMessages(
                     scrollManager.onScrollbarDragChanged(false)
                 }
             }
+        }
+    }
+
+    // HINT: the box above the input (for example the private chat banner) can appear and
+    // make this list shorter. If the list was at the bottom before that, keep it at the bottom.
+    LaunchedEffect(listState)
+    {
+        var last_height = -1
+        var last_was_at_bottom = true
+        snapshotFlow {
+            Pair(listState.layoutInfo.viewportEndOffset - listState.layoutInfo.viewportStartOffset, listState.canScrollForward)
+        }.collect { (height, can_scroll_forward) ->
+            val got_shorter = (last_height > 0) && (height > 0) && (height < last_height)
+            if (got_shorter && last_was_at_bottom && can_scroll_forward)
+            {
+                try
+                {
+                    val last_index = listState.layoutInfo.totalItemsCount - 1
+                    if (last_index >= 0)
+                    {
+                        listState.scrollToItem(last_index, LAST_MSG_SCROLL_TO_SCROLL_OFFSET)
+                    }
+                } catch (_: Exception)
+                {
+                }
+            }
+            last_height = height
+            last_was_at_bottom = !can_scroll_forward
         }
     }
 
