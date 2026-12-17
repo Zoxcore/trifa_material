@@ -219,36 +219,19 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                                     group_outgoing_filetransfer(groupmessage, ui_scale)
                                 }
                             }
-                            // HINT: a picture shows the time on top of the picture
-                            if (image_save_ui_space)
-                            {
-                                Row(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(6.dp)
-                                        .background(IMAGE_TIME_CHIP_COLOR, CircleShape)
-                                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    message_checkmarks(groupmessage, isMyMessage)
-                                    message_timestamp_and_info(groupmessage, isMyMessage, Color.White)
-                                }
-                            }
                         }
                         // ---------------- Filetransfer ----------------
                         // ---------------- Filetransfer ----------------
 
-                        if (!image_save_ui_space)
-                        {
-                            Row(
-                                horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
-                                modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                    .align(if (isMyMessage) Alignment.End else Alignment.Start),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                message_checkmarks(groupmessage, isMyMessage)
-                                message_timestamp_and_info(groupmessage, isMyMessage)
-                            }
+                        // HINT: the time line is always below the content, also for pictures
+                        Row(
+                            horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
+                            modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
+                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            message_checkmarks(groupmessage, isMyMessage)
+                            message_timestamp_and_info(groupmessage, isMyMessage)
                         }
                         // -------- GroupMessage Content Box --------
                         // -------- GroupMessage Content Box --------
