@@ -410,11 +410,7 @@ fun GroupPeerList(
                             grouppeerItem = item,
                             modifier = modifier,
                             peercollapsed = peercollapsed,
-                            privateLocked = is_locked_peer,
                             privateSwitchHint = can_switch_lock,
-                            onPrivateUnlock = {
-                                GroupPrivateLock.unlock(item.groupID, "Unlocked. Messages go to the whole group again", false)
-                            }
                         )
                     }
                 }

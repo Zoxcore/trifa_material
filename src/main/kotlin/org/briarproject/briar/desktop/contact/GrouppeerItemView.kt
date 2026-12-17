@@ -19,21 +19,16 @@
 
 package org.briarproject.briar.desktop.contact
 
-import ChatColorsConfig
 import DefaultFont
 import GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Lock
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -48,15 +43,12 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.briarproject.briar.desktop.ui.Tooltip
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GrouppeerItemView(
     grouppeerItem: GroupPeerItem,
     modifier: Modifier = Modifier,
     peercollapsed: Boolean,
-    privateLocked: Boolean = false,
     privateSwitchHint: Boolean = false,
-    onPrivateUnlock: () -> Unit = {},
 ) = Row(
     horizontalArrangement = spacedBy(if(peercollapsed) 0.dp else 8.dp),
     verticalAlignment = CenterVertically,
@@ -85,18 +77,6 @@ fun GrouppeerItemView(
     }
     if (!peercollapsed)
     {
-        // HINT: the group is locked to this peer for private messages
-        if (privateLocked)
-        {
-            Tooltip(text = "Private chat is locked to this peer.\nClick to unlock") {
-                Icon(
-                    imageVector = Icons.Filled.Lock,
-                    contentDescription = "unlock private chat",
-                    tint = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
-                    modifier = Modifier.padding(end = 4.dp).size(14.dp).clickable { onPrivateUnlock() }
-                )
-            }
-        }
         ConnectionIndicator(
             modifier = Modifier.padding(end = 5.dp).requiredSize(16.dp),
             isConnected = grouppeerItem.connectionStatus
