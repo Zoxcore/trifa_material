@@ -654,7 +654,13 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
                                 ) { text ->
                                     // Log.i(TAG, "selectedGroupId=" + selectedGroupId)
-                                    if (selectedGroupId != null)
+                                    val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)
+                                    if ((locked_pubkey != null) && (selectedGroupId != null))
+                                    {
+                                        // HINT: the group is locked to one peer. This message must never go to the whole group
+                                        send_private_group_message(selectedGroupId, locked_pubkey, text)
+                                    }
+                                    else if (selectedGroupId != null)
                                     {
                                         val timestamp = System.currentTimeMillis()
                                         val groupnum: Long = tox_group_by_groupid__wrapper(selectedGroupId!!)
