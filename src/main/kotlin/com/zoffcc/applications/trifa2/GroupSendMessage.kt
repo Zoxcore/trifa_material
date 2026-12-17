@@ -79,6 +79,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                      emojiingTo: UIGroupMessage?,
                      emojiText: String?,
                      onCancelEmoji: () -> Unit,
+                     inputEnd: @Composable () -> Unit = {},
                      sendGroupMessage: (String) -> Unit
                      ) {
     val grouppeers by grouppeerstore.stateFlow.collectAsState()
@@ -157,18 +158,27 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         {
             PrivateLockNoticeStrip(notice)
         }
-        GroupSendMessageField(
-            focusRequester = focusRequester,
-            selectedGroupId = selectedGroupId,
-            replyingTo = replyingTo,
-            onCancelReply = onCancelReply,
-            emojiingTo = emojiingTo,
-            emojiText = emojiText,
-            onCancelEmoji = onCancelEmoji,
-            privateTo = private_to,
-            privateSendBlocked = !peer_online && (private_to != null),
-            sendGroupMessage = sendGroupMessage
-        )
+        // HINT: the banner above spans the full width. The input line and the
+        //       button at its end (attach file) sit side by side below it
+        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom)
+        {
+            Box(modifier = Modifier.weight(1f))
+            {
+                GroupSendMessageField(
+                    focusRequester = focusRequester,
+                    selectedGroupId = selectedGroupId,
+                    replyingTo = replyingTo,
+                    onCancelReply = onCancelReply,
+                    emojiingTo = emojiingTo,
+                    emojiText = emojiText,
+                    onCancelEmoji = onCancelEmoji,
+                    privateTo = private_to,
+                    privateSendBlocked = !peer_online && (private_to != null),
+                    sendGroupMessage = sendGroupMessage
+                )
+            }
+            inputEnd()
+        }
     }
 }
 

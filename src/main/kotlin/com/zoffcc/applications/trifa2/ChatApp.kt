@@ -647,12 +647,40 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                             )
                         }
                     }
-                    // HINT: the bottom alignment keeps the attach button next to the input line, also when a banner makes the box above it taller
+                    val attach_file_button: @Composable () -> Unit = {
+                        Box(Modifier.width(40.dp).height(MESSAGE_INPUT_LINE_HEIGHT).
+                        background(MaterialTheme.colors.background)) {
+                            Row(modifier = Modifier.width(40.dp)){
+                                IconButton(
+                                    icon = Icons.Filled.AttachFile,
+                                    iconTint = Color.DarkGray,
+                                    iconSize = 25.dp,
+                                    modifier = Modifier.width(40.dp),
+                                    contentDescription = "send File",
+                                    onClick = {
+                                        // HINT: files can not be sent privately, so they must not go out while the group is locked
+                                        if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
+                                        {
+                                            SnackBarToast("Files go to the whole group. Unlock the private chat first")
+                                        }
+                                        else
+                                        {
+                                            pickFileUsingDialog(onCloseRequest = { dir, file ->
+                                                // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
+                                                add_ngc_outgoing_file(dir, file, selectedGroupId)
+                                            })
+                                        }
+                                    }
+                                )
+                            }
+                        }
+                    }
                     Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         if (displayTextField)
                         {
                             Box(Modifier.weight(1f)) {
                                 GroupSendMessage (focusRequester = focusRequester,
+                                    inputEnd = attach_file_button,
                                     selectedGroupId = selectedGroupId,
                                     replyingTo = activeReplyTarget,
                                     onCancelReply = { activeReplyTarget = null },
@@ -711,31 +739,9 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                 }
                             }
                         }
-                        Box(Modifier.width(40.dp).height(MESSAGE_INPUT_LINE_HEIGHT).
-                        background(MaterialTheme.colors.background)) {
-                            Row(modifier = Modifier.width(40.dp)){
-                                IconButton(
-                                    icon = Icons.Filled.AttachFile,
-                                    iconTint = Color.DarkGray,
-                                    iconSize = 25.dp,
-                                    modifier = Modifier.width(40.dp),
-                                    contentDescription = "send File",
-                                    onClick = {
-                                        // HINT: files can not be sent privately, so they must not go out while the group is locked
-                                        if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
-                                        {
-                                            SnackBarToast("Files go to the whole group. Unlock the private chat first")
-                                        }
-                                        else
-                                        {
-                                            pickFileUsingDialog(onCloseRequest = { dir, file ->
-                                                // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
-                                                add_ngc_outgoing_file(dir, file, selectedGroupId)
-                                            })
-                                        }
-                                    }
-                                )
-                            }
+                        else
+                        {
+                            attach_file_button()
                         }
                     }
                 }
