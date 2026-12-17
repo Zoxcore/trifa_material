@@ -5,8 +5,6 @@ package org.briarproject.briar.desktop.contact
 import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
 import GROUP_PEER_COLUMN_WIDTH
 import GROUP_PEER_HEIGHT
-import SnackBarToast
-import UIGroupMessage
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -60,22 +58,19 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_kick_p
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_set_role
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_peer_by_public_key
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_send_private_message_by_peerpubkey
 import com.zoffcc.applications.trifa.StateGroupPeers
 import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
-import groupmessagestore
 import groupstore
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import myUser
 import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import randomDebugBorder
+import send_private_group_message
 import kotlin.math.max
 import kotlin.math.min
 
@@ -267,63 +262,7 @@ fun GroupPeerList(
                             onClick = {
                                 if (pmTextMessage.isNotBlank()) {
                                     if (peerSnapshot.groupID != null) {
-                                        val timestamp = System.currentTimeMillis()
-                                        val groupnum: Long = HelperGroup.tox_group_by_groupid__wrapper(peerSnapshot.groupID!!)
-                                        val my_group_peerpk = tox_group_self_get_public_key(groupnum)
-                                        val peer_id = tox_group_peer_by_public_key(groupnum, peerSnapshot.pubkey.uppercase())
-
-                                        val res = tox_group_send_private_message_by_peerpubkey(
-                                            groupnum,
-                                            peerSnapshot.pubkey,
-                                            0, pmTextMessage
-                                        )
-
-                                        if (res >= 0) {
-                                            var peer_role = -1
-                                            try {
-                                                val self_peer_role = MainActivity.tox_group_self_get_role(groupnum)
-                                                if (self_peer_role >= 0) {
-                                                    peer_role = self_peer_role
-                                                }
-                                            } catch (_: Exception) {}
-
-                                            val message_id_tox = HelperGroup.fourbytes_of_long_to_hex(res)
-                                            val db_msgid = MainActivity.sent_groupmessage_to_db(
-                                                groupid = peerSnapshot.groupID,
-                                                message_timestamp = timestamp,
-                                                group_message = pmTextMessage,
-                                                message_id = res,
-                                                peer_role = peer_role,
-                                                was_synced = false,
-                                                is_private_message = 1,
-                                                sent_privately_to_tox_group_peer_pubkey = peerSnapshot.pubkey.uppercase()
-                                            )
-                                            groupmessagestore.send(
-                                                GroupMessageAction.SendGroupMessage(
-                                                    UIGroupMessage(
-                                                        was_synced = false,
-                                                        is_private_msg = 1,
-                                                        sentTimeMs = timestamp,
-                                                        rcvdTimeMs = timestamp,
-                                                        syncdTimeMs = timestamp,
-                                                        peer_role = peer_role,
-                                                        msg_id_hash = "",
-                                                        message_id_tox = message_id_tox,
-                                                        msgDatabaseId = db_msgid,
-                                                        user = myUser,
-                                                        timeMs = timestamp,
-                                                        text = pmTextMessage,
-                                                        toxpk = my_group_peerpk,
-                                                        groupId = peerSnapshot.groupID!!.lowercase(),
-                                                        trifaMsgType = TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value,
-                                                        filename_fullpath = null,
-                                                        sent_privately_to_tox_group_peer_pubkey = peerSnapshot.pubkey.uppercase()
-                                                    )
-                                                )
-                                            )
-                                        } else {
-                                            SnackBarToast("Sending Group Message failed")
-                                        }
+                                        send_private_group_message(peerSnapshot.groupID!!, peerSnapshot.pubkey, pmTextMessage)
                                     }
 
                                     // Clear text and close dialog
