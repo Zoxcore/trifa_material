@@ -49,6 +49,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -164,13 +165,15 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
  */
 @Composable
 fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Boolean,
-                      onChange: () -> Unit, onUnlock: () -> Unit)
+                      onChange: () -> Unit, onUnlock: () -> Unit, flash: Float = 0f)
 {
     var banner_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
     if (!peer_online)
     {
         banner_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_BANNER_BACKGROUND
     }
+    // HINT: flash is 0.0 normally and 1.0 at the peak of the "peer switched" blink
+    banner_color = lerp(banner_color, ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON, flash)
     val recipient_text = private_recipient_text(true, peer_pubkey, peer_name)
     val recipient_color = private_recipient_color(true, peer_pubkey)
     val label_text = buildAnnotatedString {
@@ -498,6 +501,41 @@ fun PrivateLockNoticeStrip(notice: PrivateLockNotice)
             fontFamily = DefaultFont,
             fontWeight = FontWeight.SemiBold,
             fontSize = 12.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+/**
+ * A strong orange strip that is shown for a few seconds after the locked
+ * peer was switched, so nobody can miss that private messages now go
+ * to somebody else.
+ */
+@Composable
+fun PrivateSwitchStrip(text: String)
+{
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(40.dp)
+            .background(ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON)
+            .padding(horizontal = 12.dp)
+    ) {
+        Icon(
+            imageVector = Icons.Filled.SwapHoriz,
+            contentDescription = "private chat peer switched",
+            tint = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_TEXT,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = text,
+            color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_TEXT,
+            fontFamily = DefaultFont,
+            fontWeight = FontWeight.Bold,
+            fontSize = 14.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
