@@ -647,7 +647,8 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                             )
                         }
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    // HINT: the bottom alignment keeps the attach button next to the input line, also when a banner makes the box above it taller
+                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom) {
                         if (displayTextField)
                         {
                             Box(Modifier.weight(1f)) {
