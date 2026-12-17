@@ -55,6 +55,7 @@ fun GrouppeerItemView(
     modifier: Modifier = Modifier,
     peercollapsed: Boolean,
     privateLocked: Boolean = false,
+    privateSwitchHint: Boolean = false,
     onPrivateUnlock: () -> Unit = {},
 ) = Row(
     horizontalArrangement = spacedBy(if(peercollapsed) 0.dp else 8.dp),
@@ -78,6 +79,7 @@ fun GrouppeerItemView(
         if (!peercollapsed) { Spacer(Modifier.width(2.dp)) }
         GrouppeerItemViewInfo(
             grouppeerItem = grouppeerItem,
+            privateSwitchHint = privateSwitchHint,
             peercollapsed = peercollapsed
         )
     }
@@ -181,7 +183,7 @@ fun GroupPeerRoleAsBgColor(peerRole: Int) : Color
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, peercollapsed: Boolean) = Column(
+private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHint: Boolean, peercollapsed: Boolean) = Column(
     horizontalAlignment = Start,
     modifier = Modifier.padding(start = 0.dp)
 ) {
@@ -204,7 +206,13 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, peercollapsed: B
             name_style = name_style.copy(fontSize = (name_style.fontSize.value - 4).sp)
         }
     }
-    Tooltip(text = "Peer Name: " + tooltip_name + "\n"
+    // HINT: in a locked group a click on this peer moves the private chat lock to it
+    var switch_hint_text = ""
+    if (privateSwitchHint)
+    {
+        switch_hint_text = "Switch private chat to " + grouppeerItem.name.ifEmpty { grouppeerItem.pubkey.uppercase().take(6) } + "\n\n"
+    }
+    Tooltip(text = switch_hint_text + "Peer Name: " + tooltip_name + "\n"
             + "Peer Role: " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n"
             + "Pubkey: " + grouppeerItem.pubkey  + "\n" +
             "IP: " + ip_addr_str) {

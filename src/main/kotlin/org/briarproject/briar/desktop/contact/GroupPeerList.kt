@@ -316,6 +316,9 @@ fun GroupPeerList(
                     selected = (grouppeerList.selectedGrouppeerPubkey == item.pubkey)
                 ) {
                     val is_locked_peer = GroupPrivateLock.is_locked_peer(item.groupID, item.pubkey)
+                    // HINT: in a locked group a click on another online peer moves the lock to it
+                    val can_switch_lock = (GroupPrivateLock.get_locked_peer(item.groupID) != null) &&
+                            (!is_locked_peer) && (item.connectionStatus != 0) && (!is_peer_self(item.groupID, item.pubkey))
                     val modifier = Modifier
                         .heightIn(min = GROUP_PEER_HEIGHT)
                         .fillMaxWidth()
@@ -404,6 +407,7 @@ fun GroupPeerList(
                             modifier = modifier,
                             peercollapsed = peercollapsed,
                             privateLocked = is_locked_peer,
+                            privateSwitchHint = can_switch_lock,
                             onPrivateUnlock = {
                                 GroupPrivateLock.unlock(item.groupID, "Unlocked. Messages go to the whole group again", false)
                             }
