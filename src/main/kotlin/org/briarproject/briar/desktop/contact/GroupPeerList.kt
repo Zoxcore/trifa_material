@@ -393,7 +393,11 @@ fun GroupPeerList(
 
                         if (!is_self)
                         {
-                            menu_items_list.add(ContextMenuItem("send private message") {
+                            menu_items_list.add(ContextMenuItem("start private chat") {
+                                // HINT: all messages of this group go to this peer until the lock is opened
+                                GroupPrivateLock.lock(item.groupID, item.pubkey)
+                            })
+                            menu_items_list.add(ContextMenuItem("send private message (one message)") {
                                 activePmPeer = item.copy()
                                 pmTextMessage = ""
                                 showPmDialog = true
