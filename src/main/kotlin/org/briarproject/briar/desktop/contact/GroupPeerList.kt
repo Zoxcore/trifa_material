@@ -4,7 +4,9 @@ package org.briarproject.briar.desktop.contact
 
 import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
 import GROUP_PEER_COLUMN_WIDTH
+import ChatColorsConfig
 import GROUP_PEER_HEIGHT
+import GroupPrivateLock
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -69,6 +71,7 @@ import kotlinx.coroutines.launch
 import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import privateLockLine
 import randomDebugBorder
 import send_private_group_message
 import kotlin.math.max
@@ -304,11 +307,13 @@ fun GroupPeerList(
                         },
                     selected = (grouppeerList.selectedGrouppeerPubkey == item.pubkey)
                 ) {
+                    val is_locked_peer = GroupPrivateLock.is_locked_peer(item.groupID, item.pubkey)
                     val modifier = Modifier
                         .heightIn(min = GROUP_PEER_HEIGHT)
                         .fillMaxWidth()
                         .randomDebugBorder()
                         .background(GroupPeerListBgColor(item))
+                        .privateLockLine(is_locked_peer)
                         .padding(vertical = 8.dp)
                         .padding(start = if(peercollapsed) 2.dp else 3.dp, end = if(peercollapsed) 0.dp else 3.dp)
                     ContextMenuArea(items = {
@@ -400,6 +405,11 @@ fun GroupPeerList(
 
 fun GroupPeerListBgColor(item: GroupPeerItem): Color
 {
+    // HINT: the peer that the group is locked to for private messages
+    if (GroupPrivateLock.is_locked_peer(item.groupID, item.pubkey))
+    {
+        return ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
+    }
     if (item.pubkey == tox_group_self_get_public_key(
             HelperGroup.tox_group_by_groupid__wrapper(item.groupID.lowercase()))
         )

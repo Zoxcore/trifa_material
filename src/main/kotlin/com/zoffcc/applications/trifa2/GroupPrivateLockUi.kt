@@ -34,6 +34,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.SpanStyle
@@ -87,6 +89,21 @@ fun private_lock_short_name(peer_pubkey: String, peer_name: String?): String
         return PubkeyShort(peer_pubkey)
     }
     return peer_name.take(20)
+}
+
+/**
+ * Draws the orange line at the left edge of the peer list row of the
+ * locked peer. Does nothing for all other rows.
+ */
+fun Modifier.privateLockLine(is_locked: Boolean): Modifier
+{
+    if (!is_locked)
+    {
+        return this
+    }
+    return this.drawBehind {
+        drawRect(color = ChatColorsConfig.PRIVATE_LOCK_LINE, size = Size(3.dp.toPx(), size.height))
+    }
 }
 
 /**

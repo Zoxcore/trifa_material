@@ -40,6 +40,19 @@ object GroupPrivateLock
     }
 
     /**
+     * True if this peer is the locked peer of its group.
+     */
+    fun is_locked_peer(groupId: String, peer_pubkey: String): Boolean
+    {
+        val locked_pubkey = locked_peers[groupId.lowercase()]
+        if (locked_pubkey == null)
+        {
+            return false
+        }
+        return (locked_pubkey == peer_pubkey.uppercase())
+    }
+
+    /**
      * Lock the group to this peer. If the group is already locked, the
      * lock moves to the new peer.
      */
