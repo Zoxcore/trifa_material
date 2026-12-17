@@ -10,6 +10,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.VerticalScrollbar
+import androidx.compose.foundation.rememberScrollbarAdapter
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
@@ -401,16 +405,24 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                         modifier = Modifier.padding(8.dp)
                     )
                 }
-                LazyColumn(modifier = Modifier.heightIn(max = 220.dp))
+                val picker_list_state = rememberLazyListState()
+                Box(modifier = Modifier.heightIn(max = 220.dp))
                 {
-                    items(items = shown_peers, key = { peer -> peer.pubkey })
-                    { peer ->
-                        PrivatePeerPickerRow(
-                            peer = peer,
-                            is_current = (peer.pubkey.uppercase() == current_pubkey.uppercase()),
-                            onPick = { onPick(peer.pubkey) }
-                        )
+                    LazyColumn(state = picker_list_state, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
+                    {
+                        items(items = shown_peers, key = { peer -> peer.pubkey })
+                        { peer ->
+                            PrivatePeerPickerRow(
+                                peer = peer,
+                                is_current = (peer.pubkey.uppercase() == current_pubkey.uppercase()),
+                                onPick = { onPick(peer.pubkey) }
+                            )
+                        }
                     }
+                    VerticalScrollbar(
+                        adapter = rememberScrollbarAdapter(picker_list_state),
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(10.dp)
+                    )
                 }
             }
         }
