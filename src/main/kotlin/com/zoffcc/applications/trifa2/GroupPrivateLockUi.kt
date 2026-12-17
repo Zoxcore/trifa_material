@@ -14,6 +14,14 @@ import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.material3.MaterialTheme as M3Theme
+import androidx.compose.material3.Text as M3Text
+import androidx.compose.material3.Icon as M3Icon
+import androidx.compose.material3.Surface as M3Surface
+import androidx.compose.material3.OutlinedTextField as M3OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults as M3OutlinedTextFieldDefaults
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
@@ -60,7 +68,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import org.briarproject.briar.desktop.contact.ConnectionIndicator
 import org.briarproject.briar.desktop.contact.GroupPeerItem
-import org.briarproject.briar.desktop.contact.GroupPeerItemRoleCircle
+import org.briarproject.briar.desktop.contact.GroupPeerRoleAsStringLong
 
 // ---------------------------------------------------------------------------
 // The pieces of the private chat lock that are drawn above the input bar.
@@ -285,66 +293,73 @@ fun private_pick_list(groupId: String, peers: List<GroupPeerItem>, search_text: 
 fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () -> Unit)
 {
     val is_online = (peer.connectionStatus != 0)
+    val peer_name = peer.name.ifEmpty { PubkeyShort(peer.pubkey) }
+
+    // HINT: the current peer gets a rounded "selected" background like in Material 3 lists
     var row_color = Color.Transparent
     if (is_current)
     {
-        row_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
+        row_color = M3Theme.colorScheme.secondaryContainer
     }
-    var row_modifier = Modifier.fillMaxWidth().height(36.dp).background(row_color, RoundedCornerShape(6.dp))
+    var row_modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(row_color)
     if (is_online)
     {
         row_modifier = row_modifier.clickable { onPick() }
     }
     else
     {
-        row_modifier = row_modifier.alpha(0.45f)
+        row_modifier = row_modifier.alpha(0.5f)
     }
-    row_modifier = row_modifier.padding(horizontal = 8.dp)
+    row_modifier = row_modifier.padding(horizontal = 12.dp)
+
+    var status_text = "Online"
+    if (!is_online)
+    {
+        status_text = "Offline"
+    }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = row_modifier)
     {
-        GroupPeerItemRoleCircle(false, peer, Modifier.size(15.dp))
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = peer.name.ifEmpty { PubkeyShort(peer.pubkey) },
-            fontFamily = DefaultFont,
-            fontWeight = FontWeight.Medium,
-            fontSize = 13.sp,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f, fill = false)
+        // avatar: a circle with the first letter of the name
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier.size(36.dp).clip(CircleShape).background(M3Theme.colorScheme.primaryContainer)
         )
-        Spacer(modifier = Modifier.width(8.dp))
-        Text(
-            text = PubkeyShort(peer.pubkey),
-            color = Color.Gray,
-            fontFamily = DefaultFont,
-            fontSize = 11.sp,
-            maxLines = 1
-        )
-        Spacer(modifier = Modifier.weight(1f))
+        {
+            M3Text(
+                text = peer_name.take(1).uppercase(),
+                color = M3Theme.colorScheme.onPrimaryContainer,
+                style = M3Theme.typography.titleMedium
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f))
+        {
+            M3Text(
+                text = peer_name,
+                color = M3Theme.colorScheme.onSurface,
+                style = M3Theme.typography.bodyLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            M3Text(
+                text = status_text + " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PubkeyShort(peer.pubkey),
+                color = M3Theme.colorScheme.onSurfaceVariant,
+                style = M3Theme.typography.bodySmall,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
         if (is_current)
         {
-            Icon(
+            Spacer(modifier = Modifier.width(8.dp))
+            M3Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = "current private chat peer",
-                tint = ChatColorsConfig.AUDIO_ACCENT,
-                modifier = Modifier.size(14.dp)
+                tint = M3Theme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
             )
-            Spacer(modifier = Modifier.width(6.dp))
         }
-        if (!is_online)
-        {
-            Text(
-                text = "offline",
-                color = Color.Gray,
-                fontFamily = DefaultFont,
-                fontSize = 11.sp,
-                maxLines = 1
-            )
-            Spacer(modifier = Modifier.width(6.dp))
-        }
-        ConnectionIndicator(modifier = Modifier.size(9.dp), isConnected = peer.connectionStatus)
     }
 }
 
@@ -364,51 +379,52 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true)
     ) {
-        Surface(
-            shape = RoundedCornerShape(10.dp),
-            color = Color.White,
-            elevation = 8.dp,
-            border = BorderStroke(1.dp, Color(0xFFCFCFCF))
+        M3Surface(
+            shape = RoundedCornerShape(24.dp),
+            color = M3Theme.colorScheme.surface,
+            tonalElevation = 3.dp,
+            shadowElevation = 8.dp
         ) {
-            Column(modifier = Modifier.width(300.dp).padding(8.dp))
+            Column(modifier = Modifier.width(340.dp).padding(16.dp))
             {
-                Text(
-                    text = "Private chat with...",
-                    color = Color.Gray,
-                    fontFamily = DefaultFont,
-                    fontWeight = FontWeight.SemiBold,
-                    fontSize = 11.sp,
-                    modifier = Modifier.padding(start = 8.dp, bottom = 4.dp)
+                M3Text(
+                    text = "Private chat with",
+                    color = M3Theme.colorScheme.onSurface,
+                    style = M3Theme.typography.titleMedium,
+                    modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
                 )
-                OutlinedTextField(
+                M3OutlinedTextField(
                     value = search_text,
                     onValueChange = { search_text = it },
                     singleLine = true,
-                    placeholder = { Text(text = "Search peer", fontSize = 13.sp) },
+                    shape = CircleShape,
+                    placeholder = { M3Text(text = "Search peer") },
                     leadingIcon = {
-                        Icon(
+                        M3Icon(
                             imageVector = Icons.Filled.Search,
-                            contentDescription = "search",
-                            modifier = Modifier.size(16.dp)
+                            contentDescription = "search"
                         )
                     },
+                    colors = M3OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = M3Theme.colorScheme.primary,
+                        unfocusedBorderColor = M3Theme.colorScheme.outlineVariant
+                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(6.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 if (shown_peers.isEmpty())
                 {
-                    Text(
+                    M3Text(
                         text = "No other peers",
-                        color = Color.Gray,
-                        fontFamily = DefaultFont,
-                        fontSize = 13.sp,
-                        modifier = Modifier.padding(8.dp)
+                        color = M3Theme.colorScheme.onSurfaceVariant,
+                        style = M3Theme.typography.bodyMedium,
+                        modifier = Modifier.padding(12.dp)
                     )
                 }
                 val picker_list_state = rememberLazyListState()
-                Box(modifier = Modifier.heightIn(max = 220.dp))
+                Box(modifier = Modifier.heightIn(max = 280.dp))
                 {
-                    LazyColumn(state = picker_list_state, modifier = Modifier.fillMaxWidth().padding(end = 10.dp))
+                    LazyColumn(state = picker_list_state, modifier = Modifier.fillMaxWidth().padding(end = 12.dp))
                     {
                         items(items = shown_peers, key = { peer -> peer.pubkey })
                         { peer ->
