@@ -309,14 +309,29 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     }
     else
     {
-        row_modifier = row_modifier.alpha(0.5f)
+        // HINT: offline peers are clearly faded and have a grey background
+        row_modifier = row_modifier.alpha(0.55f)
+        if (!is_current)
+        {
+            row_modifier = row_modifier.background(M3Theme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+        }
     }
     row_modifier = row_modifier.padding(horizontal = 12.dp)
 
     var status_text = "Online"
+    var status_color = ChatColorsConfig.PRIVATE_LOCK_NOTICE_TEXT
+    var status_weight = FontWeight.SemiBold
+    var avatar_color = M3Theme.colorScheme.primaryContainer
+    var avatar_text_color = M3Theme.colorScheme.onPrimaryContainer
+    var name_weight = FontWeight.Medium
     if (!is_online)
     {
         status_text = "Offline"
+        status_color = M3Theme.colorScheme.onSurfaceVariant
+        status_weight = FontWeight.Normal
+        avatar_color = M3Theme.colorScheme.surfaceVariant
+        avatar_text_color = M3Theme.colorScheme.onSurfaceVariant
+        name_weight = FontWeight.Normal
     }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = row_modifier)
@@ -324,12 +339,12 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
         // avatar: a circle with the first letter of the name
         Box(
             contentAlignment = Alignment.Center,
-            modifier = Modifier.size(36.dp).clip(CircleShape).background(M3Theme.colorScheme.primaryContainer)
+            modifier = Modifier.size(36.dp).clip(CircleShape).background(avatar_color)
         )
         {
             M3Text(
                 text = peer_name.take(1).uppercase(),
-                color = M3Theme.colorScheme.onPrimaryContainer,
+                color = avatar_text_color,
                 style = M3Theme.typography.titleMedium
             )
         }
@@ -339,18 +354,32 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
             M3Text(
                 text = peer_name,
                 color = M3Theme.colorScheme.onSurface,
+                fontWeight = name_weight,
                 style = M3Theme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            M3Text(
-                text = status_text + " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PubkeyShort(peer.pubkey),
-                color = M3Theme.colorScheme.onSurfaceVariant,
-                style = M3Theme.typography.bodySmall,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Row(verticalAlignment = Alignment.CenterVertically)
+            {
+                M3Text(
+                    text = status_text,
+                    color = status_color,
+                    fontWeight = status_weight,
+                    style = M3Theme.typography.bodySmall,
+                    maxLines = 1
+                )
+                M3Text(
+                    text = " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PubkeyShort(peer.pubkey),
+                    color = M3Theme.colorScheme.onSurfaceVariant,
+                    style = M3Theme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
         }
+        // HINT: the same green (TCP) or yellow (UDP) dot as in the peer list
+        Spacer(modifier = Modifier.width(8.dp))
+        ConnectionIndicator(modifier = Modifier.size(12.dp), isConnected = peer.connectionStatus)
         if (is_current)
         {
             Spacer(modifier = Modifier.width(8.dp))
