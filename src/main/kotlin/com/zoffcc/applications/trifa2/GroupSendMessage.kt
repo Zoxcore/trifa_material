@@ -337,7 +337,7 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
     {
         input_bg_color = ChatColorsConfig.PRIVATE_LOCK_INPUT_BACKGROUND
         placeholder_text = "Private message to " + privateTo + "..."
-        send_label = "Send privately"
+        send_label = "Send"
         send_icon_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
         send_text_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
         if (privateSendBlocked)
