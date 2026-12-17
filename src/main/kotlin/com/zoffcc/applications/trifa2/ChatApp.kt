@@ -552,6 +552,12 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                             }
                             override fun onDrop(event: DragAndDropEvent): Boolean {
                                 isDragging = false
+                                // HINT: files can not be sent privately, so they must not go out while the group is locked
+                                if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
+                                {
+                                    SnackBarToast("Files go to the whole group. Unlock the private chat first")
+                                    return true
+                                }
                                 if (event.dragData() is DragData.FilesList)
                                 {
                                     val newFiles = (event.dragData() as DragData.FilesList).readFiles().mapNotNull { it1: String ->
@@ -714,10 +720,18 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     modifier = Modifier.width(40.dp),
                                     contentDescription = "send File",
                                     onClick = {
-                                        pickFileUsingDialog(onCloseRequest = { dir, file ->
-                                            // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
-                                            add_ngc_outgoing_file(dir, file, selectedGroupId)
-                                        })
+                                        // HINT: files can not be sent privately, so they must not go out while the group is locked
+                                        if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
+                                        {
+                                            SnackBarToast("Files go to the whole group. Unlock the private chat first")
+                                        }
+                                        else
+                                        {
+                                            pickFileUsingDialog(onCloseRequest = { dir, file ->
+                                                // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
+                                                add_ngc_outgoing_file(dir, file, selectedGroupId)
+                                            })
+                                        }
                                     }
                                 )
                             }
