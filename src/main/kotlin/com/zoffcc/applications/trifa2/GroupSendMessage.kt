@@ -99,6 +99,30 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         }
     }
 
+    // HINT: remember the name of the locked peer, it is needed after the peer is gone
+    var last_peer_name by remember(locked_pubkey) { mutableStateOf<String?>(null) }
+    LaunchedEffect(locked_peer)
+    {
+        if (locked_peer != null)
+        {
+            last_peer_name = locked_peer.name
+        }
+    }
+
+    // HINT: the locked peer is missing in a peer list that has other peers. The list is
+    //       reloaded from time to time, so the lock is only opened if the peer stays gone
+    val group_has_peers = grouppeers.grouppeers.any { it.groupID.lowercase() == selectedGroupId?.lowercase() }
+    val locked_peer_missing = (locked_pubkey != null) && (locked_peer == null) && group_has_peers
+    LaunchedEffect(locked_peer_missing)
+    {
+        if (locked_peer_missing && (locked_pubkey != null) && (selectedGroupId != null))
+        {
+            delay(3000)
+            val left_name = private_lock_short_name(locked_pubkey, last_peer_name)
+            GroupPrivateLock.unlock(selectedGroupId, left_name + " left the group. Private chat unlocked", true)
+        }
+    }
+
     Column(modifier = Modifier.fillMaxWidth())
     {
         var private_to: String? = null
