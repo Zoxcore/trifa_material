@@ -244,13 +244,6 @@ inline fun ChatMessage(isMyMessage: Boolean,
                             }
                         }
 
-                        // HINT: a finished picture shows the time on top of the picture
-                        val time_on_picture = is_file_message && !isTransferring &&
-                                (message.filename_fullpath != null) &&
-                                check_filename_is_image(message.filename_fullpath) &&
-                                !((message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value) &&
-                                        (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value))
-
                         // ---------------- Filetransfer ----------------
                         // ---------------- Filetransfer ----------------
                         Box {
@@ -265,49 +258,26 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                     outgoing_filetransfer(message, ui_scale)
                                 }
                             }
-                            if (time_on_picture)
-                            {
-                                Row(
-                                    modifier = Modifier
-                                        .align(Alignment.BottomEnd)
-                                        .padding(6.dp)
-                                        .background(IMAGE_TIME_CHIP_COLOR, CircleShape)
-                                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    message_timestamp_and_info(message, msg_version_int, Color.White)
-                                    if (isMyMessage)
-                                    {
-                                        if (message.read || (message.sent_push == 1))
-                                        {
-                                            Spacer(modifier = Modifier.width(4.dp))
-                                        }
-                                        message_checkmarks(isMyMessage, message, msg_version_int, Color.White)
-                                    }
-                                }
-                            }
                         }
                         // ---------------- Filetransfer ----------------
                         // ---------------- Filetransfer ----------------
-                        if (!time_on_picture)
-                        {
-                            Row(
-                                horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
-                                modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                    .align(if (isMyMessage) Alignment.End else Alignment.Start),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (isMyMessage) {
-                                    message_timestamp_and_info(message, msg_version_int)
-                                    if (message.read || (message.sent_push == 1))
-                                    {
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                    }
-                                    message_checkmarks(isMyMessage, message, msg_version_int)
-                                } else {
-                                    message_timestamp_and_info(message, msg_version_int)
-                                    message_checkmarks(isMyMessage, message, msg_version_int)
+                        // HINT: the time line is always below the content, also for pictures
+                        Row(
+                            horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
+                            modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
+                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            if (isMyMessage) {
+                                message_timestamp_and_info(message, msg_version_int)
+                                if (message.read || (message.sent_push == 1))
+                                {
+                                    Spacer(modifier = Modifier.width(4.dp))
                                 }
+                                message_checkmarks(isMyMessage, message, msg_version_int)
+                            } else {
+                                message_timestamp_and_info(message, msg_version_int)
+                                message_checkmarks(isMyMessage, message, msg_version_int)
                             }
                         }
                     }
