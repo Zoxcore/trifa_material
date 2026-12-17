@@ -282,7 +282,8 @@ fun private_pick_list(groupId: String, peers: List<GroupPeerItem>, search_text: 
         }
         result.add(peer)
     }
-    return result
+    // HINT: online peers first, then offline peers. Both groups sorted by name
+    return result.sortedWith(compareBy({ it.connectionStatus == 0 }, { it.name.lowercase() }))
 }
 
 /**
