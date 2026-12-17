@@ -85,6 +85,8 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)
     val locked_peer = find_group_peer(grouppeers.grouppeers, selectedGroupId, locked_pubkey)
     val notice = GroupPrivateLock.get_notice(selectedGroupId)
+    // HINT: a private message can only be sent to a peer that is online
+    val peer_online = (locked_peer != null) && (locked_peer.connectionStatus != 0)
     var show_peer_picker by remember(selectedGroupId) { mutableStateOf(false) }
 
     // HINT: hide the notice after a few seconds
@@ -106,7 +108,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
             PrivateLockBanner(
                 peer_pubkey = locked_pubkey,
                 peer_name = locked_peer?.name,
-                peer_online = true,
+                peer_online = peer_online,
                 onChange = { show_peer_picker = true },
                 onUnlock = {
                     show_peer_picker = false
@@ -140,6 +142,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
             emojiText = emojiText,
             onCancelEmoji = onCancelEmoji,
             privateTo = private_to,
+            privateSendBlocked = !peer_online && (private_to != null),
             sendGroupMessage = sendGroupMessage
         )
     }
@@ -154,6 +157,7 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
                      emojiText: String?,
                      onCancelEmoji: () -> Unit,
                      privateTo: String?,
+                     privateSendBlocked: Boolean,
                      sendGroupMessage: (String) -> Unit
                      ) {
     var inputTextV by remember {
@@ -302,6 +306,13 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
         send_label = "Send privately"
         send_icon_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
         send_text_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
+        if (privateSendBlocked)
+        {
+            // HINT: the peer is offline: grey input bar, the text stays but can not be sent
+            input_bg_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_INPUT_BACKGROUND
+            send_icon_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_TEXT
+            send_text_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_TEXT
+        }
     }
     TextField(
         modifier = Modifier.fillMaxWidth()
@@ -328,7 +339,7 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
                         true
                     }
                     (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.Enter && it.type == KeyEventType.KeyDown) -> {
-                        if (inputTextV.text.isNotEmpty())
+                        if ((inputTextV.text.isNotEmpty()) && (!privateSendBlocked))
                         {
                             sendGroupMessage(inputTextV.text)
                             inputTextV = TextFieldValue(text = "")
@@ -336,7 +347,7 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
                         true
                     }
                     (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.NumPadEnter && it.type == KeyEventType.KeyDown) -> {
-                        if (inputTextV.text.isNotEmpty())
+                        if ((inputTextV.text.isNotEmpty()) && (!privateSendBlocked))
                         {
                             sendGroupMessage(inputTextV.text)
                             inputTextV = TextFieldValue(text = "")
@@ -370,8 +381,11 @@ fun GroupSendMessageField(focusRequester: FocusRequester, selectedGroupId: Strin
                     Row(
                     modifier = Modifier
                         .clickable {
-                            sendGroupMessage(inputTextV.text)
-                            inputTextV = TextFieldValue(text = "")
+                            if (!privateSendBlocked)
+                            {
+                                sendGroupMessage(inputTextV.text)
+                                inputTextV = TextFieldValue(text = "")
+                            }
                         }
                         .padding(10.dp),
                     verticalAlignment = Alignment.CenterVertically,
