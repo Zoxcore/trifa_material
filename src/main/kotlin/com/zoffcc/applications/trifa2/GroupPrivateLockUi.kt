@@ -68,6 +68,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import org.briarproject.briar.desktop.contact.ConnectionIndicator
 import org.briarproject.briar.desktop.contact.GroupPeerItem
+import org.briarproject.briar.desktop.contact.GroupPeerItemRoleCircle
 import org.briarproject.briar.desktop.contact.GroupPeerRoleAsStringLong
 
 // ---------------------------------------------------------------------------
@@ -321,33 +322,19 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     var status_text = "Online"
     var status_color = ChatColorsConfig.PRIVATE_LOCK_NOTICE_TEXT
     var status_weight = FontWeight.SemiBold
-    var avatar_color = M3Theme.colorScheme.primaryContainer
-    var avatar_text_color = M3Theme.colorScheme.onPrimaryContainer
     var name_weight = FontWeight.Medium
     if (!is_online)
     {
         status_text = "Offline"
         status_color = M3Theme.colorScheme.onSurfaceVariant
         status_weight = FontWeight.Normal
-        avatar_color = M3Theme.colorScheme.surfaceVariant
-        avatar_text_color = M3Theme.colorScheme.onSurfaceVariant
         name_weight = FontWeight.Normal
     }
 
     Row(verticalAlignment = Alignment.CenterVertically, modifier = row_modifier)
     {
-        // avatar: a circle with the first letter of the name
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier.size(36.dp).clip(CircleShape).background(avatar_color)
-        )
-        {
-            M3Text(
-                text = peer_name.take(1).uppercase(),
-                color = avatar_text_color,
-                style = M3Theme.typography.titleMedium
-            )
-        }
+        // HINT: the same role circle as in the peer list (founder, moderator, ...)
+        GroupPeerItemRoleCircle(false, peer, Modifier.size(22.dp))
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f))
         {
