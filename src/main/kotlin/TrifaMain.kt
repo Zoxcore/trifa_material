@@ -168,6 +168,7 @@ import com.zoffcc.applications.sorm.GroupMessage
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.sorm.OrmaDatabase
 import com.zoffcc.applications.sorm.OrmaDatabase.set_schema_upgrade_callback
+import com.zoffcc.applications.trifa.FriendAlias
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.AudioBar
 import com.zoffcc.applications.trifa.AudioBar.audio_in_bar
@@ -2436,7 +2437,7 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                     {
                         val friendnum = tox_friend_by_public_key(it.tox_friendpubkey.uppercase())
                         val fname = tox_friend_get_name(friendnum)
-                        val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = selectedContactPubkey, color = ColorProvider.getColor(false))
+                        val friend_user = User(FriendAlias.display_name(it.tox_friendpubkey, fname), picture = "friend_avatar.png", toxpk = selectedContactPubkey, color = ColorProvider.getColor(false))
                         uimessages.add(UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value,
                             user = friend_user, timeMs = it.rcvd_timestamp,
                             read = it.read,

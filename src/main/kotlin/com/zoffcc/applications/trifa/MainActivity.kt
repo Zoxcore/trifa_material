@@ -2099,7 +2099,7 @@ class MainActivity
                             friend_message = friend_message)
                         val friendnum = tox_friend_by_public_key(toxpk)
                         val fname = tox_friend_get_name(friendnum)
-                        val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = toxpk)
+                        val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk)
                         messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = timestamp_wrap,
                             read = false,
                             sent_push = 0,
@@ -2131,7 +2131,7 @@ class MainActivity
                             friend_message = friend_message)
                         val friendnum = tox_friend_by_public_key(toxpk)
                         val fname = tox_friend_get_name(friendnum)
-                        val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = toxpk!!)
+                        val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk!!)
                         messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = timestamp_wrap,
                             read = false,
                             sent_push = 0,
@@ -2203,7 +2203,7 @@ class MainActivity
                     friend_message = friend_message)
                 val friendnum = tox_friend_by_public_key(toxpk)
                 val fname = tox_friend_get_name(friendnum)
-                val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = toxpk!!)
+                val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk!!)
                 messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = message_timestamp,
                     read = false,
                     sent_push = 0,
@@ -2482,7 +2482,7 @@ class MainActivity
                     // Log.i(TAG, "receive_incoming_message:WARNING:we do not have a friend name")
                 }
 
-                val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = original_sender_pubkey)
+                val friend_user = User(FriendAlias.display_name(original_sender_pubkey, fname), picture = "friend_avatar.png", toxpk = original_sender_pubkey)
                 messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value,
                     user = friend_user, timeMs = message_timestamp,
                     read = false,
@@ -3048,7 +3048,7 @@ class MainActivity
                 }
                 val friendnum = tox_friend_by_public_key(friend_pk)
                 val fname = tox_friend_get_name(friendnum)
-                val friend_user = User(fname!!, picture = "friend_avatar.png", toxpk = friend_pk!!)
+                val friend_user = User(FriendAlias.display_name(friend_pk, fname), picture = "friend_avatar.png", toxpk = friend_pk!!)
                 messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = timestampMs(),
                     read = false,
                     sent_push = 0,
