@@ -1807,7 +1807,8 @@ class TrifaToxService
 
             try
             {
-                contactstore.add(item = ContactItem(name = fname,
+                // HINT: show the alias if the friend has one
+                contactstore.add(item = ContactItem(name = FriendAlias.display_name(f_pubkey, fname),
                     isConnected = 0,
                     pubkey = tox_friend_get_public_key(it)!!,
                     push_url = f.push_url,

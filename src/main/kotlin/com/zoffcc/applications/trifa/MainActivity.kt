@@ -1679,7 +1679,8 @@ class MainActivity
                 val is_relay = is_any_relay(friend_pubkey)
                 val ip_addr_str = get_friend_ip_str(friend_number)
                 val push_url = get_pushurl_for_friend(friend_pubkey)
-                contactstore.update(item = ContactItem(name = friend_name!!,
+                // HINT: show the alias if the friend has one
+                contactstore.update(item = ContactItem(name = FriendAlias.display_name(friend_pubkey, friend_name),
                     isConnected = tox_friend_get_connection_status(friend_number), pubkey = friend_pubkey,
                     ip_addr = ip_addr_str,
                     push_url = push_url,
@@ -1704,7 +1705,8 @@ class MainActivity
                 val is_relay = is_any_relay(friend_pubkey)
                 val ip_addr_str = get_friend_ip_str(friend_number)
                 val push_url = get_pushurl_for_friend(friend_pubkey)
-                contactstore.update(item = ContactItem(name = fname,
+                // HINT: show the alias if the friend has one
+                contactstore.update(item = ContactItem(name = FriendAlias.display_name(friend_pubkey, fname),
                     isConnected = tox_friend_get_connection_status(friend_number),
                     pubkey = friend_pubkey,
                     ip_addr = ip_addr_str,
@@ -1805,7 +1807,8 @@ class MainActivity
                 val is_relay = is_any_relay(friend_pubkey)
                 val ip_addr_str = get_friend_ip_str(friend_number)
                 val push_url = get_pushurl_for_friend(friend_pubkey)
-                contactstore.update(item = ContactItem(name = fname,
+                // HINT: show the alias if the friend has one
+                contactstore.update(item = ContactItem(name = FriendAlias.display_name(friend_pubkey, fname),
                     isConnected = tox_friend_get_connection_status(friend_number),
                     pubkey = friend_pubkey,
                     ip_addr = ip_addr_str,
