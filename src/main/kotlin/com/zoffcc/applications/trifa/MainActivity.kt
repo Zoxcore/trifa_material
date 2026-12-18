@@ -3010,7 +3010,7 @@ class MainActivity
                         var fname: String? = ""
                         try
                         {
-                            fname = " from " + tox_friend_get_name(tox_friend_by_public_key(friend_pk))
+                            fname = " from " + FriendAlias.display_name(friend_pk, tox_friend_get_name(tox_friend_by_public_key(friend_pk)))
                         }
                         catch (e2: Exception)
                         {
@@ -3990,7 +3990,7 @@ class MainActivity
                     var fname: String? = ""
                     try
                     {
-                        fname = " from " + tox_friend_get_name(tox_friend_by_public_key(toxpk))
+                        fname = " from " + FriendAlias.display_name(toxpk, tox_friend_get_name(tox_friend_by_public_key(toxpk)))
                     }
                     catch (e2: Exception)
                     {

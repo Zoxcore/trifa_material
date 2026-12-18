@@ -731,7 +731,8 @@ fun App()
                                                     var fname: String? = ""
                                                     try
                                                     {
-                                                        fname = tox_friend_get_name(tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get()))
+                                                        val call_pubkey = avstatestore.state.call_with_friend_pubkey_get()
+                                                        fname = FriendAlias.display_name(call_pubkey, tox_friend_get_name(tox_friend_by_public_key(call_pubkey)))
                                                     } catch (_: Exception)
                                                     {
                                                     }
