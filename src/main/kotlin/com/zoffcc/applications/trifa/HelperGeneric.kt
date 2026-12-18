@@ -113,6 +113,50 @@ object HelperGeneric {
         return pubkey.take(PUBKEY_SHORT_LEN)
     }
 
+    // HINT: how many characters of a key or of a group id are shown in the UI
+    const val FRIEND_PUBKEY_SHORT_LEN = 6
+    const val PEER_PUBKEY_SHORT_LEN = 6
+    const val GROUP_ID_SHORT_LEN = 8
+
+    /**
+     * The short form of a friend public key for the UI:
+     * the first 6 characters, in uppercase.
+     */
+    fun FriendPubkeyShort(friend_pubkey: String?): String
+    {
+        if (friend_pubkey == null)
+        {
+            return ""
+        }
+        return friend_pubkey.uppercase().take(FRIEND_PUBKEY_SHORT_LEN)
+    }
+
+    /**
+     * The short form of a group peer public key for the UI:
+     * the first 6 characters, in uppercase.
+     */
+    fun PeerPubkeyShort(peer_pubkey: String?): String
+    {
+        if (peer_pubkey == null)
+        {
+            return ""
+        }
+        return peer_pubkey.uppercase().take(PEER_PUBKEY_SHORT_LEN)
+    }
+
+    /**
+     * The short form of a group id for the UI:
+     * the first 8 characters, in lowercase.
+     */
+    fun GroupIdShort(group_id: String?): String
+    {
+        if (group_id == null)
+        {
+            return ""
+        }
+        return group_id.lowercase().take(GROUP_ID_SHORT_LEN)
+    }
+
     fun bytebuffer_to_hexstring(`in`: ByteBuffer, upper_case: Boolean): String?
     {
         return try
