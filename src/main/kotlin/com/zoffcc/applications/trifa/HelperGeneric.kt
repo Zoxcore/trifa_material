@@ -96,7 +96,6 @@ import java.util.*
 object HelperGeneric {
     private const val TAG = "trifa.Hlp.Generic"
     @JvmStatic val hexArray = "0123456789ABCDEF".toCharArray()
-    const val PUBKEY_SHORT_LEN = 6
 
     var ngc_video_showing_video_from_peer_pubkey = "-1"
     var ngc_video_frame_last_incoming_ts = -1L
@@ -108,10 +107,6 @@ object HelperGeneric {
     var flush_decoder = 0
     var last_video_seq_num: Long = -1
     @JvmStatic val df_date_time_long = SimpleDateFormat("yyyy-MM-dd HH:mm:ss")
-
-    fun PubkeyShort(pubkey: String) : String {
-        return pubkey.take(PUBKEY_SHORT_LEN)
-    }
 
     // HINT: how many characters of a key or of a group id are shown in the UI
     const val FRIEND_PUBKEY_SHORT_LEN = 6
