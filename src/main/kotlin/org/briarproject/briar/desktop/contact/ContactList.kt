@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
 import BG_COLOR_RELAY_CONTACT_ITEM
@@ -390,7 +391,7 @@ fun ContactList(
                                 fontWeight = FontWeight.SemiBold
                             )
                             Text(
-                                text = "${groupIdSnapshot.take(8)} / $groupNameSnapshot",
+                                text = "${GroupIdShort(groupIdSnapshot)} / $groupNameSnapshot",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
@@ -533,7 +534,7 @@ fun ContactList(
                                                 Spacer(modifier = Modifier.height(4.dp))
 
                                                 Text(
-                                                    text = "ID: ${group.groupId.take(8)}...",
+                                                    text = "ID: ${GroupIdShort(group.groupId)}...",
                                                     style = MaterialTheme.typography.bodySmall,
                                                     fontFamily = FontFamily.Monospace,
                                                     color = MaterialTheme.colorScheme.onSurfaceVariant,

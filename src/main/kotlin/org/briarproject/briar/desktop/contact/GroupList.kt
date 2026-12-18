@@ -1,5 +1,6 @@
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import GROUPITEM_HEIGHT
 import GROUPS_COLLAPSED_COLUMN_WIDTH
 import GROUPS_COLUMN_WIDTH
@@ -103,7 +104,7 @@ fun GroupList(
                         ) {
                             Text(
                                 // First 8 of groupid, then name
-                                text = "${itemToDeleteSnapshot.groupId.take(8)} / ${itemToDeleteSnapshot.name}",
+                                text = "${GroupIdShort(itemToDeleteSnapshot.groupId)} / ${itemToDeleteSnapshot.name}",
                                 style = MaterialTheme.typography.titleMedium,
                                 color = MaterialTheme.colorScheme.onSurface,
                                 fontWeight = FontWeight.Bold,
