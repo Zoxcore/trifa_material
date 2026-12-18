@@ -177,7 +177,7 @@ import com.zoffcc.applications.trifa.CustomSemaphore
 import com.zoffcc.applications.trifa.EmojiStrAndName
 import com.zoffcc.applications.trifa.FriendSettingDetails
 import com.zoffcc.applications.trifa.GroupSettingDetails
-import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_name
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_version
 import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
@@ -2563,7 +2563,7 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                             }
                         }
 
-                        val friend_user = User(it.tox_group_peername + " / " + PubkeyShort(it.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = it.tox_group_peer_pubkey.uppercase(), color = ColorProvider.getColor(true, it.tox_group_peer_pubkey.uppercase()))
+                        val friend_user = User(it.tox_group_peername + " / " + PeerPubkeyShort(it.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = it.tox_group_peer_pubkey.uppercase(), color = ColorProvider.getColor(true, it.tox_group_peer_pubkey.uppercase()))
                         when (it.TRIFA_MESSAGE_TYPE)
                         {
                             TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value ->

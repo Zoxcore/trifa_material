@@ -19,6 +19,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import DefaultFont
 import GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -167,7 +168,7 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHin
     horizontalAlignment = Start,
     modifier = Modifier.padding(start = 0.dp)
 ) {
-    var show_peer_name = if (grouppeerItem.name.isEmpty()) grouppeerItem.pubkey.uppercase().take(6) else grouppeerItem.name
+    var show_peer_name = if (grouppeerItem.name.isEmpty()) PeerPubkeyShort(grouppeerItem.pubkey) else grouppeerItem.name
     val tooltip_name = if (grouppeerItem.name.isEmpty()) "" else grouppeerItem.name
     var name_style = if ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!peercollapsed))
         MaterialTheme.typography.body1.copy(
@@ -190,7 +191,7 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHin
     var switch_hint_text = ""
     if (privateSwitchHint)
     {
-        switch_hint_text = "Switch private chat to " + grouppeerItem.name.ifEmpty { grouppeerItem.pubkey.uppercase().take(6) } + "\n\n"
+        switch_hint_text = "Switch private chat to " + grouppeerItem.name.ifEmpty { PeerPubkeyShort(grouppeerItem.pubkey) } + "\n\n"
     }
     Tooltip(text = switch_hint_text + "Peer Name: " + tooltip_name + "\n"
             + "Peer Role: " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n"

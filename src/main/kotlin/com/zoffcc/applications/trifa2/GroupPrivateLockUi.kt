@@ -65,7 +65,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
-import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import org.briarproject.briar.desktop.contact.ConnectionIndicator
 import org.briarproject.briar.desktop.contact.GroupPeerItem
@@ -100,7 +100,7 @@ fun private_lock_short_name(peer_pubkey: String, peer_name: String?): String
 {
     if (peer_name.isNullOrEmpty())
     {
-        return PubkeyShort(peer_pubkey)
+        return PeerPubkeyShort(peer_pubkey)
     }
     return peer_name.take(20)
 }
@@ -298,7 +298,7 @@ fun private_pick_list(groupId: String, peers: List<GroupPeerItem>, search_text: 
 fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () -> Unit)
 {
     val is_online = (peer.connectionStatus != 0)
-    val peer_name = peer.name.ifEmpty { PubkeyShort(peer.pubkey) }
+    val peer_name = peer.name.ifEmpty { PeerPubkeyShort(peer.pubkey) }
 
     // HINT: the current peer gets a rounded "selected" background like in Material 3 lists
     var row_color = Color.Transparent
@@ -359,7 +359,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
                     maxLines = 1
                 )
                 M3Text(
-                    text = " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PubkeyShort(peer.pubkey),
+                    text = " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PeerPubkeyShort(peer.pubkey),
                     color = M3Theme.colorScheme.onSurfaceVariant,
                     style = M3Theme.typography.bodySmall,
                     maxLines = 1,

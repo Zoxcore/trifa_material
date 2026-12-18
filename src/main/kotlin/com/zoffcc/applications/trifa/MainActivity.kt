@@ -40,7 +40,7 @@ import com.zoffcc.applications.trifa.HelperFriend.send_friend_msg_receipt_v2_wra
 import com.zoffcc.applications.trifa.HelperFriend.update_friend_in_db_capabilities
 import com.zoffcc.applications.trifa.HelperFriend.update_friend_in_db_msgv3_capability
 import com.zoffcc.applications.trifa.HelperFriend.update_friend_msgv3_capability
-import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.bytesToHex
 import com.zoffcc.applications.trifa.HelperGeneric.get_friend_msgv3_capability
 import com.zoffcc.applications.trifa.HelperGeneric.hexstring_to_bytebuffer
@@ -3340,7 +3340,7 @@ class MainActivity
                 group_message = message_orig, message_id_hex = message_id_hex,
                 peer_role = peer_role,
                 was_synced = false, peername = fname)
-            val peer_user = User(fname + " / " + PubkeyShort(tox_peerpk), picture = "friend_avatar.png", toxpk = tox_peerpk.uppercase(), color = ColorProvider.getColor(true, tox_peerpk.uppercase()))
+            val peer_user = User(fname + " / " + PeerPubkeyShort(tox_peerpk), picture = "friend_avatar.png", toxpk = tox_peerpk.uppercase(), color = ColorProvider.getColor(true, tox_peerpk.uppercase()))
             groupmessagestore.send(GroupMessageAction.ReceiveGroupMessage(
                 UIGroupMessage(
                     was_synced = false,
@@ -3384,7 +3384,7 @@ class MainActivity
                 sent_message_timestamp_ms = message_timestamp_ms,
                 group_message = message_orig, message_id_hex = message_id_hex,
                 was_synced = false, peer_role = peer_role,  peername = fname)
-            val peer_user = User(fname + " / " + PubkeyShort(tox_peerpk), picture = "friend_avatar.png", toxpk = tox_peerpk.uppercase(), color = ColorProvider.getColor(true, tox_peerpk.uppercase()))
+            val peer_user = User(fname + " / " + PeerPubkeyShort(tox_peerpk), picture = "friend_avatar.png", toxpk = tox_peerpk.uppercase(), color = ColorProvider.getColor(true, tox_peerpk.uppercase()))
             groupmessagestore.send(GroupMessageAction.ReceiveGroupMessage(
                 UIGroupMessage(
                     was_synced = false,
@@ -4089,7 +4089,7 @@ class MainActivity
                 group_message = m.text, message_id_hex = m.message_id_tox, was_synced = m.was_synced,
                 peer_role = m.tox_group_peer_role,
                 peername = m.tox_group_peername)
-            val peer_user = User(m.tox_group_peername + " / " + PubkeyShort(m.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = m.tox_group_peer_pubkey.uppercase(), color = ColorProvider.getColor(true, m.tox_group_peer_pubkey.uppercase()))
+            val peer_user = User(m.tox_group_peername + " / " + PeerPubkeyShort(m.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = m.tox_group_peer_pubkey.uppercase(), color = ColorProvider.getColor(true, m.tox_group_peer_pubkey.uppercase()))
 
             groupmessagestore.send(GroupMessageAction.ReceiveGroupMessage(
                 UIGroupMessage(
@@ -4122,7 +4122,7 @@ class MainActivity
                                was_synced: Boolean)
         {
             val peer_user = User(peer_name + " / " +
-                    PubkeyShort(tox_peerpk), picture = "friend_avatar.png",
+                    PeerPubkeyShort(tox_peerpk), picture = "friend_avatar.png",
                 toxpk = tox_peerpk.uppercase(),
                 color = ColorProvider.getColor(true, tox_peerpk.uppercase()))
 

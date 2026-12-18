@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
 import GROUP_PEER_COLUMN_WIDTH
 import ChatColorsConfig
@@ -126,7 +127,7 @@ fun GroupPeerList(
                         modifier = androidx.compose.ui.Modifier.fillMaxWidth()
                     ) {
                         androidx.compose.material3.Text(
-                            text = "${kickPeerSnapshot.pubkey.take(6).uppercase()} / ${kickPeerSnapshot.name.take(20)}",
+                            text = "${PeerPubkeyShort(kickPeerSnapshot.pubkey)} / ${kickPeerSnapshot.name.take(20)}",
                             style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                             fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
@@ -210,7 +211,7 @@ fun GroupPeerList(
                         )
                         Spacer(modifier = Modifier.height(2.dp))
                         Text(
-                            text = "To: ${peerSnapshot.pubkey.take(6).uppercase()} / ${peerSnapshot.name.take(20)}",
+                            text = "To: ${PeerPubkeyShort(peerSnapshot.pubkey)} / ${peerSnapshot.name.take(20)}",
                             style = MaterialTheme.typography.bodyLarge,
                             fontWeight = FontWeight.SemiBold,
                             color = MaterialTheme.colorScheme.onSurface

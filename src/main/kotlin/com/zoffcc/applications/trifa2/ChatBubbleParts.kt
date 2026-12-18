@@ -44,7 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
-import com.zoffcc.applications.trifa.HelperGeneric.PubkeyShort
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
@@ -157,7 +157,7 @@ fun private_recipient_text(isMyMessage: Boolean, recipient_pubkey: String?, peer
     {
         return "unknown peer"
     }
-    val short_key = PubkeyShort(recipient_pubkey)
+    val short_key = PeerPubkeyShort(recipient_pubkey)
     if (peer_name.isNullOrEmpty())
     {
         return short_key
