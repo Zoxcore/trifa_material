@@ -175,7 +175,14 @@ fun CoroutineScope.createContactStore(): ContactStore
                     new_contacts.add(item)
                     // new_contacts.sortBy { it.pubkey }
                     new_contacts = getFriendListWithGroupingAndSorting(new_contacts)
-                    mutableStateFlow.value = state.copy(contacts = new_contacts, selectedContactPubkey = state.selectedContactPubkey, selectedContact = state.selectedContact)
+                    // HINT: if the updated contact is the selected one, use the new data
+                    //       (for example a new name or alias) also for the selected contact
+                    var new_selected_contact = state.selectedContact
+                    if ((new_selected_contact != null) && (new_selected_contact.pubkey == item.pubkey))
+                    {
+                        new_selected_contact = item
+                    }
+                    mutableStateFlow.value = state.copy(contacts = new_contacts, selectedContactPubkey = state.selectedContactPubkey, selectedContact = new_selected_contact)
                 } else
                 {
                     mutableStateFlow.value = state.copy(contacts = (state.contacts + item), selectedContactPubkey = state.selectedContactPubkey, selectedContact = state.selectedContact)
