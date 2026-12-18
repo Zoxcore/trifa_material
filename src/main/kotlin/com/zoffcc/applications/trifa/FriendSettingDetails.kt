@@ -3,6 +3,16 @@
 package com.zoffcc.applications.trifa
 
 import SETTINGS_HEADER_SIZE
+import SnackBarToast
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.Button
+import androidx.compose.material.OutlinedTextField
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import contactstore
+import org.briarproject.briar.desktop.contact.ContactItem
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -90,6 +100,9 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         }
 
         Spacer(modifier = Modifier.height(5.dp))
+        FriendAliasSetting(selectedContactPubkey)
+
+        Spacer(modifier = Modifier.height(5.dp))
         var num_messages = "?"
         try
         {
@@ -105,6 +118,99 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         {
             GroupDetailItem(selectable_text = true, label = "Push URL: " + f.push_url, description = "This friends Push URL for Notifications")
         }
+    }
+}
+
+/**
+ * A text field to set an alias name for a friend, and a Save button.
+ * An empty alias removes the alias.
+ */
+@Composable
+fun FriendAliasSetting(friend_pubkey: String?)
+{
+    var alias_text by remember(friend_pubkey) { mutableStateOf(FriendAlias.get_alias(friend_pubkey)) }
+
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        OutlinedTextField(
+            value = alias_text,
+            onValueChange = { new_text ->
+                // HINT: the alias is one line and not too long
+                alias_text = new_text.replace("\r", " ").replace("\n", " ").take(FriendAlias.MAX_ALIAS_LENGTH)
+            },
+            singleLine = true,
+            label = { Text("Alias name") },
+            placeholder = { Text("shown instead of the friend's own name") },
+            modifier = Modifier.weight(1f)
+        )
+        Spacer(modifier = Modifier.width(10.dp))
+        Button(onClick = {
+            save_friend_alias(friend_pubkey, alias_text)
+            // HINT: show the alias as it was saved (for example without spaces at the end)
+            alias_text = FriendAlias.get_alias(friend_pubkey)
+        }) {
+            Text("Save")
+        }
+    }
+}
+
+/**
+ * Saves the alias and updates the friend's name in the contact list,
+ * the chat title and the chat messages.
+ */
+fun save_friend_alias(friend_pubkey: String?, alias_text: String)
+{
+    if (friend_pubkey.isNullOrEmpty())
+    {
+        return
+    }
+
+    val saved = FriendAlias.set_alias(friend_pubkey, alias_text)
+    if (!saved)
+    {
+        SnackBarToast("Saving the alias failed")
+        return
+    }
+
+    var tox_name: String? = null
+    try
+    {
+        tox_name = tox_friend_get_name(tox_friend_by_public_key(friend_pubkey))
+    }
+    catch (_: Exception)
+    {
+    }
+
+    // HINT: find the friend in the contact list and give it the new name.
+    //       The chat messages are reloaded when the contact list changes.
+    var contact: ContactItem? = null
+    try
+    {
+        for (item in contactstore.state.contacts)
+        {
+            if (item.pubkey.uppercase() == friend_pubkey.uppercase())
+            {
+                contact = item
+            }
+        }
+    }
+    catch (_: Exception)
+    {
+    }
+    if (contact != null)
+    {
+        contactstore.update(item = contact.copy(name = FriendAlias.display_name(friend_pubkey, tox_name)))
+    }
+
+    if (FriendAlias.get_alias(friend_pubkey).isEmpty())
+    {
+        SnackBarToast("Alias removed")
+    }
+    else
+    {
+        SnackBarToast("Alias saved")
     }
 }
 
