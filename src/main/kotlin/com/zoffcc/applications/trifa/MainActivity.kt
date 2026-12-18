@@ -1,6 +1,7 @@
 @file:Suppress("UNUSED_PARAMETER", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "unused", "UNUSED_VARIABLE", "SpellCheckingInspection", "UnnecessaryVariable", "ConvertToStringTemplate", "UNUSED_VALUE", "ReplaceCallWithBinaryOperator", "CascadeIf", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "ControlFlowWithEmptyBody", "MemberVisibilityCanBePrivate", "ConstPropertyName", "ConstPropertyName", "ObjectPropertyName", "ReplaceJavaStaticMethodWithKotlinAnalog", "KotlinConstantConditions", "FoldInitializerAndIfToElvis", "SENSELESS_COMPARISON")
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import ColorProvider
 import GroupMessageAction
 import MessageAction
@@ -1749,7 +1750,7 @@ class MainActivity
 
                                     try
                                     {
-                                        contactstore.add(item = ContactItem(name = "Relay #" + relay_pubkey.uppercase().take(6),
+                                        contactstore.add(item = ContactItem(name = "Relay #" + FriendPubkeyShort(relay_pubkey),
                                             isConnected = 0,
                                             pubkey = relay_pubkey.uppercase(),
                                             push_url = "",

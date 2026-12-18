@@ -18,6 +18,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD
 import PUSHURL_SHOW_LEN_THRESHOLD
 import androidx.compose.desktop.ui.tooling.preview.Preview
@@ -97,7 +98,7 @@ private fun ContactItemViewInfo(contactItem: ContactItem) = Column(
     horizontalAlignment = Start,
     modifier = Modifier.padding(start = 6.dp)
 ) {
-    var show_name = if (contactItem.name.isEmpty()) contactItem.pubkey.uppercase().take(6) else contactItem.name
+    var show_name = if (contactItem.name.isEmpty()) FriendPubkeyShort(contactItem.pubkey) else contactItem.name
     var friend_name_for_relay: String? = null
     if (is_any_relay(contactItem.pubkey.uppercase())) {
         val friendpubkey_for_relay = get_friend_of_relay(contactItem.pubkey.uppercase())

@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
 import BG_COLOR_RELAY_CONTACT_ITEM
 import CONTACTITEM_HEIGHT
@@ -151,7 +152,7 @@ fun ContactList(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     // First 6 of pubkey, then username
-                                    text = "${itemToDeleteSnapshot.pubkey.take(6)} / ${itemToDeleteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
+                                    text = "${FriendPubkeyShort(itemToDeleteSnapshot.pubkey)} / ${itemToDeleteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -261,7 +262,7 @@ fun ContactList(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     // First 6 of pubkey, then username
-                                    text = "${itemToDeleteAllMessagesSnapshot.pubkey.take(6)} / ${itemToDeleteAllMessagesSnapshot.name.take(20).ifEmpty { "Unknown" }}",
+                                    text = "${FriendPubkeyShort(itemToDeleteAllMessagesSnapshot.pubkey)} / ${itemToDeleteAllMessagesSnapshot.name.take(20).ifEmpty { "Unknown" }}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -361,7 +362,7 @@ fun ContactList(
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
                                     // First 6 of pubkey, then username
-                                    text = "${contactToInviteSnapshot.pubkey.take(6)} / ${contactToInviteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
+                                    text = "${FriendPubkeyShort(contactToInviteSnapshot.pubkey)} / ${contactToInviteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -469,7 +470,7 @@ fun ContactList(
                     )
 
                     Text(
-                        text = "Select a group to invite ${contactToInviteSnapshot.pubkey.take(6)} / ${contactToInviteSnapshot.name.take(20)} to:",
+                        text = "Select a group to invite ${FriendPubkeyShort(contactToInviteSnapshot.pubkey)} / ${contactToInviteSnapshot.name.take(20)} to:",
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
