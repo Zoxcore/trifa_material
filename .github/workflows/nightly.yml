@@ -1136,7 +1136,7 @@ jobs:
           sudo apt-get update && \
           sudo DEBIAN_FRONTEND=noninteractive \
           apt-get install -y --no-install-recommends \
-          unzip
+          unzip sudo
 
       - uses: actions/setup-java@v6
         with:
