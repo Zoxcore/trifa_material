@@ -1131,6 +1131,13 @@ jobs:
         run: echo %PATH%
         shell: cmd
 
+      - name: install dependencies
+        run: |
+          sudo apt-get update && \
+          sudo DEBIAN_FRONTEND=noninteractive \
+          apt-get install -y --no-install-recommends \
+          unzip
+
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin' # See 'Supported distributions' for available options
