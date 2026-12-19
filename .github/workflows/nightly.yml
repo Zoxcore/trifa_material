@@ -1131,13 +1131,6 @@ jobs:
         run: echo %PATH%
         shell: cmd
 
-      - name: install dependencies
-        run: |
-          sudo apt-get update && \
-          sudo DEBIAN_FRONTEND=noninteractive \
-          apt-get install -y --no-install-recommends \
-          unzip sudo
-
       - uses: actions/setup-java@v6
         with:
           distribution: 'temurin' # See 'Supported distributions' for available options
@@ -1150,8 +1143,7 @@ jobs:
       - name: download tester
         shell: bash
         run: |
-             curl -L https://github.com/zoff99/java_tox_tester/archive/refs/heads/master.zip -o master.zip
-             unzip master.zip
+             git clone --depth 1 https://github.com/zoff99/java_tox_tester java_tox_tester-master
              ls -al java_tox_tester-master/
              java -version
              javac -version
