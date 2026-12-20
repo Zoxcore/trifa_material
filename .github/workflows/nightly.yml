@@ -191,7 +191,7 @@ jobs:
           sed -i -e 's#build_with_appimage = false#build_with_appimage = true#' build.gradle.kts
 
       - name: build package
-        run:  id;pwd;ls -al;./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64 packageAppImage
+        run:  id;pwd;ls -al;./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64 createDistributable
 
       - name: make appimage
         run:  id;pwd;ls -al;./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64 executeAppImageBuilder
