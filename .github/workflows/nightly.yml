@@ -196,6 +196,11 @@ jobs:
       - name: make appimage
         run:  id;pwd;ls -al;./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64 executeAppImageBuilder
 
+      - name: check app resources
+        run: |
+          ls -hal build/compose/binaries/main/app/trifa_material/lib/app/resources/
+          test -s build/compose/binaries/main/app/trifa_material/lib/app/resources/libjni-c-toxcore.so
+
       - name: check appimage
         run:  id;pwd;ls -hal ./trifa*material*AppImage
 
