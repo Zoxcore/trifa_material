@@ -424,6 +424,9 @@ tasks {
     }
 
     @Suppress("unused") val executeAppImageBuilder by registering(Exec::class) {
+        // HINT: createDistributable builds the app dir with all app resources (JNI libs).
+        //       Do not use packageAppImage, since Compose 1.13 it leaves the resources dir empty
+        dependsOn("createDistributable")
         dependsOn(downloadAppImageBuilder)
         dependsOn(copyAppimageDesktopfile)
         dependsOn(copyAppimageIconfile)
