@@ -47,7 +47,7 @@ export CFLAGS_ADDON_MORE="--param=ssp-buffer-size=1 -fstack-protector-all"
 # ------- deps versions ---------
 FFMPEG_VERSION="n9.1"
 OPUS_VERSION="v1.6.1"
-SODIUM_VERSION="1.0.22"
+SODIUM_VERSION="1.0.23"
 VPX_VERSION="v1.17.0"
 _X264_VERSION_="b35605ace3ddf7c1a5d67a2eb553f034aef41d55"
 # ------- deps versions ---------
