@@ -19,22 +19,15 @@
 package com.zoffcc.applications.trifa.lists
 
 import com.zoffcc.applications.trifa.design.AppTheme
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoffcc.applications.trifa.HelperGeneric
-import com.zoffcc.applications.trifa.avatar.PlaceholderAvatarPicture
-import com.zoffcc.applications.trifa.HelperGeneric.friend_get_avatar
-import java.io.ByteArrayInputStream
+import com.zoffcc.applications.trifa.avatar.FriendAvatarPicture
 
 private val AVATAR_BORDER_WIDTH = 1.dp
 private val AVATAR_PUSH_BORDER_WIDTH = 4.dp
@@ -63,18 +56,5 @@ fun ProfileCircle(size: Dp, contactItem: ContactItem)
     val circle_modifier = Modifier.size(size).clip(CircleShape)
         .border(circle_border_width, circle_border_color, CircleShape)
 
-    // HINT: null means that the friend has no avatar picture
-    val avatar_bytes = friend_get_avatar(contactItem.pubkey)
-    if (avatar_bytes != null)
-    {
-        HelperGeneric.AsyncImage(load = {
-            loadImageBitmap(ByteArrayInputStream(avatar_bytes))
-        }, painterFor = { remember { BitmapPainter(it) } },
-            contentDescription = "Image",
-            modifier = circle_modifier)
-    }
-    else
-    {
-        PlaceholderAvatarPicture(contactItem.pubkey, circle_modifier)
-    }
+    FriendAvatarPicture(contactItem.pubkey, contactItem, circle_modifier)
 }
