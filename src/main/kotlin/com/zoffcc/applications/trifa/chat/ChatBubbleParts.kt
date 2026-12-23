@@ -57,7 +57,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGroup
@@ -129,7 +128,7 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
             color = text_color,
             fontFamily = DefaultFont,
             fontWeight = FontWeight.SemiBold,
-            fontSize = (11f * ui_scale).sp
+            fontSize = AppTheme.text.small * ui_scale
         )
     }
 }
@@ -156,7 +155,7 @@ fun PrivateMarker(ui_scale: Float)
                 color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = (11f * ui_scale).sp
+                fontSize = AppTheme.text.small * ui_scale
             )
         }
     }
@@ -257,7 +256,7 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
             color = name_color,
             fontFamily = DefaultFont,
             fontWeight = FontWeight.SemiBold,
-            fontSize = (11f * ui_scale).sp,
+            fontSize = AppTheme.text.small * ui_scale,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = name_modifier
@@ -358,7 +357,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
                 color = AppTheme.colors.file.tile_text,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.Bold,
-                fontSize = (10f * ui_scale).sp,
+                fontSize = AppTheme.text.very_small * ui_scale,
                 maxLines = 1
             )
         }
@@ -414,14 +413,14 @@ fun FileCard(file_name: String,
                 text = file_name,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = (13f * ui_scale).sp,
+                fontSize = AppTheme.text.body_small * ui_scale,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             AppText(
                 text = sub_text,
                 fontFamily = DefaultFont,
-                fontSize = (11f * ui_scale).sp,
+                fontSize = AppTheme.text.small * ui_scale,
                 color = sub_color,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -559,7 +558,7 @@ fun FileActionButton(label: String,
                 color = content_color,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = (12f * ui_scale).sp
+                fontSize = AppTheme.text.caption * ui_scale
             )
         }
     }
