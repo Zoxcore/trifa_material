@@ -75,7 +75,6 @@ import com.zoffcc.applications.trifa.StateContacts
 import com.zoffcc.applications.trifa.StateGroups
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa.createAVStateStore
 import com.zoffcc.applications.trifa.createAVStateStoreCallState
 import com.zoffcc.applications.trifa.createAVStateStoreVideoCaptureFpsState
@@ -434,18 +433,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 onDeleteSelected = { chosenMessage ->
                                     messagestore.remove(chosenMessage.id)
                                     GlobalScope.launch(context = Dispatchers.IO, block = {
-                                        try {
-                                            orma!!.deleteFromMessage()
-                                                .tox_friendpubkeyEq(selectedContactPubkey)
-                                                .idEq(chosenMessage.id)
-                                                .execute()
-                                            scope.launch {
-                                                // ** disabled for now ** If the database write fails, put the message back
-                                                // messagestore.send()
-                                            }
-                                        } catch (e: Exception) {
-                                            e.printStackTrace()
-                                        }
+                                        // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
+                                        MessageRepository.delete_friend_message(selectedContactPubkey, chosenMessage.id)
                                     })
                                 },
                                 onEmojiSelected = { chosenMessage, emoji_text ->
@@ -628,18 +617,8 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                 onDeleteSelected = { chosenMessage ->
                                     groupmessagestore.remove(chosenMessage.id)
                                     GlobalScope.launch(context = Dispatchers.IO, block = {
-                                        try {
-                                            orma!!.deleteFromGroupMessage()
-                                                .group_identifierEq(selectedGroupId)
-                                                .idEq(chosenMessage.id)
-                                                .execute()
-                                            scope.launch {
-                                                // ** disabled for now ** If the database write fails, put the message back
-                                                // groupmessagestore.send(GroupMessageAction.ReceiveGroupMessage(chosenMessage))
-                                            }
-                                        } catch (e: Exception) {
-                                            e.printStackTrace()
-                                        }
+                                        // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
+                                        MessageRepository.delete_group_message(selectedGroupId, chosenMessage.id)
                                     })
                                 },
                                 onEmojiSelected = { chosenMessage, emoji_text ->
