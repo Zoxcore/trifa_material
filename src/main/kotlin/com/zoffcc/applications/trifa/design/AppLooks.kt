@@ -87,6 +87,9 @@ val DARK_LOOK = AppLook(
             my_message = Color(0xFF1F3B38),
             others_message = DARK_PANEL,
             others_private_message = Color(0xFF3A2F1B),
+            // HINT: small colored names are hard to read on the dark bubbles,
+            //       so a name is dark text on a pill in the color of the peer
+            sender_name_on_pill = Color(0xFF101214),
             time_text = DARK_TEXT_SOFT,
             message_text = DARK_TEXT,
             delivery_checkmark = Color(0xFF6CC4E3),
