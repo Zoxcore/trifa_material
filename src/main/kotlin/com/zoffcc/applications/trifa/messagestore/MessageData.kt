@@ -2,7 +2,6 @@
 
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.ui.graphics.Color
-import com.zoffcc.applications.trifa.ChatColors
 import com.zoffcc.applications.trifa.ToxVars
 
 data class UIMessage private constructor(
@@ -100,7 +99,7 @@ object ColorProvider {
             false -> AppTheme.colors.lists.friend_name_in_chat
             true ->
             {
-                Color(ChatColors.get_ngc_peer_color(peer_pubkey))
+                AppTheme.colors.peers.color_for(peer_pubkey)
             }
         }
     }
