@@ -2,6 +2,11 @@
 
 import com.zoffcc.applications.sorm.GroupDB
 import com.zoffcc.applications.trifa.HelperGeneric
+import com.zoffcc.applications.trifa.Log
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_founder_set_voice_state
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_get_chat_id
@@ -43,6 +48,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_peer_by_pu
  * background thread or coroutine. They never throw. They return false
  * if something went wrong.
  */
+private const val TAG = "trifa.GroupActions"
+
 object GroupActions
 {
     /**
@@ -327,6 +334,62 @@ object GroupActions
         catch (_: Exception)
         {
             return false
+        }
+    }
+
+    /**
+     * Leaves a group and deletes it with all its messages. The entry leaves
+     * the group list at once, the rest runs in the background.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun delete_group(group_id: String)
+    {
+        groupstore.remove(item = GroupItem(privacyState = 0, name = "", isConnected = 0, groupId = group_id, numPeers = 0))
+        GlobalScope.launch(Dispatchers.IO) {
+            try
+            {
+                HelperGeneric.delete_group_wrapper(group_id)
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "delete_group:EE:" + e.message)
+            }
+        }
+    }
+
+    /**
+     * Like [kick_peer], but does not block the caller.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun kick_peer_in_background(group_id: String, peer_pubkey: String)
+    {
+        GlobalScope.launch(Dispatchers.IO) {
+            try
+            {
+                kick_peer(group_id, peer_pubkey)
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "kick_peer_in_background:EE:" + e.message)
+            }
+        }
+    }
+
+    /**
+     * Like [set_peer_role], but does not block the caller.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun set_peer_role_in_background(group_id: String, peer_pubkey: String, role: Int)
+    {
+        GlobalScope.launch(Dispatchers.IO) {
+            try
+            {
+                set_peer_role(group_id, peer_pubkey, role)
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "set_peer_role_in_background:EE:" + e.message)
+            }
         }
     }
 }
