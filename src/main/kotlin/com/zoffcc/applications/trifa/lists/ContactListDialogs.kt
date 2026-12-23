@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
@@ -14,7 +15,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -27,7 +27,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import groupstore
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 
@@ -147,131 +146,118 @@ fun InviteToGroupDialog(contact: ContactItem,
                         onGroupChosen: (String, String) -> Unit,
                         onDismiss: () -> Unit)
 {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier
-            .padding(24.dp)
-            .wrapContentHeight()
-            .widthIn(max = 360.dp),
-    ) {
-        Surface(
-            shape = AppTheme.shapes.sheet,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface
+    AppDialog(onDismiss = onDismiss, max_width = 360.dp) {
+        Column(
+            modifier = Modifier.padding(24.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp)
+            // Header Title
+            Text(
+                text = "Invite to Group",
+                style = MaterialTheme.typography.headlineSmall,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSurface,
+            )
+
+            Text(
+                text = "Select a group to invite ${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20)} to:",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+            )
+
+            val scrollState = rememberScrollState()
+
+            // Scrollable Group Selection
+            Box(
+                modifier = Modifier
+                    .weight(weight = 1f, fill = false)
+                    .heightIn(max = 300.dp)
             ) {
-                // Header Title
-                Text(
-                    text = "Invite to Group",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-
-                Text(
-                    text = "Select a group to invite ${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20)} to:",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
-                )
-
-                val scrollState = rememberScrollState()
-
-                // Scrollable Group Selection
-                Box(
-                    modifier = Modifier
-                        .weight(weight = 1f, fill = false)
-                        .heightIn(max = 300.dp)
-                ) {
-                    if (groupstore.state.groups.isEmpty()) {
-                        Box(
-                            modifier = Modifier.fillMaxSize().padding(vertical = 32.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = "No groups available",
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                    } else {
-                        Row(modifier = Modifier.fillMaxSize()) {
-                            Column(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .verticalScroll(scrollState),
-                                verticalArrangement = Arrangement.spacedBy(4.dp)
-                            ) {
-                                // Top padding equivalent to LazyColumn's contentPadding
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                groupstore.state.groups.forEach { group ->
-                                    Row(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(AppTheme.shapes.large)
-                                            .clickable {
-                                                onGroupChosen(group.groupId, group.name)
-                                            }
-                                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Column(modifier = Modifier.weight(1f)) {
-                                            Text(
-                                                text = group.name,
-                                                style = MaterialTheme.typography.bodyLarge,
-                                                color = MaterialTheme.colorScheme.onSurface,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis,
-                                                fontWeight = FontWeight.SemiBold
-                                            )
-
-                                            Spacer(modifier = Modifier.height(4.dp))
-
-                                            Text(
-                                                text = "ID: ${GroupIdShort(group.groupId)}...",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                fontFamily = FontFamily.Monospace,
-                                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                maxLines = 1,
-                                                overflow = TextOverflow.Ellipsis
-                                            )
-                                        }
-                                    }
-                                }
-
-                                // Bottom padding equivalent to LazyColumn's contentPadding
-                                Spacer(modifier = Modifier.height(4.dp))
-                            }
-
-                            // The custom scrollbar placed next to the scrollable column
-                            CustomVerticalScrollbar(
-                                scrollState = scrollState,
-                                modifier = Modifier.fillMaxHeight()
-                            )
-                        }
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(20.dp))
-
-                // Bottom Action Layout
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    AppTextButton(
-                        onClick = onDismiss
+                if (groupstore.state.groups.isEmpty()) {
+                    Box(
+                        modifier = Modifier.fillMaxSize().padding(vertical = 32.dp),
+                        contentAlignment = Alignment.Center
                     ) {
                         Text(
-                            text = "Cancel",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
+                            text = "No groups available",
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
+                } else {
+                    Row(modifier = Modifier.fillMaxSize()) {
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .verticalScroll(scrollState),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                        ) {
+                            // Top padding equivalent to LazyColumn's contentPadding
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            groupstore.state.groups.forEach { group ->
+                                Row(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .clip(AppTheme.shapes.large)
+                                        .clickable {
+                                            onGroupChosen(group.groupId, group.name)
+                                        }
+                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = group.name,
+                                            style = MaterialTheme.typography.bodyLarge,
+                                            color = MaterialTheme.colorScheme.onSurface,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis,
+                                            fontWeight = FontWeight.SemiBold
+                                        )
+
+                                        Spacer(modifier = Modifier.height(4.dp))
+
+                                        Text(
+                                            text = "ID: ${GroupIdShort(group.groupId)}...",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            fontFamily = FontFamily.Monospace,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            maxLines = 1,
+                                            overflow = TextOverflow.Ellipsis
+                                        )
+                                    }
+                                }
+                            }
+
+                            // Bottom padding equivalent to LazyColumn's contentPadding
+                            Spacer(modifier = Modifier.height(4.dp))
+                        }
+
+                        // The custom scrollbar placed next to the scrollable column
+                        CustomVerticalScrollbar(
+                            scrollState = scrollState,
+                            modifier = Modifier.fillMaxHeight()
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(20.dp))
+
+            // Bottom Action Layout
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End
+            ) {
+                AppTextButton(
+                    onClick = onDismiss
+                ) {
+                    Text(
+                        text = "Cancel",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
