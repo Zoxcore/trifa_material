@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
  *     AppTheme.text.small                  a text size  (AppText.kt)
  *     AppTheme.shapes.large                a shape      (AppShapes.kt)
  *     AppTheme.sizes.contact_column_width  a size       (AppSizes.kt)
+ *     AppTheme.spacing.small               a free space (AppSpacing.kt)
  *
  * An AppLook is one complete look. The looks of the app are DEFAULT_LOOK
  * and DARK_LOOK (AppLooks.kt). To add another one, make an AppLook and call
@@ -44,6 +45,7 @@ class AppLook(
     val type: AppTextStyles = AppTextStyles(),
     val shapes: AppShapes = AppShapes(),
     val sizes: AppSizes = AppSizes(),
+    val spacing: AppSpacing = AppSpacing(),
     val material3_colors: ColorScheme = material3_colors_from(colors, is_light),
     val chat_background: ChatBackgroundLook = ChatBackgroundLook()
 )
@@ -85,6 +87,9 @@ object AppTheme
 
     val sizes: AppSizes
         get() = current_look.sizes
+
+    val spacing: AppSpacing
+        get() = current_look.spacing
 
     /**
      * Switches the whole app to another look.
