@@ -39,6 +39,14 @@ import static com.zoffcc.applications.trifa.TRIFAGlobals.CONTROL_PROXY_MESSAGE_T
 import static com.zoffcc.applications.trifa.TRIFAGlobals.NOTIFICATION_SUNUP_PUSH_URL_PREFIX;
 import static com.zoffcc.applications.trifa.ToxVars.*;
 
+/*
+ * ToxProxy relays and push notifications: which friend is a relay, our own
+ * relay, telling relays about our friends, and the push URL of a friend.
+ *
+ * Used by: MainActivity (lossless packet callback, connection status),
+ * the friend list UI and the settings.
+ */
+
 public class HelperRelay
 {
     private static final String TAG = "trifa.Hlp.Relay";

@@ -136,6 +136,11 @@ import kotlin.random.Random
 import kotlin.random.nextUInt
 import kotlin.random.nextULong
 
+/*
+ * The settings screen. Each section is its own function: general settings,
+ * Tox settings, database, own name and nospam, own relay, passwords.
+ */
+
 @Composable
 fun SettingDetails()
 {

@@ -28,6 +28,11 @@ import java.io.File;
 import static com.zoffcc.applications.jninotifications.NTFYActivity.jninotifications_notify;
 import static com.zoffcc.applications.trifa.MainActivity.getDB_PREF__notifications_active;
 
+/*
+ * Desktop notifications and the system tray icon. Uses the native
+ * notification library where it exists and Java AWT otherwise.
+ */
+
 public class HelperNotification
 {
     private static final String TAG = "trifa.HelperNotification";

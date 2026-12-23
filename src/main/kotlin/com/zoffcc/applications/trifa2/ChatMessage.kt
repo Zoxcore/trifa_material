@@ -106,6 +106,11 @@ import java.io.File
 import kotlin.random.Random
 
 
+/*
+ * One chat bubble in a friend chat: text, picture, file transfer, time and
+ * checkmarks. Also the "open this link?" dialog, which the group chat uses too.
+ */
+
 @Composable
 fun Triangle(risingToTheRight: Boolean, peer_role: Int, background: Color, padding_bottom: Dp = 10.dp) {
     var border_size = 5.dp

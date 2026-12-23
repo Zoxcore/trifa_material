@@ -71,6 +71,11 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import org.briarproject.briar.desktop.ui.Tooltip
 import java.io.File
 
+/*
+ * One chat bubble in a group: sender line with role and private marker,
+ * text, picture, file, time.
+ */
+
 @Composable
 fun GroupTriangle(risingToTheRight: Boolean, peer_role: Int, padding_bottom: Dp = 10.dp) {
     var border_size = 5.dp

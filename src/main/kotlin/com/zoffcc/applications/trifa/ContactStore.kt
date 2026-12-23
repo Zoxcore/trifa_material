@@ -8,6 +8,13 @@ import org.briarproject.briar.desktop.contact.ContactItem
 import java.util.*
 import kotlin.collections.ArrayList
 
+/*
+ * The friend list as the UI shows it, and which friend is selected.
+ *
+ * Who writes: MainActivity (Tox callbacks), TrifaToxService (start up), the friend list UI.
+ * Who reads:  ContactList, the friend chat, MainContent.
+ */
+
 data class StateContacts(val contacts: List<ContactItem> = emptyList(), val visible: Boolean = false,
                          val selectedContactPubkey: String? = null, val selectedContact: ContactItem? = null,
                          var messageFilterActive: Boolean = false,

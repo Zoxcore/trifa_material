@@ -5,6 +5,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 
+/*
+ * The messages of the open group. Changes come in as GroupMessageAction
+ * objects and are applied by groupchatReducer() in GroupMessageReducer.kt.
+ */
+
 interface GroupMessageStore
 {
     fun send(action: GroupMessageAction)

@@ -25,6 +25,14 @@ import static com.zoffcc.applications.trifa.MainActivity.*;
 import static com.zoffcc.applications.trifa.TRIFAGlobals.*;
 import static java.time.temporal.ChronoUnit.SECONDS;
 
+/*
+ * Friends: names, the friend rows in the database, push URLs, avatars,
+ * adding and deleting a friend.
+ *
+ * Used by: MainActivity (Tox callbacks), TrifaToxService, the friend list UI.
+ * Talks to: the database (orma) and the Tox core (MainActivity.tox_friend_...).
+ */
+
 public class HelperFriend {
 
     private static final String TAG = "trifa.Hlp.Friend";

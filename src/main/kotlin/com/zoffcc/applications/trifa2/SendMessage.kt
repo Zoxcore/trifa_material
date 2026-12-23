@@ -79,6 +79,10 @@ import java.awt.image.BufferedImage
 import java.io.File
 import javax.imageio.ImageIO
 
+/*
+ * The input field of a friend chat, with emoji popup, reply preview and sending on Enter.
+ */
+
 private const val TAG = "trifa.SendMessage"
 
 @OptIn(ExperimentalFoundationApi::class)

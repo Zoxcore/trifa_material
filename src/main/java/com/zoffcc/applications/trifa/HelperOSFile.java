@@ -4,6 +4,11 @@ import java.awt.*;
 import java.io.File;
 import java.net.URI;
 
+/*
+ * Opens a file, a folder or a web page with the program the operating
+ * system uses for it.
+ */
+
 public class HelperOSFile {
 
     private static final String TAG = "trifa.Hlp.HelperOSFile";

@@ -59,6 +59,10 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+ * The scrolling list of messages in a friend chat. One message is drawn by ChatMessage().
+ */
+
 // ============================================================================
 // 1-ON-1 UI COMPOSABLE
 // ============================================================================

@@ -34,6 +34,14 @@ import static com.zoffcc.applications.trifa.ToxVars.TOX_FILE_ID_LENGTH;
 import static com.zoffcc.applications.trifa.ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_DATA;
 import static com.zoffcc.applications.trifa.ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_FTV2;
 
+/*
+ * File transfers with a friend: the file transfer rows in the database,
+ * file names on disk, auto accept rules, starting and cancelling.
+ *
+ * The file data itself is read and written in the file callbacks of
+ * MainActivity. Group files are in HelperGroup.
+ */
+
 public class HelperFiletransfer {
     private static final String TAG = "trifa.Hlp.Filetransfer";
 

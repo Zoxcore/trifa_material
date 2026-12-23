@@ -55,6 +55,10 @@ import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
+/*
+ * The group list on the left, its right click menu and the delete group dialog.
+ */
+
 @OptIn(DelicateCoroutinesApi::class)
 @Composable
 fun GroupList(

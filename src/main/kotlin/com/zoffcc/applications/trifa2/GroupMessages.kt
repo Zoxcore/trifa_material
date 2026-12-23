@@ -46,6 +46,10 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_MESSAGE_SCROLL
 import com.zoffcc.applications.trifa2.rememberChatScrollManager
 import kotlinx.coroutines.launch
 
+/*
+ * The scrolling list of messages in a group. One message is drawn by GroupChatMessage().
+ */
+
 // ============================================================================
 // UI COMPOSABLES
 // ============================================================================

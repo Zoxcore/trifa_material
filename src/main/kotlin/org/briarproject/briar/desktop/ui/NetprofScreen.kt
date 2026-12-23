@@ -67,6 +67,10 @@ import kotlinx.coroutines.withContext
 import kotlin.math.log10
 import kotlin.time.Duration.Companion.milliseconds
 
+/*
+ * The network profiler screen: live numbers and charts about the packets Tox sends and receives.
+ */
+
 // --- Netprof Color Palette ---
 private val NetprofSentAccentLight = Color(0xFF0D47A1)
 private val NetprofSentAccentDark = Color(0xFF82B1FF)

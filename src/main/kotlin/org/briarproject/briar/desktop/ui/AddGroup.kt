@@ -50,6 +50,10 @@ import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import java.nio.ByteBuffer
 import java.util.*
 
+/*
+ * The "add group" screen: join a group by id, join the public info group, or create a new group.
+ */
+
 @Composable
 @Preview
 fun AddGroup() = Box {

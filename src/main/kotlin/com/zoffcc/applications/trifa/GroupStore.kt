@@ -8,6 +8,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.briarproject.briar.desktop.contact.GroupItem
 
+/*
+ * The group list as the UI shows it, and which group is selected.
+ *
+ * Who writes: MainActivity (Tox callbacks), TrifaToxService (start up), the group list UI.
+ * Who reads:  GroupList, the group chat, MainContent.
+ */
+
 data class StateGroups(val groups: List<GroupItem> = emptyList(), val visible: Boolean = false,
                        val selectedGroupId: String? = null, val selectedGroup: GroupItem? = null,
                        var groupmessageFilterActive: Boolean = false,

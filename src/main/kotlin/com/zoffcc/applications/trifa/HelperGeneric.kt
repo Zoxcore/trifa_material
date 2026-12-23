@@ -93,6 +93,16 @@ import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.util.*
 
+/*
+ * Helpers that do not fit a more specific Helper class: hex conversion,
+ * short keys for the UI, reading and writing file chunks, saving the Tox
+ * data file, sending a friend message from the input field, group audio
+ * and video playing, small group role checks.
+ *
+ * Used by almost everything. MainActivity and TrifaToxService import many
+ * of these functions by name, so do not rename or move them.
+ */
+
 object HelperGeneric {
     private const val TAG = "trifa.Hlp.Generic"
     @JvmStatic val hexArray = "0123456789ABCDEF".toCharArray()

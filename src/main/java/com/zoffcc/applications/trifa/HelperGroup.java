@@ -19,6 +19,17 @@ import static com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MS
 import static com.zoffcc.applications.trifa.ToxVars.*;
 import static com.zoffcc.applications.trifa.ToxVars.GC_MAX_SAVED_PEERS;
 
+/*
+ * Groups (NGC): group id and number lookups, sending pictures and files
+ * into a group, and the "sync" protocol that fetches messages and files a
+ * peer missed while it was offline.
+ *
+ * Used by: MainActivity (group callbacks), TrifaToxService, the group UI.
+ * Talks to: the database (orma) and the Tox core (MainActivity.tox_group_...).
+ *
+ * Group ids are lowercase hex, peer public keys are uppercase hex.
+ */
+
 public class HelperGroup {
 
     private static final String TAG = "trifa.Hlp.Group";

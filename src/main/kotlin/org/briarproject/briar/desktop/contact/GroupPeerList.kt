@@ -66,6 +66,11 @@ import send_private_group_message
 import kotlin.math.max
 import kotlin.math.min
 
+/*
+ * The peer list of the open group, its right click menu (roles, kick,
+ * private chat) and the dialogs that belong to it.
+ */
+
 @OptIn(DelicateCoroutinesApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun GroupPeerList(

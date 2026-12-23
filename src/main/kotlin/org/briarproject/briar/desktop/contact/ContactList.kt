@@ -71,6 +71,11 @@ import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 
+/*
+ * The friend list on the left, its right click menu, and the dialogs for
+ * deleting a friend, deleting messages and inviting a friend to a group.
+ */
+
 @OptIn(DelicateCoroutinesApi::class, ExperimentalMaterial3Api::class)
 @Composable
 fun ContactList(

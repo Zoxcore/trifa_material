@@ -6,6 +6,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 
+/*
+ * The messages of the open friend chat. Changes come in as MessageAction
+ * objects and are applied by chatReducer() in MessageReducer.kt.
+ */
+
 interface MessageStore
 {
     fun send(action: MessageAction)

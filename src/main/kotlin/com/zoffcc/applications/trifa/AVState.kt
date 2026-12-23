@@ -26,6 +26,15 @@ import kotlinx.coroutines.launch
 import java.io.File
 import java.nio.ByteBuffer
 
+/*
+ * Audio/video call state: who we are in a call with, the selected devices,
+ * starting and stopping capture (ffmpeg), and sending our audio and video
+ * frames to Tox.
+ *
+ * Incoming frames are handled in the toxav callbacks of MainActivity.
+ * The call UI is in CallPanel.kt and AvDeviceSelectors.kt.
+ */
+
 data class AVStateCallState(val call_state: AVState.CALL_STATUS = AVState.CALL_STATUS.CALL_STATUS_NONE, val video_in_popout: Boolean = false, val display_av_stats: Boolean = false)
 data class AVStateVideoCaptureFpsState(val videocapfps_state: Int = 0, val videocap_enc_bitrate: Int = 0, val sourceResolution: String = "", val sourceFormat: String = "")
 data class AVStateVideoPlayFpsState(val videoplayfps_state: Int = 0, val videocap_dec_bitrate: Int = 0, val incomingResolution: String = "", val network_rtt: Int = 0, val play_delay: Int = 0)

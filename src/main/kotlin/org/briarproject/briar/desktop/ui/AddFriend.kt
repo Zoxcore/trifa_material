@@ -34,6 +34,10 @@ import contactstore
 import org.briarproject.briar.desktop.contact.ContactItem
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
+/*
+ * The "add friend" screen: paste a Tox ID and send a friend request.
+ */
+
 @Composable
 fun AddFriend() = Box {
     var add_friend_toxid by remember { mutableStateOf("") }

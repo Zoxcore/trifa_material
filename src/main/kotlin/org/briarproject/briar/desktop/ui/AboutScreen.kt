@@ -80,6 +80,10 @@ import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import org.sqlite.SQLiteJDBCLoader
 import java.net.URLEncoder
 
+/*
+ * The "about" screen: versions of the app and its libraries, counters, and the bug report dialog.
+ */
+
 @Composable
 fun AboutScreen(
     onBackButton: () -> Unit,

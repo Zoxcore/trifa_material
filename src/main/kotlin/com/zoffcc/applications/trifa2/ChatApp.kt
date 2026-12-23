@@ -105,6 +105,14 @@ import java.nio.file.LinkOption
 import kotlin.io.path.exists
 import kotlin.io.path.toPath
 
+/*
+ * The chat area for a friend (ChatApp...) and for a group (GroupApp...):
+ * title bar with search, settings and call buttons, the message list, the
+ * input field, the attach button and drag and drop of files.
+ *
+ * Also creates all stores of the app, once, at the top of this file.
+ */
+
 private const val TAG = "trifa.Chatapp"
 val myUser = User("Me", picture = null, toxpk = "AAA")
 val messagestore = CoroutineScope(SupervisorJob()).createMessageStore()

@@ -26,6 +26,15 @@ import static com.zoffcc.applications.trifa.ToxVars.*;
 import static com.zoffcc.applications.trifa.ToxVars.TOX_CONNECTION.TOX_CONNECTION_NONE;
 import static com.zoffcc.applications.trifa.ToxVars.TOX_MESSAGE_TYPE.TOX_MESSAGE_TYPE_HIGH_LEVEL_ACK;
 
+/*
+ * Friend messages: sending a text with the right protocol version
+ * (old, MSGV2, MSGV3), and updating the message rows in the database
+ * (sent, read, file transfer state).
+ *
+ * Used by: MainActivity (message callbacks), TrifaToxService (resending),
+ * HelperGeneric.send_message_onclick, HelperFiletransfer.
+ */
+
 public class HelperMessage {
 
     private static final String TAG = "trifa.Hlp.Message";

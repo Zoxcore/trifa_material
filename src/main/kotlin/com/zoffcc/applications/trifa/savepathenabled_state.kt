@@ -17,6 +17,13 @@ import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import java.io.File
 
+/*
+ * Two stores:
+ * globalstore   - things the whole UI needs: window focus and size, UI scale,
+ *                 total unread counters, which native libraries are loaded.
+ * savepathstore - the folder where the Tox data file and the database are.
+ */
+
 enum class SQLITE_TYPE(val type: Int) {
     UNLOADED(0),
     SQLITE(1),

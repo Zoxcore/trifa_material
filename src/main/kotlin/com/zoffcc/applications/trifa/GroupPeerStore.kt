@@ -7,6 +7,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.briarproject.briar.desktop.contact.GroupPeerItem
 
+/*
+ * The peers of the open group as the UI shows them.
+ *
+ * Who writes: MainActivity (peer join, exit and name callbacks), TrifaToxService.
+ * Who reads:  GroupPeerList, the private chat lock.
+ *
+ * The list is cleared and filled again when a group is opened, so it can be
+ * empty or half filled for a moment.
+ */
+
 data class StateGroupPeers(
     val grouppeers: List<GroupPeerItem> = emptyList(),
     val selectedGrouppeerPubkey: String? = null,

@@ -24,6 +24,13 @@ import java.awt.Color;
 import static com.zoffcc.applications.trifa.ToxVars.MAX_FILE_DATA_SIZE;
 
 
+/*
+ * Constants and a few global values of the app: bitrates, timeouts,
+ * size limits, message types, folder names.
+ *
+ * Fixed numbers that belong to the Tox protocol itself are in ToxVars.
+ */
+
 public class TRIFAGlobals
 {
     static String global_my_toxid = "";
