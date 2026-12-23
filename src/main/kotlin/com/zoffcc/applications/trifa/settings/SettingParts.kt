@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -72,6 +73,7 @@ private val DETAIL_ITEM_TOP_PADDING = 5.dp
 private val DETAIL_ITEM_BOTTOM_PADDING = 2.dp
 private val DETAIL_ITEM_SHADOW = 4.dp
 private val DETAIL_ITEM_INNER_PADDING = 16.dp
+private val DETAIL_ITEM_WRAPPED_LABEL_PADDING = 8.dp
 
 /**
  * A settings page: [header] at the top, [content] below it in a list
@@ -100,12 +102,16 @@ fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit))
  * One setting: a card with [label] on the left and the control
  * [setting] on the right. [description] is read by screen readers.
  * With [selectable_label] the user can mark and copy the label text.
+ * With [label_may_wrap] a long label goes on in the next line and the
+ * card grows with it (use it only when [setting] is small or empty,
+ * because the label then takes all the width that [setting] leaves).
  */
 @Composable
 fun DetailItem(
     label: String,
     description: String,
     selectable_label: Boolean = false,
+    label_may_wrap: Boolean = false,
     setting: @Composable (RowScope.() -> Unit),
 )
 {
@@ -117,21 +123,37 @@ fun DetailItem(
                 .background(AppTheme.colors.base.panel_background),
             contentAlignment = Alignment.Center
         ) {
-            Row(Modifier.fillMaxWidth()
-                .height(AppTheme.sizes.settings_header_size)
+            var row_modifier = Modifier.fillMaxWidth()
+            if (label_may_wrap)
+            {
+                // HINT: at least as high as every other card, higher when the label needs more lines
+                row_modifier = row_modifier.heightIn(min = AppTheme.sizes.settings_header_size)
+                    .padding(vertical = DETAIL_ITEM_WRAPPED_LABEL_PADDING)
+            }
+            else
+            {
+                row_modifier = row_modifier.height(AppTheme.sizes.settings_header_size)
+            }
+            Row(row_modifier
                 .padding(horizontal = DETAIL_ITEM_INNER_PADDING)
                 .semantics(mergeDescendants = true) {
                     contentDescription = description
                 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                // HINT: a label that may wrap takes all the width that the control leaves
+                var label_modifier: Modifier = Modifier
+                if (label_may_wrap)
+                {
+                    label_modifier = Modifier.weight(1f)
+                }
                 if (selectable_label)
                 {
-                    SelectionContainer {
+                    SelectionContainer(modifier = label_modifier) {
                         AppText(label)
                     }
                 }
                 else
                 {
-                    AppText(label)
+                    AppText(label, modifier = label_modifier)
                 }
                 setting()
             }
@@ -141,11 +163,12 @@ fun DetailItem(
 
 /**
  * A card that only shows a text, for example "Number of Messages: 12".
+ * A long text (a push URL) is shown in as many lines as it needs.
  */
 @Composable
 fun InfoSettingRow(label: String, description: String, selectable_text: Boolean = false)
 {
-    DetailItem(label = label, description = description, selectable_label = selectable_text) {
+    DetailItem(label = label, description = description, selectable_label = selectable_text, label_may_wrap = true) {
     }
 }
 
