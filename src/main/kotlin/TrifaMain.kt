@@ -68,14 +68,12 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -112,13 +110,8 @@ import com.vanniktech.emoji.Emoji
 import com.vanniktech.emoji.EmojiManager
 import com.vanniktech.emoji.ios.IosEmojiProvider
 import com.vanniktech.emoji.search.SearchEmojiManager
-import com.zoffcc.applications.trifa.AVState
-import com.zoffcc.applications.trifa.AudioBar
-import com.zoffcc.applications.trifa.AudioBar.audio_in_bar
-import com.zoffcc.applications.trifa.AudioBar.audio_out_bar
 import com.zoffcc.applications.trifa.EmojiStrAndName
 import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
-import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
 import com.zoffcc.applications.trifa.HelperNotification.init_system_tray
 import com.zoffcc.applications.trifa.HelperNotification.set_resouces_dir
 import com.zoffcc.applications.trifa.Log
@@ -132,7 +125,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public
 import com.zoffcc.applications.trifa.OperatingSystem
 import com.zoffcc.applications.trifa.PrefsSettings
 import com.zoffcc.applications.trifa.RandomNameGenerator
-import com.zoffcc.applications.trifa.SingleComponentAspectRatioKeeperLayout
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.TrifaToxService
 import com.zoffcc.applications.trifa.VideoBox
@@ -156,7 +148,6 @@ import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import java.awt.Toolkit
 import java.io.File
 import java.util.*
-import javax.swing.JPanel
 
 private const val TAG = "trifa.Main.kt"
 var emojis_cat_all_gropued: ArrayList<ArrayList<ArrayList<EmojiStrAndName>>> = ArrayList()
@@ -511,45 +502,7 @@ fun App()
                         }
                         if (uiMode != UiMode.NETPROFILER)
                         {
-                            Column(modifier = Modifier.randomDebugBorder().padding(4.dp)) {
-                                val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
-                                val audio_bar_bgcolor = MaterialTheme.colors.background
-                                if ((current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_NONE) &&
-                                    ((ngc_video_frame_last_incoming_ts + 2000) < System.currentTimeMillis()))
-                                {
-                                    Box(modifier = Modifier.size(200.dp, 5.dp))
-                                } else
-                                {
-                                    SwingPanel(
-                                        modifier = Modifier.size(200.dp, 5.dp),
-                                        factory = {
-                                            JPanel(SingleComponentAspectRatioKeeperLayout(), true).apply {
-                                                add(audio_out_bar)
-                                                AudioBar.set_bar_bgcolor(audio_bar_bgcolor.toArgb(), audio_out_bar)
-                                            }
-                                        },
-                                        update = { }
-                                    )
-                                }
-                                Spacer(modifier = Modifier.height(5.dp))
-                                if ((current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_NONE) &&
-                                    ((ngc_video_frame_last_incoming_ts + 2000) < System.currentTimeMillis()))
-                                {
-                                    Box(modifier = Modifier.size(200.dp, 5.dp))
-                                } else
-                                {
-                                    SwingPanel(
-                                        modifier = Modifier.size(200.dp, 5.dp),
-                                        factory = {
-                                            JPanel(SingleComponentAspectRatioKeeperLayout(), true).apply {
-                                                add(audio_in_bar)
-                                                AudioBar.set_bar_bgcolor(audio_bar_bgcolor.toArgb(), audio_in_bar)
-                                            }
-                                        },
-                                        update = { }
-                                    )
-                                }
-                            }
+                            AudioLevelBars()
                             UIScaleItem(
                                 label = i18n("ui.ui_textscale"),
                                 description = "${i18n("ui.current_value")}: "
