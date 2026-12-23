@@ -1,5 +1,16 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.HelperGeneric.delete_friend_wrapper
+import com.zoffcc.applications.trifa.HelperGeneric.delete_only_msgs_and_files_friend_wrapper
+import com.zoffcc.applications.trifa.HelperRelay.delete_relay
+import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
+import com.zoffcc.applications.trifa.HelperRelay.is_own_relay
+import com.zoffcc.applications.trifa.HelperRelay.remove_own_relay_in_db
+import com.zoffcc.applications.trifa.Log
+import kotlinx.coroutines.DelicateCoroutinesApi
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.GlobalScope
+import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.HelperFriend
 import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_add
@@ -14,9 +25,10 @@ import org.briarproject.briar.desktop.contact.ContactItem
  *
  * UI -> FriendActions -> Tox core (MainActivity.tox_friend_...) and HelperFriend
  *
- * Deleting a friend is in HelperGeneric.delete_friend_wrapper().
  * The functions never throw.
  */
+private const val TAG = "trifa.FriendActions"
+
 object FriendActions
 {
     /**
@@ -75,6 +87,63 @@ object FriendActions
         catch (_: Exception)
         {
             return null
+        }
+    }
+
+    /**
+     * Removes a friend (or a relay) with all its messages and files. The
+     * entry leaves the friend list at once, the rest runs in the background.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun delete_friend_or_relay(pubkey: String)
+    {
+        contactstore.remove(item = ContactItem(name = "",
+            isConnected = 0,
+            is_relay = false,
+            push_url = "",
+            pubkey = pubkey))
+        GlobalScope.launch(Dispatchers.IO) {
+            try
+            {
+                if (is_any_relay(pubkey))
+                {
+                    if (is_own_relay(pubkey))
+                    {
+                        remove_own_relay_in_db()
+                    }
+                    else
+                    {
+                        delete_relay(pubkey, true)
+                    }
+                }
+                else
+                {
+                    delete_friend_wrapper(pubkey, "Friend removed")
+                }
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "delete_friend_or_relay:EE:" + e.message)
+            }
+        }
+    }
+
+    /**
+     * Deletes all messages and files of a friend, in the background. The friend stays.
+     */
+    @OptIn(DelicateCoroutinesApi::class)
+    fun delete_all_messages_and_files(pubkey: String)
+    {
+        GlobalScope.launch(Dispatchers.IO) {
+            try
+            {
+                delete_only_msgs_and_files_friend_wrapper(pubkey, "Messages and Files removed")
+                messagestore.removeAllForPubkey(pubkey)
+            }
+            catch (e: Exception)
+            {
+                Log.i(TAG, "delete_all_messages_and_files:EE:" + e.message)
+            }
         }
     }
 }
