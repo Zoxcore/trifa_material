@@ -13,14 +13,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.Text
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -34,16 +29,15 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.StateGroups
 import globalstore
 import groupsettingsstore
 import groupstore
 import globalgrpstoreunreadmsgs
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
+import org.briarproject.briar.desktop.ui.ConfirmDialog
 import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
@@ -60,87 +54,47 @@ fun GroupList(
 ) = Column(
     modifier = Modifier.fillMaxHeight().width(if(peercollapsed) GROUPS_COLLAPSED_COLUMN_WIDTH else GROUPS_COLUMN_WIDTH).background(Color.Transparent),
 ) {
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    // HINT: null while the delete dialog is closed
     var itemToDelete by remember { mutableStateOf<GroupItem?>(null) }
 
-    if (showDeleteDialog) {
-        val itemToDeleteSnapshot = itemToDelete!!
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                Text(
-                    text = "Delete Group",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+    val delete_item = itemToDelete
+    if (delete_item != null)
+    {
+        ConfirmDialog(
+            title = "Delete Group",
+            question = "Are you sure you want to delete this group and all associated messages?",
+            confirm_label = "Delete",
+            destructive = true,
+            onConfirm = {
+                itemToDelete = null
+                GroupActions.delete_group(delete_item.groupId)
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "Are you sure you want to delete this group and all associated messages?",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Stylish Group Item
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                // First 8 of groupid, then name
-                                text = "${GroupIdShort(itemToDeleteSnapshot.groupId)} / ${itemToDeleteSnapshot.name}",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        groupstore.remove(item = GroupItem(privacyState = 0, name = "", isConnected = 0, groupId = itemToDeleteSnapshot.groupId, numPeers = 0))
-                        GlobalScope.launch(Dispatchers.IO) {
-                            HelperGeneric.delete_group_wrapper(itemToDeleteSnapshot.groupId)
-                            itemToDelete = null
-                        }
-                        // delete a group including all messages
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Delete", fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { itemToDelete = null ; showDeleteDialog = false },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
-                }
+            onDismiss = {
+                itemToDelete = null
             }
-        )
+        ) {
+        // Stylish Group Item
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(
+                modifier = Modifier.padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    // First 8 of groupid, then name
+                    text = "${GroupIdShort(delete_item.groupId)} / ${delete_item.name}",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        }
     }
 
     VerticallyScrollableArea(modifier = Modifier.fillMaxSize()) { scrollState ->
@@ -184,7 +138,6 @@ fun GroupList(
                             },
                             ContextMenuItem("delete") {
                                 itemToDelete = item
-                                showDeleteDialog = true
                             },
                         )
                     }) {
