@@ -729,40 +729,42 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
         Window(onCloseRequest = { isAskingToClose = true }, title = "TRIfA Material - Welcome", icon = appIcon) {
             @OptIn(ExperimentalComposeUiApi::class)
             window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
-            Column(Modifier.fillMaxSize()) {
-                AppButton(onClick = ui_test_clickable("intro_start") {
-                    global_prefs.putBoolean("main.show_intro_screen", false)
-                    isOpen = false
-                    onStart()
-                }) {
-                    Text("Start TRIfA")
-                }
-                Text(
-                    text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = AppTheme.text.title,
-                    ),
-                )
-                Text(
-                    modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
-                    text = "Choose a Name:",
-                    style = MaterialTheme.typography.bodyLarge.copy(
-                        fontSize = AppTheme.text.body_plus,
-                    ),
-                )
-                AppTextField(enabled = true,
-                    modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
-                    readOnly = false,
-                    singleLine = true,
-                    textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
-                    value = self_name,
-                    placeholder = { Text("") },
-                    onValueChange = onSelfNameChange)
+            AppThemeRoot {
+                Column(Modifier.fillMaxSize()) {
+                    AppButton(onClick = ui_test_clickable("intro_start") {
+                        global_prefs.putBoolean("main.show_intro_screen", false)
+                        isOpen = false
+                        onStart()
+                    }) {
+                        Text("Start TRIfA")
+                    }
+                    Text(
+                        text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = AppTheme.text.title,
+                        ),
+                    )
+                    Text(
+                        modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
+                        text = "Choose a Name:",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = AppTheme.text.body_plus,
+                        ),
+                    )
+                    AppTextField(enabled = true,
+                        modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
+                        readOnly = false,
+                        singleLine = true,
+                        textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
+                        value = self_name,
+                        placeholder = { Text("") },
+                        onValueChange = onSelfNameChange)
 
-                if (isAskingToClose)
-                {
-                    isOpen = false
+                    if (isAskingToClose)
+                    {
+                        isOpen = false
+                    }
                 }
             }
         }
@@ -804,11 +806,13 @@ private fun CloseAppDialog(onDismiss: () -> Unit, onCloseApp: () -> Unit)
         onCloseRequest = onDismiss,
         title = i18n("ui.close_trifa"),
     ) {
-        AppButton(onClick = {
-            stop_tox_and_wait_for_shutdown()
-            onCloseApp()
-        }) {
-            Text(i18n("ui.yes"))
+        AppThemeRoot {
+            AppButton(onClick = {
+                stop_tox_and_wait_for_shutdown()
+                onCloseApp()
+            }) {
+                Text(i18n("ui.yes"))
+            }
         }
     }
 }

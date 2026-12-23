@@ -6,6 +6,7 @@ import DefaultFont
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
@@ -22,10 +23,21 @@ import androidx.compose.ui.unit.sp
 /**
  * The colors that the Material 3 components use by themselves (for
  * example the fill color of a button), made from the colors of a look.
+ * [is_light] chooses the light or the dark Material 3 colors for
+ * everything that the look does not name.
  */
-fun material3_colors_from(colors: AppColors): ColorScheme
+fun material3_colors_from(colors: AppColors, is_light: Boolean): ColorScheme
 {
-    return lightColorScheme(
+    if (is_light)
+    {
+        return lightColorScheme(
+            primary = colors.base.primary,
+            onPrimary = colors.base.on_primary,
+            background = colors.base.window_background,
+            onBackground = colors.base.text
+        )
+    }
+    return darkColorScheme(
         primary = colors.base.primary,
         onPrimary = colors.base.on_primary,
         background = colors.base.window_background,
