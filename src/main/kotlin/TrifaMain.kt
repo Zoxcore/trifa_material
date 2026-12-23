@@ -41,18 +41,13 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.DrawerState
-import androidx.compose.material.DrawerValue
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
-import androidx.compose.material.ScaffoldState
 import androidx.compose.material.Slider
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarHostState
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.material.TextField
@@ -228,7 +223,6 @@ import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import io.github.alexzhirkevich.qrose.options.QrBrush
 import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -280,9 +274,6 @@ var tox_group_health_color_wrapper = Color.Gray.toArgb()
 var emojis_cat_all_gropued: ArrayList<ArrayList<ArrayList<EmojiStrAndName>>> = ArrayList()
 var emojis_cat_all_cat_names: ArrayList<String> = ArrayList()
 var emojis_cat_all_cat_emoji: ArrayList<String> = ArrayList()
-var scaffoldState: ScaffoldState = ScaffoldState(drawerState = DrawerState(initialValue = DrawerValue.Closed), snackbarHostState = SnackbarHostState())
-@OptIn(DelicateCoroutinesApi::class)
-var ScaffoldCoroutineScope: CoroutineScope = GlobalScope
 const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 
 object VideoManager {
@@ -2293,21 +2284,6 @@ fun App()
         }
     }
 } // End of App()
-
-@OptIn(DelicateCoroutinesApi::class)
-fun SnackBarToast(message: String, duration_ms: Long = SNACKBAR_TOAST_MS_DURATION)
-{
-    GlobalScope.launch {
-        val job = ScaffoldCoroutineScope.launch {
-            scaffoldState.snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
-            )
-        }
-        delay(duration_ms)
-        job.cancel()
-    }
-}
 
 fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boolean = false)
 {
