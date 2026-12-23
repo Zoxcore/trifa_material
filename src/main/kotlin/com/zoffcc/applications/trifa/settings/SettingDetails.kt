@@ -23,15 +23,10 @@ import com.zoffcc.applications.trifa.design.ALL_LOOKS
 import com.zoffcc.applications.trifa.design.chosen_look
 import com.zoffcc.applications.trifa.design.choose_look
 import com.zoffcc.applications.trifa.design.components.AppDropdownSelector
-import com.zoffcc.applications.trifa.design.components.AppDialog
-import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppSlider
 import com.zoffcc.applications.trifa.design.components.AppSwitch
-import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
-import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
@@ -56,7 +51,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
@@ -69,7 +63,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -85,7 +78,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import avstatestorecallstate
 import com.zoffcc.applications.trifa.DatabasePassword
@@ -105,11 +97,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__send_push_n
 import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__use_other_toxproxies
 import com.zoffcc.applications.trifa.MainActivity.Companion.HALT_TOX_THREAD
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__ngc_mid_active
-import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
-import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
 import com.zoffcc.applications.trifa.MainActivity.Companion.ngcmidenable
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash
-import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
 import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_running
 import com.zoffcc.applications.trifa.TAG
 import global_prefs
@@ -906,232 +895,6 @@ private fun change_tox_and_db_pass()
 
     if (showChangePasswordDialog) {
         ChangePasswordDialog(onDismiss = { HALT_TOX_THREAD = false ; showChangePasswordDialog = false })
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ChangePasswordDialog(onDismiss: () -> Unit) {
-    var newPasswordInput by remember { mutableStateOf("") }
-    var confirmPasswordInput by remember { mutableStateOf("") }
-    var passwordError by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
-
-    val isCurrentlyUnencrypted = (
-            password_hash == password_hash_unencrypted_default && db_password == db_password_unencrypted_default)
-
-    AppDialog(onDismiss = { if (!isLoading) onDismiss() }) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            ChangePasswordHeader(isCurrentlyUnencrypted)
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // ---------- New Password Field ----------
-            AppOutlinedTextField(
-                value = newPasswordInput,
-                onValueChange = { newPasswordInput = it; passwordError = "" },
-                label = { Text("New Password") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // ---------- Confirm Password Field ----------
-            val passwordsMatch = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput
-            val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
-                MaterialTheme.colorScheme.outlineVariant
-            } else if (passwordsMatch) {
-                AppTheme.colors.base.ok
-            } else {
-                MaterialTheme.colorScheme.error
-            }
-
-            AppOutlinedTextField(
-                value = confirmPasswordInput,
-                onValueChange = { confirmPasswordInput = it; passwordError = "" },
-                label = { Text("Confirm Password") },
-                singleLine = true,
-                visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-                isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = confirmBorderColor,
-                    unfocusedBorderColor = confirmBorderColor,
-                    focusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                        MaterialTheme.colorScheme.error
-                    else
-                        MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                        MaterialTheme.colorScheme.error
-                    else
-                        MaterialTheme.colorScheme.onSurface
-                )
-            )
-
-            // ---------- Mismatch Indicator ----------
-            if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
-                Spacer(modifier = Modifier.height(8.dp))
-                PasswordDialogErrorLine("Passwords do not match")
-            }
-
-            // ---------- General Error ----------
-            if (passwordError.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                PasswordDialogErrorLine(passwordError)
-            }
-
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // ---------- Action Buttons ----------
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppTextButton(
-                    onClick = onDismiss,
-                    enabled = !isLoading
-                ) {
-                    Text(
-                        text = "Cancel",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(8.dp))
-
-                AppButton(
-                    enabled = newPasswordInput.isNotEmpty()
-                            && newPasswordInput == confirmPasswordInput
-                            && !isLoading,
-                    onClick = {
-                        isLoading = true
-                        passwordError = ""
-
-                        passwordError = set_or_change_password(newPasswordInput, isCurrentlyUnencrypted)
-                        if (passwordError.isEmpty())
-                        {
-                            onDismiss()
-                        }
-
-                        isLoading = false
-                    }
-                ) {
-                    if (isLoading) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            color = MaterialTheme.colorScheme.onPrimary,
-                            strokeWidth = 2.dp
-                        )
-                    } else {
-                        Text(
-                            text = if (isCurrentlyUnencrypted) "Set Password" else "Change Password",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
-
-/**
- * Title and explanation at the top of the ChangePasswordDialog.
- */
-@Composable
-private fun ChangePasswordHeader(isCurrentlyUnencrypted: Boolean)
-{
-    Column(modifier = Modifier.padding(bottom = 16.dp)) {
-        Text(
-            text = if (isCurrentlyUnencrypted) "Set New Password" else "Change Password",
-            style = MaterialTheme.typography.headlineSmall,
-            fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.onSurface
-        )
-        Spacer(modifier = Modifier.height(4.dp))
-        Text(
-            text = if (isCurrentlyUnencrypted)
-                "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
-            else
-                "Update your encryption password for the database and Tox save file.",
-            style = MaterialTheme.typography.bodyLarge,
-            fontSize = AppTheme.text.subtitle,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-    }
-}
-
-/**
- * A red line with an error icon, for the ChangePasswordDialog.
- */
-@Composable
-private fun PasswordDialogErrorLine(text: String)
-{
-    Row(verticalAlignment = Alignment.CenterVertically) {
-        Icon(
-            Icons.Filled.Error,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.error,
-            modifier = Modifier.size(20.dp)
-        )
-        Spacer(Modifier.width(8.dp))
-        Text(
-            text,
-            color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
-            fontWeight = FontWeight.Medium
-        )
-    }
-}
-
-/**
- * Encrypts an unencrypted database with [new_password], or changes the
- * password of an encrypted one. Shows a toast when it worked.
- *
- * Returns "" when it worked, otherwise the error text for the user.
- * Never throws.
- */
-private fun set_or_change_password(new_password: String, is_currently_unencrypted: Boolean): String
-{
-    if (is_currently_unencrypted)
-    {
-        try
-        {
-            DatabasePassword.encrypt_unencrypted_database(new_password)
-            SnackBarToast("Database encrypted successfully")
-            return ""
-        }
-        catch (e: Exception)
-        {
-            e.printStackTrace()
-            return "Encryption failed: ${e.message}"
-        }
-    }
-
-    try
-    {
-        // HINT: this throws on any error, so we only go on when it worked
-        DatabasePassword.change_password(new_password)
-    }
-    catch (e: Exception)
-    {
-        e.printStackTrace()
-        return "Failed to update database password: ${e.message}"
-    }
-
-    try
-    {
-        DatabasePassword.use_new_password(new_password)
-        SnackBarToast("Password changed successfully")
-        return ""
-    }
-    catch (e: Exception)
-    {
-        return "Failed to update Tox save: ${e.message}"
     }
 }
 

@@ -7,7 +7,6 @@ import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -20,11 +19,17 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import com.zoffcc.applications.trifa.ui.NewPasswordFields
+import com.zoffcc.applications.trifa.ui.PASSWORD_DIALOG_PADDING
+import com.zoffcc.applications.trifa.ui.PasswordDialogButtonRow
+import com.zoffcc.applications.trifa.ui.PasswordDialogButtonText
+import com.zoffcc.applications.trifa.ui.PasswordDialogErrorLine
+import com.zoffcc.applications.trifa.ui.PasswordDialogHeader
+import com.zoffcc.applications.trifa.ui.new_passwords_match
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
@@ -42,180 +47,149 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencr
  * UnlockDatabaseDialog       the database is encrypted, the user types the password
  *
  * Each dialog calls start_tox() when it is done.
+ *
+ * SetPasswordDialog and UnlockDatabaseDialog are split in two: the
+ * function with the short name reads and changes the start state, the
+ * ...Layout function only draws.
  */
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val PASSWORD_DIALOG_SECTION_GAP = 24.dp
+private val PASSWORD_DIALOG_FIELD_TOP_GAP = 8.dp
+private val PASSWORD_DIALOG_UNLOCK_FIELD_TOP_GAP = 16.dp
+private val PASSWORD_DIALOG_ERROR_GAP = 12.dp
+private val PASSWORD_DIALOG_BUTTON_GAP = 8.dp
+private val SKIP_WARNING_HEADER_BOTTOM_PADDING = 16.dp
+private val SKIP_WARNING_ICON_SIZE = 32.dp
+private val SKIP_WARNING_ICON_GAP = 12.dp
+private val SKIP_WARNING_TEXT_GAP = 16.dp
+
 @Composable
 fun SetPasswordDialog(start_state: ToxStartState)
 {
     UiTestTextTarget("set_password_new") { start_state.newPasswordInput = it }
     UiTestTextTarget("set_password_confirm") { start_state.confirmPasswordInput = it }
+    SetPasswordDialogLayout(
+        new_password = start_state.newPasswordInput,
+        confirm_password = start_state.confirmPasswordInput,
+        error_text = start_state.passwordError,
+        onNewPasswordChange = {
+            start_state.newPasswordInput = it
+            start_state.passwordError = ""
+        },
+        onConfirmPasswordChange = {
+            start_state.confirmPasswordInput = it
+            start_state.passwordError = ""
+        },
+        onSkip = ui_test_clickable("set_password_skip") {
+            // HINT: show the warning dialog first, do not skip at once
+            start_state.showSkipWarningDialog = true
+        },
+        onSetPassword = ui_test_clickable("set_password_ok") {
+            if (start_state.newPasswordInput.isEmpty())
+            {
+                start_state.passwordError = "Password cannot be empty"
+            }
+            else if (start_state.newPasswordInput != start_state.confirmPasswordInput)
+            {
+                start_state.passwordError = "Passwords do not match"
+            }
+            else
+            {
+                start_state.showSetPasswordDialog = false
+                start_tox(start_state, start_state.newPasswordInput, start_state.newPasswordInput)
+            }
+        }
+    )
+}
+
+/**
+ * Draws the "Set Password" dialog. It only uses its parameters.
+ */
+@Composable
+fun SetPasswordDialogLayout(new_password: String,
+                            confirm_password: String,
+                            error_text: String,
+                            onNewPasswordChange: (String) -> Unit,
+                            onConfirmPasswordChange: (String) -> Unit,
+                            onSkip: () -> Unit,
+                            onSetPassword: () -> Unit)
+{
     AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
-        Column(
-            modifier = Modifier.padding(24.dp)
-        ) {
-            // Modern Two-Tier Header Layout
-            Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                Text(
-                    text = "Set Password",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "This is a fresh start. Please set a password to encrypt your data on disk.",
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontSize = AppTheme.text.subtitle, // Explicitly larger text
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-            }
-
-            Spacer(modifier = Modifier.height(8.dp))
-
-            // New Password Field
-            AppOutlinedTextField(
-                value = start_state.newPasswordInput,
-                onValueChange = { start_state.newPasswordInput = it; start_state.passwordError = "" },
-                label = { Text("New Password") },
-                singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth()
+        Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
+            PasswordDialogHeader(
+                title = "Set Password",
+                explanation = "This is a fresh start. Please set a password to encrypt your data on disk.",
+                large_explanation = true
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(PASSWORD_DIALOG_FIELD_TOP_GAP))
 
-            // Confirm Password Field
-            val passwordsMatch = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput
-            val confirmBorderColor = if (start_state.confirmPasswordInput.isEmpty()) {
-                MaterialTheme.colorScheme.outlineVariant
-            } else if (passwordsMatch) {
-                AppTheme.colors.base.ok
-            } else {
-                MaterialTheme.colorScheme.error // Red
-            }
-
-            AppOutlinedTextField(
-                value = start_state.confirmPasswordInput,
-                onValueChange = { start_state.confirmPasswordInput = it; start_state.passwordError = "" },
-                label = { Text("Confirm Password") },
-                singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
-                isError = start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch,
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = confirmBorderColor,
-                    unfocusedBorderColor = confirmBorderColor,
-                    focusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                    unfocusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-                )
+            NewPasswordFields(
+                new_password = new_password,
+                confirm_password = confirm_password,
+                onNewPasswordChange = onNewPasswordChange,
+                onConfirmPasswordChange = onConfirmPasswordChange
             )
 
-            // Mismatch Indicator
-            if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
-                Spacer(modifier = Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Error,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        "Passwords do not match",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+            if (error_text.isNotEmpty())
+            {
+                Spacer(modifier = Modifier.height(PASSWORD_DIALOG_ERROR_GAP))
+                PasswordDialogErrorLine(error_text)
             }
 
-            // General Error Message
-            if (start_state.passwordError.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Error,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        start_state.passwordError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
-            }
+            Spacer(modifier = Modifier.height(PASSWORD_DIALOG_SECTION_GAP))
 
-            Spacer(modifier = Modifier.height(24.dp))
-
-            // Modern Action Buttons Layer
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppTextButton(
-                    onClick = ui_test_clickable("set_password_skip") {
-                        // Trigger the warning dialog instead of skipping immediately
-                        start_state.showSkipWarningDialog = true
-                    }
-                ) {
-                    Text(
-                        text = "Skip Password",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+            PasswordDialogButtonRow {
+                AppTextButton(onClick = onSkip) {
+                    PasswordDialogButtonText("Skip Password")
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(PASSWORD_DIALOG_BUTTON_GAP))
 
                 AppButton(
-                    enabled = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput,
-                    onClick = ui_test_clickable("set_password_ok") {
-                        if (start_state.newPasswordInput.isEmpty()) {
-                            start_state.passwordError = "Password cannot be empty"
-                        } else if (start_state.newPasswordInput != start_state.confirmPasswordInput) {
-                            start_state.passwordError = "Passwords do not match"
-                        } else {
-                            start_state.showSetPasswordDialog = false
-                            start_tox(start_state, start_state.newPasswordInput, start_state.newPasswordInput)
-                        }
-                    }
+                    enabled = new_passwords_match(new_password, confirm_password),
+                    onClick = onSetPassword
                 ) {
-                    Text(
-                        text = "Set Password",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    PasswordDialogButtonText("Set Password")
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SkipPasswordWarningDialog(start_state: ToxStartState)
 {
-    AppDialog(onDismiss = { start_state.showSkipWarningDialog = false }) {
-        Column(modifier = Modifier.padding(24.dp)) {
-            // Warning Header
+    SkipPasswordWarningDialogLayout(
+        onGoBack = { start_state.showSkipWarningDialog = false },
+        onContinueUnencrypted = ui_test_clickable("skip_warning_continue") {
+            start_state.showSkipWarningDialog = false
+            start_state.showSetPasswordDialog = false
+            start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
+        }
+    )
+}
+
+/**
+ * Draws the "Security Warning" dialog. It only uses its parameters.
+ */
+@Composable
+fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
+                                    onContinueUnencrypted: () -> Unit)
+{
+    AppDialog(onDismiss = onGoBack) {
+        Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(bottom = 16.dp)
+                modifier = Modifier.padding(bottom = SKIP_WARNING_HEADER_BOTTOM_PADDING)
             ) {
                 Icon(
                     imageVector = Icons.Filled.Warning,
                     contentDescription = "Warning",
                     tint = MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(32.dp)
+                    modifier = Modifier.size(SKIP_WARNING_ICON_SIZE)
                 )
-                Spacer(modifier = Modifier.width(12.dp))
+                Spacer(modifier = Modifier.width(SKIP_WARNING_ICON_GAP))
                 Text(
                     text = "Security Warning",
                     style = MaterialTheme.typography.headlineSmall,
@@ -231,7 +205,7 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
                 color = MaterialTheme.colorScheme.onSurface
             )
 
-            Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(SKIP_WARNING_TEXT_GAP))
 
             Text(
                 text = "Anyone with physical or remote access to your files will be able to read your messages, contacts, and profile data in plain text. Are you sure you want to continue without encryption?",
@@ -240,142 +214,121 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
                 fontSize = AppTheme.text.body_large
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(PASSWORD_DIALOG_SECTION_GAP))
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                AppTextButton(
-                    onClick = { start_state.showSkipWarningDialog = false }
-                ) {
-                    Text(
-                        text = "Go Back",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+            PasswordDialogButtonRow {
+                AppTextButton(onClick = onGoBack) {
+                    PasswordDialogButtonText("Go Back")
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(PASSWORD_DIALOG_BUTTON_GAP))
 
                 AppButton(
-                    onClick = ui_test_clickable("skip_warning_continue") {
-                        start_state.showSkipWarningDialog = false
-                        start_state.showSetPasswordDialog = false
-                        start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
-                    }
-                ,
+                    onClick = onContinueUnencrypted,
                     danger = true
                 ) {
-                    Text(
-                        text = "Continue Unencrypted",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    PasswordDialogButtonText("Continue Unencrypted")
                 }
             }
         }
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun UnlockDatabaseDialog(start_state: ToxStartState)
 {
     UiTestTextTarget("unlock_password") { start_state.passwordInput = it }
-    AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
-        Column(
-            modifier = Modifier.padding(24.dp)
-        ) {
-            // Modern Two-Tier Header Layout
-            Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                Text(
-                    text = "Unlock Database",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.SemiBold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.height(4.dp))
-                Text(
-                    text = "Your database is encrypted. Please enter your password to continue.",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+    UnlockDatabaseDialogLayout(
+        password = start_state.passwordInput,
+        error_text = start_state.passwordError,
+        onPasswordChange = {
+            start_state.passwordInput = it
+            start_state.passwordError = ""
+        },
+        onUnlock = ui_test_clickable("unlock_ok") {
+            if (start_state.passwordInput.isEmpty())
+            {
+                start_state.passwordError = "Password cannot be empty"
             }
+            else
+            {
+                val isPasswordCorrect = testDatabasePassword(start_state.passwordInput)
+                if (isPasswordCorrect)
+                {
+                    start_state.showUnlockDialog = false
+                    start_state.passwordError = ""
+                    start_tox(start_state, start_state.passwordInput, start_state.passwordInput)
+                }
+                else
+                {
+                    start_state.passwordError = "Wrong password or database could not be opened. Please try again."
+                    start_state.passwordInput = ""
+                }
+            }
+        }
+    )
+}
 
-            Spacer(modifier = Modifier.height(16.dp))
+/**
+ * Draws the "Unlock Database" dialog. It only uses its parameters.
+ */
+@Composable
+fun UnlockDatabaseDialogLayout(password: String,
+                               error_text: String,
+                               onPasswordChange: (String) -> Unit,
+                               onUnlock: () -> Unit)
+{
+    val has_error = error_text.isNotEmpty()
+    var label_color = MaterialTheme.colorScheme.primary
+    var label_color_unfocused = MaterialTheme.colorScheme.onSurfaceVariant
+    if (has_error)
+    {
+        label_color = MaterialTheme.colorScheme.error
+        label_color_unfocused = MaterialTheme.colorScheme.error
+    }
 
-            // Password Field
+    AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
+        Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
+            PasswordDialogHeader(
+                title = "Unlock Database",
+                explanation = "Your database is encrypted. Please enter your password to continue.",
+                large_explanation = false
+            )
+
+            Spacer(modifier = Modifier.height(PASSWORD_DIALOG_UNLOCK_FIELD_TOP_GAP))
+
             AppOutlinedTextField(
-                value = start_state.passwordInput,
-                onValueChange = { start_state.passwordInput = it; start_state.passwordError = "" },
+                value = password,
+                onValueChange = onPasswordChange,
                 label = { Text("Password") },
                 singleLine = true,
-                visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
-                isError = start_state.passwordError.isNotEmpty(),
+                isError = has_error,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
                     unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
                     errorBorderColor = MaterialTheme.colorScheme.error,
                     errorCursorColor = MaterialTheme.colorScheme.error,
-                    focusedLabelColor = if (start_state.passwordError.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                    unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
+                    focusedLabelColor = label_color,
+                    unfocusedLabelColor = label_color_unfocused
                 )
             )
 
-            // Error Message
-            if (start_state.passwordError.isNotEmpty()) {
-                Spacer(modifier = Modifier.height(12.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        Icons.Filled.Error,
-                        contentDescription = null,
-                        tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        start_state.passwordError,
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodyMedium,
-                        fontWeight = FontWeight.Medium
-                    )
-                }
+            if (has_error)
+            {
+                Spacer(modifier = Modifier.height(PASSWORD_DIALOG_ERROR_GAP))
+                PasswordDialogErrorLine(error_text)
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(PASSWORD_DIALOG_SECTION_GAP))
 
-            // Modern Action Buttons Layer
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.End,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
+            PasswordDialogButtonRow {
                 AppButton(
-                    enabled = start_state.passwordInput.isNotEmpty(),
-                    onClick = ui_test_clickable("unlock_ok") {
-                        if (start_state.passwordInput.isEmpty()) {
-                            start_state.passwordError = "Password cannot be empty"
-                        } else {
-                            val isPasswordCorrect = testDatabasePassword(start_state.passwordInput)
-                            if (isPasswordCorrect) {
-                                start_state.showUnlockDialog = false
-                                start_state.passwordError = ""
-                                start_tox(start_state, start_state.passwordInput, start_state.passwordInput)
-                            } else {
-                                start_state.passwordError = "Wrong password or database could not be opened. Please try again."
-                                start_state.passwordInput = ""
-                            }
-                        }
-                    }
+                    enabled = password.isNotEmpty(),
+                    onClick = onUnlock
                 ) {
-                    Text(
-                        text = "Unlock",
-                        style = MaterialTheme.typography.labelLarge,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    PasswordDialogButtonText("Unlock")
                 }
             }
         }

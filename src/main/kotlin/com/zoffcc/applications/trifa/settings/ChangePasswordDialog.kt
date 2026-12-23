@@ -1,0 +1,218 @@
+@file:Suppress("LocalVariableName", "FunctionName")
+
+package com.zoffcc.applications.trifa.settings
+
+import SnackBarToast
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import com.zoffcc.applications.trifa.DatabasePassword
+import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
+import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
+import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash
+import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.AppDialog
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.ui.NewPasswordFields
+import com.zoffcc.applications.trifa.ui.PASSWORD_DIALOG_PADDING
+import com.zoffcc.applications.trifa.ui.PasswordDialogButtonRow
+import com.zoffcc.applications.trifa.ui.PasswordDialogButtonText
+import com.zoffcc.applications.trifa.ui.PasswordDialogErrorLine
+import com.zoffcc.applications.trifa.ui.PasswordDialogHeader
+import com.zoffcc.applications.trifa.ui.new_passwords_match
+
+/*
+ * The dialog behind "change password" in the settings. It sets a password
+ * when the data is not encrypted yet, otherwise it changes the password.
+ *
+ * ChangePasswordDialog        keeps what the user typed and does the change
+ * ChangePasswordDialogLayout  only draws
+ */
+
+private val CHANGE_PASSWORD_FIELD_TOP_GAP = 8.dp
+private val CHANGE_PASSWORD_ERROR_GAP = 12.dp
+private val CHANGE_PASSWORD_SECTION_GAP = 24.dp
+private val CHANGE_PASSWORD_BUTTON_GAP = 8.dp
+private val CHANGE_PASSWORD_PROGRESS_SIZE = 20.dp
+private val CHANGE_PASSWORD_PROGRESS_STROKE = 2.dp
+
+@Composable
+fun ChangePasswordDialog(onDismiss: () -> Unit)
+{
+    var new_password by remember { mutableStateOf("") }
+    var confirm_password by remember { mutableStateOf("") }
+    var error_text by remember { mutableStateOf("") }
+    var is_working by remember { mutableStateOf(false) }
+
+    val is_currently_unencrypted = (
+            password_hash == password_hash_unencrypted_default && db_password == db_password_unencrypted_default)
+
+    ChangePasswordDialogLayout(
+        is_currently_unencrypted = is_currently_unencrypted,
+        new_password = new_password,
+        confirm_password = confirm_password,
+        error_text = error_text,
+        is_working = is_working,
+        onNewPasswordChange = {
+            new_password = it
+            error_text = ""
+        },
+        onConfirmPasswordChange = {
+            confirm_password = it
+            error_text = ""
+        },
+        onCancel = onDismiss,
+        onChangePassword = {
+            is_working = true
+            error_text = set_or_change_password(new_password, is_currently_unencrypted)
+            if (error_text.isEmpty())
+            {
+                onDismiss()
+            }
+            is_working = false
+        }
+    )
+}
+
+/**
+ * Draws the dialog. It only uses its parameters. While [is_working] is
+ * true the buttons are switched off and the dialog can not be closed.
+ */
+@Composable
+fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
+                               new_password: String,
+                               confirm_password: String,
+                               error_text: String,
+                               is_working: Boolean,
+                               onNewPasswordChange: (String) -> Unit,
+                               onConfirmPasswordChange: (String) -> Unit,
+                               onCancel: () -> Unit,
+                               onChangePassword: () -> Unit)
+{
+    var title = "Change Password"
+    var explanation = "Update your encryption password for the database and Tox save file."
+    var button_text = "Change Password"
+    if (is_currently_unencrypted)
+    {
+        title = "Set New Password"
+        explanation = "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
+        button_text = "Set Password"
+    }
+
+    AppDialog(onDismiss = {
+        if (!is_working)
+        {
+            onCancel()
+        }
+    }) {
+        Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
+            PasswordDialogHeader(title = title, explanation = explanation, large_explanation = true)
+
+            Spacer(modifier = Modifier.height(CHANGE_PASSWORD_FIELD_TOP_GAP))
+
+            NewPasswordFields(
+                new_password = new_password,
+                confirm_password = confirm_password,
+                onNewPasswordChange = onNewPasswordChange,
+                onConfirmPasswordChange = onConfirmPasswordChange
+            )
+
+            if (error_text.isNotEmpty())
+            {
+                Spacer(modifier = Modifier.height(CHANGE_PASSWORD_ERROR_GAP))
+                PasswordDialogErrorLine(error_text)
+            }
+
+            Spacer(modifier = Modifier.height(CHANGE_PASSWORD_SECTION_GAP))
+
+            PasswordDialogButtonRow {
+                AppTextButton(
+                    onClick = onCancel,
+                    enabled = !is_working
+                ) {
+                    PasswordDialogButtonText("Cancel")
+                }
+
+                Spacer(modifier = Modifier.width(CHANGE_PASSWORD_BUTTON_GAP))
+
+                AppButton(
+                    enabled = new_passwords_match(new_password, confirm_password) && !is_working,
+                    onClick = onChangePassword
+                ) {
+                    if (is_working)
+                    {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(CHANGE_PASSWORD_PROGRESS_SIZE),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = CHANGE_PASSWORD_PROGRESS_STROKE
+                        )
+                    }
+                    else
+                    {
+                        PasswordDialogButtonText(button_text)
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Encrypts an unencrypted database with [new_password], or changes the
+ * password of an encrypted one. Shows a toast when it worked.
+ *
+ * Returns "" when it worked, otherwise the error text for the user.
+ * Never throws.
+ */
+private fun set_or_change_password(new_password: String, is_currently_unencrypted: Boolean): String
+{
+    if (is_currently_unencrypted)
+    {
+        try
+        {
+            DatabasePassword.encrypt_unencrypted_database(new_password)
+            SnackBarToast("Database encrypted successfully")
+            return ""
+        }
+        catch (e: Exception)
+        {
+            e.printStackTrace()
+            return "Encryption failed: ${e.message}"
+        }
+    }
+
+    try
+    {
+        // HINT: this throws on any error, so we only go on when it worked
+        DatabasePassword.change_password(new_password)
+    }
+    catch (e: Exception)
+    {
+        e.printStackTrace()
+        return "Failed to update database password: ${e.message}"
+    }
+
+    try
+    {
+        DatabasePassword.use_new_password(new_password)
+        SnackBarToast("Password changed successfully")
+        return ""
+    }
+    catch (e: Exception)
+    {
+        return "Failed to update Tox save: ${e.message}"
+    }
+}
