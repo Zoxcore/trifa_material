@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.ALL_LOOKS
 import com.zoffcc.applications.trifa.design.chosen_look
 import com.zoffcc.applications.trifa.design.choose_look
@@ -50,7 +51,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
@@ -193,7 +193,7 @@ private fun ngc_middleware_settings()
 fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Persistent Peerlist") },
+        title = { AppText("Persistent Peerlist") },
         text = {
             val scrollState = rememberScrollState()
 
@@ -204,15 +204,15 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                         .verticalScroll(scrollState)
                         .padding(end = 12.dp) // Prevents text from hiding under the scrollbar
                 ) {
-                    Text(
+                    AppText(
                         text = "⚠️  Privacy Warning",
-                        style = MaterialTheme.typography.titleLarge,
+                        style = AppTheme.type.section_title,
                         color = AppTheme.colors.base.danger_dark,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
-                    Text(
+                    AppText(
                         text = "Enabling the Persistent Peerlist makes your presence in NGC groups CRYPTOGRAPHICALLY PROVABLE and PERSISTENT (30-day cache) instead of ephemeral and deniable.",
-                        style = MaterialTheme.typography.bodyLarge,
+                        style = AppTheme.type.body_large,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 
@@ -235,9 +235,9 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                         effect = "If a powerful adversary is targeting you, they don't need this feature to prove your PeerID is in a group. They likely already have spyware on your phone, can read your screen, and can see your messages. This feature doesn't make you safer, but it also doesn't give them anything they didn't already have."
                     )
 
-                    Text(
+                    AppText(
                         text = "Do you understand these trade-offs and still want to enable the Persistent Peerlist?",
-                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+                        style = AppTheme.type.body_large.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
                     )
                 }
@@ -251,12 +251,12 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
         },
         confirmButton = {
             AppButton(onClick = onConfirm) {
-                Text("I Understand & Enable")
+                AppText("I Understand & Enable")
             }
         },
         dismissButton = {
             AppButton(onClick = onDismiss) {
-                Text("Cancel")
+                AppText("Cancel")
             }
         }
     )
@@ -280,20 +280,20 @@ fun WarningScenarioItem(color: Color, title: String, likelihood: String, effect:
         Spacer(modifier = Modifier.width(12.dp))
 
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = title,
-                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
+                style = AppTheme.type.body_large.copy(fontWeight = FontWeight.Bold)
             )
             Spacer(modifier = Modifier.height(4.dp))
-            Text(
+            AppText(
                 text = "Likelihood: $likelihood",
-                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                style = AppTheme.type.body.copy(fontWeight = FontWeight.Bold),
                 color = color
             )
             Spacer(modifier = Modifier.height(6.dp))
-            Text(
+            AppText(
                 text = effect,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.body,
                 // 0.75f alpha ensures it acts as secondary text, readable in both light and dark modes
                 color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
             )

@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD
@@ -25,8 +26,6 @@ import PUSHURL_SHOW_LEN_THRESHOLD
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -166,7 +165,7 @@ fun ContactItemView(
 @Composable
 fun ContactRowLayout(state: ContactRowState, modifier: Modifier = Modifier)
 {
-    val normal_style: TextStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
+    val normal_style: TextStyle = AppTheme.type.body_large.copy(lineHeight = TextUnit.Unspecified)
     var name_style = normal_style
     if (state.name_is_long)
     {
@@ -206,13 +205,13 @@ fun ContactRowLayout(state: ContactRowState, modifier: Modifier = Modifier)
             ) {
                 Tooltip(text = state.tooltip) {
                     Column {
-                        Text(
+                        AppText(
                             text = state.name,
                             style = name_style,
                             maxLines = 1,
                             overflow = Ellipsis,
                         )
-                        Text(
+                        AppText(
                             text = state.ip_address,
                             style = ip_style,
                             maxLines = 1,

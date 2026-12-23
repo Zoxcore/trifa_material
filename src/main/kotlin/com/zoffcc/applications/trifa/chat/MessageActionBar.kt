@@ -1,5 +1,6 @@
 @file:Suppress("unused", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -19,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.ContentCopy
@@ -147,7 +147,7 @@ fun MessageActionBar(
             val emojis = listOf("👍", "👎", "❤️")
             emojis.forEach { emoji ->
                 ActionBarItem(ui_scale = ui_scale, onClick = { onEmojiSelected(emoji) }) {
-                    Text(
+                    AppText(
                         text = emoji,
                         fontSize = (ACTION_EMOJI_SIZE * ui_scale).sp
                     )

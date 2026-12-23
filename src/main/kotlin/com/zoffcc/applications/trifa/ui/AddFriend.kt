@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,12 +71,12 @@ fun AddFriendLayout(toxid: String,
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
             ), value = toxid, placeholder = {
-                Text(i18n("ui.addfriend.add_friend_toxid"), fontSize = AppTheme.text.body_small)
+                AppText(i18n("ui.addfriend.add_friend_toxid"), fontSize = AppTheme.text.body_small)
             }, onValueChange = onToxidChange)
         Spacer(modifier = Modifier.width(30.dp))
         AppButton(
             onClick = onAdd, enabled = add_enabled) {
-            Text(i18n("ui.addfriend.invite_friend"))
+            AppText(i18n("ui.addfriend.invite_friend"))
         }
     }
 }

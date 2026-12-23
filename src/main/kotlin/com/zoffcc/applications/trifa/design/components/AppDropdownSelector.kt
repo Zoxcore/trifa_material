@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -12,7 +13,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -54,14 +54,14 @@ fun AppDropdownSelector(options: List<String>,
                 .padding(horizontal = SELECTOR_PADDING_HORIZONTAL, vertical = SELECTOR_PADDING_VERTICAL),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = selected_text, modifier = Modifier.weight(1f))
+            AppText(text = selected_text, modifier = Modifier.weight(1f))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
         DropdownMenu(expanded = list_is_open, onDismissRequest = { list_is_open = false }) {
             for (index in options.indices)
             {
                 DropdownMenuItem(
-                    text = { Text(options[index]) },
+                    text = { AppText(options[index]) },
                     onClick = {
                         list_is_open = false
                         onSelect(index)

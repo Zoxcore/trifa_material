@@ -2,14 +2,13 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,9 +36,9 @@ fun AppTitleBar(title: String, actions: @Composable RowScope.() -> Unit)
             modifier = Modifier.padding(start = TITLE_BAR_PADDING_START, end = TITLE_BAR_PADDING_END),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = title,
-                style = MaterialTheme.typography.titleLarge,
+                style = AppTheme.type.section_title,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)

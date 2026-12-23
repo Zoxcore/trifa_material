@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
@@ -10,7 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -80,10 +80,10 @@ fun GroupList(
                 modifier = Modifier.padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Text(
+                AppText(
                     // First 8 of groupid, then name
                     text = "${GroupIdShort(delete_item.groupId)} / ${delete_item.name}",
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.subtitle,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

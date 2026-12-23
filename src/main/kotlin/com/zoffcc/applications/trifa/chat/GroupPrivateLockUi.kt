@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
@@ -17,7 +18,6 @@ import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
@@ -139,7 +139,7 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
                 modifier = Modifier.size(14.dp)
             )
             Spacer(modifier = Modifier.width(5.dp))
-            Text(
+            AppText(
                 text = label,
                 color = text_color,
                 fontFamily = DefaultFont,
@@ -207,7 +207,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
-            Text(
+            AppText(
                 text = label_text,
                 color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
@@ -336,27 +336,27 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f))
         {
-            Text(
+            AppText(
                 text = peer_name,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = name_weight,
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.body_large,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically)
             {
-                Text(
+                AppText(
                     text = status_text,
                     color = status_color,
                     fontWeight = status_weight,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.body_small,
                     maxLines = 1
                 )
-                Text(
+                AppText(
                     text = " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PeerPubkeyShort(peer.pubkey),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.body_small,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -402,10 +402,10 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
         ) {
             Column(modifier = Modifier.width(340.dp).padding(16.dp))
             {
-                Text(
+                AppText(
                     text = "Private chat with",
                     color = MaterialTheme.colorScheme.onSurface,
-                    style = MaterialTheme.typography.titleMedium,
+                    style = AppTheme.type.subtitle,
                     modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
                 )
                 AppOutlinedTextField(
@@ -413,7 +413,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                     onValueChange = { search_text = it },
                     singleLine = true,
                     shape = CircleShape,
-                    placeholder = { Text(text = "Search peer") },
+                    placeholder = { AppText(text = "Search peer") },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Search,
@@ -425,10 +425,10 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                 Spacer(modifier = Modifier.height(8.dp))
                 if (shown_peers.isEmpty())
                 {
-                    Text(
+                    AppText(
                         text = "No other peers",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        style = MaterialTheme.typography.bodyMedium,
+                        style = AppTheme.type.body,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
@@ -486,7 +486,7 @@ fun PrivateLockNoticeStrip(notice: PrivateLockNotice)
             modifier = Modifier.size(14.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
+        AppText(
             text = notice.text,
             color = text_color,
             fontFamily = DefaultFont,
@@ -521,7 +521,7 @@ fun PrivateSwitchStrip(text: String)
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
-        Text(
+        AppText(
             text = text,
             color = AppTheme.colors.private_lock.unlock_button_text,
             fontFamily = DefaultFont,

@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
@@ -145,7 +145,7 @@ fun TopBarTextFieldLayout(value: String,
         ),
         value = value,
         placeholder = {
-            Text(placeholder, fontSize = AppTheme.text.body_small)
+            AppText(placeholder, fontSize = AppTheme.text.body_small)
         },
         onValueChange = onValueChange)
 }
@@ -162,6 +162,6 @@ fun UIScaleItem(
     // see https://github.com/JetBrains/compose-jb/issues/2111
     contentDescription = description
 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-    Text(label)
+    AppText(label)
     setting()
 }

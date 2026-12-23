@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -23,7 +24,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Camera
@@ -421,8 +421,8 @@ private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelec
 {
     AppDialog(onDismiss = onDismiss, max_width = AV_SELECTION_DIALOG_MAX_WIDTH) {
         Column(modifier = Modifier.padding(24.dp)) {
-            Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            Text(text = hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+            AppText(text = title, style = AppTheme.type.dialog_title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            AppText(text = hint, style = AppTheme.type.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
             val scroll_state = rememberScrollState()
             Row(modifier = Modifier.heightIn(max = AV_SELECTION_DIALOG_MAX_LIST_HEIGHT).padding(vertical = 4.dp)) {
                 Column(
@@ -439,7 +439,7 @@ private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelec
             Spacer(modifier = Modifier.height(20.dp))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 AppTextButton(onClick = onDismiss) {
-                    Text(text = "Cancel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                    AppText(text = "Cancel", style = AppTheme.type.button, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -462,11 +462,11 @@ private fun AvSelectionDialogLine(option: AvSelectionOption, onDismiss: () -> Un
         Column(modifier = Modifier.weight(1f)) {
             if (option.single_line)
             {
-                Text(text = option.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
+                AppText(text = option.text, style = AppTheme.type.body_large, color = MaterialTheme.colorScheme.onSurface, maxLines = 1, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.SemiBold)
             }
             else
             {
-                Text(text = option.text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
+                AppText(text = option.text, style = AppTheme.type.body_large, color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold)
             }
         }
     }
@@ -507,17 +507,17 @@ private fun CompactSelectorRow(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
             ) {
-                Text(
+                AppText(
                     text = title,
-                    style = MaterialTheme.typography.labelSmall,
+                    style = AppTheme.type.badge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     lineHeight = 12.sp,
                     fontSize = AppTheme.text.very_small
                 )
-                Text(
+                AppText(
                     text = (value ?: "").ifEmpty { "None" },
-                    style = MaterialTheme.typography.bodySmall,
+                    style = AppTheme.type.body_small,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,

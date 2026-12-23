@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -30,7 +31,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InsertEmoticon
@@ -248,7 +248,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                 }
                                             }
                                         }) {
-                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
+                                        AppText(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
                                         scope.launch {
                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                             curtext = emojistr
@@ -326,7 +326,7 @@ fun MessageInputField(focusRequester: FocusRequester,
         ),
         value = inputTextV,
         placeholder = {
-            Text(text = style.placeholder, fontSize = AppTheme.text.body)
+            AppText(text = style.placeholder, fontSize = AppTheme.text.body)
         },
         onValueChange = {
             inputTextV = it
@@ -351,7 +351,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                             contentDescription = "Send",
                             tint = style.send_icon_color ?: MaterialTheme.colorScheme.primary
                         )
-                        Text(style.send_label, color = style.send_text_color)
+                        AppText(style.send_label, color = style.send_text_color)
                     }
                     AppIconButton(
                         icon = Icons.Filled.InsertEmoticon,
@@ -425,7 +425,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                     Tooltip(text = emojis_cat_all_cat_names.get(k)) {
                                         IconButton(modifier = Modifier.width(30.dp).height(30.dp),
                                             onClick = { cur_emoji_cat = k }) {
-                                            Text(text = emojis_cat_all_cat_emoji.get(k),
+                                            AppText(text = emojis_cat_all_cat_emoji.get(k),
                                                 fontFamily = NotoEmojiFont,
                                                 color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.title_small, maxLines = 1)
                                         }
@@ -471,7 +471,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                             focusRequester.requestFocus()
                                                         }
                                                     ) {
-                                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
+                                                        AppText(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
                                                         scope.launch {
                                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                                             curtext = emojistr.char

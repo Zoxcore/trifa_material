@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -26,8 +27,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Modifier
@@ -47,9 +46,9 @@ fun NumberBadge(num: Int, modifier: Modifier = Modifier) {
                 .background(AppTheme.colors.lists.unread_badge_background, CircleShape)
                 .padding(horizontal = 6.dp)
         ) {
-            Text(
+            AppText(
                 modifier = Modifier.align(Center),
-                style = MaterialTheme.typography.labelSmall,
+                style = AppTheme.type.badge,
                 textAlign = TextAlign.Center,
                 text = num.toString(),
                 maxLines = 1

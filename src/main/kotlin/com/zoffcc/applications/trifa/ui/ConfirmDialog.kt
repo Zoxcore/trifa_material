@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +13,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -55,18 +56,18 @@ fun ConfirmDialog(title: String,
         containerColor = MaterialTheme.colorScheme.surface,
         tonalElevation = CONFIRM_DIALOG_ELEVATION,
         title = {
-            Text(
+            AppText(
                 text = title,
-                style = MaterialTheme.typography.headlineSmall,
+                style = AppTheme.type.dialog_title,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface
             )
         },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(content_spacing)) {
-                Text(
+                AppText(
                     text = question,
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.type.body,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 content()
@@ -77,14 +78,14 @@ fun ConfirmDialog(title: String,
                 onClick = onConfirm,
                 danger = destructive
             ) {
-                Text(confirm_label, fontWeight = FontWeight.SemiBold)
+                AppText(confirm_label, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
             AppTextButton(
                 onClick = onDismiss
             ) {
-                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                AppText("Cancel", fontWeight = FontWeight.SemiBold)
             }
         }
     )

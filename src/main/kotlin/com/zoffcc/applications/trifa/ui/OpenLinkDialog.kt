@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +16,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,9 +62,9 @@ fun show_open_link_dialog(
             tonalElevation = 6.dp,
 
             title = {
-                Text(
+                AppText(
                     text = "Open this URL ?",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -89,9 +89,9 @@ fun show_open_link_dialog(
                                 contentDescription = "Warning",
                                 tint = MaterialTheme.colorScheme.onErrorContainer
                             )
-                            Text(
+                            AppText(
                                 text = "This could be potentially dangerous!",
-                                style = MaterialTheme.typography.titleMedium,
+                                style = AppTheme.type.subtitle,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onErrorContainer
                             )
@@ -109,9 +109,9 @@ fun show_open_link_dialog(
                             verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             SelectionContainer {
-                                Text(
+                                AppText(
                                     text = link_str1,
-                                    style = MaterialTheme.typography.bodyMedium,
+                                    style = AppTheme.type.body,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold
                                 )
@@ -129,7 +129,7 @@ fun show_open_link_dialog(
                     },
                     danger = true
                 ) {
-                    Text("Yes", fontWeight = FontWeight.SemiBold)
+                    AppText("Yes", fontWeight = FontWeight.SemiBold)
                 }
             },
 
@@ -138,7 +138,7 @@ fun show_open_link_dialog(
                     AppTextButton(
                         onClick = closeDialog
                     ) {
-                        Text("No", fontWeight = FontWeight.SemiBold)
+                        AppText("No", fontWeight = FontWeight.SemiBold)
                     }
                     AppTextButton(
                         onClick = {
@@ -146,7 +146,7 @@ fun show_open_link_dialog(
                             closeDialog()
                         }
                     ) {
-                        Text("copy URL", fontWeight = FontWeight.SemiBold)
+                        AppText("copy URL", fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

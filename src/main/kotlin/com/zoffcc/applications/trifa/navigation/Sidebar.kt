@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import ui_test_clickable
@@ -36,7 +37,6 @@ import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -215,11 +215,11 @@ fun SidebarButton(
             {
                 if (sideBarButtonState.messageCount < 90)
                 {
-                    Text("" + sideBarButtonState.messageCount)
+                    AppText("" + sideBarButtonState.messageCount)
                 }
                 else
                 {
-                    Text("+")
+                    AppText("+")
                 }
             }
         } else if (sideBarButtonState is Warning)

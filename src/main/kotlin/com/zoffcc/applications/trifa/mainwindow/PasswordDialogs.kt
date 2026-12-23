@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -190,26 +190,26 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
                     modifier = Modifier.size(SKIP_WARNING_ICON_SIZE)
                 )
                 Spacer(modifier = Modifier.width(SKIP_WARNING_ICON_GAP))
-                Text(
+                AppText(
                     text = "Security Warning",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.error
                 )
             }
 
-            Text(
+            AppText(
                 text = "You are about to skip setting a password. This means your Tox save file and database will NOT be encrypted on disk.",
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.body_large,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
             )
 
             Spacer(modifier = Modifier.height(SKIP_WARNING_TEXT_GAP))
 
-            Text(
+            AppText(
                 text = "Anyone with physical or remote access to your files will be able to read your messages, contacts, and profile data in plain text. Are you sure you want to continue without encryption?",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = AppTheme.text.body_large
             )
@@ -300,7 +300,7 @@ fun UnlockDatabaseDialogLayout(password: String,
             AppOutlinedTextField(
                 value = password,
                 onValueChange = onPasswordChange,
-                label = { Text("Password") },
+                label = { AppText("Password") },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
