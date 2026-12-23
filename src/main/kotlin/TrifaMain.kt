@@ -212,19 +212,22 @@ fun App()
     }
 
     // ---------- dialogs that the start button can open ----------
-    if (start_state.showSetPasswordDialog)
-    {
-        SetPasswordDialog(start_state = start_state)
-    }
+    // HINT: they are outside of the block above, so they need the app theme again
+    AppThemeRoot {
+        if (start_state.showSetPasswordDialog)
+        {
+            SetPasswordDialog(start_state = start_state)
+        }
 
-    if (start_state.showSkipWarningDialog)
-    {
-        SkipPasswordWarningDialog(start_state = start_state)
-    }
+        if (start_state.showSkipWarningDialog)
+        {
+            SkipPasswordWarningDialog(start_state = start_state)
+        }
 
-    if (start_state.showUnlockDialog)
-    {
-        UnlockDatabaseDialog(start_state = start_state)
+        if (start_state.showUnlockDialog)
+        {
+            UnlockDatabaseDialog(start_state = start_state)
+        }
     }
 } // End of App()
 
