@@ -192,9 +192,6 @@ public class HelperMessage {
             long ft_id = TrifaToxService.Companion.getOrma().selectFromFiletransfer().
                     tox_public_key_stringEq(tox_friend_get_public_key(friend_number)).
                     file_numberEq(file_number).orderByIdDesc().get(0).id;
-            // Log.i(TAG,
-            //       "set_message_state_from_friendnum_and_filenum:ft_id=" + ft_id + " friend_number=" + friend_number +
-            //       " file_number=" + file_number);
             set_message_state_from_id(TrifaToxService.Companion.getOrma().selectFromMessage().
                     filetransfer_idEq(ft_id).
                     tox_friendpubkeyEq(tox_friend_get_public_key(friend_number)).
@@ -212,7 +209,6 @@ public class HelperMessage {
         try
         {
             TrifaToxService.Companion.getOrma().updateMessage().idEq(mid).filedb_id(filedb_id).execute();
-            // Log.i(TAG, "set_message_filedb_from_id:message_id=" + message_id + " filedb_id=" + filedb_id);
         }
         catch (Exception e)
         {
@@ -230,9 +226,6 @@ public class HelperMessage {
                     file_numberEq(file_number).
                     orderByIdDesc().
                     get(0).id;
-            // Log.i(TAG,
-            //       "set_message_filedb_from_friendnum_and_filenum:ft_id=" + ft_id + " friend_number=" + friend_number +
-            //       " file_number=" + file_number);
             set_message_filedb_from_id(TrifaToxService.Companion.getOrma().selectFromMessage().
                     filetransfer_idEq(ft_id).
                     tox_friendpubkeyEq(tox_friend_get_public_key(friend_number)).
@@ -257,7 +250,6 @@ public class HelperMessage {
 
                 if (m.id != -1)
                 {
-                    // if (force)
                     {
                         modify_message_with_finished_ft(m, file_size);
                     }
@@ -280,7 +272,6 @@ public class HelperMessage {
 
             if (m.id != -1)
             {
-                // if (force)
                 {
                     modify_message_with_ft(m, ft);
                 }
@@ -365,8 +356,6 @@ public class HelperMessage {
         {
             try
             {
-                // Log.i(TAG, "getImageFromClipboard:"+transferable.getTransferDataFlavors());
-                // Log.i(TAG, "getImageFromClipboard:I="+(Image) transferable.getTransferData(DataFlavor.imageFlavor));
                 return (Image) transferable.getTransferData(DataFlavor.imageFlavor);
             }
             catch (UnsupportedFlavorException e)
@@ -493,7 +482,6 @@ public class HelperMessage {
      */
     public static MainActivity.Companion.send_message_result tox_friend_send_message_wrapper(final String friend_pubkey, int a_TOX_MESSAGE_TYPE, String message, long timestamp_unixtime_seconds)
     {
-        // Log.i(TAG, "tox_friend_send_message_wrapper:" + friend_pubkey);
         FriendList f = main_get_friend(friend_pubkey);
         if (f == null)
         {
@@ -510,9 +498,7 @@ public class HelperMessage {
         {
             msgv1 = false;
         }
-        // Log.i(TAG, "tox_friend_send_message_wrapper:msgv1=" + msgv1);
 
-        // Log.i(TAG, "tox_friend_send_message_wrapper:f conn=" + fconnstatus);
         if (fconnstatus == TOX_CONNECTION_NONE.value)
         {
             String relay_pubkey = HelperRelay.get_relay_for_friend(friend_pubkey);
@@ -521,7 +507,6 @@ public class HelperMessage {
                 // friend has a relay
                 friendnum_to_use = tox_friend_by_public_key(relay_pubkey);
                 msgv1 = false;
-                // Log.d(TAG, "tox_friend_send_message_wrapper:friendnum_to_use=" + friendnum_to_use);
             }
             else // if friend is NOT online and does not have a relay, try if he has a push url
             {
@@ -539,13 +524,11 @@ public class HelperMessage {
             // long t_sec = (System.currentTimeMillis() / 1000);
             long res = MainActivity.tox_messagev3_friend_send_message(friendnum_to_use, a_TOX_MESSAGE_TYPE, message,
                     hash_bytes, timestamp_unixtime_seconds);
-            // Log.i(TAG, "tox_friend_send_message_wrapper:msg=" + message + " " + timestamp_unixtime_seconds);
 
             result.msg_num = res;
             result.msg_v2 = false;
             result.msg_hash_hex = "";
             result.msg_hash_v3_hex = bytebuffer_to_hexstring(hash_bytes, true);
-            // Log.i(TAG, "tox_friend_send_message_wrapper:msg_hash_v3_hex=" + result.msg_hash_v3_hex);
             result.raw_message_buf_hex = "";
 
             if (need_call_push_url)
@@ -635,7 +618,6 @@ public class HelperMessage {
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
 
         return ret;
@@ -654,8 +636,6 @@ public class HelperMessage {
                     orderBySent_timestampAsc().
                     limit(1).get(0);
 
-            // Log.i(TAG, "update_message_in_db_sent_push_set:ts=" + sent_timestamp + " m=" + m);
-
             if (m.sent_push != 1) {
                 TrifaToxService.Companion.getOrma().updateMessage().tox_friendpubkeyEq(friend_pubkey).idEq(m.id).sent_push(1).execute();
                 m.sent_push = 1;
@@ -665,7 +645,6 @@ public class HelperMessage {
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
     }
 
@@ -722,14 +701,10 @@ public class HelperMessage {
     static void sync_messagev2_answer(ByteBuffer raw_message_buf_wrapped, long friend_number, ByteBuffer msg_id_buffer, String real_sender_as_hex_string, String msg_id_as_hex_string_wrapped)
     {
         // we got an "msg receipt" from the relay
-        // Log.i(TAG, "friend_sync_message_v2_cb:TOX_FILE_KIND_MESSAGEV2_ANSWER");
         final String message_id_hash_as_hex_string = msg_id_as_hex_string_wrapped;
 
         try
         {
-            // Log.i(TAG, "friend_sync_message_v2_cb:message_id_hash_as_hex_string=" + message_id_hash_as_hex_string +
-            //            " friendpubkey=" + real_sender_as_hex_string);
-
             final List<Message> mlist = TrifaToxService.Companion.getOrma().selectFromMessage().
                     msg_id_hashEq(message_id_hash_as_hex_string).
                     tox_friendpubkeyEq(real_sender_as_hex_string).

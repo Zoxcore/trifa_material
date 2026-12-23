@@ -114,8 +114,6 @@ public class HelperFiletransfer {
      */
     static boolean move_tmp_file_to_real_file(String src_path_name, String src_file_name, String dst_path_name, String dst_file_name)
     {
-        // Log.i(TAG, "move_tmp_file_to_real_file:" + src_path_name + "/" + src_file_name + " -> " + dst_path_name + "/" +
-        //           dst_file_name);
         try
         {
             File f1 = new File(src_path_name + "/" + src_file_name);
@@ -125,7 +123,6 @@ public class HelperFiletransfer {
             // HINT: this also works when the directories are on different disks
             Files.move(f1.toPath(), f2.toPath(), StandardCopyOption.REPLACE_EXISTING);
 
-            // Log.i(TAG, "move_tmp_file_to_real_file:OK");
             return true;
         }
         catch (Exception e)
@@ -184,12 +181,9 @@ public class HelperFiletransfer {
             Random random = new Random();
             long new_random_log = (long) random.nextInt() + (1L << 31);
 
-            // Log.i(TAG, "check_auto_accept_incoming_filetransfer:new_random_log=" + new_random_log);
-
             String random_filename_addon = filter_out_specials(
                     bytesToString(sha256(
                             StringToBytes2("" + new_random_log))));
-            // Log.i(TAG, "check_auto_accept_incoming_filetransfer:random_filename_addon=" + random_filename_addon);
 
             String extension = "";
 
@@ -208,8 +202,6 @@ public class HelperFiletransfer {
             }
 
             result = result + "_" + random_filename_addon + extension;
-
-            // Log.i(TAG, "check_auto_accept_incoming_filetransfer:result=" + result);
         }
 
         return result;
@@ -262,7 +254,6 @@ public class HelperFiletransfer {
                     file_numberEq(file_number).
                     orderByIdDesc().
                     get(0).id;
-            // Log.i(TAG, "delete_ft:id=" + del_ft_id);
             delete_filetransfers_from_id(del_ft_id);
         }
         catch (Exception e)
@@ -275,7 +266,6 @@ public class HelperFiletransfer {
     {
         try
         {
-            // Log.i(TAG, "delete_ft:id=" + filetransfer_id);
             TrifaToxService.Companion.getOrma().deleteFromFiletransfer().idEq(filetransfer_id).execute();
         }
         catch (Exception e)
@@ -422,12 +412,10 @@ public class HelperFiletransfer {
         try
         {
             row_id = TrifaToxService.Companion.getOrma().insertIntoFiletransfer(f);
-            // Log.i(TAG, "insert_into_filetransfer_db:row_id=" + row_id);
         }
         catch (Exception e)
         {
             e.printStackTrace();
-            // Log.i(TAG, "insert_into_filetransfer_db:EE:" + e.getMessage());
             return -1;
         }
 
@@ -447,8 +435,6 @@ public class HelperFiletransfer {
         }
         catch (Exception e)
         {
-            // Log.i(TAG, "insert_into_filetransfer_db:EE:" + e.getMessage());
-            // e.printStackTrace();
             return -1;
         }
     }
@@ -506,7 +492,6 @@ public class HelperFiletransfer {
         {
             String mimeType = URLConnection.guessContentTypeFromName(
                     get_filetransfer_filename_from_id(message.filetransfer_id).toLowerCase());
-            // Log.i(TAG, "check_auto_accept_incoming_filetransfer:mime-type=" + mimeType);
 
             if (mimeType != null)
             {
@@ -530,7 +515,6 @@ public class HelperFiletransfer {
 
                                 // update message view
                                 //***//update_single_message_from_messge_id(message.id, true);
-                                // Log.i(TAG, "check_auto_accept_incoming_filetransfer:image:accepted");
                                 return true;
                             }
                         }
@@ -557,7 +541,6 @@ public class HelperFiletransfer {
 
                                 // update message view
                                 //***//update_single_message_from_messge_id(message.id, true);
-                                // Log.i(TAG, "check_auto_accept_incoming_filetransfer:video:accepted");
                                 return true;
                             }
                         }
@@ -572,8 +555,6 @@ public class HelperFiletransfer {
                 // ** accept any size FT for now !! **
                 // haXX0r ------------------------
                 // haXX0r ------------------------
-                //if (get_filetransfer_filesize_from_id(message.filetransfer_id) <=
-                //        200 * 1014 * 1024) // if file size is smaller than 200 MByte accept FT
                 {
                     if (get_filetransfer_state_from_id(message.filetransfer_id) == TOX_FILE_CONTROL_PAUSE.value)
                     {
@@ -588,7 +569,6 @@ public class HelperFiletransfer {
 
                         // update message view
                         //***//update_single_message_from_messge_id(message.id, true);
-                        // Log.i(TAG, "check_auto_accept_incoming_filetransfer:video:accepted");
                         return true;
                     }
                 }
@@ -634,7 +614,6 @@ public class HelperFiletransfer {
 
     static void cancel_filetransfer(long friend_number, long file_number)
     {
-        // Log.i(TAG, "FTFTFT:cancel_filetransfer");
         Filetransfer f = null;
 
         try
@@ -658,7 +637,6 @@ public class HelperFiletransfer {
                     // remove link to any message
                     set_filetransfer_for_message_from_friendnum_and_filenum(friend_number, file_number, -1);
                     // delete FT in DB
-                    // Log.i(TAG, "FTFTFT:002");
                     delete_filetransfers_from_friendnum_and_filenum(friend_number, file_number);
                     // update UI
                     try
@@ -680,7 +658,6 @@ public class HelperFiletransfer {
                     // delete tmp file
                     delete_filetransfer_tmpfile(friend_number, file_number);
                     // delete FT in DB
-                    // Log.i(TAG, "FTFTFT:003");
                     delete_filetransfers_from_friendnum_and_filenum(friend_number, file_number);
                 }
             }
@@ -695,7 +672,6 @@ public class HelperFiletransfer {
                     // remove link to any message
                     set_filetransfer_for_message_from_friendnum_and_filenum(friend_number, file_number, -1);
                     // delete FT in DB
-                    // Log.i(TAG, "FTFTFT:OGFT:002");
                     delete_filetransfers_from_friendnum_and_filenum(friend_number, file_number);
                     // update UI
                     try
@@ -722,7 +698,6 @@ public class HelperFiletransfer {
                     // delete tmp file
                     delete_filetransfer_tmpfile(friend_number, file_number);
                     // delete FT in DB
-                    // Log.i(TAG, "FTFTFT:OGFT:003");
                     delete_filetransfers_from_friendnum_and_filenum(friend_number, file_number);
                 }
             }

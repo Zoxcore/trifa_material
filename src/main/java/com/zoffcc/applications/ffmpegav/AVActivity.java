@@ -221,7 +221,6 @@ public class AVActivity {
 
     public static void ffmpegav_callback_video_capture_frame_pts_cb_method(long width, long height, long source_width, long source_height, long pts, int fps, int source_format)
     {
-        // Log.i(TAG, "capture video frame w: " + width + " h: " + height + " pts: " + pts);
         if (video_capture_callback_function != null) {
             video_capture_callback_function.onSuccess(width, height, source_width, source_height, pts, fps, source_format);
         }
@@ -241,7 +240,6 @@ public class AVActivity {
 
     public static void ffmpegav_callback_audio_capture_frame_pts_cb_method(long read_bytes, int out_samples, int out_channels, int out_sample_rate, long pts)
     {
-        // Log.i(TAG, "capture audio frame bytes: " + read_bytes + " samples: " + out_samples + " channels: " + out_channels + " sample_rate: " + out_sample_rate);
         if (audio_capture_callback_function != null) {
             audio_capture_callback_function.onSuccess(read_bytes, out_samples, out_channels, out_sample_rate, pts);
         }
@@ -259,7 +257,6 @@ public class AVActivity {
         audioformat = new AudioFormat(AUDIO_REC_SAMPLE_RATE,
                 AUDIO_REC_SAMPLE_SIZE_BIT, AUDIO_REC_CHANNELS,
                 true,false);
-        // final Mixer.Info[] mixerInfo = AudioSystem.getMixerInfo();
         final DataLine.Info targetDLInfo = new DataLine.Info(TargetDataLine.class, audioformat);
         try {
             targetDataLine = (TargetDataLine) AudioSystem.getLine(targetDLInfo);
@@ -475,7 +472,6 @@ public class AVActivity {
                     Log.i(TAG, "linesupported:**false**");
                 }
 
-                // targetDataLine = (TargetDataLine) currentMixer.getLine(dataLineInfo);
                 targetDataLine = (TargetDataLine) AudioSystem.getLine(dataLineInfo);
 
                 if (targetDataLine.isRunning())
@@ -664,7 +660,6 @@ public class AVActivity {
         Log.i(TAG, "libavutil version: " + ffmpegav_libavutil_version());
         Log.i(TAG, "ffmpegav version: " + ffmpegav_version());
         Log.i(TAG, "ffmpegav commit: " + ffmpegav_GITHASH());
-        // final int res = ffmpegav_init("./"); // exmaple with path must include the seperator at the end!
         final int res = ffmpegav_init(null); // exmaple with "null" -> filter data will be loaded from current directory
         Log.i(TAG, "ffmpeg init: " + res);
 
@@ -1172,7 +1167,6 @@ public class AVActivity {
     {
         final char[] hexArray = "0123456789ABCDEF".toCharArray();
         char[] hexChars = new char[(len) * 2];
-        // System.out.println("blen=" + (len));
 
         for (int j = start; j < (start + len); j++)
         {

@@ -65,9 +65,6 @@ public class ChatColors
 
     static int get_shade(int color, String pubkey)
     {
-        // Log.i(TAG, "get_shade:pubkey=" + pubkey + " pubkey.substring(0, 1)=" + pubkey.substring(0, 1));
-        // Log.i(TAG, "get_shade:pubkey=" + pubkey + " pubkey.substring(1, 2)=" + pubkey.substring(1, 2));
-
         float factor =
                 (Integer.parseInt(pubkey.substring(0, 1), 16) + (Integer.parseInt(pubkey.substring(1, 2), 16) * 16)) /
                         255.0f;
@@ -81,8 +78,6 @@ public class ChatColors
 
     public static int manipulateColor(int color, float factor)
     {
-        // Log.i(TAG, "manipulateColor:color=" + color + " factor=" + factor);
-
         int a = Color.alpha(color);
         int r = Math.round(Color.red(color) * factor);
         int g = Math.round(Color.green(color) * factor);
@@ -102,8 +97,6 @@ public class ChatColors
                             (16 * 2)) +
                     (Integer.parseInt(hash_value.substring(hash_value.length() - 4, hash_value.length() - 3), 16) *
                             (16 * 3)));
-
-            // Log.i(TAG, "hash_to_bucket:value=" + value);
 
             ret = (value % number_of_buckets);
 

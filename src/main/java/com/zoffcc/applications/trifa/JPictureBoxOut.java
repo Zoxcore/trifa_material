@@ -47,11 +47,8 @@ public class JPictureBoxOut extends JComponent
     @Override
     public void paintComponent(Graphics g)
     {
-        // Log.i(TAG, "paintComponent:001");
         if (ii != null)
         {
-            // Log.i(TAG, "paintComponent:002");
-
             switch (getSizeMode())
             {
                 case NORMAL:

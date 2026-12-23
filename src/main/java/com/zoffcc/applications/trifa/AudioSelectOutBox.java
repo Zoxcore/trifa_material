@@ -72,10 +72,8 @@ public class AudioSelectOutBox
         for (int cnt = 0; cnt < mixerInfo.length; cnt++)
         {
             Mixer currentMixer = AudioSystem.getMixer(mixerInfo[cnt]);
-            // Log.i(TAG, "" + cnt + ":" + mixerInfo[cnt].getDescription());
             if (currentMixer.isLineSupported(sourceDLInfo))
             {
-                // Log.i(TAG, "ADD:" + cnt);
                 if (_SelectedItem == null) {
                     _SelectedItem = mixerInfo[cnt];
                 }
@@ -95,10 +93,8 @@ public class AudioSelectOutBox
         for (int cnt = 0; cnt < mixerInfo.length; cnt++)
         {
             Mixer currentMixer = AudioSystem.getMixer(mixerInfo[cnt]);
-            // Log.i(TAG, "" + cnt + ":" + mixerInfo[cnt].getDescription());
             if (!currentMixer.isLineSupported(sourceDLInfo))
             {
-                // Log.i(TAG, "ADD:+++:" + cnt);
             }
         }
     }
@@ -171,7 +167,6 @@ public class AudioSelectOutBox
         Log.i(TAG, "change_device:001");
         Log.i(TAG, "select audio out:" + i.getDescription());
 
-        // Log.i(TAG, "select audio in:?:" + mixerInfo[cnt].getDescription());
         Mixer currentMixer = AudioSystem.getMixer(i);
 
         Log.i(TAG, "select audio out:" + "sel:" + i.getDescription());
@@ -230,7 +225,6 @@ public class AudioSelectOutBox
                 Log.i(TAG, "linesupported:**false**");
             }
 
-            // sourceDataLine = (SourceDataLine) currentMixer.getLine(dataLineInfo);
             sourceDataLine = (SourceDataLine) AudioSystem.getLine(dataLineInfo);
 
             if (sourceDataLine.isRunning())

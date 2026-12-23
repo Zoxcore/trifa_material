@@ -147,7 +147,6 @@ public class HelperFriend {
         catch (Exception e)
         {
             friend_alias_name = "";
-            // e.printStackTrace();
         }
 
         if ((friend_alias_name == null) || (friend_alias_name.equals("")))
@@ -161,7 +160,6 @@ public class HelperFriend {
             catch (Exception e)
             {
                 friend_name = "";
-                // e.printStackTrace();
             }
 
             if ((friend_name != null) && (!friend_name.equals("")))
@@ -182,14 +180,10 @@ public class HelperFriend {
 
         try {
             String pubkey_temp = tox_friend_get_public_key(friendnum);
-            // Log.i(TAG, "main_get_friend:pubkey=" + pubkey_temp + " fnum=" + friendnum);
             List<FriendList> fl = TrifaToxService.Companion.getOrma().selectFromFriendList().tox_public_key_stringEq(tox_friend_get_public_key(friendnum)).toList();
-
-            // Log.i(TAG, "main_get_friend:fl=" + fl + " size=" + fl.size());
 
             if (fl.size() > 0) {
                 f = fl.get(0);
-                // Log.i(TAG, "main_get_friend:f=" + f);
             } else {
                 f = null;
             }
@@ -240,7 +234,6 @@ public class HelperFriend {
         try {
             if (TrifaToxService.Companion.getOrma().selectFromTRIFADatabaseGlobalsNew().keyEq(key).count() == 1) {
                 TRIFADatabaseGlobalsNew g_opts = TrifaToxService.Companion.getOrma().selectFromTRIFADatabaseGlobalsNew().keyEq(key).get(0);
-                // Log.i(TAG, "get_g_opts:(SELECT):key=" + key);
                 return g_opts.value;
             } else {
                 return null;
@@ -262,7 +255,6 @@ public class HelperFriend {
                 TrifaToxService.Companion.getOrma().insertIntoTRIFADatabaseGlobalsNew(g_opts);
                 Log.i(TAG, "set_g_opts:(INSERT):key=" + key + " value=" + "xxxxxxxxxxxxx");
             } catch (Exception e) {
-                // e.printStackTrace();
                 try {
                     TrifaToxService.Companion.getOrma().updateTRIFADatabaseGlobalsNew().keyEq(key).value(value).execute();
                     Log.i(TAG, "set_g_opts:(UPDATE):key=" + key + " value=" + "xxxxxxxxxxxxxxx");
@@ -370,7 +362,6 @@ public class HelperFriend {
                             connectTimeout(12, TimeUnit.SECONDS).
                             writeTimeout(6, TimeUnit.SECONDS).
                             build();
-                    //                                   cacheControl(new CacheControl.Builder().noCache().build()).
                 }
 
                 RequestBody formBody = new FormBody.Builder().
@@ -419,7 +410,6 @@ public class HelperFriend {
 
     public static void add_friend_real(final String friend_pubkey)
     {
-        // Log.i(TAG, "add_friend_real:add friend PK:" + friend_public_key);
         FriendList f = new FriendList();
         f.tox_public_key_string = friend_pubkey.toUpperCase();
 
@@ -447,7 +437,6 @@ public class HelperFriend {
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
     }
 
@@ -515,10 +504,6 @@ public class HelperFriend {
             e.printStackTrace();
             Log.i(TAG, "friend add to DB:EE:" + e.getMessage());
         }
-
-        //            }
-        //        };
-        //        t.start();
     }
 
     static void update_friend_in_db_capabilities(FriendList f)

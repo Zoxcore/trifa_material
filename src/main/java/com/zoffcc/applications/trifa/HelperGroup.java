@@ -428,7 +428,6 @@ public class HelperGroup {
             {
                 data_buf.put(buffer, 0, length);
                 length_sum = length_sum + length;
-                // Log.i(TAG,"put " + length + " bytes into buffer");
             }
         }
         catch(Exception e)
@@ -507,7 +506,6 @@ public class HelperGroup {
     public static String bytesToHexJava(byte[] bytes, int start, int len)
     {
         char[] hexChars = new char[(len) * 2];
-        // System.out.println("blen=" + (len));
 
         for (int j = start; j < (start + len); j++)
         {
@@ -526,7 +524,6 @@ public class HelperGroup {
             Random rand = new Random();
             int rndi = rand.nextInt(301);
             int n = 300 + rndi;
-            // Log.i(TAG, "send_ngch_syncfile: sleep for " + n + " ms");
             Thread.sleep(n);
             //
             final int header_length = 6 + 1 + 1 + 32 + 32 + 4 + 25 + 255;
@@ -535,13 +532,8 @@ public class HelperGroup {
             long data_length_ = header_length + f1.length();
             long f_length = f1.length();
 
-            // Log.i(TAG, "send_ngch_syncfile: file=" + m.path_name + "__/__" + m.file_name + " " + m.filename_fullpath);
-            // Log.i(TAG, "send_ngch_syncfile: data_length=" + data_length_ + " header_length=" +
-            //         header_length + " filesize=" + f_length);
-
             if (data_length_ < (header_length + 1) || (data_length_ > 40000))
             {
-                // Log.i(TAG, "send_ngch_syncfile: some error in calculating data length [1]");
                 return;
             }
 
@@ -563,7 +555,6 @@ public class HelperGroup {
             // should be 32 bytes
             try
             {
-                // Log.i(TAG, "send_ngch_syncfile:send msg_id_hash=" + m.msg_id_hash);
                 data_buf.put(hex_to_bytes(m.msg_id_hash), 0,32);
             }
             catch (Exception e)
@@ -590,13 +581,10 @@ public class HelperGroup {
             //
             // unix timestamp
             long timestamp_tmp = (m.sent_timestamp / 1000);
-            // Log.i(TAG,"send_ngch_syncfile:outgoing_timestamp=" + timestamp_tmp);
             ByteBuffer temp_buffer = ByteBuffer.allocate(8);
             temp_buffer.putLong(timestamp_tmp).order(ByteOrder.BIG_ENDIAN);
             temp_buffer.position(4);
             data_buf.put(temp_buffer);
-            //Log.i(TAG,"send_ngch_syncmsg:send_ts_bytes:" +
-            //          HelperGeneric.bytesToHex(temp_buffer.array(), temp_buffer.arrayOffset(), temp_buffer.limit()));
             //
             byte[] fn = "peer".getBytes(StandardCharsets.UTF_8);
             try
@@ -668,7 +656,6 @@ public class HelperGroup {
                     get_group_peernum_from_peer_pubkey(group_identifier,
                             peer_pubkey), 1, data,
                     data_length);
-            // Log.i(TAG, "send_ngch_syncfile: sending request:result=" + result);
         }
         catch(Exception e)
         {
@@ -684,7 +671,6 @@ public class HelperGroup {
             Random rand = new Random();
             int rndi = rand.nextInt(301);
             int n = 300 + rndi;
-            // Log.i(TAG, "send_ngch_syncmsg: sleep for " + n + " ms");
             Thread.sleep(n);
             //
             final int header_length = 6 + 1 + 1 + 4 + 32 + 4 + 25;
@@ -692,7 +678,6 @@ public class HelperGroup {
 
             if (data_length < (header_length + 1) || (data_length > 40000))
             {
-                // Log.i(TAG, "send_ngch_syncmsg: some error in calculating data length [2]");
                 return;
             }
 
@@ -738,19 +723,10 @@ public class HelperGroup {
             //
             // unix timestamp
             long timestamp_tmp = (m.sent_timestamp / 1000);
-            // Log.i(TAG,"send_ngch_syncmsg:outgoing_timestamp=" + timestamp_tmp);
             ByteBuffer temp_buffer = ByteBuffer.allocate(8);
             temp_buffer.putLong(timestamp_tmp).order(ByteOrder.BIG_ENDIAN);
             temp_buffer.position(4);
             data_buf.put(temp_buffer);
-            //Log.i(TAG,"send_ngch_syncmsg:send_ts_bytes:" +
-            //         HelperGeneric.bytesToHex(temp_buffer.array(), temp_buffer.arrayOffset(), temp_buffer.limit()));
-            /*
-            data_buf.put((byte)((timestamp_tmp >> 32) & 0xFF));
-            data_buf.put((byte)((timestamp_tmp >> 16) & 0xFF));
-            data_buf.put((byte)((timestamp_tmp >> 8) & 0xFF));
-            data_buf.put((byte)(timestamp_tmp & 0xFF));
-            */
             //
             byte[] fn = "peer".getBytes(StandardCharsets.UTF_8);
             try
@@ -786,13 +762,10 @@ public class HelperGroup {
             byte[] data = new byte[data_length];
             data_buf.rewind();
             data_buf.get(data);
-            //Log.i(TAG,"send_ngch_syncmsg:send_ts_bytes_to_network:" +
-            //          HelperGeneric.bytesToHex(data, 6 + 1 + 1 + 4 + 32 , 4));
             int result = tox_group_send_custom_private_packet(tox_group_by_groupid__wrapper(group_identifier),
                     get_group_peernum_from_peer_pubkey(group_identifier,
                             peer_pubkey), 1, data,
                     data_length);
-            // Log.i(TAG, "send_ngch_syncmsg: sending request:result=" + result);
         }
         catch(Exception e)
         {
@@ -837,18 +810,13 @@ public class HelperGroup {
                         return;
                     }
 
-                    // Log.i(TAG, "sync_group_message_history:sync_from_ts:" + sync_from_ts);
-
                     Iterator<GroupMessage> i1 =  TrifaToxService.Companion.getOrma().selectFromGroupMessage()
                             .group_identifierEq(group_identifier)
-                            // .TRIFA_MESSAGE_TYPEEq(TRIFA_MSG_TYPE_TEXT.value)
                             .private_messageEq(0)
                             .tox_group_peer_pubkeyNotEq("-1")
                             .sent_timestampGt(sync_from_ts)
                             .orderByRcvd_timestampAsc()
                             .toList().iterator();
-
-                    // Log.i(TAG, "sync_group_message_history:i1:" + i1);
 
                     while (i1.hasNext())
                     {
@@ -857,10 +825,6 @@ public class HelperGroup {
                             GroupMessage gm = i1.next();
                             if (!gm.tox_group_peer_pubkey.equalsIgnoreCase("-1"))
                             {
-                                //Log.i(TAG, "sync_group_message_history:sync:sent_ts="
-                                //           + gm.sent_timestamp + " syncts=" + sync_from_ts + " "
-                                //           + gm.tox_group_peer_pubkey + " " +
-                                //           gm.message_id_tox + " " + gm.msg_id_hash);
                                 if (gm.TRIFA_MESSAGE_TYPE == TRIFA_MSG_FILE.value)
                                 {
                                     send_ngch_syncfile(group_identifier, peer_pubkey, gm);
@@ -872,7 +836,6 @@ public class HelperGroup {
                             }
                             else
                             {
-                                // Log.i(TAG, "sync_group_message_history:sync:ignoring system message");
                             }
                         }
                         catch (Exception e2)
@@ -880,8 +843,6 @@ public class HelperGroup {
                             e2.printStackTrace();
                         }
                     }
-
-                    // Log.i(TAG, "sync_group_message_history:END");
                 }
                 catch(Exception e)
                 {
@@ -900,7 +861,6 @@ public class HelperGroup {
             if (res == syncer_peer_id)
             {
                 // HINT: do not add our own messages, they are already in the DB!
-                // Log.i(TAG, "handle_incoming_sync_group_file:gn=" + group_number + " peerid=" + syncer_peer_id + " ignoring self");
                 return;
             }
 
@@ -925,7 +885,6 @@ public class HelperGroup {
             if (tox_group_self_get_public_key(group_number).toUpperCase().equalsIgnoreCase(original_sender_peerpubkey))
             {
                 // HINT: do not add our own files, they are already in the DB!
-                // Log.i(TAG, "handle_incoming_sync_group_file:gn=" + group_number + " ignoring myself as original sender");
                 return;
             }
             //
@@ -1115,13 +1074,10 @@ public class HelperGroup {
     {
         try
         {
-            // Log.i(TAG, "handle_incoming_sync_group_message: ________________________________________________________________");
-
             long res = tox_group_self_get_peer_id(group_number);
             if (res == syncer_peer_id)
             {
                 // HINT: do not add our own messages, they are already in the DB!
-                // Log.i(TAG, "handle_incoming_sync_group_message:gn=" + group_number + " peerid=" + syncer_peer_id + " ignoring self");
                 return;
             }
 
@@ -1133,24 +1089,20 @@ public class HelperGroup {
             ByteBufferCompat hash_bytes_compat = new ByteBufferCompat(hash_bytes);
             final String original_sender_peerpubkey = bytesToHexJava
                     (hash_bytes_compat.array(),hash_bytes_compat.arrayOffset(),hash_bytes_compat.limit()).toUpperCase();
-            // Log.i(TAG, "handle_incoming_sync_group_message:peerpubkey hex=" + original_sender_peerpubkey);
 
             if (tox_group_self_get_public_key(group_number).toUpperCase().equalsIgnoreCase(original_sender_peerpubkey))
             {
                 // HINT: do not add our own messages, they are already in the DB!
-                // Log.i(TAG, "handle_incoming_sync_group_message:gn=" + group_number + " peerid=" + peer_id + " ignoring myself as original sender");
                 return;
             }
 
             try
             {
-                // Log.i(TAG, "handle_incoming_sync_group_message:---===> syncer_name=" + tox_group_peer_get_name(group_number, syncer_peer_id));
             }
             catch(Exception e)
             {
 
             }
-            // Log.i(TAG, "handle_incoming_sync_group_message:syncer_pubkey=" + syncer_pubkey);
 
             //
             //
@@ -1164,26 +1116,16 @@ public class HelperGroup {
             timestamp_byte_buffer.order(java.nio.ByteOrder.BIG_ENDIAN);
             timestamp_byte_buffer.rewind();
             long timestamp = timestamp_byte_buffer.getLong();
-            // Log.i(TAG,"handle_incoming_sync_group_message:got_ts_bytes:" +
-            //           HelperGeneric.bytesToHex(data, 6 + 1 + 1 + 4 + 32, 4));
             timestamp_byte_buffer.rewind();
-            //Log.i(TAG,"handle_incoming_sync_group_message:got_ts_bytes:bytebuffer:" +
-            //          HelperGeneric.bytesToHex(timestamp_byte_buffer.array(),
-            //                                   timestamp_byte_buffer.arrayOffset(),
-            //                                  timestamp_byte_buffer.limit()));
-
-            // Log.i(TAG, "handle_incoming_sync_group_message:timestamp=" + timestamp + " " + long_date_time_format(timestamp * 1000));
 
             if (timestamp > ((System.currentTimeMillis() / 1000) + (60 * 5)))
             {
                 long delta_t = timestamp - (System.currentTimeMillis() / 1000);
-                // Log.i(TAG, "handle_incoming_sync_group_message:delta t=" + delta_t + " do NOT sync messages from the future");
                 return;
             }
             else if (timestamp < ((System.currentTimeMillis() / 1000) - (60 * 200)))
             {
                 long delta_t = (System.currentTimeMillis() / 1000) - timestamp;
-                // Log.i(TAG, "handle_incoming_sync_group_message:delta t=" + (-delta_t) + " do NOT sync messages that are too old");
                 return;
             }
 
@@ -1194,7 +1136,6 @@ public class HelperGroup {
             hash_msg_id_bytes.put(data, 6 + 1 + 1, 4);
             ByteBufferCompat hash_msg_id_bytes_compat = new ByteBufferCompat(hash_msg_id_bytes);
             final String message_id_tox = bytesToHexJava(hash_msg_id_bytes_compat.array(),hash_msg_id_bytes_compat.arrayOffset(),hash_msg_id_bytes_compat.limit()).toLowerCase();
-            // Log.i(TAG, "handle_incoming_sync_group_message:message_id_tox hex=" + message_id_tox);
             //
             //
             ByteBuffer name_buffer = ByteBuffer.allocateDirect(TOX_NGC_HISTORY_SYNC_MAX_PEERNAME_BYTES);
@@ -1203,7 +1144,6 @@ public class HelperGroup {
 
             ByteBufferCompat name_buffer_compat = new ByteBufferCompat(name_buffer);
             final String name_str_with_padding_hex = bytesToHexJava(name_buffer_compat.array(),name_buffer_compat.arrayOffset(),name_buffer_compat.limit());
-            // Log.i(TAG, "handle_incoming_sync_group_message:sender_name hex=" + name_str_with_padding_hex);
 
             String peer_name = "peer";
             try
@@ -1226,7 +1166,6 @@ public class HelperGroup {
                         break;
                     }
                 }
-                // Log.i(TAG, "handle_incoming_sync_group_message:start_index=" + start_index);
 
                 for(int j=(TOX_NGC_HISTORY_SYNC_MAX_PEERNAME_BYTES-1);j>=0;j--)
                 {
@@ -1239,11 +1178,9 @@ public class HelperGroup {
                         break;
                     }
                 }
-                // Log.i(TAG, "handle_incoming_sync_group_message:end_index=" + end_index);
 
                 if (end_index <= start_index)
                 {
-                    // Log.i(TAG, "handle_incoming_sync_group_message:error on null byte detection in name");
                 }
                 else
                 {
@@ -1251,19 +1188,16 @@ public class HelperGroup {
                     peer_name = new String(peername_byte_buf_stripped, StandardCharsets.UTF_8);
                 }
                 //
-                // Log.i(TAG,"handle_incoming_sync_group_message:peer_name str=" + peer_name);
                 //
                 final int header = 6 + 1 + 1 + 4 + 32 + 4 + 25; // 73 bytes
                 long text_size = length - header;
                 if ((text_size < 1) || (text_size > 37000))
                 {
-                    // Log.i(TAG, "handle_incoming_sync_group_message: text size less than 1 byte or larger than 37000 bytes");
                     return;
                 }
 
                 byte[] text_byte_buf = Arrays.copyOfRange(data, header, (int)length);
                 String message_str = new String(text_byte_buf, StandardCharsets.UTF_8);
-                // Log.i(TAG,"handle_incoming_sync_group_message:message str=" + message_str);
 
                 long sender_peer_num = HelperGroup.get_group_peernum_from_peer_pubkey(group_identifier,
                         original_sender_peerpubkey);
@@ -1274,7 +1208,6 @@ public class HelperGroup {
 
                 if (gm != null)
                 {
-                    // Log.i(TAG,"handle_incoming_sync_group_message:potential double message:" + message_str);
                     return;
                 }
 
@@ -1283,7 +1216,6 @@ public class HelperGroup {
                 if ((peer_name_saved != null) && (peer_name_saved.length() > 0))
                 {
                     // HINT: use saved name instead of name from sync message
-                    // Log.i(TAG,"handle_incoming_sync_group_message:use saved name instead of name from sync message:" + peer_name_saved);
                     peer_name = peer_name_saved;
                 }
 
@@ -1296,13 +1228,11 @@ public class HelperGroup {
             catch(Exception e)
             {
                 e.printStackTrace();
-                // Log.i(TAG,"handle_incoming_sync_group_message:EE002:" + e.getMessage());
             }
         }
         catch(Exception e)
         {
             e.printStackTrace();
-            // Log.i(TAG, "handle_incoming_sync_group_message:EE001:" + e.getMessage());
         }
     }
 
@@ -1334,7 +1264,6 @@ public class HelperGroup {
                     java.util.Random rand = new java.util.Random();
                     int rndi = rand.nextInt(7);
                     int n = 5 + rndi;
-                    // Log.i(TAG,"send_ngch_request: sleep for " + n + " seconds");
                     Thread.sleep(1000 * n);
                     //
                     final int data_length = 6 + 1 + 1;
@@ -1362,7 +1291,6 @@ public class HelperGroup {
                             1,
                             data,
                             data_length);
-                    // Log.i(TAG,"send_ngch_request: sending request:result=" + result);
                 }
                 catch(Exception e)
                 {
@@ -1416,7 +1344,6 @@ public class HelperGroup {
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
 
         try
@@ -1430,7 +1357,6 @@ public class HelperGroup {
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
     }
 
@@ -1447,12 +1373,10 @@ public class HelperGroup {
                     .limit(1)
                     .get(0)
                     .tox_group_peername;
-            // Log.i(TAG, "last_know_peername=" + last_know_peername);
             return last_know_peername;
         }
         catch (Exception e)
         {
-            // e.printStackTrace();
         }
         return null;
     }
@@ -1472,11 +1396,6 @@ public class HelperGroup {
                  used_peer_name = last_know_peername;
              }
         }
-
-        // Log.i(TAG,
-        //       "group_message_add_from_sync:cf_num=" + group_identifier + " pnum=" + peer_number2 + " msg=" + message);
-
-        // Log.i(TAG, "group_message_add_from_sync:peername=" + peer_name);
 
         long group_num_ = tox_group_by_groupid__wrapper(group_identifier);
         int res = -1;
@@ -1500,7 +1419,6 @@ public class HelperGroup {
         if (res == 1)
         {
             // HINT: do not add our own messages, they are already in the DB!
-            // Log.i(TAG, "conference_message_add_from_sync:own peer");
             return;
         }
 

@@ -141,18 +141,11 @@ public class Screenshot
     }
 
 
-    //    public static void main(String[] args) {
     //
-    //        try {
-    //            System.out.println("taking screenshot...");
     //
     //            DisplayMode dm = getDisplayInfo().get(0);
     //            Screenshot.capture( dm.getWidth(), dm.getHeight()).store( "jpg", new File("C:/home/imageTest.jpg") );
-    //        } catch (Throwable e) {
-    //            e.printStackTrace();
-    //        }
     //
-    //    }
 
 
 }

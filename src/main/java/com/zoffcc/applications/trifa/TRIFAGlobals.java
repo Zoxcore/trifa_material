@@ -161,7 +161,6 @@ public class TRIFAGlobals
     static int global_self_connection_status = ToxVars.TOX_CONNECTION.TOX_CONNECTION_NONE.value;
 
     static String VFS_TMP_FILE_DIR = "./tempdir/files/";
-    // final static String VFS_TMP_AVATAR_DIR = "/avatar_tempdir/files/"; // TODO: avatar should get their own directory!
     public static String VFS_FILE_DIR = "./datadir/files/";
     final static String VFS_OWN_AVATAR_DIR = "./datadir/myavatar/";
     static String VFS_PREFIX = ""; // only set for normal (unencrypted) storage
@@ -178,17 +177,12 @@ public class TRIFAGlobals
     final static String FRIEND_AVATAR_FILENAME = "_____xyz____avatar.png";
 
     // ---- lookup cache ----
-    // static Map<String, java.io.FileInputStream> cache_ft_fis = new HashMap<String, java.io.FileInputStream>();
-    // static Map<String, java.io.FileOutputStream> cache_ft_fos = new HashMap<String, java.io.FileOutputStream>();
-    // static Map<String, java.io.FileOutputStream> cache_ft_fos_normal = new HashMap<String, java.io.FileOutputStream>();
     // ---- lookup cache ----
 
     static final long UPDATE_MESSAGE_PROGRESS_AFTER_BYTES =
             120L * MAX_FILE_DATA_SIZE; // x kBytes // update FT and progress bars every XX bytes
     static final long UPDATE_MESSAGE_PROGRESS_AFTER_BYTES_SMALL_FILES = 8L * MAX_FILE_DATA_SIZE; // x kBytes
     static final long UPDATE_MESSAGE_PROGRESS_SMALL_FILE_IS_LESS_THAN_BYTES = 250000L; // x kBytes, less than this in bytes is a small file
-
-    // static boolean global_incoming_ft_active = false;
 
     static final int FRIEND_NAME_DISPLAY_MENU_MAXLEN = 50;
     static final int CONFERENCE_NAME_DISPLAY_MENU_MAXLEN = 50;

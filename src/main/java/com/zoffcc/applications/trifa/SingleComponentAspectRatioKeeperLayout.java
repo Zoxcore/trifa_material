@@ -80,7 +80,6 @@ public class SingleComponentAspectRatioKeeperLayout implements LayoutManager
         double widthRatio = boundary.getWidth() / imageSize.getWidth();
         double heightRatio = boundary.getHeight() / imageSize.getHeight();
         double ratio = Math.min(widthRatio, heightRatio);
-        // Log.i(TAG, "w=" + imageSize.width + " h=" + imageSize.height + " r=" + ratio);
         return new Dimension((int) (imageSize.width * ratio), (int) (imageSize.height * ratio));
     }
 
