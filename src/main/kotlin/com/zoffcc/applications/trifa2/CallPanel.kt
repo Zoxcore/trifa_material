@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.trifa.AVState
-import com.zoffcc.applications.trifa.FriendAlias
 import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
@@ -62,11 +61,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__video_bitrate_
 import com.zoffcc.applications.trifa.MainActivity.Companion.accept_incoming_av_call
 import com.zoffcc.applications.trifa.MainActivity.Companion.decline_incoming_av_call
 import com.zoffcc.applications.trifa.MainActivity.Companion.set_toxav_video_sending_quality
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
-import com.zoffcc.applications.trifa.MainActivity.Companion.toxav_option_set
 import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.VideoBox
 import org.briarproject.briar.desktop.ui.Tooltip
 
@@ -114,14 +109,7 @@ private fun IncomingCallBox()
                 cornerRadiusDp = 25.dp)) {
             Row(modifier = Modifier.padding(15.dp)) {
                 Spacer(Modifier.size(2.dp).weight(0.3f))
-                var fname: String? = ""
-                try
-                {
-                    val call_pubkey = avstatestore.state.call_with_friend_pubkey_get()
-                    fname = FriendAlias.display_name(call_pubkey, tox_friend_get_name(tox_friend_by_public_key(call_pubkey)))
-                } catch (_: Exception)
-                {
-                }
+                val fname: String? = CallActions.calling_friend_display_name()
                 var text_value = "incoming Call"
                 if ((fname != null) && (fname != ""))
                 {
@@ -368,11 +356,7 @@ private fun CallOptionIcons()
                     .align(Alignment.CenterHorizontally)
                     .combinedClickable(
                         onClick = {
-                            val friendnum = tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get())
-                            Log.i(TAG, "ffmpeg_devices_stop:002")
-                            avstatestore.state.ffmpeg_devices_stop()
-                            MainActivity.toxav_call_control(friendnum, ToxVars.TOXAV_CALL_CONTROL.TOXAV_CALL_CONTROL_CANCEL.value)
-                            MainActivity.on_call_ended_actions()
+                            CallActions.end_current_call()
                         }),
                     imageVector = Icons.Filled.Cancel,
                     tint = Color.Red,
@@ -387,15 +371,7 @@ private fun CallOptionIcons()
             }
             CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel, tint = h265_color, onClick = {
                 h265_encoder = h265_encoder.not()
-                var codec = ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_VP8
-                if (h265_encoder)
-                {
-                    codec = ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_H265
-                }
-                toxav_option_set(
-                    tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get()),
-                    ToxVars.TOXAV_OPTIONS_OPTION.TOXAV_ENCODER_CODEC_USED.value.toLong(),
-                    codec.value.toLong())
+                CallActions.set_video_encoder_h265(h265_encoder)
             })
         }
     }
