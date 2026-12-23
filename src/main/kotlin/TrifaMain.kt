@@ -93,7 +93,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import org.briarproject.briar.desktop.navigation.BriarSidebar
+import com.zoffcc.applications.trifa.navigation.BriarSidebar
 import com.zoffcc.applications.trifa.ui.HorizontalDivider
 import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.ui.VerticalDivider

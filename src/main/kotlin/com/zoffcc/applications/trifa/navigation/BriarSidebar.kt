@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.navigation
+package com.zoffcc.applications.trifa.navigation
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
@@ -55,9 +55,9 @@ import globalstore
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import org.briarproject.briar.desktop.navigation.SidebarButtonState.None
-import org.briarproject.briar.desktop.navigation.SidebarButtonState.UnreadMessages
-import org.briarproject.briar.desktop.navigation.SidebarButtonState.Warning
+import com.zoffcc.applications.trifa.navigation.SidebarButtonState.None
+import com.zoffcc.applications.trifa.navigation.SidebarButtonState.UnreadMessages
+import com.zoffcc.applications.trifa.navigation.SidebarButtonState.Warning
 import com.zoffcc.applications.trifa.ui.Tooltip
 import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
