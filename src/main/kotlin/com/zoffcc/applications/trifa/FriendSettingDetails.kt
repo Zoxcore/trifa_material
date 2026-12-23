@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa
 
+import FriendActions
+import MessageRepository
 import SETTINGS_HEADER_SIZE
 import SnackBarToast
 import androidx.compose.foundation.layout.width
@@ -38,8 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.sorm.FriendList
 import com.zoffcc.applications.trifa.MainActivity.Companion.get_friend_ip_str
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE_TO_STRING
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
@@ -61,30 +61,17 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         }
 
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            val f_num = tox_friend_by_public_key(selectedContactPubkey)
-            var f_name: String? = ""
-            try
-            {
-                f_name = tox_friend_get_name(f_num)
-            }
-            catch (_: Exception)
-            {
-            }
+            var f_name: String? = FriendActions.friend_name(selectedContactPubkey)
             if ((f_name == null) || (f_name.isEmpty()))
             {
                 f_name = ""
             }
-
-
 
             var caps: String = "BASIC"
             if (f != null)
             {
                 caps = TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(f.capabilities))
             }
-
-
-
 
             val t = "Name: " + f_name + "\n" +
                     "Public Key: " + selectedContactPubkey + "\n" +
@@ -104,12 +91,10 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
 
         Spacer(modifier = Modifier.height(5.dp))
         var num_messages = "?"
-        try
+        val saved_message_count = MessageRepository.count_friend_messages(selectedContactPubkey)
+        if (saved_message_count != null)
         {
-            num_messages = "" + TrifaToxService.orma!!.selectFromMessage().tox_friendpubkeyEq(selectedContactPubkey!!.uppercase()).count()
-        }
-        catch(_: Exception)
-        {
+            num_messages = "" + saved_message_count
         }
         GroupDetailItem(selectable_text = true, label = "Number of Messages: " + num_messages, description = "Number of Messages in this chat")
 
@@ -174,14 +159,7 @@ fun save_friend_alias(friend_pubkey: String?, alias_text: String)
         return
     }
 
-    var tox_name: String? = null
-    try
-    {
-        tox_name = tox_friend_get_name(tox_friend_by_public_key(friend_pubkey))
-    }
-    catch (_: Exception)
-    {
-    }
+    val tox_name: String? = FriendActions.friend_name(friend_pubkey)
 
     // HINT: find the friend in the contact list and give it the new name.
     //       The chat messages are reloaded when the contact list changes.
