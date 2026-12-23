@@ -2974,24 +2974,6 @@ fun UIScaleItem(
     setting()
 }
 
-object DragAndDropColors {
-    val default = Color.Gray
-    val active = Color(29, 117, 223, 255)
-    val fileItemBg = Color(233, 30, 99, 255)
-    val fileItemFg = Color.White
-}
-
-@Composable
-fun DragAndDropDescription(modifier: Modifier, color: Color) {
-    val modifier2 = modifier.padding(vertical = 2.dp)
-    Text(
-        "Drag & drop files here",
-        fontSize = 20.sp,
-        modifier = modifier2,
-        color = color
-    )
-}
-
 /**
  * Attempts to open the database with the given password and checks if it's valid.
  * Returns true if the database opens successfully and PRAGMA cipher_version returns a valid string.
