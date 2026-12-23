@@ -1,8 +1,8 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -23,7 +23,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
@@ -751,12 +750,11 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         fontSize = AppTheme.text.body_plus,
                     ),
                 )
-                TextField(enabled = true,
+                AppTextField(enabled = true,
                     modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
                     readOnly = false,
                     singleLine = true,
                     textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
-                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                     value = self_name,
                     placeholder = { Text("") },

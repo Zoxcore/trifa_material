@@ -1,7 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
@@ -91,10 +90,9 @@ fun ToxIDQRCode()
 fun ToxIDTextField()
 {
     val toxdata by toxdatastore.stateFlow.collectAsState()
-    TextField(enabled = true, readOnly = true, singleLine = true,
+    AppTextField(enabled = true, readOnly = true, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(AppTheme.sizes.mytoxid_width).height(AppTheme.sizes.mytoxid_height).padding(0.dp),
-        colors = app_text_field_colors(),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,
@@ -107,10 +105,9 @@ fun ToxIDTextField()
 fun SaveDataPath()
 {
     val savepathdata by savepathstore.stateFlow.collectAsState()
-    TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
+    AppTextField(enabled = savepathdata.savePathEnabled, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(AppTheme.sizes.savedata_path_width).height(AppTheme.sizes.savedata_path_height).padding(0.dp),
-        colors = app_text_field_colors(),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,

@@ -37,6 +37,8 @@ class AppShapes(
     val dialog = RoundedCornerShape(corner_dialog)
     // every AppButton and AppTextButton
     val button = RoundedCornerShape(corner_small)
+    // every AppOutlinedTextField
+    val field = RoundedCornerShape(corner_large)
     // fully round ends
     val pill = RoundedCornerShape(percent = 50)
 }

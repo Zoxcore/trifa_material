@@ -1,7 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import UiTestTextTarget
 import ui_test_clickable
@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -42,10 +41,9 @@ fun AddFriend() = Box {
     }
     Row(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.width(30.dp))
-        TextField(singleLine = true,
+        AppTextField(singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body),
             modifier = Modifier.padding(0.dp).width(400.dp),
-            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,

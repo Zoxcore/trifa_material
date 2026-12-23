@@ -2,9 +2,9 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.components.AppButton
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import MessageRepository
@@ -28,7 +28,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -107,11 +106,11 @@ fun GroupSettingDetails(selectedGroupId: String?)
                 expanded = expanded,
                 onExpandedChange = { if (is_admin) expanded = !expanded }
             ) {
-                TextField(
+                AppTextField(
                     readOnly = true,
                     value = selectedVoicestate,
                     onValueChange = {},
-                    colors = ExposedDropdownMenuDefaults.textFieldColors(),
+                    colors = ExposedDropdownMenuDefaults.textFieldColors()
                 )
                 ExposedDropdownMenu(
                     expanded = expanded,
@@ -158,10 +157,9 @@ fun GroupSettingDetails(selectedGroupId: String?)
         GroupDetailItem(label = "Number of Messages: " + num_messages, description = "Number of Messages in this group")
         Spacer(modifier = Modifier.height(5.dp))
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            TextField(enabled = true, singleLine = true,
+            AppTextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,

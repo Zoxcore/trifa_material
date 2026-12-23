@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -15,12 +16,10 @@ import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.material3.MaterialTheme as M3Theme
-import androidx.compose.material3.Text as M3Text
-import androidx.compose.material3.Icon as M3Icon
-import androidx.compose.material3.Surface as M3Surface
-import androidx.compose.material3.OutlinedTextField as M3OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults as M3OutlinedTextFieldDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.lazy.LazyColumn
@@ -29,9 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Lock
@@ -303,7 +299,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     var row_color = Color.Transparent
     if (is_current)
     {
-        row_color = M3Theme.colorScheme.secondaryContainer
+        row_color = MaterialTheme.colorScheme.secondaryContainer
     }
     var row_modifier = Modifier.fillMaxWidth().height(56.dp).clip(AppTheme.shapes.dialog).background(row_color)
     if (is_online)
@@ -316,7 +312,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
         row_modifier = row_modifier.alpha(0.55f)
         if (!is_current)
         {
-            row_modifier = row_modifier.background(M3Theme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
+            row_modifier = row_modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
         }
     }
     row_modifier = row_modifier.padding(horizontal = 12.dp)
@@ -328,7 +324,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     if (!is_online)
     {
         status_text = "Offline"
-        status_color = M3Theme.colorScheme.onSurfaceVariant
+        status_color = MaterialTheme.colorScheme.onSurfaceVariant
         status_weight = FontWeight.Normal
         name_weight = FontWeight.Normal
     }
@@ -340,27 +336,27 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
         Spacer(modifier = Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f))
         {
-            M3Text(
+            Text(
                 text = peer_name,
-                color = M3Theme.colorScheme.onSurface,
+                color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = name_weight,
-                style = M3Theme.typography.bodyLarge,
+                style = MaterialTheme.typography.bodyLarge,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
             Row(verticalAlignment = Alignment.CenterVertically)
             {
-                M3Text(
+                Text(
                     text = status_text,
                     color = status_color,
                     fontWeight = status_weight,
-                    style = M3Theme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 1
                 )
-                M3Text(
+                Text(
                     text = " \u00B7 " + GroupPeerRoleAsStringLong(peer.peerRole) + " \u00B7 " + PeerPubkeyShort(peer.pubkey),
-                    color = M3Theme.colorScheme.onSurfaceVariant,
-                    style = M3Theme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodySmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
@@ -372,10 +368,10 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
         if (is_current)
         {
             Spacer(modifier = Modifier.width(8.dp))
-            M3Icon(
+            Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = "current private chat peer",
-                tint = M3Theme.colorScheme.onSecondaryContainer,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
                 modifier = Modifier.size(20.dp)
             )
         }
@@ -398,45 +394,41 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
         onDismissRequest = onDismiss,
         properties = PopupProperties(focusable = true)
     ) {
-        M3Surface(
+        Surface(
             shape = AppTheme.shapes.sheet,
-            color = M3Theme.colorScheme.surface,
+            color = MaterialTheme.colorScheme.surface,
             tonalElevation = 3.dp,
             shadowElevation = 8.dp
         ) {
             Column(modifier = Modifier.width(340.dp).padding(16.dp))
             {
-                M3Text(
+                Text(
                     text = "Private chat with",
-                    color = M3Theme.colorScheme.onSurface,
-                    style = M3Theme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    style = MaterialTheme.typography.titleMedium,
                     modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
                 )
-                M3OutlinedTextField(
+                AppOutlinedTextField(
                     value = search_text,
                     onValueChange = { search_text = it },
                     singleLine = true,
                     shape = CircleShape,
-                    placeholder = { M3Text(text = "Search peer") },
+                    placeholder = { Text(text = "Search peer") },
                     leadingIcon = {
-                        M3Icon(
+                        Icon(
                             imageVector = Icons.Filled.Search,
                             contentDescription = "search"
                         )
                     },
-                    colors = M3OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = M3Theme.colorScheme.primary,
-                        unfocusedBorderColor = M3Theme.colorScheme.outlineVariant
-                    ),
                     modifier = Modifier.fillMaxWidth()
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 if (shown_peers.isEmpty())
                 {
-                    M3Text(
+                    Text(
                         text = "No other peers",
-                        color = M3Theme.colorScheme.onSurfaceVariant,
-                        style = M3Theme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        style = MaterialTheme.typography.bodyMedium,
                         modifier = Modifier.padding(12.dp)
                     )
                 }
