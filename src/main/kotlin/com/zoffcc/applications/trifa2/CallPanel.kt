@@ -175,8 +175,7 @@ private fun IncomingCallBox()
 private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: VideoStreamProcessor)
 {
             Column(modifier = Modifier.fillMaxHeight(1.0f)) {
-                if ((call_state == AVState.CALL_STATUS.CALL_STATUS_NONE) &&
-                    ((ngc_video_frame_last_incoming_ts + 2000) < System.currentTimeMillis()))
+                if (no_call_and_no_group_video(call_state))
                 {
                     val painter = painterResource("Tv-test-pattern-146649_640.png")
                     Tooltip(text = "incoming Video") {
@@ -484,4 +483,18 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                     modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
                     maxLines = 1)
             }
+}
+
+// a group video counts as "running" until no video frame came in for this long
+const val NGC_VIDEO_IDLE_AFTER_MS = 2000L
+
+/**
+ * True if there is no call and no group video right now. Then the video
+ * boxes show the test picture and the audio level bars are hidden.
+ */
+fun no_call_and_no_group_video(call_state: AVState.CALL_STATUS): Boolean
+{
+    val no_call = (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE)
+    val group_video_idle = ((ngc_video_frame_last_incoming_ts + NGC_VIDEO_IDLE_AFTER_MS) < System.currentTimeMillis())
+    return (no_call && group_video_idle)
 }

@@ -25,6 +25,9 @@ import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
 private const val TAG = "trifa.ToxStartStop"
 
+// how often the waiting threads look if the Tox core has started or stopped
+const val TOX_STATE_WAIT_STEP_MS = 100L
+
 /**
  * What the start button and the password dialogs remember.
  * App() makes one of these and hands it to the parts that need it.
@@ -78,7 +81,7 @@ fun start_tox_core(start_state: ToxStartState)
         Thread {
             Log.i(TAG, "waiting to startup ...")
             while (tox_running_state_wrapper != "running") {
-                Thread.sleep(100)
+                Thread.sleep(TOX_STATE_WAIT_STEP_MS)
                 Log.i(TAG, "waiting ...")
             }
             Log.i(TAG, "is started now")
@@ -113,7 +116,7 @@ fun stop_tox(start_state: ToxStartState)
         Log.i(TAG, "waiting to stop ...")
         while (tox_running_state_wrapper != "stopped")
         {
-            Thread.sleep(100)
+            Thread.sleep(TOX_STATE_WAIT_STEP_MS)
             Log.i(TAG, "waiting ...")
         }
         Log.i(TAG, "is stopped now")

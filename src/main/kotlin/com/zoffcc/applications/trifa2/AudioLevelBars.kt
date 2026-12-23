@@ -18,11 +18,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.unit.dp
-import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.AudioBar
 import com.zoffcc.applications.trifa.AudioBar.audio_in_bar
 import com.zoffcc.applications.trifa.AudioBar.audio_out_bar
-import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
 import com.zoffcc.applications.trifa.SingleComponentAspectRatioKeeperLayout
 import javax.swing.JPanel
 
@@ -37,8 +35,7 @@ fun AudioLevelBars()
     Column(modifier = Modifier.randomDebugBorder().padding(4.dp)) {
         val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
         val audio_bar_bgcolor = MaterialTheme.colors.background
-        if ((current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_NONE) &&
-            ((ngc_video_frame_last_incoming_ts + 2000) < System.currentTimeMillis()))
+        if (no_call_and_no_group_video(current_callstate3.call_state))
         {
             Box(modifier = Modifier.size(200.dp, 5.dp))
         } else
@@ -55,8 +52,7 @@ fun AudioLevelBars()
             )
         }
         Spacer(modifier = Modifier.height(5.dp))
-        if ((current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_NONE) &&
-            ((ngc_video_frame_last_incoming_ts + 2000) < System.currentTimeMillis()))
+        if (no_call_and_no_group_video(current_callstate3.call_state))
         {
             Box(modifier = Modifier.size(200.dp, 5.dp))
         } else
