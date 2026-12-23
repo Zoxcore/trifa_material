@@ -213,6 +213,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                         contentAlignment = Alignment.Center
                     ) {
                         AppButton(
+                            round = true,
                             onClick = {
                                 if (DEBUG_MESSAGE_SCROLLING) {
                                     println("[USER ACTION] Load Older Messages button clicked.")
