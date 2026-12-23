@@ -34,7 +34,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.zoffcc.applications.trifa.TRIFAGlobals.COLOR_SELECTED_TOX_FRIEND
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
@@ -45,12 +45,11 @@ fun ListItemView(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) = Column(modifier.fillMaxWidth()) {
-    val bgColor = if (selected != null && selected) Color(
-        COLOR_SELECTED_TOX_FRIEND.red,
-        COLOR_SELECTED_TOX_FRIEND.green,
-        COLOR_SELECTED_TOX_FRIEND.blue,
-        COLOR_SELECTED_TOX_FRIEND.alpha
-    ) else Color.Transparent
+    var bgColor = Color.Transparent
+    if (selected != null && selected)
+    {
+        bgColor = AppTheme.colors.lists.selected_row_background
+    }
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
