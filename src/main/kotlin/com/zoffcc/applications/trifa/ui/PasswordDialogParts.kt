@@ -1,0 +1,202 @@
+@file:Suppress("LocalVariableName", "FunctionName")
+
+package com.zoffcc.applications.trifa.ui
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Error
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.dp
+import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
+
+/*
+ * The parts that the password dialogs share:
+ *
+ *     PasswordDialogHeader      title and explanation
+ *     NewPasswordFields         "New Password" + "Confirm Password"
+ *     PasswordDialogErrorLine   a red line with an error icon
+ *     PasswordDialogButtonRow   the buttons at the bottom, on the right
+ *
+ * Used by SetPasswordDialog, UnlockDatabaseDialog (mainwindow/PasswordDialogs.kt)
+ * and ChangePasswordDialog (settings/ChangePasswordDialog.kt).
+ */
+
+val PASSWORD_DIALOG_PADDING = 24.dp
+private val PASSWORD_DIALOG_HEADER_BOTTOM_PADDING = 16.dp
+private val PASSWORD_DIALOG_TITLE_GAP = 4.dp
+private val PASSWORD_FIELDS_GAP = 16.dp
+private val PASSWORD_MISMATCH_LINE_GAP = 8.dp
+private val PASSWORD_ERROR_ICON_SIZE = 20.dp
+private val PASSWORD_ERROR_ICON_GAP = 8.dp
+
+/**
+ * True when a new password was typed and the second field has the same text.
+ */
+fun new_passwords_match(new_password: String, confirm_password: String): Boolean
+{
+    return new_password.isNotEmpty() && (new_password == confirm_password)
+}
+
+/**
+ * [large_explanation] draws the explanation in the bigger text size.
+ */
+@Composable
+fun PasswordDialogHeader(title: String, explanation: String, large_explanation: Boolean)
+{
+    Column(modifier = Modifier.padding(bottom = PASSWORD_DIALOG_HEADER_BOTTOM_PADDING)) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(PASSWORD_DIALOG_TITLE_GAP))
+        if (large_explanation)
+        {
+            Text(
+                text = explanation,
+                style = MaterialTheme.typography.bodyLarge,
+                fontSize = AppTheme.text.subtitle,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        else
+        {
+            Text(
+                text = explanation,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/**
+ * The two fields for a new password. The border of the second field is
+ * green when both texts are the same and red when they are not, and a
+ * red line below says so.
+ */
+@Composable
+fun NewPasswordFields(new_password: String,
+                      confirm_password: String,
+                      onNewPasswordChange: (String) -> Unit,
+                      onConfirmPasswordChange: (String) -> Unit)
+{
+    val passwords_match = new_passwords_match(new_password, confirm_password)
+    val show_mismatch = confirm_password.isNotEmpty() && !passwords_match
+
+    var confirm_border_color: Color = MaterialTheme.colorScheme.outlineVariant
+    var confirm_text_color: Color = MaterialTheme.colorScheme.onSurface
+    if (show_mismatch)
+    {
+        confirm_border_color = MaterialTheme.colorScheme.error
+        confirm_text_color = MaterialTheme.colorScheme.error
+    }
+    else if (passwords_match)
+    {
+        confirm_border_color = AppTheme.colors.base.ok
+    }
+
+    AppOutlinedTextField(
+        value = new_password,
+        onValueChange = onNewPasswordChange,
+        label = { Text("New Password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+    )
+
+    Spacer(modifier = Modifier.height(PASSWORD_FIELDS_GAP))
+
+    AppOutlinedTextField(
+        value = confirm_password,
+        onValueChange = onConfirmPasswordChange,
+        label = { Text("Confirm Password") },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth(),
+        isError = show_mismatch,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = confirm_border_color,
+            unfocusedBorderColor = confirm_border_color,
+            focusedTextColor = confirm_text_color,
+            unfocusedTextColor = confirm_text_color
+        )
+    )
+
+    if (show_mismatch)
+    {
+        Spacer(modifier = Modifier.height(PASSWORD_MISMATCH_LINE_GAP))
+        PasswordDialogErrorLine("Passwords do not match")
+    }
+}
+
+/**
+ * A red line with an error icon.
+ */
+@Composable
+fun PasswordDialogErrorLine(text: String)
+{
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            Icons.Filled.Error,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(PASSWORD_ERROR_ICON_SIZE)
+        )
+        Spacer(Modifier.width(PASSWORD_ERROR_ICON_GAP))
+        Text(
+            text,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+/**
+ * The text on a button of a password dialog.
+ */
+@Composable
+fun PasswordDialogButtonText(text: String)
+{
+    Text(
+        text = text,
+        style = MaterialTheme.typography.labelLarge,
+        fontWeight = FontWeight.SemiBold
+    )
+}
+
+/**
+ * The row of buttons at the bottom of a password dialog. The buttons
+ * stand on the right side.
+ */
+@Composable
+fun PasswordDialogButtonRow(content: @Composable () -> Unit)
+{
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.End,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        content()
+    }
+}
