@@ -9,7 +9,6 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,13 +24,11 @@ import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
@@ -46,8 +43,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -61,9 +56,6 @@ import androidx.compose.ui.unit.sp
 import com.vanniktech.emoji.emojiInformation
 import com.zoffcc.applications.trifa.HelperFiletransfer
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
-import com.zoffcc.applications.trifa.HelperGeneric
-import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
-import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa2.timeToString
@@ -454,7 +446,7 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
                     + "Filesize: " + file_size_human + "\n"
                     + "Filesize: " + file_size_in_bytes + " Bytes",
                 textcolor = Color.Black) {
-                group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
                     fullpath = groupmessage.filename_fullpath, description = "Image")
             }
         }
@@ -474,54 +466,6 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
     else
     {
         FinishedFileCard(null, groupmessage.text, ui_scale)
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun group_show_filetransfer_image(ui_scale: Float,
-                                  clickable: Boolean = false,
-                                  icon: ImageVector? = null,
-                                  tint: Color = MaterialTheme.colors.primary,
-                                  fullpath: String? = null,
-                                  description: String = "failed")
-{
-    if (fullpath == null) {
-        Icon(
-            modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale),
-            imageVector = Icons.Default.BrokenImage,
-            contentDescription = description,
-            tint = tint
-        )
-    } else if (icon != null) {
-        Icon(
-            modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale).combinedClickable(
-                onClick = { show_file_in_explorer_or_open(fullpath) },
-                onLongClick = { show_containing_dir_in_explorer(fullpath) }),
-            imageVector = icon,
-            contentDescription = description,
-            tint = tint
-        )
-    } else
-    {
-        HelperGeneric.AsyncImage(load = {
-            HelperGeneric.loadImageBitmap(File(fullpath))
-        }, painterFor = { remember { BitmapPainter(it) } },
-            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
-            contentDescription = description,
-            modifier = Modifier.size(IMAGE_PREVIEW_SIZE.dp * ui_scale).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
-                onClick = {
-                    if (clickable)
-                    {
-                        show_file_in_explorer_or_open(fullpath)
-                    }
-                },
-                onLongClick = {
-                    if (clickable)
-                    {
-                        show_containing_dir_in_explorer(fullpath)
-                    }
-                }))
     }
 }
 
@@ -555,7 +499,7 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
                     + "Filesize: " + file_size_human + "\n"
                     + "Filesize: " + file_size_in_bytes + " Bytes",
                 textcolor = Color.Black) {
-                group_show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
                     fullpath = groupmessage.filename_fullpath, description = "Image")
             }
         }

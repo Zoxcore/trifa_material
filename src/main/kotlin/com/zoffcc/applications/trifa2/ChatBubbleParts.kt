@@ -1,8 +1,8 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -18,12 +18,15 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Surface
 import androidx.compose.material.Icon
+import androidx.compose.material.MaterialTheme
+import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.filled.Attachment
 import androidx.compose.material.icons.filled.BrokenImage
+import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.OpenInNew
@@ -33,26 +36,30 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
+import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import com.zoffcc.applications.trifa.ToxVars
-import org.briarproject.briar.desktop.ui.Tooltip
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.briarproject.briar.desktop.ui.Tooltip
 
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.
@@ -619,4 +626,71 @@ fun TransferFileCard(file_name: String,
         progress = progress,
         on_cancel = on_cancel
     )
+}
+
+private val FILETRANSFER_SMALL_ICON_SIZE = 16.dp
+
+/**
+ * What a chat bubble shows for a file: the picture itself, or [icon]
+ * for a file that is not a picture, or a "broken image" icon when
+ * [fullpath] is null.
+ *
+ * A click opens the file, a long click shows its directory.
+ * [small_icons] draws the paperclip and the broken image icon small
+ * (the friend chat does this).
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun show_filetransfer_image(ui_scale: Float,
+                            clickable: Boolean = false,
+                            icon: ImageVector? = null,
+                            tint: Color = MaterialTheme.colors.primary,
+                            fullpath: String? = null,
+                            description: String = "failed",
+                            small_icons: Boolean = false)
+{
+    val isPaperclip = (icon == Icons.Default.Attachment)
+    val isBrokenImage = (fullpath == null)
+    var imgSize = IMAGE_PREVIEW_SIZE.dp * ui_scale
+    if (small_icons && (isPaperclip || isBrokenImage))
+    {
+        imgSize = FILETRANSFER_SMALL_ICON_SIZE
+    }
+    if (fullpath == null) {
+        Icon(
+            modifier = Modifier.size(imgSize),
+            imageVector = Icons.Default.BrokenImage,
+            contentDescription = description,
+            tint = tint
+        )
+    } else if (icon != null) {
+        Icon(
+            modifier = Modifier.size(imgSize).combinedClickable(
+                onClick = { show_file_in_explorer_or_open(fullpath) },
+                onLongClick = { show_containing_dir_in_explorer(fullpath) }),
+            imageVector = icon,
+            contentDescription = description,
+            tint = tint
+        )
+    } else
+    {
+        HelperGeneric.AsyncImage(load = {
+            HelperGeneric.loadImageBitmap(File(fullpath))
+        }, painterFor = { remember { BitmapPainter(it) } },
+            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
+            contentDescription = description,
+            modifier = Modifier.size(imgSize).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
+                onClick = {
+                    if (clickable)
+                    {
+                        show_file_in_explorer_or_open(fullpath)
+                    }
+                },
+                onLongClick = {
+                    if (clickable)
+                    {
+                        show_containing_dir_in_explorer(fullpath)
+                    }
+                }))
+    }
 }

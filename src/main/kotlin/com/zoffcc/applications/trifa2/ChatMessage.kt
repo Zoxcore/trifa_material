@@ -4,16 +4,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
-import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,8 +31,6 @@ import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
-import androidx.compose.material.icons.filled.Attachment
-import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
@@ -43,8 +38,6 @@ import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -62,9 +55,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.painter.BitmapPainter
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -73,7 +63,6 @@ import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withLink
@@ -88,13 +77,9 @@ import com.vanniktech.emoji.emojiInformation
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
-import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.HelperGeneric.cancel_ft_from_ui
 import com.zoffcc.applications.trifa.HelperMessage.set_message_queueing_from_id
 import com.zoffcc.applications.trifa.HelperOSFile.open_webpage
-import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
-import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
-import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE
 import com.zoffcc.applications.trifa.ToxVars
@@ -104,7 +89,6 @@ import org.nibor.autolink.LinkExtractor
 import org.nibor.autolink.LinkType
 import java.io.File
 import kotlin.random.Random
-
 
 /*
  * One chat bubble in a friend chat: text, picture, file transfer, time and
@@ -498,7 +482,7 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                         + "Filesize: " + file_size_human + "\n"
                         + "Filesize: " + file_size_in_bytes + " Bytes",
                     textcolor = Color.Black) {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                    show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
                         fullpath = message.filename_fullpath, description = "Image")
                 }
             } else
@@ -599,7 +583,7 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                         + "Filesize: " + file_size_human + "\n"
                         + "Filesize: " + file_size_in_bytes + " Bytes",
                     textcolor = Color.Black) {
-                    show_filetransfer_image(ui_scale = ui_scale, clickable = true,
+                    show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
                         fullpath = message.filename_fullpath, description = "Image")
                 }
             } else
@@ -647,58 +631,6 @@ fun is_filetransfer_finished_or_canceled(message: UIMessage, direction_outgoing:
         }
     }
     return false
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun show_filetransfer_image(ui_scale: Float,
-                                    clickable: Boolean = false,
-                                    icon: ImageVector? = null,
-                                    tint: Color = MaterialTheme.colors.primary,
-                                    fullpath: String? = null,
-                                    description: String = "failed",
-                                    small: Boolean = false)
-{
-    val isPaperclip = (icon == Icons.Default.Attachment)
-    val isBrokenImage = (fullpath == null)
-    val imgSize = if (isPaperclip || isBrokenImage) 16.dp else if (small) 32.dp else (IMAGE_PREVIEW_SIZE.dp * ui_scale)
-    if (fullpath == null) {
-        Icon(
-            modifier = Modifier.size(imgSize),
-            imageVector = Icons.Default.BrokenImage,
-            contentDescription = description,
-            tint = tint
-        )
-    } else if (icon != null) {
-        Icon(
-            modifier = Modifier.size(imgSize).combinedClickable(
-                onClick = { show_file_in_explorer_or_open(fullpath) },
-                onLongClick = { show_containing_dir_in_explorer(fullpath) }),
-            imageVector = icon,
-            contentDescription = description,
-            tint = tint
-        )
-    } else
-    {
-        HelperGeneric.AsyncImage(load = {
-            HelperGeneric.loadImageBitmap(File(fullpath))
-        }, painterFor = { remember { BitmapPainter(it) } },
-            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
-            contentDescription = description,
-            modifier = Modifier.size(imgSize).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
-                onClick = {
-                    if (clickable)
-                    {
-                        show_file_in_explorer_or_open(fullpath)
-                    }
-                },
-                onLongClick = {
-                    if (clickable)
-                    {
-                        show_containing_dir_in_explorer(fullpath)
-                    }
-                }))
-    }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -940,7 +872,6 @@ fun message_text_block(message: UIMessage, ui_scale: Float, setLinkVars: (Boolea
     }
 }
 
-
 @Composable
 fun UrlHighlightTextView(
     text: String,
@@ -1109,8 +1040,6 @@ fun UrlHighlightTextView__UNUSED_PREVIOUS_IMPL(text: String, modifier: Modifier 
         }
     )
 }
-
-
 
 // Adapted from https://stackoverflow.com/questions/65965852/jetpack-compose-create-chat-bubble-with-arrow-and-border-elevation
 class TriangleEdgeShape(val risingToTheRight: Boolean) : Shape {
