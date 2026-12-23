@@ -399,7 +399,7 @@ private fun general_settings()
 
     // ---- look (theme) ----
     var look_index by remember { mutableStateOf(ALL_LOOKS.indexOf(chosen_look())) }
-    DetailItem(label = "Look of the app. Open a chat again to see all of a new look",
+    DetailItem(label = "Look of the app",
         description = "Look of the app") {
         AppDropdownSelector(
             options = ALL_LOOKS.map { it.display_name },

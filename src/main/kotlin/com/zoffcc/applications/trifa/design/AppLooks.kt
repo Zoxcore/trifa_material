@@ -10,8 +10,10 @@ import global_prefs
  *
  *   DEFAULT_LOOK   the light look (in AppTheme.kt, the values are the
  *                  defaults in AppColors.kt)
- *   DARK_LOOK      a dark look. It is a FIRST DRAFT: the main colors are
- *                  dark, some smaller parts still have their light colors.
+ *   DARK_LOOK      a dark look. Every group of colors has dark values.
+ *                  What is not named below keeps the value of the light
+ *                  look, because it works on a dark background too
+ *                  (for example the red of "decline a call").
  *
  * The user chooses a look in the settings. ALL_LOOKS (below) is the list
  * that is offered there.
@@ -27,7 +29,7 @@ private val DARK_TEXT_SOFT = Color(0xFFB0B4B9)
 
 val DARK_LOOK = AppLook(
     name = "dark",
-    display_name = "Dark (first draft)",
+    display_name = "Dark",
     is_light = false,
     colors = AppColors(
         base = BaseColors(
@@ -38,20 +40,31 @@ val DARK_LOOK = AppLook(
             panel_background = DARK_PANEL,
             text = DARK_TEXT,
             tooltip_text = Color.Black,
+            error_text = Color(0xFFFF6B6B),
             link_text = Color(0xFF8AB4F8),
             icon = Color.LightGray,
             icon_inactive = Color.LightGray.copy(alpha = 0.7f),
+            icon_warning = Color(0xFFE0B84C),
+            danger_dark = Color(0xFFEF5350),
             outline = Color.LightGray,
             divider = Color(0xFF5F6368),
             drop_area_background = Color(0xFF3C4043)
         ),
         status = StatusColors(
-            state_button_background = Color(0xFF3C4043)
+            state_button_background = Color(0xFF3C4043),
+            database_encrypted = Color(0xFF5BD46B),
+            database_not_encrypted = Color(0xFF8FA8E0)
         ),
         lists = ListColors(
+            selected_row_background = Color(0x408AB4F8),
             avatar_border = Color.LightGray,
+            // HINT: the text on these is light in this look, so the backgrounds are darker
+            unread_badge_background = Color(0xFF1E8E3E),
             unread_badge_outline = Color.LightGray,
             peer_count_background = Color(0xFF5F6368),
+            peer_role_founder = Color(0xFFB0308F),
+            peer_role_moderator = Color(0xFF2E8B57),
+            peer_role_observer = Color(0xFF3A6FD8),
             friend_name_in_chat = Color(0xFFFF8FA3)
         ),
         // HINT: 7 light colors that follow the rules above PeerNameColors in
@@ -74,12 +87,24 @@ val DARK_LOOK = AppLook(
             others_private_message = Color(0xFF3A2F1B),
             time_text = DARK_TEXT_SOFT,
             message_text = DARK_TEXT,
+            delivery_checkmark = Color(0xFF6CC4E3),
+            push_checkmark = Color(0xFF6CC4E3),
             synced_text = Color(0xFFE6A8DF),
             private_marker_text = Color(0xFFF0C27A),
+            action_bar_border = Color.White.copy(alpha = 0.12f),
+            quote_background = Color(0xFF3C4043),
             input_icon = Color.LightGray,
             emoji_text = DARK_TEXT,
             emoji_suggestion_border = Color.LightGray,
             emoji_suggestion_divider = Color(0xFF5F6368)
+        ),
+        roles = GroupRoleColors(
+            founder_border = Color(0xFFE07A5F),
+            founder_badge_background = Color(0xFF4A2A20),
+            founder_badge_text = Color(0xFFFFB8A0),
+            moderator_border = Color(0xFF6FA0E0),
+            moderator_badge_background = Color(0xFF1F3350),
+            moderator_badge_text = Color(0xFFA9C8F5)
         ),
         private_lock = PrivateLockColors(
             banner_background = Color(0xFF3A2F1B),
@@ -112,6 +137,17 @@ val DARK_LOOK = AppLook(
             play_icon = Color.Black,
             card_tint = Color.White.copy(alpha = 0.08f),
             waveform_unplayed = Color.White.copy(alpha = 0.22f)
+        ),
+        call = CallColors(
+            video_box_border = Color(0xFF8A8F94),
+            // HINT: an option that is off must still be seen on the dark window
+            option_off = Color.LightGray,
+            bitrate_mode_off = Color.LightGray
+        ),
+        // HINT: the profiler picks its "..._on_dark" colors by itself when
+        //       is_light is false, only the empty packet box is named here
+        netprof = NetprofColors(
+            heat_none = Color(0xFF3C4043)
         )
     ),
     chat_background = ChatBackgroundLook(
