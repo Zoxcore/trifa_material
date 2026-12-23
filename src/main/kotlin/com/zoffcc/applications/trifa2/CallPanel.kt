@@ -1,6 +1,9 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.material.LocalContentAlpha
+import androidx.compose.material.LocalContentColor
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
@@ -243,120 +246,126 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
             }
 }
 
+// the small option icons between the two video boxes
+val CALL_OPTION_ICON_SIZE = 18.dp
+val CALL_OPTION_ICON_SIDE_PADDING = 5.dp
+val CALL_OPTION_ICON_TOP_PADDING = 3.dp
+val CALL_STOP_ICON_SIZE = 36.dp
+// an option that is switched on is drawn in this color, otherwise in the other one
+val CALL_OPTION_ON_COLOR = Color.Red
+val CALL_OPTION_OFF_COLOR = Color.DarkGray
+// the video quality has four steps: 0 (low) to 3 (super high)
+const val VIDEO_BITRATE_MODE_COUNT = 4
+val VIDEO_BITRATE_MODE_COLORS = listOf(Color.DarkGray, Color.Green, Color.Red, Color(0xFFF900FF))
+
+/**
+ * Options are saved as the numbers 0 (off) and 1 (on). This returns the other one.
+ */
+fun toggled_zero_one(value: Int): Int
+{
+    if (value == 0)
+    {
+        return 1
+    }
+    return 0
+}
+
+/**
+ * The color of an option icon for an option that is saved as 0 (off) or 1 (on).
+ */
+fun call_option_color(value: Int): Color
+{
+    if (value == 1)
+    {
+        return CALL_OPTION_ON_COLOR
+    }
+    return CALL_OPTION_OFF_COLOR
+}
+
+/**
+ * One small clickable option icon with a tooltip.
+ * Without [tint] the icon has the normal icon color.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = LocalContentColor.current.copy(alpha = LocalContentAlpha.current), onClick: () -> Unit)
+{
+    Tooltip(text = tooltip) {
+        Icon(
+            modifier = Modifier
+                .padding(start = CALL_OPTION_ICON_SIDE_PADDING, end = CALL_OPTION_ICON_SIDE_PADDING, top = CALL_OPTION_ICON_TOP_PADDING)
+                .size(CALL_OPTION_ICON_SIZE)
+                .combinedClickable(onClick = onClick),
+            imageVector = icon,
+            contentDescription = tooltip,
+            tint = tint
+        )
+    }
+}
+
+/**
+ * The option icons between the incoming video and our own video,
+ * and the red button that ends a running call.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun CallOptionIcons()
 {
+    // HINT: the options live in MainActivity (PREF__...). These copies only make the icons redraw.
+    var audio_filter_current_value by remember { mutableStateOf(PREF__audio_input_filter) }
+    var video_force_mjpeg_value by remember { mutableStateOf(PREF__v4l2_capture_force_mjpeg) }
+    var do_not_sync_av_value by remember { mutableStateOf(PREF__do_not_sync_av) }
+    var video_bitrate_mode_value by remember { mutableStateOf(PREF__video_bitrate_mode) }
     var h265_encoder by remember { mutableStateOf(false) }
-    Row() {
-        val aux_icons_start_padding = 5.dp
-        val aux_icons_end_padding = 5.dp
-        val aux_icons_top_padding = 3.dp
-        val aux_icons_size = 18.dp
-        Column {
-            Tooltip(text = "toggle large incoming video size") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        avstatestorecallstate.video_in_popout_update(!avstatestorecallstate.state.video_in_popout)
-                    }), imageVector = Icons.Default.Fullscreen,
-                    contentDescription = "toggle large incoming video size"
-                )
-            }
-            var audio_filter_current_value by remember { mutableStateOf(PREF__audio_input_filter) }
-            Tooltip(text = "enable Noise Suppresion on audio capture") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        if (PREF__audio_input_filter == 0)
-                        {
-                            PREF__audio_input_filter = 1
-                        } else
-                        {
-                            PREF__audio_input_filter = 0
-                        }
-                        audio_filter_current_value = PREF__audio_input_filter
-                        AVActivity.ffmpegav_apply_audio_filter(PREF__audio_input_filter)
-                    }),
-                    imageVector = Icons.Default.NoiseAware,
-                    contentDescription = "enable Noise Suppresion on audio capture",
-                    tint = if (audio_filter_current_value == 1) Color.Red else Color.DarkGray)
-            }
-            var video_force_mjpeg_value by remember { mutableStateOf(PREF__v4l2_capture_force_mjpeg) }
-            Tooltip(text = "force MJPEG on video capture") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        if (PREF__v4l2_capture_force_mjpeg == 0)
-                        {
-                            PREF__v4l2_capture_force_mjpeg = 1
-                        } else
-                        {
-                            PREF__v4l2_capture_force_mjpeg = 0
-                        }
-                        video_force_mjpeg_value = PREF__v4l2_capture_force_mjpeg
-                    }),
-                    imageVector = Icons.Default.RawOff,
-                    contentDescription = "force MJPEG on video capture",
-                    tint = if (video_force_mjpeg_value == 1) Color.Red else Color.DarkGray)
-            }
-            var do_not_sync_av_value by remember { mutableStateOf(PREF__do_not_sync_av) }
-            Tooltip(text = "force AV sync OFF") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        if (PREF__do_not_sync_av == 0)
-                        {
-                            PREF__do_not_sync_av = 1
-                        } else
-                        {
-                            PREF__do_not_sync_av = 0
-                        }
-                        do_not_sync_av_value = PREF__do_not_sync_av
-                        MainActivity.tox_set_do_not_sync_av(PREF__do_not_sync_av)
-                        println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
-                    }),
-                    imageVector = Icons.Default.LinkOff,
-                    contentDescription = "force AV sync OFF",
-                    tint = if (do_not_sync_av_value == 1) Color.Red else Color.DarkGray)
-            }
-            var video_bitrate_mode_value by remember { mutableStateOf(PREF__video_bitrate_mode) }
-            Tooltip(text = "toggle video capture quality") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        if (PREF__video_bitrate_mode == 0)
-                        {
-                            PREF__video_bitrate_mode = 1
-                        } else if (PREF__video_bitrate_mode == 1)
-                        {
-                            PREF__video_bitrate_mode = 2
-                        } else if (PREF__video_bitrate_mode == 2)
-                        {
-                            PREF__video_bitrate_mode = 3
-                        } else // PREF__video_bitrate_mode == 3
-                        {
-                            PREF__video_bitrate_mode = 0
-                        }
-                        video_bitrate_mode_value = PREF__video_bitrate_mode
 
-                        try
+    Row() {
+        Column {
+            CallOptionIcon(tooltip = "toggle large incoming video size", icon = Icons.Default.Fullscreen, onClick = {
+                avstatestorecallstate.video_in_popout_update(!avstatestorecallstate.state.video_in_popout)
+            })
+            CallOptionIcon(tooltip = "enable Noise Suppresion on audio capture", icon = Icons.Default.NoiseAware,
+                tint = call_option_color(audio_filter_current_value), onClick = {
+                    PREF__audio_input_filter = toggled_zero_one(PREF__audio_input_filter)
+                    audio_filter_current_value = PREF__audio_input_filter
+                    AVActivity.ffmpegav_apply_audio_filter(PREF__audio_input_filter)
+                })
+            CallOptionIcon(tooltip = "force MJPEG on video capture", icon = Icons.Default.RawOff,
+                tint = call_option_color(video_force_mjpeg_value), onClick = {
+                    PREF__v4l2_capture_force_mjpeg = toggled_zero_one(PREF__v4l2_capture_force_mjpeg)
+                    video_force_mjpeg_value = PREF__v4l2_capture_force_mjpeg
+                })
+            CallOptionIcon(tooltip = "force AV sync OFF", icon = Icons.Default.LinkOff,
+                tint = call_option_color(do_not_sync_av_value), onClick = {
+                    PREF__do_not_sync_av = toggled_zero_one(PREF__do_not_sync_av)
+                    do_not_sync_av_value = PREF__do_not_sync_av
+                    MainActivity.tox_set_do_not_sync_av(PREF__do_not_sync_av)
+                    println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
+                })
+            CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
+                tint = VIDEO_BITRATE_MODE_COLORS[video_bitrate_mode_value.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)], onClick = {
+                    // HINT: go to the next quality step, after the last step start again with the first
+                    var next_mode = PREF__video_bitrate_mode + 1
+                    if ((next_mode >= VIDEO_BITRATE_MODE_COUNT) || (next_mode < 0))
+                    {
+                        next_mode = 0
+                    }
+                    PREF__video_bitrate_mode = next_mode
+                    video_bitrate_mode_value = PREF__video_bitrate_mode
+                    try
+                    {
+                        if (!savepathstore.isEnabled())
                         {
-                            if (!savepathstore.isEnabled())
-                            {
-                                set_toxav_video_sending_quality(PREF__video_bitrate_mode)
-                            }
-                        } catch (_: java.lang.Exception)
-                        {
+                            set_toxav_video_sending_quality(PREF__video_bitrate_mode)
                         }
-                    }),
-                    imageVector = Icons.Default.HighQuality,
-                    contentDescription = "toggle video capture quality",
-                    tint =
-                        if (video_bitrate_mode_value == 0) Color.DarkGray
-                        else if (video_bitrate_mode_value == 1) Color.Green
-                        else if (video_bitrate_mode_value == 2) Color.Red
-                        else Color(0xFFF900FF))
-            }
+                    }
+                    catch (_: java.lang.Exception)
+                    {
+                    }
+                })
             val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
             if (current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
             {
-                Icon(modifier = Modifier.size(36.dp)
+                Icon(modifier = Modifier.size(CALL_STOP_ICON_SIZE)
                     .align(Alignment.CenterHorizontally)
                     .combinedClickable(
                         onClick = {
@@ -372,28 +381,23 @@ private fun CallOptionIcons()
             }
         }
         Column {
-            Tooltip(text = "toggle H265 video encoder") {
-                Icon(modifier = Modifier.padding(start = aux_icons_start_padding, end = aux_icons_end_padding, top = aux_icons_top_padding).size(aux_icons_size).combinedClickable(
-                    onClick = {
-                        h265_encoder = h265_encoder.not()
-                        if (h265_encoder)
-                        {
-                            toxav_option_set(
-                                tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get()),
-                                ToxVars.TOXAV_OPTIONS_OPTION.TOXAV_ENCODER_CODEC_USED.value.toLong(),
-                                ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_H265.value.toLong())
-                        } else
-                        {
-                            toxav_option_set(
-                                tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get()),
-                                ToxVars.TOXAV_OPTIONS_OPTION.TOXAV_ENCODER_CODEC_USED.value.toLong(),
-                                ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_VP8.value.toLong())
-                        }
-                    }), imageVector = Icons.Default.VideoLabel,
-                    tint = if (h265_encoder) Color.Red else Color.DarkGray,
-                    contentDescription = "toggle H265 video encoder"
-                )
+            var h265_color = CALL_OPTION_OFF_COLOR
+            if (h265_encoder)
+            {
+                h265_color = CALL_OPTION_ON_COLOR
             }
+            CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel, tint = h265_color, onClick = {
+                h265_encoder = h265_encoder.not()
+                var codec = ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_VP8
+                if (h265_encoder)
+                {
+                    codec = ToxVars.TOXAV_ENCODER_CODEC_USED_VALUE.TOXAV_ENCODER_CODEC_USED_H265
+                }
+                toxav_option_set(
+                    tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get()),
+                    ToxVars.TOXAV_OPTIONS_OPTION.TOXAV_ENCODER_CODEC_USED.value.toLong(),
+                    codec.value.toLong())
+            })
         }
     }
 }
