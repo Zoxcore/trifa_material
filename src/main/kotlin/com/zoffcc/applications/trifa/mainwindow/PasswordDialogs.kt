@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -24,7 +25,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -90,18 +90,13 @@ fun SetPasswordDialog(start_state: ToxStartState)
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // New Password Field
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = start_state.newPasswordInput,
                     onValueChange = { start_state.newPasswordInput = it; start_state.passwordError = "" },
                     label = { Text("New Password") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    shape = AppTheme.shapes.large,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -116,13 +111,12 @@ fun SetPasswordDialog(start_state: ToxStartState)
                     MaterialTheme.colorScheme.error // Red
                 }
 
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = start_state.confirmPasswordInput,
                     onValueChange = { start_state.confirmPasswordInput = it; start_state.passwordError = "" },
                     label = { Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -355,13 +349,12 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                 Spacer(modifier = Modifier.height(16.dp))
 
                 // Password Field
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = start_state.passwordInput,
                     onValueChange = { start_state.passwordInput = it; start_state.passwordError = "" },
                     label = { Text("Password") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = start_state.passwordError.isNotEmpty(),
                     colors = OutlinedTextFieldDefaults.colors(

@@ -2,13 +2,13 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import FriendActions
 import MessageRepository
 import SnackBarToast
 import androidx.compose.foundation.layout.width
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,7 +119,7 @@ fun FriendAliasSetting(friend_pubkey: String?)
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        OutlinedTextField(
+        AppOutlinedTextField(
             value = alias_text,
             onValueChange = { new_text ->
                 // HINT: the alias is one line and not too long

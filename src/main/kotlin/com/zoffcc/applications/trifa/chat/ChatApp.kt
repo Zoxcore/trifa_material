@@ -1,10 +1,10 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppTitleBar
 import androidx.compose.material3.Button
 import com.zoffcc.applications.trifa.design.components.AppIconButton
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -23,7 +23,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Call
@@ -117,10 +116,9 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
             if (contactList.messageFilterActive)
             {
                 var message_filter_str by remember { mutableStateOf(contactList.messageFilterString) }
-                TextField(enabled = true, singleLine = true,
+                AppTextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
@@ -204,10 +202,9 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
             if (groupList.groupmessageFilterActive)
             {
                 var message_filter_str by remember { mutableStateOf(groupList.groupmessageFilterString) }
-                TextField(enabled = true, singleLine = true,
+                AppTextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,

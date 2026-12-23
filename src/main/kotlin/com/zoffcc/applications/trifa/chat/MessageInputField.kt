@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -30,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InsertEmoticon
@@ -261,7 +261,7 @@ fun MessageInputField(focusRequester: FocusRequester,
             }
         }
     }
-    TextField(
+    AppTextField(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .padding(1.dp)

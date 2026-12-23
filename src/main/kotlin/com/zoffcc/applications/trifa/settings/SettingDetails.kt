@@ -19,6 +19,8 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
+import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppSlider
 import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -26,7 +28,6 @@ import com.zoffcc.applications.trifa.design.components.AppButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.CircularProgressIndicator
-import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
@@ -62,12 +63,10 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -753,10 +752,9 @@ private fun set_own_name()
     var tox_own_name by remember { mutableStateOf(tox_self_name) }
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        TextField(enabled = true, singleLine = true,
+        AppTextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -800,10 +798,9 @@ private fun set_own_nospam()
 
     Column(modifier = Modifier.height(90.dp)) {
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            TextField(enabled = true, singleLine = true,
+            AppTextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -925,18 +922,13 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // ---------- New Password Field ----------
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = newPasswordInput,
                     onValueChange = { newPasswordInput = it; passwordError = "" },
                     label = { Text("New Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = AppTheme.shapes.large,
-                    modifier = Modifier.fillMaxWidth(),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                    )
+                    modifier = Modifier.fillMaxWidth()
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -951,13 +943,12 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                     MaterialTheme.colorScheme.error
                 }
 
-                OutlinedTextField(
+                AppOutlinedTextField(
                     value = confirmPasswordInput,
                     onValueChange = { confirmPasswordInput = it; passwordError = "" },
                     label = { Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
                     colors = OutlinedTextFieldDefaults.colors(
@@ -1147,10 +1138,9 @@ private fun own_relay_settings()
     var own_relay_toxid by remember { mutableStateOf(get_own_relay_pubkey()) }
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        TextField(enabled = true, singleLine = true,
+        AppTextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
