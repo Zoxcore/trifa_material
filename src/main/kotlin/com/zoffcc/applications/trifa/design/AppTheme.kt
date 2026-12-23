@@ -37,7 +37,7 @@ class AppLook(
     val text: AppTextSizes = AppTextSizes(),
     val shapes: AppShapes = AppShapes(),
     val sizes: AppSizes = AppSizes(),
-    val material3_colors: ColorScheme = material3_colors_from(colors)
+    val material3_colors: ColorScheme = material3_colors_from(colors, is_light)
 )
 
 val DEFAULT_LOOK = AppLook(name = "light")
