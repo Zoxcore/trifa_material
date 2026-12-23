@@ -35,7 +35,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
@@ -216,7 +215,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppText(
                 text = time_text,
-                fontSize = 10.sp * ui_scale,
+                fontSize = AppTheme.text.very_small * ui_scale,
                 color = AppTheme.colors.chat.time_text
             )
             Spacer(Modifier.weight(1f))
@@ -245,7 +244,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         // ---- row 3: file name and size ----
         AppText(
             text = audio_file_label(fullpath),
-            fontSize = 9.sp * ui_scale,
+            fontSize = AppTheme.text.tiny * ui_scale,
             color = AppTheme.colors.chat.time_text,
             maxLines = 1
         )
@@ -366,7 +365,7 @@ fun AudioChip(text: String, ui_scale: Float, on_click: (() -> Unit)? = null)
     ) {
         AppText(
             text = text,
-            fontSize = 9.sp * ui_scale,
+            fontSize = AppTheme.text.tiny * ui_scale,
             color = AppTheme.colors.chat.time_text,
             modifier = modifier
         )

@@ -17,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.app.timeToString
@@ -145,7 +144,7 @@ fun ActionTooltip(text: String, ui_scale: Float) {
             fontFamily = DefaultFont,
             style = AppTheme.type.body_small.copy(
                 fontWeight = FontWeight.Medium,
-                fontSize = (11 * ui_scale).sp
+                fontSize = AppTheme.text.small * ui_scale
             ),
             modifier = Modifier.padding(horizontal = AppTheme.spacing.small, vertical = AppTheme.spacing.extra_small)
         )

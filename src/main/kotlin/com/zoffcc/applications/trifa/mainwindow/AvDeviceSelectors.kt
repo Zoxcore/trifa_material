@@ -47,7 +47,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.ffmpegav.AVActivity.JAVA_AUDIO_IN_DEVICE_NAME
 import com.zoffcc.applications.trifa.AVState
@@ -515,7 +514,7 @@ private fun CompactSelectorRow(
                     style = AppTheme.type.badge,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
-                    lineHeight = 12.sp,
+                    lineHeight = AppTheme.text.caption,
                     fontSize = AppTheme.text.very_small
                 )
                 AppText(
@@ -525,7 +524,7 @@ private fun CompactSelectorRow(
                     fontWeight = FontWeight.Bold,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    lineHeight = 14.sp,
+                    lineHeight = AppTheme.text.body,
                     fontSize = AppTheme.text.caption
                 )
             }
