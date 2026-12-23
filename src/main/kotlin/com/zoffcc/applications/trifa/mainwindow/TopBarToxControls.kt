@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
@@ -22,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -132,7 +132,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
 {
     Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(5.dp)) {
         AppButton(modifier = Modifier.width(START_BUTTON_WIDTH), onClick = onStartStop) {
-            Text(state.start_button_text)
+            AppText(state.start_button_text)
         }
 
         var noise_border_width = 0.dp
@@ -200,11 +200,11 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
                 ) {
                     Box(modifier = Modifier.weight(1f)) {
                         val dummyNet = state.network_health_text
-                        Text(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
+                        AppText(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                     }
                     Box(modifier = Modifier.weight(1f)) {
                         val dummyGc = state.group_health_text
-                        Text(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
+                        AppText(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                     }
                 }
             }

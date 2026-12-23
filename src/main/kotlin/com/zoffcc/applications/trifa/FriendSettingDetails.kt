@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.settings.SettingsInfoBlock
 import com.zoffcc.applications.trifa.settings.InfoSettingRow
 import com.zoffcc.applications.trifa.settings.SETTINGS_ITEM_GAP
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -130,13 +130,13 @@ fun FriendAliasSettingLayout(alias_text: String, onAliasChange: (String) -> Unit
             value = alias_text,
             onValueChange = onAliasChange,
             singleLine = true,
-            label = { Text("Alias name") },
-            placeholder = { Text("shown instead of the friend's own name") },
+            label = { AppText("Alias name") },
+            placeholder = { AppText("shown instead of the friend's own name") },
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(FRIEND_ALIAS_BUTTON_GAP))
         AppButton(onClick = onSave) {
-            Text("Save")
+            AppText("Save")
         }
     }
 }

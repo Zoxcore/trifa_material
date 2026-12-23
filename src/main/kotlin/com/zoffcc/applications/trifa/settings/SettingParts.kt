@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -19,7 +20,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +84,7 @@ fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit))
         Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = SETTINGS_PAGE_HEADER_PADDING),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
         {
-            Text(header, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
+            AppText(header, style = AppTheme.type.page_title, color = MaterialTheme.colorScheme.onSurface)
         }
         VerticallyScrollableArea { scrollState ->
             LazyColumn(state = scrollState) {
@@ -126,12 +126,12 @@ fun DetailItem(
                 if (selectable_label)
                 {
                     SelectionContainer {
-                        Text(label)
+                        AppText(label)
                     }
                 }
                 else
                 {
-                    Text(label)
+                    AppText(label)
                 }
                 setting()
             }
@@ -157,9 +157,9 @@ fun SettingsInfoBlock(text: String)
 {
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = SETTINGS_START_PADDING)) {
         SelectionContainer {
-            Text(
+            AppText(
                 text = text,
-                style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.body_large, lineHeight = TextUnit.Unspecified),
+                style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.body_large, lineHeight = TextUnit.Unspecified),
                 modifier = Modifier.padding(SETTINGS_INFO_BLOCK_PADDING).weight(1.0f)
             )
         }
@@ -191,7 +191,7 @@ fun SettingsButton(text: String, enabled: Boolean = true, onClick: () -> Unit)
             enabled = enabled,
             onClick = onClick)
         {
-            Text(text)
+            AppText(text)
         }
     }
 }
@@ -212,7 +212,7 @@ fun SettingsTextFieldRow(value: String,
     var placeholder_content: (@Composable () -> Unit)? = null
     if (placeholder.isNotEmpty())
     {
-        placeholder_content = { Text(placeholder) }
+        placeholder_content = { AppText(placeholder) }
     }
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = SETTINGS_START_PADDING)) {
         AppTextField(enabled = true, singleLine = true,
@@ -246,7 +246,7 @@ fun SettingsRowButton(text: String, is_first: Boolean, onClick: () -> Unit)
         enabled = true,
         onClick = onClick)
     {
-        Text(text)
+        AppText(text)
     }
 }
 
@@ -258,10 +258,10 @@ fun SettingsErrorText(text: String)
 {
     if (text.isNotEmpty())
     {
-        Text(
+        AppText(
             text = text,
             color = AppTheme.colors.base.error_text,
-            style = MaterialTheme.typography.bodySmall,
+            style = AppTheme.type.body_small,
             modifier = Modifier.padding(top = SETTINGS_ERROR_TEXT_TOP_PADDING, start = SETTINGS_ERROR_TEXT_START_PADDING)
         )
     }

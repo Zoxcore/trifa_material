@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.TooltipArea
@@ -25,7 +26,6 @@ import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -58,7 +58,7 @@ fun Tooltip(
                 ) {
                     if (textcolor != null)
                     {
-                        Text(
+                        AppText(
                             color = textcolor,
                             text = text,
                             modifier = Modifier.padding(4.dp),
@@ -66,7 +66,7 @@ fun Tooltip(
                     }
                     else
                     {
-                        Text(
+                        AppText(
                             text = text,
                             modifier = Modifier.padding(4.dp),
                         )

@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -17,7 +18,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -252,9 +252,9 @@ fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> 
                 color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth()
             ) {
-                Text(
+                AppText(
                     text = "${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
-                    style = MaterialTheme.typography.bodyMedium,
+                    style = AppTheme.type.body,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = androidx.compose.ui.Modifier.padding(12.dp),
@@ -284,16 +284,16 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
         ) {
             // Modern Two-Tier Header Layout
             Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                Text(
+                AppText(
                     text = "Private Message",
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(2.dp))
-                Text(
+                AppText(
                     text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
-                    style = MaterialTheme.typography.bodyLarge,
+                    style = AppTheme.type.body_large,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
@@ -303,8 +303,8 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
             AppOutlinedTextField(
                 value = pmTextMessage,
                 onValueChange = { pmTextMessage = it },
-                textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
-                label = { Text("Your Message") },
+                textStyle = AppTheme.type.body_large.copy(fontWeight = FontWeight.Normal),
+                label = { AppText("Your Message") },
                 singleLine = false,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -323,9 +323,9 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                 AppTextButton(
                     onClick = onDismiss
                 ) {
-                    Text(
+                    AppText(
                         text = "Cancel",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )
                 }
@@ -341,9 +341,9 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                         }
                     }
                 ) {
-                    Text(
+                    AppText(
                         text = "Send",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

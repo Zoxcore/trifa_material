@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.AppTheme
 import CustomVerticalScrollbar
@@ -25,7 +26,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -246,8 +246,8 @@ fun RowScope.SummaryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.caption)
-            Text(text = bytes, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = mainText)
+            AppText(text = title, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.caption)
+            AppText(text = bytes, style = AppTheme.type.section_title, fontWeight = FontWeight.Bold, color = mainText)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -255,12 +255,12 @@ fun RowScope.SummaryCard(
             verticalAlignment = Alignment.Top
         ) {
             Column {
-                Text(text = rate, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body)
-                Text(text = "$packets pkts", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.small)
+                AppText(text = rate, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body)
+                AppText(text = "$packets pkts", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.small)
             }
             Column(horizontalAlignment = Alignment.Start) {
-                Text(text = "TCP: $tcpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
-                Text(text = "UDP: $udpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
+                AppText(text = "TCP: $tcpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
+                AppText(text = "UDP: $udpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
             }
         }
     }
@@ -294,13 +294,13 @@ fun UptimeCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = title,
                 color = accent,
                 fontWeight = FontWeight.Bold,
                 fontSize = AppTheme.text.caption
             )
-            Text(
+            AppText(
                 text = uptime,
                 color = mainText,
                 fontWeight = FontWeight.Bold,
@@ -315,7 +315,7 @@ fun UptimeCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = "average:",
                 color = secondaryText,
                 fontWeight = FontWeight.SemiBold,
@@ -324,13 +324,13 @@ fun UptimeCard(
 
             // Split S and R into their own isolated layout blocks
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
+                AppText(
                     text = "S:",
                     color = secondaryText,
                     fontSize = AppTheme.text.small,
                     modifier = Modifier.padding(end = 4.dp)
                 )
-                Text(
+                AppText(
                     text = avgSendRate,
                     color = mainText,
                     fontWeight = FontWeight.SemiBold,
@@ -342,13 +342,13 @@ fun UptimeCard(
 
                 Spacer(modifier = Modifier.width(16.dp))
 
-                Text(
+                AppText(
                     text = "R:",
                     color = secondaryText,
                     fontSize = AppTheme.text.small,
                     modifier = Modifier.padding(end = 4.dp)
                 )
-                Text(
+                AppText(
                     text = avgRecvRate,
                     color = mainText,
                     fontWeight = FontWeight.SemiBold,
@@ -366,13 +366,13 @@ fun UptimeCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
+            AppText(
                 text = "24hrs:",
                 color = secondaryText,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = AppTheme.text.small
             )
-            Text(
+            AppText(
                 text = estimate24h,
                 color = mainText,
                 fontWeight = FontWeight.Bold,
@@ -408,17 +408,17 @@ fun NetworkChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
+            AppText("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(sentColor).clip(AppTheme.shapes.tiny))
-                    Text(text = " Sent", fontSize = AppTheme.text.small, color = textColor)
+                    AppText(text = " Sent", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(recvColor).clip(AppTheme.shapes.tiny))
-                    Text(text = " Recv", fontSize = AppTheme.text.small, color = textColor)
+                    AppText(text = " Recv", fontSize = AppTheme.text.small, color = textColor)
                 }
-                Text(text = String.format("Max: %.1f KB/s", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
+                AppText(text = String.format("Max: %.1f KB/s", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -444,7 +444,7 @@ fun NetworkChart(
                     val steps = 5
                     for (i in steps downTo 0) {
                         val value = maxVal * i / steps
-                        Text(
+                        AppText(
                             text = String.format("%.0f", value),
                             fontSize = AppTheme.text.tiny,
                             color = textColor,
@@ -455,7 +455,7 @@ fun NetworkChart(
                 }
 
                 // 2. Unit label moved to the bottom with fixed 20.dp height to match X-axis labels
-                Text(
+                AppText(
                     text = "KB/s",
                     fontSize = AppTheme.text.micro,
                     color = textColor.copy(alpha = 0.6f),
@@ -536,7 +536,7 @@ fun NetworkChart(
                 ) {
                     val labels = listOf("5m", "4m", "3m", "2m", "1m", "Now")
                     labels.forEachIndexed { index, label ->
-                        Text(
+                        AppText(
                             text = label,
                             fontSize = AppTheme.text.tiny,
                             color = textColor,
@@ -576,17 +576,17 @@ fun IterationChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
+            AppText("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(iterColor).clip(AppTheme.shapes.tiny))
-                    Text(text = " Interval", fontSize = AppTheme.text.small, color = textColor)
+                    AppText(text = " Interval", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(sleepColor).clip(AppTheme.shapes.tiny))
-                    Text(text = " Sleep", fontSize = AppTheme.text.small, color = textColor)
+                    AppText(text = " Sleep", fontSize = AppTheme.text.small, color = textColor)
                 }
-                Text(text = String.format("Max: %.0f ms", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
+                AppText(text = String.format("Max: %.0f ms", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
             }
         }
         Row(
@@ -608,7 +608,7 @@ fun IterationChart(
                     val steps = 5
                     for (i in steps downTo 0) {
                         val value = maxVal * i / steps
-                        Text(
+                        AppText(
                             text = String.format("%.0f", value),
                             fontSize = AppTheme.text.tiny,
                             color = textColor,
@@ -617,7 +617,7 @@ fun IterationChart(
                         )
                     }
                 }
-                Text(
+                AppText(
                     text = "ms",
                     fontSize = AppTheme.text.micro,
                     color = textColor.copy(alpha = 0.6f),
@@ -686,7 +686,7 @@ fun IterationChart(
                 ) {
                     val labels = listOf("5m", "4m", "3m", "2m", "1m", "Now")
                     labels.forEachIndexed { index, label ->
-                        Text(
+                        AppText(
                             text = label,
                             fontSize = AppTheme.text.tiny,
                             color = textColor,
@@ -839,7 +839,7 @@ fun NetprofScreenLayout(data: NetprofData?,
         if (data == null)
         {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-                Text("Loading network statistics...", style = MaterialTheme.typography.titleLarge)
+                AppText("Loading network statistics...", style = AppTheme.type.section_title)
             }
         }
         else
@@ -919,12 +919,12 @@ private fun MiddlewarePacketBox(data: NetprofData, itemModifier: Modifier)
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "MIDDLEWARE", fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(text = "NGC", fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
+                AppText(text = "MIDDLEWARE", fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                AppText(text = "NGC", fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
             }
             Column {
-                Text(text = formatBytes(totalMidBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.netprof.box_text_on_dark)
-                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = AppTheme.text.micro, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.8f))
+                AppText(text = formatBytes(totalMidBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.netprof.box_text_on_dark)
+                AppText(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = AppTheme.text.micro, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.8f))
             }
         }
     }
@@ -958,12 +958,12 @@ private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = stat.name, fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(text = stat.transport, fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
+                AppText(text = stat.name, fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                AppText(text = stat.transport, fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
             }
             Column {
-                Text(text = formatBytes(totalBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = textColor)
-                Text(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = AppTheme.text.micro, color = textColor.copy(alpha = 0.8f))
+                AppText(text = formatBytes(totalBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = textColor)
+                AppText(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = AppTheme.text.micro, color = textColor.copy(alpha = 0.8f))
             }
         }
     }
@@ -977,17 +977,17 @@ private fun NetprofHeatLegend()
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.small)
+        AppText("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.small)
         Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_none, AppTheme.shapes.tiny))
-        Text("0 B/s", fontSize = AppTheme.text.tiny)
+        AppText("0 B/s", fontSize = AppTheme.text.tiny)
         Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_low_1, AppTheme.shapes.tiny))
-        Text("~100 B/s", fontSize = AppTheme.text.tiny)
+        AppText("~100 B/s", fontSize = AppTheme.text.tiny)
         Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_medium, AppTheme.shapes.tiny))
-        Text("~1 KB/s", fontSize = AppTheme.text.tiny)
+        AppText("~1 KB/s", fontSize = AppTheme.text.tiny)
         Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_high, AppTheme.shapes.tiny))
-        Text("~50 KB/s", fontSize = AppTheme.text.tiny)
+        AppText("~50 KB/s", fontSize = AppTheme.text.tiny)
         Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_max, AppTheme.shapes.tiny))
-        Text("≥500 KB/s", fontSize = AppTheme.text.tiny)
+        AppText("≥500 KB/s", fontSize = AppTheme.text.tiny)
     }
 }
 
@@ -1041,13 +1041,13 @@ private fun NetprofHeatBars(data: NetprofData)
 private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text: String)
 {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
+        AppText(label, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
         Box(
             modifier = Modifier.weight(1f).height(14.dp).clip(AppTheme.shapes.small).background(AppTheme.colors.netprof.heat_none)
         ) {
             Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(width_ratio).background(color))
         }
-        Text(value_text, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
+        AppText(value_text, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
     }
 }
 
@@ -1106,13 +1106,13 @@ private fun NetprofHeader(background_enabled: Boolean, onBackgroundEnabledChange
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        Text(
+        AppText(
             text = "Tox Profiler",
-            style = MaterialTheme.typography.headlineMedium,
+            style = AppTheme.type.page_title,
             fontWeight = FontWeight.Bold,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Run in background", fontSize = AppTheme.text.body)
+            AppText("Run in background", fontSize = AppTheme.text.body)
             Spacer(modifier = Modifier.width(8.dp))
             AppSwitch(checked = background_enabled, onCheckedChange = onBackgroundEnabledChange)
         }

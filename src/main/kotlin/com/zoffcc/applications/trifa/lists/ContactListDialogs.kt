@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -15,7 +16,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -86,10 +86,10 @@ fun ConfirmContactDialog(title: String,
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
-                    Text(
+                    AppText(
                         // First 6 of pubkey, then username
                         text = "${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20).ifEmpty { "Unknown" }}",
-                        style = MaterialTheme.typography.titleMedium,
+                        style = AppTheme.type.subtitle,
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSecondaryContainer,
                         maxLines = 1,
@@ -118,15 +118,15 @@ fun InviteTargetGroupCard(group_id: String, group_name: String)
             modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(4.dp)
         ) {
-            Text(
+            AppText(
                 text = "To the group",
-                style = MaterialTheme.typography.labelLarge,
+                style = AppTheme.type.button,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold
             )
-            Text(
+            AppText(
                 text = "${GroupIdShort(group_id)} / $group_name",
-                style = MaterialTheme.typography.titleMedium,
+                style = AppTheme.type.subtitle,
                 color = MaterialTheme.colorScheme.onSurface,
                 fontWeight = FontWeight.Bold,
                 maxLines = 1,
@@ -151,16 +151,16 @@ fun InviteToGroupDialog(contact: ContactItem,
             modifier = Modifier.padding(24.dp)
         ) {
             // Header Title
-            Text(
+            AppText(
                 text = "Invite to Group",
-                style = MaterialTheme.typography.headlineSmall,
+                style = AppTheme.type.dialog_title,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
-            Text(
+            AppText(
                 text = "Select a group to invite ${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20)} to:",
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
             )
@@ -178,9 +178,9 @@ fun InviteToGroupDialog(contact: ContactItem,
                         modifier = Modifier.fillMaxSize().padding(vertical = 32.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text(
+                        AppText(
                             text = "No groups available",
-                            style = MaterialTheme.typography.bodyLarge,
+                            style = AppTheme.type.body_large,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
@@ -207,9 +207,9 @@ fun InviteToGroupDialog(contact: ContactItem,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
-                                        Text(
+                                        AppText(
                                             text = group.name,
-                                            style = MaterialTheme.typography.bodyLarge,
+                                            style = AppTheme.type.body_large,
                                             color = MaterialTheme.colorScheme.onSurface,
                                             maxLines = 1,
                                             overflow = TextOverflow.Ellipsis,
@@ -218,9 +218,9 @@ fun InviteToGroupDialog(contact: ContactItem,
 
                                         Spacer(modifier = Modifier.height(4.dp))
 
-                                        Text(
+                                        AppText(
                                             text = "ID: ${GroupIdShort(group.groupId)}...",
-                                            style = MaterialTheme.typography.bodySmall,
+                                            style = AppTheme.type.body_small,
                                             fontFamily = FontFamily.Monospace,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                                             maxLines = 1,
@@ -253,9 +253,9 @@ fun InviteToGroupDialog(contact: ContactItem,
                 AppTextButton(
                     onClick = onDismiss
                 ) {
-                    Text(
+                    AppText(
                         text = "Cancel",
-                        style = MaterialTheme.typography.labelLarge,
+                        style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )
                 }

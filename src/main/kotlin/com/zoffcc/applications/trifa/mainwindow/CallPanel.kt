@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
@@ -165,7 +165,7 @@ fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Uni
                 cornerRadiusDp = INCOMING_CALL_BORDER_CORNER_RADIUS)) {
             Row(modifier = Modifier.padding(INCOMING_CALL_ROW_PADDING)) {
                 Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
-                Text(modifier = Modifier.align(Alignment.CenterVertically),
+                AppText(modifier = Modifier.align(Alignment.CenterVertically),
                     fontSize = AppTheme.text.title_small,
                     textAlign = TextAlign.Center,
                     text = title)
@@ -291,7 +291,7 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
 @Composable
 private fun VideoInfoText(text: String)
 {
-    Text(text,
+    AppText(text,
         fontSize = AppTheme.text.small,
         modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
         maxLines = 1)

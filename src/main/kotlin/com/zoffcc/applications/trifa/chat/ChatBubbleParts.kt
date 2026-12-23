@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppLazyImage
 import com.zoffcc.applications.trifa.design.components.picture_cache_key
 import androidx.compose.material.icons.filled.Downloading
@@ -34,7 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Attachment
@@ -117,7 +117,7 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
             modifier = Modifier.size(12.dp * ui_scale)
         )
         Spacer(modifier = Modifier.width(4.dp * ui_scale))
-        Text(
+        AppText(
             text = label,
             color = text_color,
             fontFamily = DefaultFont,
@@ -144,7 +144,7 @@ fun PrivateMarker(ui_scale: Float)
                     .background(AppTheme.colors.chat.private_marker, CircleShape)
             )
             Spacer(modifier = Modifier.width(5.dp * ui_scale))
-            Text(
+            AppText(
                 text = "Private",
                 color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
@@ -245,7 +245,7 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
             modifier = Modifier.size(12.dp * ui_scale)
         )
         Spacer(modifier = Modifier.width(4.dp * ui_scale))
-        Text(
+        AppText(
             text = private_recipient_text(isMyMessage, recipient_pubkey, peer_name),
             color = name_color,
             fontFamily = DefaultFont,
@@ -346,7 +346,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
         }
         else
         {
-            Text(
+            AppText(
                 text = extension,
                 color = AppTheme.colors.file.tile_text,
                 fontFamily = DefaultFont,
@@ -403,7 +403,7 @@ fun FileCard(file_name: String,
         FileExtensionTile(file_card_extension(file_name), is_missing, ui_scale)
         Spacer(modifier = Modifier.width(10.dp * ui_scale))
         Column(modifier = Modifier.weight(1f)) {
-            Text(
+            AppText(
                 text = file_name,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
@@ -411,7 +411,7 @@ fun FileCard(file_name: String,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
-            Text(
+            AppText(
                 text = sub_text,
                 fontFamily = DefaultFont,
                 fontSize = (11f * ui_scale).sp,
@@ -547,7 +547,7 @@ fun FileActionButton(label: String,
                 modifier = Modifier.size(14.dp * ui_scale)
             )
             Spacer(modifier = Modifier.width(6.dp * ui_scale))
-            Text(
+            AppText(
                 text = label,
                 color = content_color,
                 fontFamily = DefaultFont,
@@ -739,9 +739,9 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
             color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
             modifier = androidx.compose.ui.Modifier.fillMaxWidth()
         ) {
-            Text(
+            AppText(
                 text = message_text.ifBlank { "(Empty message or file)" },
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = androidx.compose.ui.Modifier.padding(12.dp),
                 maxLines = 3,

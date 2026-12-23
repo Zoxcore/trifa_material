@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -16,7 +17,6 @@ import androidx.compose.material.icons.filled.Error
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,27 +62,27 @@ fun new_passwords_match(new_password: String, confirm_password: String): Boolean
 fun PasswordDialogHeader(title: String, explanation: String, large_explanation: Boolean)
 {
     Column(modifier = Modifier.padding(bottom = PASSWORD_DIALOG_HEADER_BOTTOM_PADDING)) {
-        Text(
+        AppText(
             text = title,
-            style = MaterialTheme.typography.headlineSmall,
+            style = AppTheme.type.dialog_title,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(PASSWORD_DIALOG_TITLE_GAP))
         if (large_explanation)
         {
-            Text(
+            AppText(
                 text = explanation,
-                style = MaterialTheme.typography.bodyLarge,
+                style = AppTheme.type.body_large,
                 fontSize = AppTheme.text.subtitle,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
         else
         {
-            Text(
+            AppText(
                 text = explanation,
-                style = MaterialTheme.typography.bodyMedium,
+                style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
@@ -118,7 +118,7 @@ fun NewPasswordFields(new_password: String,
     AppOutlinedTextField(
         value = new_password,
         onValueChange = onNewPasswordChange,
-        label = { Text("New Password") },
+        label = { AppText("New Password") },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth()
@@ -129,7 +129,7 @@ fun NewPasswordFields(new_password: String,
     AppOutlinedTextField(
         value = confirm_password,
         onValueChange = onConfirmPasswordChange,
-        label = { Text("Confirm Password") },
+        label = { AppText("Confirm Password") },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
@@ -163,10 +163,10 @@ fun PasswordDialogErrorLine(text: String)
             modifier = Modifier.size(PASSWORD_ERROR_ICON_SIZE)
         )
         Spacer(Modifier.width(PASSWORD_ERROR_ICON_GAP))
-        Text(
+        AppText(
             text,
             color = MaterialTheme.colorScheme.error,
-            style = MaterialTheme.typography.bodyMedium,
+            style = AppTheme.type.body,
             fontWeight = FontWeight.Medium
         )
     }
@@ -178,9 +178,9 @@ fun PasswordDialogErrorLine(text: String)
 @Composable
 fun PasswordDialogButtonText(text: String)
 {
-    Text(
+    AppText(
         text = text,
-        style = MaterialTheme.typography.labelLarge,
+        style = AppTheme.type.button,
         fontWeight = FontWeight.SemiBold
     )
 }

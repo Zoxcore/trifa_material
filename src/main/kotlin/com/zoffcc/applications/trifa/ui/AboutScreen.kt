@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -21,8 +23,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
@@ -346,9 +346,9 @@ fun AboutScreenLayout(entries: List<AboutEntryData>,
             horizontalArrangement = Arrangement.Center
         ) {
             TrifaLogo(modifier = Modifier.height(ABOUT_LOGO_HEIGHT))
-            Text(
+            AppText(
                 "TRIfA Material",
-                style = MaterialTheme.typography.headlineMedium,
+                style = AppTheme.type.page_title,
                 modifier = Modifier.padding(start = ABOUT_TITLE_START_PADDING),
                 maxLines = 1,
             )
@@ -359,7 +359,7 @@ fun AboutScreenLayout(entries: List<AboutEntryData>,
                 enabled = true,
                 onClick = onReportBug)
             {
-                Text(i18n("ui.about.report_bug"))
+                AppText(i18n("ui.about.report_bug"))
             }
         }
 
@@ -397,7 +397,7 @@ private fun AboutEntry(entry: AboutEntryData, onCopy: (String) -> Unit)
             }
     ) {
         Box(modifier = Modifier.weight(ABOUT_LABEL_COLUMN_WEIGHT).fillMaxHeight()) {
-            Text(
+            AppText(
                 text = entry.label,
                 modifier = Modifier.fillMaxWidth().padding(ABOUT_CELL_PADDING).align(CenterStart)
             )
@@ -410,7 +410,7 @@ private fun AboutEntry(entry: AboutEntryData, onCopy: (String) -> Unit)
                 verticalAlignment = CenterVertically
             ) {
                 SelectionContainer {
-                    Text(
+                    AppText(
                         text = entry.value,
                         modifier = Modifier.padding(ABOUT_CELL_PADDING)
                     )

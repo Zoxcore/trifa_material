@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.use_chosen_look
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -20,10 +21,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
@@ -272,9 +271,9 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                 @OptIn(ExperimentalComposeUiApi::class)
                 Column {
                     Spacer(modifier = Modifier.height(5.dp))
-                    Text(
+                    AppText(
                         text = "TRIfA is already running",
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.title,
                         ),
                     )
@@ -283,7 +282,7 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                         jump_single_instance = true
                         isOpenSingleInstance = false
                     }) {
-                        Text("Start TRIfA anyway (in case of Error)")
+                        AppText("Start TRIfA anyway (in case of Error)")
                     }
                     if (isAskingToCloseSingleInstance)
                     {
@@ -741,18 +740,18 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         isOpen = false
                         onStart()
                     }) {
-                        Text("Start TRIfA")
+                        AppText("Start TRIfA")
                     }
-                    Text(
+                    AppText(
                         text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.title,
                         ),
                     )
-                    Text(
+                    AppText(
                         modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
                         text = "Choose a Name:",
-                        style = MaterialTheme.typography.bodyLarge.copy(
+                        style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.body_plus,
                         ),
                     )
@@ -763,7 +762,7 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
                         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                         value = self_name,
-                        placeholder = { Text("") },
+                        placeholder = { AppText("") },
                         onValueChange = onSelfNameChange)
 
                     if (isAskingToClose)
@@ -816,7 +815,7 @@ private fun CloseAppDialog(onDismiss: () -> Unit, onCloseApp: () -> Unit)
                 stop_tox_and_wait_for_shutdown()
                 onCloseApp()
             }) {
-                Text(i18n("ui.yes"))
+                AppText(i18n("ui.yes"))
             }
         }
     }

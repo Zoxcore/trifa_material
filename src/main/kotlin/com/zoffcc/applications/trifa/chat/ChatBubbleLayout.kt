@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -203,10 +203,10 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
 @Composable
 fun SenderNameText(name: String, color: Color, ui_scale: Float)
 {
-    Text(
+    AppText(
         text = name,
         fontFamily = DefaultFont,
-        style = MaterialTheme.typography.bodyLarge.copy(
+        style = AppTheme.type.body_large.copy(
             fontWeight = FontWeight.SemiBold,
             lineHeight = TextUnit.Unspecified,
             letterSpacing = 0.sp,
@@ -248,7 +248,7 @@ fun MessageTextWithLinks(text: String, ui_scale: Float)
         UrlHighlightTextView(
             text = text,
             modifier = Modifier.randomDebugBorder(),
-            style = MaterialTheme.typography.bodyLarge.copy(
+            style = AppTheme.type.body_large.copy(
                 fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
                 fontFamily = msg_font,
                 lineHeight = TextUnit.Unspecified,
@@ -273,10 +273,10 @@ fun MessageTextWithLinks(text: String, ui_scale: Float)
 fun MessageTimeText(time_text: String, tooltip: String, text_color: Color = AppTheme.colors.chat.time_text)
 {
     Tooltip(tooltip) {
-        Text(
+        AppText(
             text = time_text,
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
         )
     }

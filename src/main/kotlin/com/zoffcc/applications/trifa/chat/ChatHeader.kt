@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
@@ -11,7 +12,6 @@ import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,7 +71,7 @@ fun ChatHeaderLayout(state: ChatHeaderState,
                 autoCorrect = false,
             ),
             placeholder = {
-                Text("type search text ...", fontSize = AppTheme.text.body_large)
+                AppText("type search text ...", fontSize = AppTheme.text.body_large)
             },
             value = filter_text,
             onValueChange = {

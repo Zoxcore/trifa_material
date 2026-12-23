@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD
@@ -28,8 +29,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LockPerson
 import androidx.compose.material.icons.filled.Public
@@ -169,10 +168,10 @@ fun GroupRowLayout(state: GroupRowState, modifier: Modifier = Modifier)
         indicator_gap = 0.dp
         peer_count_size = PEER_COUNT_CIRCLE_SIZE_COLLAPSED
     }
-    var name_style = MaterialTheme.typography.bodyLarge
+    var name_style = AppTheme.type.body_large
     if (state.name_is_long)
     {
-        name_style = MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small)
+        name_style = AppTheme.type.body_large.copy(fontSize = AppTheme.text.body_small)
     }
     Row(
         horizontalArrangement = spacedBy(indicator_gap),
@@ -199,7 +198,7 @@ fun GroupRowLayout(state: GroupRowState, modifier: Modifier = Modifier)
                         modifier = Modifier.randomDebugBorder()
                     ) {
                         Tooltip(text = state.tooltip) {
-                            Text(
+                            AppText(
                                 text = state.name,
                                 style = name_style,
                                 maxLines = 1,
@@ -258,7 +257,7 @@ fun PeerCountCircle(
             .background(AppTheme.colors.lists.peer_count_background, CircleShape)
     )
     {
-        Text(text = "" + peerCount,
+        AppText(text = "" + peerCount,
             modifier = Modifier.align(Alignment.Center),
             style = TextStyle(fontSize = text_size)
         )

@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.Canvas
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -209,7 +209,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
 
         // ---- row 2: time on the left, status or speed on the right ----
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
+            AppText(
                 text = time_text,
                 fontSize = 10.sp * ui_scale,
                 color = AppTheme.colors.chat.time_text
@@ -238,7 +238,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         Spacer(Modifier.height(2.dp * ui_scale))
 
         // ---- row 3: file name and size ----
-        Text(
+        AppText(
             text = audio_file_label(fullpath),
             fontSize = 9.sp * ui_scale,
             color = AppTheme.colors.chat.time_text,
@@ -359,7 +359,7 @@ fun AudioChip(text: String, ui_scale: Float, on_click: (() -> Unit)? = null)
         shape = CircleShape,
         color = AppTheme.colors.audio.card_tint
     ) {
-        Text(
+        AppText(
             text = text,
             fontSize = 9.sp * ui_scale,
             color = AppTheme.colors.chat.time_text,

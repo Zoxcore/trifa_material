@@ -1,5 +1,6 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -8,9 +9,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -140,11 +139,11 @@ fun ActionTooltip(text: String, ui_scale: Float) {
         color = AppTheme.colors.chat.quote_background,
         modifier = Modifier.padding(top = 4.dp)
     ) {
-        Text(
+        AppText(
             text = text,
             color = AppTheme.colors.chat.quote_text,
             fontFamily = DefaultFont,
-            style = MaterialTheme.typography.bodySmall.copy(
+            style = AppTheme.type.body_small.copy(
                 fontWeight = FontWeight.Medium,
                 fontSize = (11 * ui_scale).sp
             ),
@@ -221,10 +220,10 @@ fun SyncedMark()
         onClick = {}
     )
     Spacer(modifier = Modifier.width(SYNCED_ICON_TEXT_GAP))
-    Text(
+    AppText(
         text = "Synced \u00B7 ",
         fontFamily = DefaultFont,
-        style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+        style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
         color = AppTheme.colors.chat.synced_text
     )
 }

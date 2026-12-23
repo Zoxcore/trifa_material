@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.material3.Switch
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
@@ -30,8 +31,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -151,7 +150,7 @@ fun GrouppeerItemView(
 @Composable
 fun PeerRowLayout(state: PeerRowState, modifier: Modifier = Modifier)
 {
-    var text_style = MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
+    var text_style = AppTheme.type.body_large.copy(lineHeight = TextUnit.Unspecified)
     if (state.name_is_long)
     {
         text_style = text_style.copy(fontSize = AppTheme.text.caption)
@@ -187,7 +186,7 @@ fun PeerRowLayout(state: PeerRowState, modifier: Modifier = Modifier)
             }
             Column(horizontalAlignment = Start) {
                 Tooltip(text = state.tooltip) {
-                    Text(
+                    AppText(
                         text = state.text,
                         fontFamily = DefaultFont,
                         style = text_style,
@@ -227,7 +226,7 @@ fun PeerRoleCircle(peer_role: Int, collapsed: Boolean, modifier: Modifier = Modi
             .background(GroupPeerRoleAsBgColor(peer_role), CircleShape)
     )
     {
-        Text(text = GroupPeerRoleAsStringShort(peer_role),
+        AppText(text = GroupPeerRoleAsStringShort(peer_role),
             modifier = Modifier.align(Alignment.Center),
             style = TextStyle(fontSize = text_size)
         )

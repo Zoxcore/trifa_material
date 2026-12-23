@@ -1,9 +1,9 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import androidx.compose.foundation.layout.*
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,15 +41,15 @@ fun Explainer(headline: String, text: String, content: @Composable () -> Unit = 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(
+        AppText(
             text = headline,
             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
-            style = MaterialTheme.typography.headlineMedium
+            style = AppTheme.type.page_title
         )
-        Text(
+        AppText(
             text = text,
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = PARAGRAPH_WIDTH),
-            style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
+            style = AppTheme.type.body.copy(textAlign = TextAlign.Center)
         )
         content()
     }

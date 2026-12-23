@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -114,41 +114,41 @@ fun AddGroupLayout(join_group_id: String,
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
                 ), value = join_group_id, placeholder = {
-                    Text(i18n("ui.group.enter_groupid"), fontSize = AppTheme.text.body_small)
+                    AppText(i18n("ui.group.enter_groupid"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = onJoinGroupIdChange)
             Spacer(modifier = Modifier.width(30.dp))
             AppButton(
                 onClick = onJoinGroup, enabled = join_enabled) {
-                Text(i18n("ui.group.join_group"))
+                AppText(i18n("ui.group.join_group"))
             }
         }
         Spacer(modifier = Modifier.height(30.dp))
         Row {
             Spacer(modifier = Modifier.width(50.dp))
-            Text("or")
+            AppText("or")
         }
         Spacer(modifier = Modifier.height(30.dp))
         Row {
             Spacer(modifier = Modifier.width(30.dp))
             AppButton(
                 onClick = onJoinPublicInfoGroup) {
-                Text(i18n("ui.group.join_public"))
+                AppText(i18n("ui.group.join_public"))
             }
         }
         Spacer(modifier = Modifier.height(30.dp))
         Row {
             Spacer(modifier = Modifier.width(35.dp))
-            Text(fontWeight = FontWeight.ExtraBold,
+            AppText(fontWeight = FontWeight.ExtraBold,
                 fontSize = AppTheme.text.body_large,
                 text =i18n("ui.group.important_notice") + " ")
-            Text(fontWeight = FontWeight.Normal,
+            AppText(fontWeight = FontWeight.Normal,
                 fontSize = AppTheme.text.body_large,
                 text =i18n("ui.group.joining_minutes"))
         }
         Spacer(modifier = Modifier.height(30.dp))
         Row {
             Spacer(modifier = Modifier.width(50.dp))
-            Text("or")
+            AppText("or")
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(30.dp))
@@ -159,12 +159,12 @@ fun AddGroupLayout(join_group_id: String,
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
                 ), value = new_group_name, placeholder = {
-                    Text(i18n("ui.group.enter_group_name"), fontSize = AppTheme.text.body_small)
+                    AppText(i18n("ui.group.enter_group_name"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = onNewGroupNameChange)
             Spacer(modifier = Modifier.width(30.dp))
             AppButton(
                 onClick = onCreateGroup, enabled = create_enabled) {
-                Text(i18n("ui.group.created_public"))
+                AppText(i18n("ui.group.created_public"))
             }
         }
         Spacer(modifier = Modifier.height(30.dp))
