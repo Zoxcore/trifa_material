@@ -284,76 +284,9 @@ var tox_group_health_text_wrapper = "UNKNOWN"
 var tox_group_health_color_wrapper = Color.Gray.toArgb()
 var closing_application = false
 val global_prefs: Preferences = Preferences.userNodeForPackage(com.zoffcc.applications.trifa.PrefsSettings::class.java)
-val UISCALE_ITEM_HEIGHT = 30.dp
-val CONTACTITEM_HEIGHT = 50.dp
-val GROUPITEM_HEIGHT = 50.dp
-val GROUP_PEER_HEIGHT = 33.dp
-val SETTINGS_HEADER_SIZE = 56.dp
-val CONTACT_COLUMN_WIDTH = 230.dp
-const val CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD = 13
-const val PUSHURL_SHOW_LEN_THRESHOLD = 60
-val GROUPS_COLUMN_WIDTH = 190.dp
-val GROUPS_COLLAPSED_COLUMN_WIDTH = 50.dp
-const val GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD = 13
-val GROUP_PEER_COLUMN_WIDTH = 165.dp
-val GROUP_COLLAPSED_PEER_COLUMN_WIDTH = 45.dp
-const val GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD = 12
-val MESSAGE_INPUT_LINE_HEIGHT = 58.dp
-val MAIN_TOP_TAB_HEIGHT = 160.dp
-val MAIN_TOP_TAB_MAPMODE_HEIGHT = 50.dp
-const val IMAGE_PREVIEW_SIZE = 140f
-const val AVATAR_SIZE = 40f
-const val MAX_AVATAR_SIZE = 70f
-val SPACE_AFTER_LAST_MESSAGE = 2.dp
-val SPACE_BEFORE_FIRST_MESSAGE = 10.dp
-const val LAST_MSG_SCROLL_TO_SCROLL_OFFSET = 10000
-const val VIDEO_PLACEHOLDER_ALPHA = 0.2f
-val AV_SELECTOR_ICON_SIZE = 10.dp
-val VIDEO_IN_BOX_WIDTH_SMALL = 80.dp
-val VIDEO_IN_BOX_HEIGHT_SMALL = 80.dp
-const val VIDEO_IN_BOX_WIDTH_FRACTION_SMALL = 0.3f
-const val VIDEO_IN_BOX_WIDTH_FRACTION_BIG = 0.9f
-val VIDEO_STATS_TEXT_HEIGHT = 20.dp
-val VIDEO_IN_BOX_WIDTH_BIG = 800.dp
-val VIDEO_IN_BOX_HEIGHT_BIG = 3000.dp
-val VIDEO_OUT_BOX_WIDTH_SMALL = 130.dp
-val VIDEO_OUT_BOX_HEIGHT_SMALL = 100.dp
-val VIDEO_OUT_BOX_WIDTH_BIG = 500.dp
-val VIDEO_OUT_BOX_HEIGHT_BIG = 500.dp
-const val DOUBLE_BUFFER_VIDEOIN = true
-const val DOUBLE_BUFFER_VIDEOOUT = true
-val SAVEDATA_PATH_WIDTH = 200.dp
-val SAVEDATA_PATH_HEIGHT = 50.dp
-val MYTOXID_WIDTH = 200.dp
-val MYTOXID_HEIGHT = 50.dp
-val MAIN_STATUS_BAR_HEIGHT = 18.dp
-val MESSAGE_BOX_BOTTOM_PADDING = 4.dp
-const val SNAP_TO_BOTTOM_NEW_ITEM_COUNT = 5
-const val MSG_TEXT_FONT_SIZE_MIXED = 14.0f
-const val MSG_TEXT_FONT_SIZE_EMOJI_ONLY = 55.0f
-const val MAX_EMOJI_POP_SEARCH_LEN = 20
-const val MAX_EMOJI_POP_RESULT = 15
-const val MAX_ONE_ON_ONE_MESSAGES_TO_SHOW = 20000
-const val MAX_GROUP_MESSAGES_TO_SHOW = 20000
-const val SNACKBAR_TOAST_MS_DURATION: Long = 1200
-const val COLOR_SQLCIPHER_USING_PASSWORD = 0xff116B1B
-const val COLOR_SQLCIPHER_BUT_NOT_ENCRYPTED = 0xff6685C4
-const val BG_COLOR_RELAY_CONTACT_ITEM = 0x448ABEB9
-const val BG_COLOR_OWN_RELAY_CONTACT_ITEM = 0x44FFFFB9
-const val URL_TEXTVIEW_URL_COLOR = 0xFF223DDC
-const val NGC_PRIVATE_MSG_INDICATOR_COLOR = 0xFFFFA255
-val VIDEO_BOX_BG_COLOR = Color(0x00E7E7E7) // this is now fully transparent. but just in case the color vaule of the grey BG is saved here
-val MESSAGE_PUSH_CHECKMARK_COLOR = Color(0xFF2684A7)
-val DELIVERY_CHECKMARK_COLOR = Color(0xFF2684A7)
-val DELIVERY_CONFIRM_CHECKMARK_COLOR = Color(0xFF2684A7)
-val MESSAGE_CHECKMARKS_ICON_SIZE = 12.dp
-val MESSAGE_CHECKMARKS_CONTAINER_SIZE = 12.dp
 var emojis_cat_all_gropued: ArrayList<ArrayList<ArrayList<EmojiStrAndName>>> = ArrayList()
 var emojis_cat_all_cat_names: ArrayList<String> = ArrayList()
 var emojis_cat_all_cat_emoji: ArrayList<String> = ArrayList()
-const val emojis_per_row = 6
-const val NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW = 0.733 // 0.85f // 0.935f // 0.733f // 0.935f
-const val NGC_PEER_SHADOW_COLOR = 0xFF444444
 val ImageloaderDispatcher = Executors.newFixedThreadPool(5).asCoroutineDispatcher()
 var global_semaphore_contactlist_ui = CustomSemaphore(1)
 var global_semaphore_grouppeerlist_ui = CustomSemaphore(1)
@@ -3288,7 +3221,6 @@ private fun MainAppStart()
         e.printStackTrace()
     }
 
-
     var display_status_info_for_av_calls = false
     try
     {
@@ -3535,9 +3467,6 @@ private fun MainAppStart()
                     }.launchIn(this)
                 }
 
-
-
-
                 // var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
                 // val manual_recompose = remember { mutableStateOf(globalstore.state.ui_density) }
                 CompositionLocalProvider(
@@ -3762,4 +3691,3 @@ fun Modifier.dashedBorder(strokeWidth: Dp, color: Color, cornerRadiusDp: Dp) = c
         )
     }
 )
-
