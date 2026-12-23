@@ -9,6 +9,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Shape
 import com.zoffcc.applications.trifa.design.AppTheme
 
 /*
@@ -19,6 +20,8 @@ import com.zoffcc.applications.trifa.design.AppTheme
 
 /**
  * A filled button. [danger] makes it red, for actions that delete something.
+ * [round] gives it fully round ends, for a button that floats over other
+ * content (for example "Load Older Messages" over the chat background).
  * [content] is what is inside the button, normally a Text.
  */
 @Composable
@@ -26,8 +29,14 @@ fun AppButton(onClick: () -> Unit,
               modifier: Modifier = Modifier,
               enabled: Boolean = true,
               danger: Boolean = false,
+              round: Boolean = false,
               content: @Composable RowScope.() -> Unit)
 {
+    var shape: Shape = AppTheme.shapes.button
+    if (round)
+    {
+        shape = AppTheme.shapes.pill
+    }
     var colors = ButtonDefaults.buttonColors()
     if (danger)
     {
@@ -40,7 +49,7 @@ fun AppButton(onClick: () -> Unit,
         onClick = onClick,
         modifier = modifier,
         enabled = enabled,
-        shape = AppTheme.shapes.button,
+        shape = shape,
         colors = colors,
         content = content
     )
