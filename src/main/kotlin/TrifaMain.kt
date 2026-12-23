@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.use_chosen_look
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppThemeRoot
@@ -369,6 +370,7 @@ private fun MainAppStart()
     globalstore.setDefaultDensity(LocalDensity.current.density)
 
     load_app_fonts()
+    use_chosen_look()
 
     var display_status_info_for_av_calls = false
     try
