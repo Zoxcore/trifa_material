@@ -251,15 +251,13 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
             modifier = Modifier.size(AppTheme.sizes.icon_tiny * ui_scale)
         )
         Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small * ui_scale))
-        AppText(
-            text = private_recipient_text(isMyMessage, recipient_pubkey, peer_name),
+        NameTag(
+            name = private_recipient_text(isMyMessage, recipient_pubkey, peer_name),
             color = name_color,
-            fontFamily = DefaultFont,
-            fontWeight = FontWeight.SemiBold,
-            fontSize = AppTheme.text.small * ui_scale,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = name_modifier
+            font_size = AppTheme.text.small * ui_scale,
+            ui_scale = ui_scale,
+            modifier = name_modifier,
+            max_lines = 1
         )
     }
 }

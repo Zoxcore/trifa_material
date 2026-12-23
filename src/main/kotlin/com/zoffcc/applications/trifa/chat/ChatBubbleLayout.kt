@@ -39,6 +39,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
@@ -75,6 +76,9 @@ private val BUBBLE_PADDING_HORIZONTAL = 10.dp
 private val BUBBLE_PADDING_VERTICAL = 5.dp
 // HINT: the sender name is this much smaller than the message text
 private const val SENDER_NAME_SIZE_DIVISOR = 1.285f
+// HINT: the pill behind a name (only in looks that have chat.sender_name_on_pill)
+private val NAME_PILL_INNER_PADDING = 6.dp
+private val NAME_PILL_OUTER_PADDING = 1.dp
 
 /**
  * Draws one message: [avatar] on the left of a message of somebody else,
@@ -203,6 +207,38 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
 @Composable
 fun SenderNameText(name: String, color: Color, ui_scale: Float)
 {
+    NameTag(
+        name = name,
+        color = color,
+        font_size = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / SENDER_NAME_SIZE_DIVISOR).toDouble()).sp,
+        ui_scale = ui_scale
+    )
+}
+
+/**
+ * A name in the color of its owner. How it is drawn depends on the look:
+ * colored text, or (when the look has chat.sender_name_on_pill) text on
+ * a small pill that is filled with [color]. A pill has one line, a name
+ * that is too long for it ends with "...".
+ */
+@Composable
+fun NameTag(name: String, color: Color, font_size: TextUnit, ui_scale: Float,
+            modifier: Modifier = Modifier, max_lines: Int = Int.MAX_VALUE)
+{
+    val text_on_pill = AppTheme.colors.chat.sender_name_on_pill
+    var text_color = color
+    var tag_modifier = modifier
+    var tag_max_lines = max_lines
+    if (text_on_pill != null)
+    {
+        // HINT: a pill is always one line
+        tag_max_lines = 1
+        text_color = text_on_pill
+        tag_modifier = modifier
+            .padding(vertical = NAME_PILL_OUTER_PADDING * ui_scale)
+            .background(color, AppTheme.shapes.pill)
+            .padding(horizontal = NAME_PILL_INNER_PADDING * ui_scale)
+    }
     AppText(
         text = name,
         fontFamily = DefaultFont,
@@ -210,9 +246,12 @@ fun SenderNameText(name: String, color: Color, ui_scale: Float)
             fontWeight = FontWeight.SemiBold,
             lineHeight = TextUnit.Unspecified,
             letterSpacing = 0.sp,
-            fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / SENDER_NAME_SIZE_DIVISOR).toDouble()).sp
+            fontSize = font_size
         ),
-        color = color
+        color = text_color,
+        maxLines = tag_max_lines,
+        overflow = TextOverflow.Ellipsis,
+        modifier = tag_modifier
     )
 }
 

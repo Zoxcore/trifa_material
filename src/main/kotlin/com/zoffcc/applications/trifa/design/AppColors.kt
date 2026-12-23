@@ -203,6 +203,10 @@ class ChatBubbleColors(
     val my_message: Color = Color(0xFFE5FEFB),
     val others_message: Color = Color(0xFFF3F3F3),
     val others_private_message: Color = Color(0xFFFFF8E9),
+    // HINT: null = the name of a sender is colored text. With a color here the
+    //       name is drawn in this color on a small pill that has the name color
+    //       (for looks where colored text on the bubbles is hard to read)
+    val sender_name_on_pill: Color? = null,
     val time_text: Color = Color(0xFF707070),
     val message_text: Color = Color.Black,
 
