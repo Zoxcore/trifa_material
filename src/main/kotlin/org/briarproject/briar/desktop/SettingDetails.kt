@@ -958,25 +958,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
             color = androidx.compose.material3.MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
-                // Header
-                Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                    androidx.compose.material3.Text(
-                        text = if (isCurrentlyUnencrypted) "Set New Password" else "Change Password",
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(4.dp))
-                    androidx.compose.material3.Text(
-                        text = if (isCurrentlyUnencrypted)
-                            "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
-                        else
-                            "Update your encryption password for the database and Tox save file.",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
-                        fontSize = 18.sp,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                ChangePasswordHeader(isCurrentlyUnencrypted)
 
                 Spacer(modifier = Modifier.height(8.dp))
 
@@ -1033,41 +1015,13 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 // ---------- Mismatch Indicator ----------
                 if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(
-                            Icons.Filled.Error,
-                            contentDescription = null,
-                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        androidx.compose.material3.Text(
-                            "Passwords do not match",
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    PasswordDialogErrorLine("Passwords do not match")
                 }
 
                 // ---------- General Error ----------
                 if (passwordError.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(
-                            Icons.Filled.Error,
-                            contentDescription = null,
-                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Spacer(Modifier.width(8.dp))
-                        androidx.compose.material3.Text(
-                            passwordError,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium
-                        )
-                    }
+                    PasswordDialogErrorLine(passwordError)
                 }
 
                 Spacer(modifier = Modifier.height(24.dp))
@@ -1100,45 +1054,10 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                             isLoading = true
                             passwordError = ""
 
-                            if (isCurrentlyUnencrypted) {
-                                // =============================================
-                                //  UNENCRYPTED  ->  ENCRYPTED
-                                // =============================================
-                                try {
-                                    DatabasePassword.encrypt_unencrypted_database(newPasswordInput)
-
-                                    SnackBarToast("Database encrypted successfully")
-                                    onDismiss()
-
-                                } catch (e: Exception) {
-                                    e.printStackTrace()
-                                    passwordError = "Encryption failed: ${e.message}"
-                                }
-
-                            } else {
-                                // =============================================
-                                //  ENCRYPTED  ->  NEW ENCRYPTED  (rekey)
-                                // =============================================
-                                var dbSuccess = false
-                                try {
-                                    // HINT: this throws on any error, so we only report success when it worked
-                                    DatabasePassword.change_password(newPasswordInput)
-                                    dbSuccess = true
-                                } catch (e: Exception) {
-                                        e.printStackTrace()
-                                        passwordError = "Failed to update database password: ${e.message}"
-                                }
-
-                                if (dbSuccess) {
-                                    try {
-                                        DatabasePassword.use_new_password(newPasswordInput)
-
-                                        SnackBarToast("Password changed successfully")
-                                        onDismiss()
-                                    } catch (e: Exception) {
-                                        passwordError = "Failed to update Tox save: ${e.message}"
-                                    }
-                                }
+                            passwordError = set_or_change_password(newPasswordInput, isCurrentlyUnencrypted)
+                            if (passwordError.isEmpty())
+                            {
+                                onDismiss()
                             }
 
                             isLoading = false
@@ -1161,6 +1080,102 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 }
             }
         }
+    }
+}
+
+/**
+ * Title and explanation at the top of the ChangePasswordDialog.
+ */
+@Composable
+private fun ChangePasswordHeader(isCurrentlyUnencrypted: Boolean)
+{
+    Column(modifier = Modifier.padding(bottom = 16.dp)) {
+        androidx.compose.material3.Text(
+            text = if (isCurrentlyUnencrypted) "Set New Password" else "Change Password",
+            style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+        )
+        Spacer(modifier = Modifier.height(4.dp))
+        androidx.compose.material3.Text(
+            text = if (isCurrentlyUnencrypted)
+                "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
+            else
+                "Update your encryption password for the database and Tox save file.",
+            style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+            fontSize = 18.sp,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+/**
+ * A red line with an error icon, for the ChangePasswordDialog.
+ */
+@Composable
+private fun PasswordDialogErrorLine(text: String)
+{
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        androidx.compose.material3.Icon(
+            Icons.Filled.Error,
+            contentDescription = null,
+            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+            modifier = Modifier.size(20.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        androidx.compose.material3.Text(
+            text,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            fontWeight = FontWeight.Medium
+        )
+    }
+}
+
+/**
+ * Encrypts an unencrypted database with [new_password], or changes the
+ * password of an encrypted one. Shows a toast when it worked.
+ *
+ * Returns "" when it worked, otherwise the error text for the user.
+ * Never throws.
+ */
+private fun set_or_change_password(new_password: String, is_currently_unencrypted: Boolean): String
+{
+    if (is_currently_unencrypted)
+    {
+        try
+        {
+            DatabasePassword.encrypt_unencrypted_database(new_password)
+            SnackBarToast("Database encrypted successfully")
+            return ""
+        }
+        catch (e: Exception)
+        {
+            e.printStackTrace()
+            return "Encryption failed: ${e.message}"
+        }
+    }
+
+    try
+    {
+        // HINT: this throws on any error, so we only go on when it worked
+        DatabasePassword.change_password(new_password)
+    }
+    catch (e: Exception)
+    {
+        e.printStackTrace()
+        return "Failed to update database password: ${e.message}"
+    }
+
+    try
+    {
+        DatabasePassword.use_new_password(new_password)
+        SnackBarToast("Password changed successfully")
+        return ""
+    }
+    catch (e: Exception)
+    {
+        return "Failed to update Tox save: ${e.message}"
     }
 }
 
