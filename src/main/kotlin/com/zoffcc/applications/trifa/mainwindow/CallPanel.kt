@@ -68,9 +68,32 @@ import com.zoffcc.applications.trifa.ui.Tooltip
  *
  * Incoming call: shows who calls, with an accept and a decline button.
  * Otherwise:     shows the incoming video, the small call option icons and our own video.
+ *
+ * Each part is split in two: the function with the short name reads the
+ * call state and does what a click asks for, the ...Layout function
+ * only draws.
  */
 
 private const val TAG = "trifa.CallPanel"
+
+private const val VIDEO_PLACEHOLDER_PICTURE = "Tv-test-pattern-146649_640.png"
+private val CALL_PANEL_PADDING = 3.dp
+private val VIDEO_BOX_BORDER_WIDTH = 1.dp
+private val VIDEO_IN_BOX_PADDING = 5.dp
+// HINT: the incoming video takes all the height that the text line below it leaves
+private const val VIDEO_IN_BOX_WEIGHT = 80.0f
+private val VIDEO_POPOUT_ICON_SIZE = 20.dp
+private val OWN_VIDEO_TOP_GAP = 5.dp
+
+private val INCOMING_CALL_BOX_WIDTH = 400.dp
+private val INCOMING_CALL_BOX_PADDING = 10.dp
+private val INCOMING_CALL_BORDER_WIDTH = 5.dp
+private val INCOMING_CALL_BORDER_CORNER_RADIUS = 25.dp
+private val INCOMING_CALL_ROW_PADDING = 15.dp
+private val INCOMING_CALL_BUTTON_SIDE_GAP = 70.dp
+private val INCOMING_CALL_BUTTON_ICON_SIZE = 30.dp
+private val INCOMING_CALL_BOTTOM_GAP = 10.dp
+private const val INCOMING_CALL_SPACER_WEIGHT = 0.3f
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -87,7 +110,7 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
         AVState.CALL_STATUS.CALL_STATUS_CALLING,
         AVState.CALL_STATUS.CALL_STATUS_ENDING ->
         {
-            Row(modifier = Modifier.randomDebugBorder().padding(3.dp)) {
+            Row(modifier = Modifier.randomDebugBorder().padding(CALL_PANEL_PADDING)) {
                 IncomingVideoBox(call_state = current_callstate2.call_state, videoInProcessor = videoInProcessor)
                 CallOptionIcons()
                 OwnVideoBox(call_state = current_callstate2.call_state)
@@ -96,147 +119,193 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
     }
 }
 
+// ---------------------------------------------------------------------
+// incoming call
+// ---------------------------------------------------------------------
+
 @Composable
 private fun IncomingCallBox()
 {
-    Row() {
-        Column(modifier = Modifier.fillMaxHeight(1.0f).width(400.dp)
-            .padding(10.dp)
+    val caller_name: String? = CallActions.calling_friend_display_name()
+    var title = "incoming Call"
+    if ((caller_name != null) && (caller_name != ""))
+    {
+        title = "incoming Call from: " + caller_name
+    }
+    IncomingCallLayout(
+        title = title,
+        onAccept = {
+            val calling_friend_pk = avstatestore.state.call_with_friend_pubkey_get()
+            if (calling_friend_pk != null)
+            {
+                accept_incoming_av_call(calling_friend_pk)
+            }
+        },
+        onDecline = {
+            if (avstatestore.state.call_with_friend_pubkey_get() != null)
+            {
+                decline_incoming_av_call()
+            }
+        }
+    )
+}
+
+/**
+ * Draws the box of an incoming call: who calls, an accept and a decline
+ * button. It only uses its parameters.
+ */
+@Composable
+fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Unit)
+{
+    Row {
+        Column(modifier = Modifier.fillMaxHeight(1.0f).width(INCOMING_CALL_BOX_WIDTH)
+            .padding(INCOMING_CALL_BOX_PADDING)
             .dashedBorder(color = AppTheme.colors.call.incoming_call_border,
-                strokeWidth = 5.dp,
-                cornerRadiusDp = 25.dp)) {
-            Row(modifier = Modifier.padding(15.dp)) {
-                Spacer(Modifier.size(2.dp).weight(0.3f))
-                val fname: String? = CallActions.calling_friend_display_name()
-                var text_value = "incoming Call"
-                if ((fname != null) && (fname != ""))
-                {
-                    text_value = "incoming Call from: " + fname
-                }
+                strokeWidth = INCOMING_CALL_BORDER_WIDTH,
+                cornerRadiusDp = INCOMING_CALL_BORDER_CORNER_RADIUS)) {
+            Row(modifier = Modifier.padding(INCOMING_CALL_ROW_PADDING)) {
+                Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
                 Text(modifier = Modifier.align(Alignment.CenterVertically),
                     fontSize = AppTheme.text.title_small,
                     textAlign = TextAlign.Center,
-                    text = text_value)
-                Spacer(Modifier.size(2.dp).weight(0.3f))
+                    text = title)
+                Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
             }
-            Row(modifier = Modifier.padding(15.dp)) {
-                Spacer(Modifier.width(70.dp))
+            Row(modifier = Modifier.padding(INCOMING_CALL_ROW_PADDING)) {
+                Spacer(Modifier.width(INCOMING_CALL_BUTTON_SIDE_GAP))
                 AppIconButton(
                     icon = Icons.Filled.Check,
                     iconTint = AppTheme.colors.call.accept,
-                    iconSize = 30.dp,
+                    iconSize = INCOMING_CALL_BUTTON_ICON_SIZE,
                     contentDescription = "start",
-                    onClick = {
-                        val calling_friend_pk = avstatestore.state.call_with_friend_pubkey_get()
-                        if (calling_friend_pk != null)
-                        {
-                            accept_incoming_av_call(calling_friend_pk)
-                        }
-                    }
+                    onClick = onAccept
                 )
-                Spacer(Modifier.width(2.dp).weight(0.3f))
+                Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
                 AppIconButton(
                     icon = Icons.Filled.Cancel,
                     iconTint = AppTheme.colors.call.decline,
-                    iconSize = 30.dp,
+                    iconSize = INCOMING_CALL_BUTTON_ICON_SIZE,
                     contentDescription = "cancel",
-                    onClick = {
-                        if (avstatestore.state.call_with_friend_pubkey_get() != null)
-                        {
-                            decline_incoming_av_call()
-                        }
-                    }
+                    onClick = onDecline
                 )
-                Spacer(Modifier.width(70.dp))
+                Spacer(Modifier.width(INCOMING_CALL_BUTTON_SIDE_GAP))
             }
-            Row()
-            {
-                Spacer(Modifier.size(10.dp))
-            }
+            Spacer(Modifier.size(INCOMING_CALL_BOTTOM_GAP))
         }
     }
+}
+
+// ---------------------------------------------------------------------
+// incoming video
+// ---------------------------------------------------------------------
+
+/**
+ * What the box of the incoming video shows.
+ */
+enum class IncomingVideoKind
+{
+    // no call: the test picture
+    PLACEHOLDER,
+    // the video is shown in its own window: a check mark
+    IN_POPOUT_WINDOW,
+    // the running video
+    VIDEO
 }
 
 @Composable
 private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: VideoStreamProcessor)
 {
-            Column(modifier = Modifier.fillMaxHeight(1.0f)) {
-                if (no_call_and_no_group_video(call_state))
-                {
-                    val painter = painterResource("Tv-test-pattern-146649_640.png")
-                    Tooltip(text = "incoming Video") {
-                        Image(
-                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
-                                .padding(5.dp)
-                                .weight(80.0f)
-                                .clip(AppTheme.shapes.medium_plus)
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                            alpha = AppTheme.sizes.video_placeholder_alpha,
-                            contentScale = ContentScale.Crop,
-                            painter = painter,
-                            contentDescription = "incoming Video"
-                        )
-                    }
-                } else
-                {
-                    if (avstatestorecallstate.state.video_in_popout)
-                    {
-                        AppIconButton(
-                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
-                                .padding(5.dp)
-                                .weight(80.0f)
-                                .clip(AppTheme.shapes.medium_plus)
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                            icon = Icons.Filled.Check,
-                            iconTint = AppTheme.colors.chat.delivery_checkmark,
-                            enabled = false,
-                            iconSize = 20.dp,
-                            contentDescription = "Video in popout Window",
-                            onClick = {}
-                        )
-                    } else
-                    {
-                        VideoBox(
-                            processor = videoInProcessor,
-                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
-                                    .padding(5.dp)
-                                    .weight(80.0f)
-                        )
-                    }
-                }
-                val current_vplayfps_state by avstatestorevplayfpsstate.stateFlow.collectAsState()
-                /*
+    var kind = IncomingVideoKind.VIDEO
+    if (no_call_and_no_group_video(call_state))
+    {
+        kind = IncomingVideoKind.PLACEHOLDER
+    }
+    else if (avstatestorecallstate.state.video_in_popout)
+    {
+        kind = IncomingVideoKind.IN_POPOUT_WINDOW
+    }
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
-    Text(if (current_vplayfps_state.videoplayfps_state == 0) "" else (" fps: " + current_vplayfps_state.videoplayfps_state),
-        fontSize = AppTheme.text.small,
-        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-        maxLines = 1)
-    // !! IMPORTANT !!
-    // because for some reason the whole UI and all chat messages will repaint when this
-    // element changes. i do not know why :-(
-    Text(if (current_vplayfps_state.videocap_dec_bitrate == 0) "" else (" BR: " + current_vplayfps_state.videocap_dec_bitrate),
-        fontSize = AppTheme.text.small,
-        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-        maxLines = 1)
-    */
-                // !! IMPORTANT !!
-                // because for some reason the whole UI and all chat messages will repaint when this
-                // element changes. i do not know why :-(
-                Text(" " + current_vplayfps_state.incomingResolution,
-                    fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-                    maxLines = 1)
-            }
+    val current_vplayfps_state by avstatestorevplayfpsstate.stateFlow.collectAsState()
+    IncomingVideoBoxLayout(
+        kind = kind,
+        resolution_text = " " + current_vplayfps_state.incomingResolution,
+        video = { video_modifier ->
+            VideoBox(processor = videoInProcessor, modifier = video_modifier)
+        }
+    )
 }
+
+/**
+ * Draws the box of the incoming video with the resolution below it.
+ * [video] draws the running video, it gets the size of the box as a Modifier.
+ */
+@Composable
+fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
+                           resolution_text: String,
+                           video: @Composable (Modifier) -> Unit)
+{
+    Column(modifier = Modifier.fillMaxHeight(1.0f)) {
+        val box_modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
+            .padding(VIDEO_IN_BOX_PADDING)
+            .weight(VIDEO_IN_BOX_WEIGHT)
+        val framed_box_modifier = box_modifier
+            .clip(AppTheme.shapes.medium_plus)
+            .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
+        if (kind == IncomingVideoKind.PLACEHOLDER)
+        {
+            Tooltip(text = "incoming Video") {
+                Image(
+                    modifier = framed_box_modifier,
+                    alpha = AppTheme.sizes.video_placeholder_alpha,
+                    contentScale = ContentScale.Crop,
+                    painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
+                    contentDescription = "incoming Video"
+                )
+            }
+        }
+        else if (kind == IncomingVideoKind.IN_POPOUT_WINDOW)
+        {
+            AppIconButton(
+                modifier = framed_box_modifier,
+                icon = Icons.Filled.Check,
+                iconTint = AppTheme.colors.chat.delivery_checkmark,
+                enabled = false,
+                iconSize = VIDEO_POPOUT_ICON_SIZE,
+                contentDescription = "Video in popout Window",
+                onClick = {}
+            )
+        }
+        else
+        {
+            video(box_modifier)
+        }
+        VideoInfoText(resolution_text)
+    }
+}
+
+/**
+ * One small line of text below a video box (resolution, format).
+ */
+@Composable
+private fun VideoInfoText(text: String)
+{
+    Text(text,
+        fontSize = AppTheme.text.small,
+        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
+        maxLines = 1)
+}
+
+// ---------------------------------------------------------------------
+// call options
+// ---------------------------------------------------------------------
 
 // the small option icons between the two video boxes
 val CALL_OPTION_ICON_SIZE = 18.dp
 val CALL_OPTION_ICON_SIDE_PADDING = 5.dp
 val CALL_OPTION_ICON_TOP_PADDING = 3.dp
 val CALL_STOP_ICON_SIZE = 36.dp
-// an option that is switched on is drawn in this color, otherwise in the other one
 // the video quality has four steps: 0 (low) to 3 (super high)
 const val VIDEO_BITRATE_MODE_COUNT = 4
 fun video_bitrate_mode_colors(): List<Color>
@@ -258,15 +327,175 @@ fun toggled_zero_one(value: Int): Int
 }
 
 /**
- * The color of an option icon for an option that is saved as 0 (off) or 1 (on).
+ * The color of an option icon: one color for "on", another one for "off".
  */
-fun call_option_color(value: Int): Color
+fun call_option_color(is_on: Boolean): Color
 {
-    if (value == 1)
+    if (is_on)
     {
         return AppTheme.colors.call.option_on
     }
     return AppTheme.colors.call.option_off
+}
+
+/**
+ * The things the user can click in the call options.
+ */
+enum class CallOption
+{
+    LARGE_INCOMING_VIDEO,
+    NOISE_SUPPRESSION,
+    FORCE_MJPEG,
+    AV_SYNC_OFF,
+    VIDEO_QUALITY,
+    H265_ENCODER,
+    END_CALL
+}
+
+/**
+ * How the call options are set right now.
+ */
+class CallOptionsState(
+    val noise_suppression_on: Boolean,
+    val force_mjpeg_on: Boolean,
+    val av_sync_off: Boolean,
+    // HINT: 0 (low) to VIDEO_BITRATE_MODE_COUNT - 1 (super high)
+    val video_bitrate_mode: Int,
+    val h265_encoder_on: Boolean,
+    // HINT: true while a call is running, then the red "end call" button is shown
+    val call_is_running: Boolean
+)
+
+/**
+ * The option icons between the incoming video and our own video,
+ * and the red button that ends a running call.
+ */
+@Composable
+private fun CallOptionIcons()
+{
+    // HINT: the options live in MainActivity (PREF__...). These copies only make the icons redraw.
+    var audio_filter_current_value by remember { mutableStateOf(PREF__audio_input_filter) }
+    var video_force_mjpeg_value by remember { mutableStateOf(PREF__v4l2_capture_force_mjpeg) }
+    var do_not_sync_av_value by remember { mutableStateOf(PREF__do_not_sync_av) }
+    var video_bitrate_mode_value by remember { mutableStateOf(PREF__video_bitrate_mode) }
+    var h265_encoder by remember { mutableStateOf(false) }
+    val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
+
+    CallOptionIconsLayout(
+        state = CallOptionsState(
+            noise_suppression_on = (audio_filter_current_value == 1),
+            force_mjpeg_on = (video_force_mjpeg_value == 1),
+            av_sync_off = (do_not_sync_av_value == 1),
+            video_bitrate_mode = video_bitrate_mode_value,
+            h265_encoder_on = h265_encoder,
+            call_is_running = (current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
+        ),
+        onOption = { option ->
+            if (option == CallOption.LARGE_INCOMING_VIDEO)
+            {
+                avstatestorecallstate.video_in_popout_update(!avstatestorecallstate.state.video_in_popout)
+            }
+            else if (option == CallOption.NOISE_SUPPRESSION)
+            {
+                PREF__audio_input_filter = toggled_zero_one(PREF__audio_input_filter)
+                audio_filter_current_value = PREF__audio_input_filter
+                AVActivity.ffmpegav_apply_audio_filter(PREF__audio_input_filter)
+            }
+            else if (option == CallOption.FORCE_MJPEG)
+            {
+                PREF__v4l2_capture_force_mjpeg = toggled_zero_one(PREF__v4l2_capture_force_mjpeg)
+                video_force_mjpeg_value = PREF__v4l2_capture_force_mjpeg
+            }
+            else if (option == CallOption.AV_SYNC_OFF)
+            {
+                PREF__do_not_sync_av = toggled_zero_one(PREF__do_not_sync_av)
+                do_not_sync_av_value = PREF__do_not_sync_av
+                CallActions.set_do_not_sync_av(PREF__do_not_sync_av)
+                println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
+            }
+            else if (option == CallOption.VIDEO_QUALITY)
+            {
+                video_bitrate_mode_value = switch_to_next_video_quality()
+            }
+            else if (option == CallOption.H265_ENCODER)
+            {
+                h265_encoder = h265_encoder.not()
+                CallActions.set_video_encoder_h265(h265_encoder)
+            }
+            else if (option == CallOption.END_CALL)
+            {
+                CallActions.end_current_call()
+            }
+        }
+    )
+}
+
+/**
+ * Goes to the next video quality step, after the last step it starts
+ * again with the first. Returns the new step. Never throws.
+ */
+private fun switch_to_next_video_quality(): Int
+{
+    var next_mode = PREF__video_bitrate_mode + 1
+    if ((next_mode >= VIDEO_BITRATE_MODE_COUNT) || (next_mode < 0))
+    {
+        next_mode = 0
+    }
+    PREF__video_bitrate_mode = next_mode
+    try
+    {
+        if (!savepathstore.isEnabled())
+        {
+            set_toxav_video_sending_quality(PREF__video_bitrate_mode)
+        }
+    }
+    catch (e: java.lang.Exception)
+    {
+        IgnoredErrors.log("CallPanel.kt:switch_to_next_video_quality", e)
+    }
+    return PREF__video_bitrate_mode
+}
+
+/**
+ * Draws the option icons. A click calls [onOption] with the option that
+ * was clicked. It only uses its parameters.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Unit)
+{
+    Row {
+        Column {
+            CallOptionIcon(tooltip = "toggle large incoming video size", icon = Icons.Default.Fullscreen,
+                onClick = { onOption(CallOption.LARGE_INCOMING_VIDEO) })
+            CallOptionIcon(tooltip = "enable Noise Suppresion on audio capture", icon = Icons.Default.NoiseAware,
+                tint = call_option_color(state.noise_suppression_on),
+                onClick = { onOption(CallOption.NOISE_SUPPRESSION) })
+            CallOptionIcon(tooltip = "force MJPEG on video capture", icon = Icons.Default.RawOff,
+                tint = call_option_color(state.force_mjpeg_on),
+                onClick = { onOption(CallOption.FORCE_MJPEG) })
+            CallOptionIcon(tooltip = "force AV sync OFF", icon = Icons.Default.LinkOff,
+                tint = call_option_color(state.av_sync_off),
+                onClick = { onOption(CallOption.AV_SYNC_OFF) })
+            CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
+                tint = video_bitrate_mode_colors()[state.video_bitrate_mode.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)],
+                onClick = { onOption(CallOption.VIDEO_QUALITY) })
+            if (state.call_is_running)
+            {
+                Icon(modifier = Modifier.size(CALL_STOP_ICON_SIZE)
+                    .align(Alignment.CenterHorizontally)
+                    .combinedClickable(onClick = { onOption(CallOption.END_CALL) }),
+                    imageVector = Icons.Filled.Cancel,
+                    tint = AppTheme.colors.call.recording_indicator,
+                    contentDescription = "stop Call")
+            }
+        }
+        Column {
+            CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel,
+                tint = call_option_color(state.h265_encoder_on),
+                onClick = { onOption(CallOption.H265_ENCODER) })
+        }
+    }
 }
 
 /**
@@ -290,176 +519,88 @@ private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = Loc
     }
 }
 
-/**
- * The option icons between the incoming video and our own video,
- * and the red button that ends a running call.
- */
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun CallOptionIcons()
-{
-    // HINT: the options live in MainActivity (PREF__...). These copies only make the icons redraw.
-    var audio_filter_current_value by remember { mutableStateOf(PREF__audio_input_filter) }
-    var video_force_mjpeg_value by remember { mutableStateOf(PREF__v4l2_capture_force_mjpeg) }
-    var do_not_sync_av_value by remember { mutableStateOf(PREF__do_not_sync_av) }
-    var video_bitrate_mode_value by remember { mutableStateOf(PREF__video_bitrate_mode) }
-    var h265_encoder by remember { mutableStateOf(false) }
-
-    Row() {
-        Column {
-            CallOptionIcon(tooltip = "toggle large incoming video size", icon = Icons.Default.Fullscreen, onClick = {
-                avstatestorecallstate.video_in_popout_update(!avstatestorecallstate.state.video_in_popout)
-            })
-            CallOptionIcon(tooltip = "enable Noise Suppresion on audio capture", icon = Icons.Default.NoiseAware,
-                tint = call_option_color(audio_filter_current_value), onClick = {
-                    PREF__audio_input_filter = toggled_zero_one(PREF__audio_input_filter)
-                    audio_filter_current_value = PREF__audio_input_filter
-                    AVActivity.ffmpegav_apply_audio_filter(PREF__audio_input_filter)
-                })
-            CallOptionIcon(tooltip = "force MJPEG on video capture", icon = Icons.Default.RawOff,
-                tint = call_option_color(video_force_mjpeg_value), onClick = {
-                    PREF__v4l2_capture_force_mjpeg = toggled_zero_one(PREF__v4l2_capture_force_mjpeg)
-                    video_force_mjpeg_value = PREF__v4l2_capture_force_mjpeg
-                })
-            CallOptionIcon(tooltip = "force AV sync OFF", icon = Icons.Default.LinkOff,
-                tint = call_option_color(do_not_sync_av_value), onClick = {
-                    PREF__do_not_sync_av = toggled_zero_one(PREF__do_not_sync_av)
-                    do_not_sync_av_value = PREF__do_not_sync_av
-                    CallActions.set_do_not_sync_av(PREF__do_not_sync_av)
-                    println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
-                })
-            CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
-                tint = video_bitrate_mode_colors()[video_bitrate_mode_value.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)], onClick = {
-                    // HINT: go to the next quality step, after the last step start again with the first
-                    var next_mode = PREF__video_bitrate_mode + 1
-                    if ((next_mode >= VIDEO_BITRATE_MODE_COUNT) || (next_mode < 0))
-                    {
-                        next_mode = 0
-                    }
-                    PREF__video_bitrate_mode = next_mode
-                    video_bitrate_mode_value = PREF__video_bitrate_mode
-                    try
-                    {
-                        if (!savepathstore.isEnabled())
-                        {
-                            set_toxav_video_sending_quality(PREF__video_bitrate_mode)
-                        }
-                    }
-                    catch (e: java.lang.Exception)
-                    {
-                        IgnoredErrors.log("CallPanel.kt:CallOptionIcons", e)
-                    }
-                })
-            val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
-            if (current_callstate3.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
-            {
-                Icon(modifier = Modifier.size(CALL_STOP_ICON_SIZE)
-                    .align(Alignment.CenterHorizontally)
-                    .combinedClickable(
-                        onClick = {
-                            CallActions.end_current_call()
-                        }),
-                    imageVector = Icons.Filled.Cancel,
-                    tint = AppTheme.colors.call.recording_indicator,
-                    contentDescription = "stop Call")
-            }
-        }
-        Column {
-            var h265_color = AppTheme.colors.call.option_off
-            if (h265_encoder)
-            {
-                h265_color = AppTheme.colors.call.option_on
-            }
-            CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel, tint = h265_color, onClick = {
-                h265_encoder = h265_encoder.not()
-                CallActions.set_video_encoder_h265(h265_encoder)
-            })
-        }
-    }
-}
+// ---------------------------------------------------------------------
+// own video
+// ---------------------------------------------------------------------
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
 {
-            Column {
-                Spacer(modifier = Modifier.height(5.dp))
-                var video_out_box_width by remember { mutableStateOf(AppTheme.sizes.video_out_box_width_small) }
-                var video_out_box_height by remember { mutableStateOf(AppTheme.sizes.video_out_box_height_small) }
-                var video_out_box_small by remember { mutableStateOf(true) }
-                if (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE)
-                {
-                    val painter = painterResource("Tv-test-pattern-146649_640.png")
-                    Tooltip(text = "own Video") {
-                        Image(
-                            modifier = Modifier.size(video_out_box_width, video_out_box_height)
-                                .clip(AppTheme.shapes.medium_plus)
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                            alpha = AppTheme.sizes.video_placeholder_alpha,
-                            contentScale = ContentScale.Crop,
-                            painter = painter,
-                            contentDescription = "own Video"
-                        )
-                    }
-                } else
-                {
-                    VideoManager.outgoingProcessor?.let {
-                        VideoBox(
-                            processor = it,
-                            backgroundColor = Color(AppTheme.colors.call.video_box_background.red, AppTheme.colors.call.video_box_background.green, AppTheme.colors.call.video_box_background.blue),
-                            modifier = Modifier.size(video_out_box_width, video_out_box_height)
-                                .combinedClickable(
-                                    interactionSource = remember { MutableInteractionSource() },
-                                    indication = null,
-                                    onClick = {
-                                        if (video_out_box_small)
-                                        {
-                                            video_out_box_width = AppTheme.sizes.video_out_box_width_big
-                                            video_out_box_height = AppTheme.sizes.video_out_box_height_big
-                                        } else
-                                        {
-                                            video_out_box_width = AppTheme.sizes.video_out_box_width_small
-                                            video_out_box_height = AppTheme.sizes.video_out_box_height_small
-                                        }
-                                        video_out_box_small = !video_out_box_small
-                                        Log.i(TAG, "update1: " + video_out_box_small)
-                                    }
-                                )
-                        )
-                    }
-                }
-                val current_vicfps_state by avstatestorevcapfpsstate.stateFlow.collectAsState()
-                /*
+    var show_big by remember { mutableStateOf(false) }
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
-    Text(if (current_vicfps_state.videocapfps_state == 0) "" else ("fps: " + current_vicfps_state.videocapfps_state),
-        fontSize = AppTheme.text.small,
-        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-        maxLines = 1)
-    // !! IMPORTANT !!
-    // because for some reason the whole UI and all chat messages will repaint when this
-    // element changes. i do not know why :-(
-    Text(if (current_vicfps_state.videocap_enc_bitrate == 0) "" else (" BR: " + current_vicfps_state.videocap_enc_bitrate),
-        fontSize = AppTheme.text.small,
-        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-        maxLines = 1)
-    */
-                // !! IMPORTANT !!
-                // because for some reason the whole UI and all chat messages will repaint when this
-                // element changes. i do not know why :-(
-                Text("" + current_vicfps_state.sourceResolution,
-                    fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-                    maxLines = 1)
-                // !! IMPORTANT !!
-                // because for some reason the whole UI and all chat messages will repaint when this
-                // element changes. i do not know why :-(
-                Text("" + current_vicfps_state.sourceFormat,
-                    fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
-                    maxLines = 1)
+    val current_vicfps_state by avstatestorevcapfpsstate.stateFlow.collectAsState()
+    val video_box_background = AppTheme.colors.call.video_box_background
+    OwnVideoBoxLayout(
+        show_placeholder = (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE),
+        show_big = show_big,
+        resolution_text = "" + current_vicfps_state.sourceResolution,
+        format_text = "" + current_vicfps_state.sourceFormat,
+        video = { video_modifier ->
+            VideoManager.outgoingProcessor?.let {
+                VideoBox(
+                    processor = it,
+                    // HINT: the same color, but not transparent
+                    backgroundColor = Color(video_box_background.red, video_box_background.green, video_box_background.blue),
+                    modifier = video_modifier
+                        .combinedClickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                show_big = !show_big
+                                Log.i(TAG, "update1: " + !show_big)
+                            }
+                        )
+                )
             }
+        }
+    )
+}
+
+/**
+ * Draws the box of our own video with the resolution and the format
+ * below it. [video] draws the running video, it gets the size of the box
+ * as a Modifier.
+ */
+@Composable
+fun OwnVideoBoxLayout(show_placeholder: Boolean,
+                      show_big: Boolean,
+                      resolution_text: String,
+                      format_text: String,
+                      video: @Composable (Modifier) -> Unit)
+{
+    var box_width = AppTheme.sizes.video_out_box_width_small
+    var box_height = AppTheme.sizes.video_out_box_height_small
+    if (show_big)
+    {
+        box_width = AppTheme.sizes.video_out_box_width_big
+        box_height = AppTheme.sizes.video_out_box_height_big
+    }
+    Column {
+        Spacer(modifier = Modifier.height(OWN_VIDEO_TOP_GAP))
+        if (show_placeholder)
+        {
+            Tooltip(text = "own Video") {
+                Image(
+                    modifier = Modifier.size(box_width, box_height)
+                        .clip(AppTheme.shapes.medium_plus)
+                        .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
+                    alpha = AppTheme.sizes.video_placeholder_alpha,
+                    contentScale = ContentScale.Crop,
+                    painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
+                    contentDescription = "own Video"
+                )
+            }
+        }
+        else
+        {
+            video(Modifier.size(box_width, box_height))
+        }
+        VideoInfoText(resolution_text)
+        VideoInfoText(format_text)
+    }
 }
 
 // a group video counts as "running" until no video frame came in for this long
