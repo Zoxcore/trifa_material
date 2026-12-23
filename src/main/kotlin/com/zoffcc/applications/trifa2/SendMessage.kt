@@ -363,7 +363,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
                         iconSize = 25.dp,
                         modifier = Modifier.width(40.dp).padding(end = 8.dp),
                         contentDescription = "",
-                        onClick = {
+                        onClick = ui_test_clickable("friend_emoji_toggle") {
                             if (show_emoji_popup == true)
                             {
                                 show_emoji_popup = false
@@ -387,7 +387,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
                         iconSize = 25.dp,
                         modifier = Modifier.width(40.dp),
                         contentDescription = "",
-                        onClick = {
+                        onClick = ui_test_clickable("friend_emoji_toggle") {
                             if (show_emoji_popup == true)
                             {
                                 show_emoji_popup = false

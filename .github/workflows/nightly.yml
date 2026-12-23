@@ -563,7 +563,7 @@ jobs:
            cat /Users/runner/work/trifa_material/trifa_material/trifa.log
            echo "click select_first_contact" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
-           echo "click friend_message_focus" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
+           echo "click friend_emoji_toggle" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
            cliclick -m verbose c:367,623
            sleep 1
@@ -790,7 +790,7 @@ jobs:
                printf 'sleep 240\n' >> /tmp/a.sh
                printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
-               printf 'echo "click friend_message_focus" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'echo "click friend_emoji_toggle" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_before_wm.png\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh
@@ -1046,7 +1046,7 @@ jobs:
                printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_004.png\n' >> /tmp/a.sh
-               printf 'echo "click friend_message_focus" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'echo "click friend_emoji_toggle" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux-tor_before_wm.png\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh
@@ -1219,7 +1219,7 @@ jobs:
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
           Add-Content -Path ui_test_commands.txt -Value "click select_first_contact"
           sleep -Seconds 02
-          Add-Content -Path ui_test_commands.txt -Value "click friend_message_focus"
+          Add-Content -Path ui_test_commands.txt -Value "click friend_emoji_toggle"
           sleep -Seconds 02
           Add-Content -Path ui_test_commands.txt -Value "click friend_video_call"
           sleep -Seconds 02
@@ -1360,7 +1360,7 @@ jobs:
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
           Add-Content -Path ui_test_commands.txt -Value "click select_first_contact"
           sleep -Seconds 02
-          Add-Content -Path ui_test_commands.txt -Value "click friend_message_focus"
+          Add-Content -Path ui_test_commands.txt -Value "click friend_emoji_toggle"
           sleep -Seconds 02
           Add-Content -Path ui_test_commands.txt -Value "click friend_video_call"
           sleep -Seconds 02

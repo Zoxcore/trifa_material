@@ -159,7 +159,7 @@ jobs:
                printf 'sleep 220\n' >> /tmp/a.sh
                printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
-               printf 'echo "click friend_message_focus" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'echo "click friend_emoji_toggle" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_before_wm.png\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh

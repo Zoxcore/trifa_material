@@ -87,7 +87,7 @@ jobs:
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
           Add-Content -Path ui_test_commands.txt -Value "click select_first_contact"
           sleep -Seconds 02
-          Add-Content -Path ui_test_commands.txt -Value "click friend_message_focus"
+          Add-Content -Path ui_test_commands.txt -Value "click friend_emoji_toggle"
           sleep -Seconds 02
 
       - name: capture-screen

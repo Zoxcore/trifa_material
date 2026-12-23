@@ -118,7 +118,7 @@ jobs:
            cat /Users/runner/work/trifa_material/trifa_material/trifa.log
            echo "click select_first_contact" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
-           echo "click friend_message_focus" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
+           echo "click friend_emoji_toggle" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
            cliclick -m verbose c:367,623
            sleep 1
