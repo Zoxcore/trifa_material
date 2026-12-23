@@ -2,12 +2,8 @@
 
 package com.zoffcc.applications.trifa.ui
 
-import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
-import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import com.zoffcc.applications.trifa.design.components.AppIconButton
-import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import MessageRepository
 import SelfActions
@@ -23,25 +19,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterStart
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.TopStart
@@ -60,7 +52,6 @@ import com.zoffcc.applications.sorm.OrmaDatabase.get_current_sqlite_version
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_name
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_version
 import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
-import com.zoffcc.applications.trifa.HelperOSFile
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.getNativeLibGITHASH
 import com.zoffcc.applications.trifa.MainActivity.Companion.getNativeLibTOXGITHASH
@@ -116,7 +107,7 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
 
         var show_link_click by remember { mutableStateOf(false) }
         var link_str by remember { mutableStateOf("") }
-        show_report_bug_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
+        show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
             show_link_click = show_link_click_
             link_str = link_str_
         }
@@ -406,124 +397,6 @@ private fun Libraries() {
                 HorizontalDivider()
             }
         }
-    }
-}
-
-@Composable
-fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVars: (Boolean, String) -> Unit)
-{
-    var show_link_click1 = show_link_click
-    var link_str1 = link_str
-
-    val clipboardManager = LocalClipboardManager.current
-
-    if (show_link_click1)
-    {
-        val closeDialog = {
-            link_str1 = ""
-            show_link_click1 = false
-            setLinkVars(show_link_click1, link_str1)
-        }
-
-        AlertDialog(
-            onDismissRequest = closeDialog,
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = AppTheme.shapes.dialog,
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-
-            title = {
-                Text(
-                    text = "Open this URL ?",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-
-            text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
-
-                    // Highly Visual Warning Banner
-                    Surface(
-                        shape = AppTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.foundation.layout.Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Filled.Warning,
-                                contentDescription = "Warning",
-                                tint = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            Text(
-                                text = "This could be potentially dangerous!",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    }
-
-                    // Stylish Link Item Box
-                    Surface(
-                        shape = AppTheme.shapes.extra_large,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.foundation.layout.Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
-                        ) {
-                            androidx.compose.foundation.text.selection.SelectionContainer {
-                                Text(
-                                    text = link_str1,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-
-            confirmButton = {
-                AppButton(
-                    onClick = {
-                        HelperOSFile.open_webpage(link_str1)
-                        closeDialog()
-                    },
-                    danger = true
-                ) {
-                    Text("Yes", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-            },
-
-            dismissButton = {
-                androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
-                    AppTextButton(
-                        onClick = closeDialog
-                    ) {
-                        Text("No", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
-                    AppTextButton(
-                        onClick = {
-                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(link_str1))
-                            closeDialog()
-                        }
-                    ) {
-                        Text("copy URL", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
-                }
-            }
-        )
     }
 }
 

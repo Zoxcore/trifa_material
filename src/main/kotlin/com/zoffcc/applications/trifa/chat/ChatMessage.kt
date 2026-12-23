@@ -1,7 +1,6 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
-import com.zoffcc.applications.trifa.design.components.AppTextButton
-import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.ui.show_open_link_dialog
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -17,19 +16,15 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -69,7 +64,6 @@ import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
 import com.zoffcc.applications.trifa.HelperGeneric.cancel_ft_from_ui
 import com.zoffcc.applications.trifa.HelperMessage.set_message_queueing_from_id
-import com.zoffcc.applications.trifa.HelperOSFile.open_webpage
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE
 import com.zoffcc.applications.trifa.ToxVars
@@ -604,126 +598,6 @@ fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_co
             textAlign = TextAlign.End,
             style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
-        )
-    }
-}
-
-@Composable
-fun show_open_link_dialog(
-    show_link_click: Boolean,
-    link_str: String,
-    setLinkVars: (Boolean, String) -> Unit
-) {
-    var show_link_click1 = show_link_click
-    var link_str1 = link_str
-
-    val clipboardManager = LocalClipboardManager.current
-
-    if (show_link_click1) {
-        val closeDialog: () -> Unit = {
-            link_str1 = ""
-            show_link_click1 = false
-            setLinkVars(show_link_click1, link_str1)
-        }
-
-        AlertDialog(
-            onDismissRequest = closeDialog,
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = AppTheme.shapes.dialog,
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-
-            title = {
-                Text(
-                    text = "Open this URL ?",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-
-                    // Highly Visual Warning Banner
-                    Surface(
-                        shape = AppTheme.shapes.large,
-                        color = MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Filled.Warning,
-                                contentDescription = "Warning",
-                                tint = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            Text(
-                                text = "This could be potentially dangerous!",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    }
-
-                    // Stylish Link Item Box
-                    Surface(
-                        shape = AppTheme.shapes.extra_large,
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            SelectionContainer {
-                                Text(
-                                    text = link_str1,
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-
-            confirmButton = {
-                AppButton(
-                    onClick = {
-                        open_webpage(link_str1)
-                        closeDialog()
-                    },
-                    danger = true
-                ) {
-                    Text("Yes", fontWeight = FontWeight.SemiBold)
-                }
-            },
-
-            dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    AppTextButton(
-                        onClick = closeDialog
-                    ) {
-                        Text("No", fontWeight = FontWeight.SemiBold)
-                    }
-                    AppTextButton(
-                        onClick = {
-                            clipboardManager.setText(AnnotatedString(link_str1))
-                            closeDialog()
-                        }
-                    ) {
-                        Text("copy URL", fontWeight = FontWeight.SemiBold)
-                    }
-                }
-            }
         )
     }
 }
