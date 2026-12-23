@@ -154,7 +154,6 @@ import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
-import ca.gosyer.appdirs.AppDirs
 import com.google.gson.Gson
 import com.kdroid.composetray.utils.SingleInstanceManager
 import com.vanniktech.emoji.Emoji
@@ -173,7 +172,6 @@ import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.AudioBar
 import com.zoffcc.applications.trifa.AudioBar.audio_in_bar
 import com.zoffcc.applications.trifa.AudioBar.audio_out_bar
-import com.zoffcc.applications.trifa.CustomSemaphore
 import com.zoffcc.applications.trifa.EmojiStrAndName
 import com.zoffcc.applications.trifa.FriendSettingDetails
 import com.zoffcc.applications.trifa.GroupSettingDetails
@@ -234,7 +232,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
@@ -268,9 +265,7 @@ import java.io.File
 import java.net.InetSocketAddress
 import java.net.Proxy
 import java.util.*
-import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
-import java.util.prefs.Preferences
 import javax.swing.JPanel
 
 private const val TAG = "trifa.Main.kt"
@@ -282,25 +277,12 @@ var tox_network_health_text_wrapper = "UNKNOWN"
 var tox_network_health_color_wrapper = Color.Gray.toArgb()
 var tox_group_health_text_wrapper = "UNKNOWN"
 var tox_group_health_color_wrapper = Color.Gray.toArgb()
-var closing_application = false
-val global_prefs: Preferences = Preferences.userNodeForPackage(com.zoffcc.applications.trifa.PrefsSettings::class.java)
 var emojis_cat_all_gropued: ArrayList<ArrayList<ArrayList<EmojiStrAndName>>> = ArrayList()
 var emojis_cat_all_cat_names: ArrayList<String> = ArrayList()
 var emojis_cat_all_cat_emoji: ArrayList<String> = ArrayList()
-val ImageloaderDispatcher = Executors.newFixedThreadPool(5).asCoroutineDispatcher()
-var global_semaphore_contactlist_ui = CustomSemaphore(1)
-var global_semaphore_grouppeerlist_ui = CustomSemaphore(1)
-var global_semaphore_grouplist_ui = CustomSemaphore(1)
-var global_semaphore_messagelist_ui = CustomSemaphore(1)
-var global_semaphore_groupmessagelist_ui = CustomSemaphore(1)
-val APPDIRS = AppDirs("trifa_material", "zoxcore")
-val RESOURCESDIR = File(System.getProperty("compose.application.resources.dir"))
-const val GENERIC_TOR_USERAGENT = "Mozilla/5.0 (Windows NT 6.1; rv:60.0) Gecko/20100101 Firefox/60.0"
 var scaffoldState: ScaffoldState = ScaffoldState(drawerState = DrawerState(initialValue = DrawerValue.Closed), snackbarHostState = SnackbarHostState())
 @OptIn(DelicateCoroutinesApi::class)
 var ScaffoldCoroutineScope: CoroutineScope = GlobalScope
-var NotoEmojiFont: FontFamily? = null
-var DefaultFont: FontFamily? = null
 const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 
 object VideoManager {
