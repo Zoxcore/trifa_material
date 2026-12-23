@@ -120,4 +120,12 @@ object CallActions
             return ""
         }
     }
+
+    /**
+     * Switches the audio/video sync of the Tox core off (1) or on (0).
+     */
+    fun set_do_not_sync_av(do_not_sync: Int)
+    {
+        MainActivity.tox_set_do_not_sync_av(do_not_sync)
+    }
 }

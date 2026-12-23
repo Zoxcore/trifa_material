@@ -48,9 +48,6 @@ import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_moderator
-import com.zoffcc.applications.trifa.HelperGroup
-import com.zoffcc.applications.trifa.HelperGroup.tox_group_by_groupid__wrapper
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_public_key
 import com.zoffcc.applications.trifa.StateGroupPeers
 import com.zoffcc.applications.trifa.ToxVars
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -408,9 +405,7 @@ fun GroupPeerListBgColor(item: GroupPeerItem): Color
     {
         return ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
     }
-    if (item.pubkey == tox_group_self_get_public_key(
-            HelperGroup.tox_group_by_groupid__wrapper(item.groupID.lowercase()))
-        )
+    if (is_peer_self(item.groupID.lowercase(), item.pubkey))
     {
         return Color(0x12FF00FF)
     }

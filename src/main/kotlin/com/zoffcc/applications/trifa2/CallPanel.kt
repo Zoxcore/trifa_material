@@ -53,7 +53,6 @@ import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
 import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__audio_input_filter
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__do_not_sync_av
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__v4l2_capture_force_mjpeg
@@ -325,7 +324,7 @@ private fun CallOptionIcons()
                 tint = call_option_color(do_not_sync_av_value), onClick = {
                     PREF__do_not_sync_av = toggled_zero_one(PREF__do_not_sync_av)
                     do_not_sync_av_value = PREF__do_not_sync_av
-                    MainActivity.tox_set_do_not_sync_av(PREF__do_not_sync_av)
+                    CallActions.set_do_not_sync_av(PREF__do_not_sync_av)
                     println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
                 })
             CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
