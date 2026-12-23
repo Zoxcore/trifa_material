@@ -62,7 +62,8 @@ All paths are below `src/main/`.
 | `.../trifa/lists/` | Friend list, group list, peer list, their dialogs, avatars. |
 | `.../trifa/settings/`, `.../trifa/ui/` | The settings page; the other screens (add friend, add group, about, Tox profiler) and small UI parts (`ConfirmDialog`, `Tooltip`, ...). |
 | `.../trifa/navigation/` | The sidebar on the left. |
-| `.../trifa/widgets/` | Small UI parts that many screens use, UI sizes and colors (`UiConstants.kt`). |
+| `.../trifa/design/` | The look of the app: `AppTheme` with all colors, text sizes, shapes and sizes, and in `components/` the buttons, text fields, dialogs ... that every screen uses (see "The look of the app"). |
+| `.../trifa/widgets/` | Small UI parts that many screens use, and limits that are not about the look (`UiConstants.kt`). |
 | `.../trifa/actions/` | What the UI can do (see the table above). |
 | `.../trifa/messagestore/` | The stores for the messages of the open chat. |
 | `.../trifa/uitest/` | `UiTestAutomation.kt` (only active in test builds). |
@@ -101,6 +102,62 @@ All paths are below `src/main/`.
 | input field | `chat/MessageInputField.kt` (used by `SendMessage.kt` and `GroupSendMessage.kt`) |
 | private chat lock in a group | `chat/GroupPrivateLock.kt` (state), `chat/GroupPrivateLockUi.kt` (banner, peer picker) |
 | "are you sure?" dialogs | `ui/ConfirmDialog.kt` |
+
+## The look of the app
+
+Everything that decides how the app looks is in `trifa/design/`. A
+redesign should start there.
+
+| File | What is in it |
+|---|---|
+| `AppTheme.kt` | `AppTheme`, the one object the UI reads the look from. `AppLook` is one complete look; `AppTheme.use_look()` switches the whole app to another one. |
+| `AppColors.kt` | Every color, by name and in groups (`base`, `status`, `lists`, `peers`, `chat`, `roles`, `private_lock`, `file`, `audio`, `call`, `netprof`). No other file has a color value. |
+| `AppText.kt`, `AppShapes.kt`, `AppSizes.kt` | Text sizes, corner shapes, and the sizes of the main UI parts. |
+| `AppThemeRoot.kt` | Gives Material 3 the colors and the font of the current look. Every window content is inside `AppThemeRoot { }`. |
+| `ColorContrast.kt` | `contrast_ratio()` to check if a text color can be read on a background. |
+| `components/` | `AppButton`, `AppTextButton`, `AppIconButton`, `AppTextField`, `AppOutlinedTextField`, `AppSwitch`, `AppSlider`, `AppDialog`, `AppTitleBar`, `AppLazyImage`. |
+
+Rules:
+
+- A layout reads colors, text sizes and shapes from `AppTheme`
+  (`AppTheme.colors.chat.my_message`), it never has a `Color(0x...)` of
+  its own.
+- Screens use the components from `design/components/`, not the Material
+  ones directly. So the look of all buttons (or text fields, dialogs ...)
+  can be changed in one file. The app only uses Material 3.
+- The peer name colors of group chats must stay readable for everybody.
+  The rules are written above `PeerNameColors` in `AppColors.kt`.
+- Pictures (avatars, pictures in a chat) are shown with `AppLazyImage`:
+  they load on a background thread and are kept in a small cache in
+  memory (`ImageMemoryCache`). Nothing is cached on disk.
+
+A new look (for example a dark one) is an `AppLook` with other values:
+
+```kotlin
+val dark_look = AppLook(
+    name = "dark",
+    is_light = false,
+    colors = AppColors(
+        base = BaseColors(window_background = Color(0xFF202124), text = Color.White),
+        chat = ChatBubbleColors(my_message = Color(0xFF1F3B38))
+    )
+)
+AppTheme.use_look(dark_look)
+```
+
+### State and layout
+
+A screen that is split has two functions:
+
+```
+AddFriend()          keeps what the user typed, reads the stores, calls the actions
+AddFriendLayout(...) only draws what it is given and reports clicks through callbacks
+```
+
+A redesign can rewrite the `...Layout` function without touching any Tox
+or database code. Split like this today: `ToxControlRow`, `BriarSidebar`
+(`SidebarLayout`), `AddFriend`, `AddGroup`, and the top of a chat
+(`ChatHeaderLayout`). The other screens still mix both (see "Open points").
 
 ## Threads
 
@@ -271,7 +328,8 @@ the defaults.
   alias if there is one, otherwise the friend's own name.
 - `tox_..._wrapper` functions add logging or error handling around a
   native call.
-- Fixed numbers have names. UI sizes and colors are in `UiConstants.kt`,
+- Fixed numbers have names. Colors and UI sizes are in `trifa/design/`,
+  other limits in `UiConstants.kt`,
   protocol limits in `TRIFAGlobals.java` and `ToxVars.java`. Numbers that
   only one file needs are `private const val` at the top of that file.
 - A `catch` that ignores an error on purpose calls `IgnoredErrors.log()`,
@@ -309,8 +367,6 @@ These are known places that could still be simpler:
   not split.
 - `ChatMessage()` and `GroupChatMessage()` are still long and partly the
   same. They share the file picture, the delete dialog and the hover bar.
-- `ChatAppWithScaffold()` and `GroupAppWithScaffold()` (the title bar of
-  a chat with the message filter) are two copies.
 - The two unread counter stores (`unread_messages_state.kt`,
   `group_unread_messages_state.kt`) are two copies.
 - `SetPasswordDialog()` and `ChangePasswordDialog()` each have their own
@@ -318,3 +374,13 @@ These are known places that could still be simpler:
 - Some class and file names still say "Briar" (`BriarSidebar`,
   `BriarExecutors`).
 - Dropping a file onto a chat has no automated test.
+- Not yet split into state and layout: the friend, group and peer lists,
+  the settings pages, the about page, the status bar, the Tox ID row, the
+  call panel, the password dialogs, the Tox profiler and the chat bubbles.
+- The paddings and small sizes inside the layouts are still plain numbers.
+- The color of a peer name is fixed when its message is loaded
+  (`User.color`), so the names in an open chat do not follow a look that
+  is switched while the chat is open.
+- The chat background picture (`background.jpg`) is the same for every look.
+- The two "Open this URL ?" dialogs (chat and about page) are two copies.
+- `build.gradle.kts` still lists `compose.material`; only its icons are used.
