@@ -1,0 +1,13 @@
+// Used by tools/screenshot_gallery.sh:
+//   ./gradlew -I tools/screenshot_gallery.init.gradle galleryClasspath
+// writes the classpath that is needed to start the app with "java -cp ..."
+// to build/gallery_classpath.txt
+gradle.projectsEvaluated {
+    rootProject.tasks.register("galleryClasspath") {
+        def classpath = rootProject.sourceSets.main.runtimeClasspath
+        inputs.files(classpath)
+        doLast {
+            new File(rootProject.buildDir, "gallery_classpath.txt").text = classpath.asPath
+        }
+    }
+}
