@@ -144,7 +144,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                 peer_name = locked_peer?.name,
                 peer_online = peer_online,
                 onChange = { show_peer_picker = true },
-                onUnlock = {
+                onUnlock = ui_test_clickable("group_private_unlock") {
                     show_peer_picker = false
                     GroupPrivateLock.unlock(selectedGroupId, "Unlocked. Messages go to the whole group again", false)
                 }

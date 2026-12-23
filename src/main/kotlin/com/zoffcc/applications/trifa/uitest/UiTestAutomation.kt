@@ -3,6 +3,7 @@
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
+import com.zoffcc.applications.trifa.HelperGeneric
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import javax.swing.SwingUtilities
@@ -14,7 +15,7 @@ import javax.swing.SwingUtilities
  * The CI does that with:
  *
  *   sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' \
- *       src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+ *       src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
  *
  * There is no setting, no command line option and no file that can switch
  * it on in a finished build. With "false" nothing in this file runs: no
@@ -139,6 +140,50 @@ object UiTestAutomation
                 throw UiTestNotReady()
             }
             contactstore.select(contacts[0].pubkey)
+        }
+        register_click("select_first_group") {
+            val groups = groupstore.state.groups
+            if (groups.isEmpty())
+            {
+                // HINT: the group list is not loaded yet, the command is tried again
+                throw UiTestNotReady()
+            }
+            groupstore.select(groups[0].groupId)
+        }
+        // HINT: in the UI this is the right click menu of a friend. A test can not open that menu by name
+        register_click("invite_first_contact_to_first_group") {
+            val contacts = contactstore.state.contacts
+            val groups = groupstore.state.groups
+            if (contacts.isEmpty() || groups.isEmpty())
+            {
+                throw UiTestNotReady()
+            }
+            GroupActions.invite_friend(groups[0].groupId, contacts[0].pubkey)
+        }
+        // HINT: in the UI this is "start private chat" in the right click menu of a peer
+        register_click("group_private_chat_with_first_peer") {
+            val group_id = groupstore.state.selectedGroupId
+            if (group_id == null)
+            {
+                throw UiTestNotReady()
+            }
+            var locked = false
+            for (peer in grouppeerstore.state.grouppeers)
+            {
+                val is_other_online_peer = (peer.groupID.lowercase() == group_id.lowercase())
+                        && (peer.connectionStatus != 0)
+                        && (!HelperGeneric.is_peer_self(peer.groupID, peer.pubkey))
+                if (is_other_online_peer && (!locked))
+                {
+                    GroupPrivateLock.lock(peer.groupID, peer.pubkey)
+                    locked = true
+                }
+            }
+            if (!locked)
+            {
+                // HINT: no other peer is online yet, the command is tried again
+                throw UiTestNotReady()
+            }
         }
     }
 

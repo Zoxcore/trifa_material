@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import UiTestTextTarget
+import ui_test_clickable
 import FriendActions
 import SnackBarToast
 import androidx.compose.foundation.layout.Box
@@ -36,6 +38,10 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 fun AddFriend() = Box {
     var add_friend_toxid by remember { mutableStateOf("") }
     var add_button_enabled by remember { mutableStateOf(false) }
+    UiTestTextTarget("add_friend_toxid") {
+        add_friend_toxid = it
+        add_button_enabled = (it.length == (TOX_ADDRESS_SIZE * 2))
+    }
     Row(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.width(30.dp))
         TextField(singleLine = true,
@@ -60,7 +66,7 @@ fun AddFriend() = Box {
             })
         Spacer(modifier = Modifier.width(30.dp))
         Button(
-            onClick = {
+            onClick = ui_test_clickable("add_friend_ok") {
                 // HINT: invite Friend
                 if (FriendActions.add_friend(add_friend_toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
                 {

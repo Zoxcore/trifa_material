@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import UiTestTextTarget
+import ui_test_clickable
 import GroupActions
 import SnackBarToast
 import androidx.compose.desktop.ui.tooling.preview.Preview
@@ -45,6 +47,7 @@ fun AddGroup() = Box {
     var join_group_id by remember { mutableStateOf("") }
     var join_group_button_enabled by remember { mutableStateOf(false) }
     var new_public_group_name by remember { mutableStateOf("") }
+    UiTestTextTarget("add_group_new_name") { new_public_group_name = it }
     Column {
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(30.dp))
@@ -141,7 +144,7 @@ fun AddGroup() = Box {
                 })
             Spacer(modifier = Modifier.width(30.dp))
             Button(
-                onClick = {
+                onClick = ui_test_clickable("add_group_create") {
                     // HINT: create a new public Group
                     if (GroupActions.create_public_group(new_public_group_name))
                     {

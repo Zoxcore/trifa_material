@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import ui_test_clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
 import androidx.compose.foundation.layout.Column
@@ -78,7 +79,7 @@ fun BriarSidebar(
         messageCount: Int = 0,
     ) = BriarSidebarButton(
         selected = uiMode == mode,
-        onClick = {
+        onClick = ui_test_clickable("sidebar_" + mode.name.lowercase()) {
                     setUiMode(mode)
             if (mode == UiMode.CONTACTS)
             {
