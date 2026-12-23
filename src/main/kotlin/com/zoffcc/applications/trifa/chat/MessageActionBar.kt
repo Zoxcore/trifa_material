@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
@@ -125,7 +124,7 @@ fun MessageActionBar(
 ) {
     Surface(
         elevation = 2.dp,
-        shape = RoundedCornerShape(percent = 50),
+        shape = AppTheme.shapes.pill,
         color = MaterialTheme.colors.surface,
         border = BorderStroke(0.5.dp, AppTheme.colors.chat.action_bar_border),
         modifier = Modifier

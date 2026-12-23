@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import MessageRepository
 import SelfActions
@@ -426,7 +427,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
             modifier = Modifier
                 .padding(24.dp)
                 .widthIn(max = 420.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
+            shape = AppTheme.shapes.dialog,
             containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
 
@@ -444,7 +445,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
 
                     // Highly Visual Warning Banner
                     androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                        shape = AppTheme.shapes.large,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -469,7 +470,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
 
                     // Stylish Link Item Box
                     androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
+                        shape = AppTheme.shapes.extra_large,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -500,7 +501,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
                         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
                         contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
                     ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                    shape = AppTheme.shapes.large
                 ) {
                     androidx.compose.material3.Text("Yes", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                 }
@@ -510,7 +511,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
                 androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
                     androidx.compose.material3.TextButton(
                         onClick = closeDialog,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                        shape = AppTheme.shapes.large
                     ) {
                         androidx.compose.material3.Text("No", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }
@@ -519,7 +520,7 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
                             clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(link_str1))
                             closeDialog()
                         },
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
+                        shape = AppTheme.shapes.large
                     ) {
                         androidx.compose.material3.Text("copy URL", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
                     }

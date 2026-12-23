@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.design
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -9,10 +10,11 @@ import androidx.compose.runtime.setValue
 /*
  * The look of the app in one place.
  *
- *     AppTheme.colors.chat.my_message      a color
+ *     AppTheme.colors.chat.my_message      a color      (AppColors.kt)
+ *     AppTheme.text.small                  a text size  (AppText.kt)
+ *     AppTheme.shapes.large                a shape      (AppShapes.kt)
  *
- * An AppLook is one complete look (today: only colors, text styles,
- * shapes and sizes follow). The app has one look, DEFAULT_LOOK. To add a
+ * An AppLook is one complete look. The app has one look, DEFAULT_LOOK. To add a
  * second one (for example a dark look), make another AppLook and call
  *
  *     AppTheme.use_look(my_dark_look)
@@ -28,7 +30,10 @@ import androidx.compose.runtime.setValue
  */
 class AppLook(
     val name: String,
-    val colors: AppColors = AppColors()
+    val colors: AppColors = AppColors(),
+    val text: AppTextSizes = AppTextSizes(),
+    val shapes: AppShapes = AppShapes(),
+    val material3_colors: ColorScheme = default_material3_colors()
 )
 
 val DEFAULT_LOOK = AppLook(name = "light")
@@ -42,6 +47,12 @@ object AppTheme
 
     val colors: AppColors
         get() = current_look.colors
+
+    val text: AppTextSizes
+        get() = current_look.text
+
+    val shapes: AppShapes
+        get() = current_look.shapes
 
     /**
      * Switches the whole app to another look.

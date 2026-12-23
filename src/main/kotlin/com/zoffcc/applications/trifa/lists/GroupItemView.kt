@@ -156,7 +156,7 @@ private fun GroupItemViewInfo(groupItem: GroupItem, peercollapsed: Boolean) = Co
         Text(
             text = if(peercollapsed) groupItem.name.take(2) else groupItem.name,
             style = if ((groupItem.name.length > GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD) && (!peercollapsed))
-                MaterialTheme.typography.body1.copy(fontSize = 13.sp) else MaterialTheme.typography.body1,
+                MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small) else MaterialTheme.typography.body1,
             maxLines = 1,
             overflow = Ellipsis,
         )

@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import GROUPITEM_HEIGHT
@@ -12,7 +13,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Text
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -75,7 +75,7 @@ fun GroupList(
         ) {
         // Stylish Group Item
         Surface(
-            shape = RoundedCornerShape(16.dp),
+            shape = AppTheme.shapes.extra_large,
             color = MaterialTheme.colorScheme.surfaceVariant,
             modifier = Modifier.fillMaxWidth()
         ) {

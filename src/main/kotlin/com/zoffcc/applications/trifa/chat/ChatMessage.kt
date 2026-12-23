@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.AlertDialog
@@ -606,7 +605,7 @@ fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_co
             modifier = Modifier.padding(all = 0.dp),
             text = timeToString(message.timeMs),
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
         )
     }
@@ -635,7 +634,7 @@ fun show_open_link_dialog(
             modifier = Modifier
                 .padding(24.dp)
                 .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
+            shape = AppTheme.shapes.dialog,
             containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
 
@@ -653,7 +652,7 @@ fun show_open_link_dialog(
 
                     // Highly Visual Warning Banner
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = AppTheme.shapes.large,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -678,7 +677,7 @@ fun show_open_link_dialog(
 
                     // Stylish Link Item Box
                     Surface(
-                        shape = RoundedCornerShape(16.dp),
+                        shape = AppTheme.shapes.extra_large,
                         color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
@@ -709,7 +708,7 @@ fun show_open_link_dialog(
                         containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
                         contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
                     ),
-                    shape = RoundedCornerShape(12.dp)
+                    shape = AppTheme.shapes.large
                 ) {
                     Text("Yes", fontWeight = FontWeight.SemiBold)
                 }
@@ -719,7 +718,7 @@ fun show_open_link_dialog(
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     TextButton(
                         onClick = closeDialog,
-                        shape = RoundedCornerShape(12.dp)
+                        shape = AppTheme.shapes.large
                     ) {
                         Text("No", fontWeight = FontWeight.SemiBold)
                     }
@@ -728,7 +727,7 @@ fun show_open_link_dialog(
                             clipboardManager.setText(AnnotatedString(link_str1))
                             closeDialog()
                         },
-                        shape = RoundedCornerShape(12.dp)
+                        shape = AppTheme.shapes.large
                     ) {
                         Text("copy URL", fontWeight = FontWeight.SemiBold)
                     }

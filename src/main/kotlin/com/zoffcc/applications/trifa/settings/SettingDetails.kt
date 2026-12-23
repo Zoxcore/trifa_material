@@ -82,7 +82,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import avstatestorecallstate
 import com.zoffcc.applications.trifa.DatabasePassword
@@ -752,7 +751,7 @@ private fun set_own_name()
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
         TextField(enabled = true, singleLine = true,
-            textStyle = TextStyle(fontSize = 16.sp),
+            textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
             colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
             keyboardOptions = KeyboardOptions(
@@ -799,7 +798,7 @@ private fun set_own_nospam()
     Column(modifier = Modifier.height(90.dp)) {
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
             TextField(enabled = true, singleLine = true,
-                textStyle = TextStyle(fontSize = 16.sp),
+                textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
                 colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
@@ -913,7 +912,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
             .widthIn(max = 500.dp)
     ) {
         androidx.compose.material3.Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
             color = androidx.compose.material3.MaterialTheme.colorScheme.surface
         ) {
@@ -929,7 +928,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                     label = { androidx.compose.material3.Text("New Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
@@ -955,7 +954,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                     label = { androidx.compose.material3.Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
                     colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
@@ -1009,7 +1008,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                         enabled = newPasswordInput.isNotEmpty()
                                 && newPasswordInput == confirmPasswordInput
                                 && !isLoading,
-                        shape = RoundedCornerShape(100.dp),
+                        shape = AppTheme.shapes.pill,
                         onClick = {
                             isLoading = true
                             passwordError = ""
@@ -1063,7 +1062,7 @@ private fun ChangePasswordHeader(isCurrentlyUnencrypted: Boolean)
             else
                 "Update your encryption password for the database and Tox save file.",
             style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
-            fontSize = 18.sp,
+            fontSize = AppTheme.text.subtitle,
             color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
@@ -1147,7 +1146,7 @@ private fun own_relay_settings()
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
         TextField(enabled = true, singleLine = true,
-            textStyle = TextStyle(fontSize = 16.sp),
+            textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
             colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
             keyboardOptions = KeyboardOptions(

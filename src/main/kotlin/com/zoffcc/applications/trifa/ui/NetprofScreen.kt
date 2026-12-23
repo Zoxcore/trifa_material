@@ -44,7 +44,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.TrifaToxService
 import globalstore
 import kotlinx.coroutines.Dispatchers
@@ -71,7 +70,6 @@ private const val SECONDS_PER_HOUR = 3600L
  */
 
 // --- Netprof Color Palette ---
-
 
 // -----------------------------
 
@@ -215,7 +213,7 @@ fun RowScope.SummaryCard(
     Column(
         modifier = Modifier
             .weight(1f)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(AppTheme.shapes.medium)
             .background(accent.copy(alpha = if (isLight) 0.10f else 0.20f))
             .padding(12.dp)
     ) {
@@ -224,7 +222,7 @@ fun RowScope.SummaryCard(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(text = title, color = accent, fontWeight = FontWeight.Bold, fontSize = 12.sp)
+            Text(text = title, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.caption)
             Text(text = bytes, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold, color = mainText)
         }
         Row(
@@ -233,12 +231,12 @@ fun RowScope.SummaryCard(
             verticalAlignment = Alignment.Top
         ) {
             Column {
-                Text(text = rate, color = accent, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                Text(text = "$packets pkts", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = 11.sp)
+                Text(text = rate, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body)
+                Text(text = "$packets pkts", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.small)
             }
             Column(horizontalAlignment = Alignment.Start) {
-                Text(text = "TCP: $tcpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
-                Text(text = "UDP: $udpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+                Text(text = "TCP: $tcpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
+                Text(text = "UDP: $udpBytes", color = secondaryText, fontWeight = FontWeight.SemiBold, fontSize = AppTheme.text.body)
             }
         }
     }
@@ -260,7 +258,7 @@ fun UptimeCard(
 
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(AppTheme.shapes.medium)
             .background(accent.copy(alpha = if (isLight) 0.10f else 0.20f))
             .padding(12.dp, 12.dp, 5.dp, 9.dp),
         horizontalAlignment = Alignment.Start,
@@ -276,13 +274,13 @@ fun UptimeCard(
                 text = title,
                 color = accent,
                 fontWeight = FontWeight.Bold,
-                fontSize = 12.sp
+                fontSize = AppTheme.text.caption
             )
             Text(
                 text = uptime,
                 color = mainText,
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                fontSize = AppTheme.text.body_large,
                 fontFamily = FontFamily.Monospace // Prevents jitter on ticking clock
             )
         }
@@ -297,7 +295,7 @@ fun UptimeCard(
                 text = "average:",
                 color = secondaryText,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp
+                fontSize = AppTheme.text.small
             )
 
             // Split S and R into their own isolated layout blocks
@@ -305,14 +303,14 @@ fun UptimeCard(
                 Text(
                     text = "S:",
                     color = secondaryText,
-                    fontSize = 11.sp,
+                    fontSize = AppTheme.text.small,
                     modifier = Modifier.padding(end = 4.dp)
                 )
                 Text(
                     text = avgSendRate,
                     color = mainText,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    fontSize = AppTheme.text.caption,
                     textAlign = TextAlign.End,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier.width(75.dp) // Fixed width prevents S from jumping
@@ -323,14 +321,14 @@ fun UptimeCard(
                 Text(
                     text = "R:",
                     color = secondaryText,
-                    fontSize = 11.sp,
+                    fontSize = AppTheme.text.small,
                     modifier = Modifier.padding(end = 4.dp)
                 )
                 Text(
                     text = avgRecvRate,
                     color = mainText,
                     fontWeight = FontWeight.SemiBold,
-                    fontSize = 12.sp,
+                    fontSize = AppTheme.text.caption,
                     textAlign = TextAlign.End,
                     fontFamily = FontFamily.Monospace,
                     modifier = Modifier.width(75.dp) // R expands left inside this box only
@@ -348,13 +346,13 @@ fun UptimeCard(
                 text = "24hrs:",
                 color = secondaryText,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 11.sp
+                fontSize = AppTheme.text.small
             )
             Text(
                 text = estimate24h,
                 color = mainText,
                 fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
+                fontSize = AppTheme.text.body_small,
                 textAlign = TextAlign.End,
                 fontFamily = FontFamily.Monospace // Prevents jitter when bytes roll over
             )
@@ -386,17 +384,17 @@ fun NetworkChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colors.onSurface)
+            Text("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colors.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sentColor).clip(RoundedCornerShape(2.dp)))
-                    Text(text = " Sent", fontSize = 11.sp, color = textColor)
+                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sentColor).clip(AppTheme.shapes.tiny))
+                    Text(text = " Sent", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(recvColor).clip(RoundedCornerShape(2.dp)))
-                    Text(text = " Recv", fontSize = 11.sp, color = textColor)
+                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(recvColor).clip(AppTheme.shapes.tiny))
+                    Text(text = " Recv", fontSize = AppTheme.text.small, color = textColor)
                 }
-                Text(text = String.format("Max: %.1f KB/s", maxVal), fontSize = 11.sp, color = textColor, fontWeight = FontWeight.SemiBold)
+                Text(text = String.format("Max: %.1f KB/s", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -404,7 +402,7 @@ fun NetworkChart(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(250.dp) // Increased from 180.dp to match IterationChart fix
-                .clip(RoundedCornerShape(8.dp))
+                .clip(AppTheme.shapes.medium)
                 .background(bgColor)
         ) {
             // Y-Axis with unit label
@@ -424,7 +422,7 @@ fun NetworkChart(
                         val value = maxVal * i / steps
                         Text(
                             text = String.format("%.0f", value),
-                            fontSize = 9.sp,
+                            fontSize = AppTheme.text.tiny,
                             color = textColor,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.End
@@ -435,7 +433,7 @@ fun NetworkChart(
                 // 2. Unit label moved to the bottom with fixed 20.dp height to match X-axis labels
                 Text(
                     text = "KB/s",
-                    fontSize = 8.sp,
+                    fontSize = AppTheme.text.micro,
                     color = textColor.copy(alpha = 0.6f),
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.SemiBold,
@@ -516,7 +514,7 @@ fun NetworkChart(
                     labels.forEachIndexed { index, label ->
                         Text(
                             text = label,
-                            fontSize = 9.sp,
+                            fontSize = AppTheme.text.tiny,
                             color = textColor,
                             fontWeight = FontWeight.Bold,
                             textAlign = when (index) {
@@ -554,24 +552,24 @@ fun IterationChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = 14.sp, color = MaterialTheme.colors.onSurface)
+            Text("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colors.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(iterColor).clip(RoundedCornerShape(2.dp)))
-                    Text(text = " Interval", fontSize = 11.sp, color = textColor)
+                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(iterColor).clip(AppTheme.shapes.tiny))
+                    Text(text = " Interval", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sleepColor).clip(RoundedCornerShape(2.dp)))
-                    Text(text = " Sleep", fontSize = 11.sp, color = textColor)
+                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sleepColor).clip(AppTheme.shapes.tiny))
+                    Text(text = " Sleep", fontSize = AppTheme.text.small, color = textColor)
                 }
-                Text(text = String.format("Max: %.0f ms", maxVal), fontSize = 11.sp, color = textColor, fontWeight = FontWeight.SemiBold)
+                Text(text = String.format("Max: %.0f ms", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
             }
         }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(250.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(AppTheme.shapes.medium)
                 .background(bgColor)
         ) {
             Column(
@@ -588,7 +586,7 @@ fun IterationChart(
                         val value = maxVal * i / steps
                         Text(
                             text = String.format("%.0f", value),
-                            fontSize = 9.sp,
+                            fontSize = AppTheme.text.tiny,
                             color = textColor,
                             fontWeight = FontWeight.Bold,
                             textAlign = TextAlign.End
@@ -597,7 +595,7 @@ fun IterationChart(
                 }
                 Text(
                     text = "ms",
-                    fontSize = 8.sp,
+                    fontSize = AppTheme.text.micro,
                     color = textColor.copy(alpha = 0.6f),
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.SemiBold,
@@ -666,7 +664,7 @@ fun IterationChart(
                     labels.forEachIndexed { index, label ->
                         Text(
                             text = label,
-                            fontSize = 9.sp,
+                            fontSize = AppTheme.text.tiny,
                             color = textColor,
                             fontWeight = FontWeight.Bold, // <-- Added Bold
                             textAlign = when (index) {
@@ -854,12 +852,12 @@ private fun MiddlewarePacketBox(data: NetprofData, itemModifier: Modifier)
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "MIDDLEWARE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(text = "NGC", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
+                Text(text = "MIDDLEWARE", fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(text = "NGC", fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
             }
             Column {
-                Text(text = formatBytes(totalMidBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.netprof.box_text_on_dark)
-                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = 8.sp, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.8f))
+                Text(text = formatBytes(totalMidBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.netprof.box_text_on_dark)
+                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = AppTheme.text.micro, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.8f))
             }
         }
     }
@@ -893,12 +891,12 @@ private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = stat.name, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(text = stat.transport, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
+                Text(text = stat.name, fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(text = stat.transport, fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
             }
             Column {
-                Text(text = formatBytes(totalBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = textColor)
-                Text(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = 8.sp, color = textColor.copy(alpha = 0.8f))
+                Text(text = formatBytes(totalBytes), fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, color = textColor)
+                Text(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = AppTheme.text.micro, color = textColor.copy(alpha = 0.8f))
             }
         }
     }
@@ -912,17 +910,17 @@ private fun NetprofHeatLegend()
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_none, RoundedCornerShape(2.dp)))
-        Text("0 B/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_low_1, RoundedCornerShape(2.dp)))
-        Text("~100 B/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_medium, RoundedCornerShape(2.dp)))
-        Text("~1 KB/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_high, RoundedCornerShape(2.dp)))
-        Text("~50 KB/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_max, RoundedCornerShape(2.dp)))
-        Text("≥500 KB/s", fontSize = 9.sp)
+        Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.small)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_none, AppTheme.shapes.tiny))
+        Text("0 B/s", fontSize = AppTheme.text.tiny)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_low_1, AppTheme.shapes.tiny))
+        Text("~100 B/s", fontSize = AppTheme.text.tiny)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_medium, AppTheme.shapes.tiny))
+        Text("~1 KB/s", fontSize = AppTheme.text.tiny)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_high, AppTheme.shapes.tiny))
+        Text("~50 KB/s", fontSize = AppTheme.text.tiny)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_max, AppTheme.shapes.tiny))
+        Text("≥500 KB/s", fontSize = AppTheme.text.tiny)
     }
 }
 
@@ -976,13 +974,13 @@ private fun NetprofHeatBars(data: NetprofData)
 private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text: String)
 {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
+        Text(label, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
         Box(
-            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(AppTheme.colors.netprof.heat_none)
+            modifier = Modifier.weight(1f).height(14.dp).clip(AppTheme.shapes.small).background(AppTheme.colors.netprof.heat_none)
         ) {
             Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(width_ratio).background(color))
         }
-        Text(value_text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
+        Text(value_text, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
     }
 }
 
@@ -1047,7 +1045,7 @@ private fun NetprofHeader()
             fontWeight = FontWeight.Bold,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("Run in background", fontSize = 14.sp)
+            Text("Run in background", fontSize = AppTheme.text.body)
             Spacer(modifier = Modifier.width(8.dp))
             Switch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
         }

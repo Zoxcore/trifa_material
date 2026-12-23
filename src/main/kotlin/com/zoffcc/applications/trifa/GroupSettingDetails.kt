@@ -44,7 +44,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
 import com.zoffcc.applications.trifa.HelperGroup.dump_saved_offline_peers_to_log
@@ -162,7 +161,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
         Spacer(modifier = Modifier.height(5.dp))
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
             TextField(enabled = true, singleLine = true,
-                textStyle = TextStyle(fontSize = 16.sp),
+                textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
                 colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(

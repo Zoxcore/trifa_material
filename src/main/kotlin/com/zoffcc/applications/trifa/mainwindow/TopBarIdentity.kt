@@ -34,7 +34,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.alexzhirkevich.qrose.options.QrBrush
 import io.github.alexzhirkevich.qrose.options.solid
 import io.github.alexzhirkevich.qrose.rememberQrCodePainter
@@ -93,14 +92,14 @@ fun ToxIDTextField()
 {
     val toxdata by toxdatastore.stateFlow.collectAsState()
     TextField(enabled = true, readOnly = true, singleLine = true,
-        textStyle = TextStyle(fontSize = 13.sp),
+        textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(MYTOXID_WIDTH).height(MYTOXID_HEIGHT).padding(0.dp),
         colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,
     ), value = toxdata.mytoxid, placeholder = {
-        Text("my ToxID ...", fontSize = 13.sp)
+        Text("my ToxID ...", fontSize = AppTheme.text.body_small)
     }, onValueChange = {})
 }
 
@@ -109,14 +108,14 @@ fun SaveDataPath()
 {
     val savepathdata by savepathstore.stateFlow.collectAsState()
     TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
-        textStyle = TextStyle(fontSize = 13.sp),
+        textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(SAVEDATA_PATH_WIDTH).height(SAVEDATA_PATH_HEIGHT).padding(0.dp),
         colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,
     ), value = savepathdata.savePath, placeholder = {
-        Text("save file path ...", fontSize = 13.sp)
+        Text("save file path ...", fontSize = AppTheme.text.body_small)
     }, onValueChange = {
         savepathstore.updatePath(it)
     })

@@ -1,6 +1,6 @@
 package com.zoffcc.applications.trifa.ui
 
-import Theme
+import com.zoffcc.applications.trifa.design.AppThemeRoot
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -14,7 +14,7 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
 fun ExplainerChat() {
-    Theme {
+    AppThemeRoot {
         Explainer(headline = i18n("ui.no_contacts_selected"), text = i18n("ui.select_contact_to_start_chatting"))
     }
 }
@@ -22,7 +22,7 @@ fun ExplainerChat() {
 @Composable
 fun ExplainerInfoIsRelay(selectedContact: ContactItem?)
 {
-    Theme {
+    AppThemeRoot {
         Explainer(headline = i18n("ui.tox_proxy_selected"), text = i18n("ui.explain_what_toxproxy_is"))
     }
 }
@@ -33,7 +33,6 @@ val PARAGRAPH_WIDTH = 540.dp
 fun ExplainerToxNotRunning() =
 Explainer(headline = i18n("ui.tox_is_not_running"), text = i18n("ui.press_the_start_button"))
 {}
-
 
 @Composable
 fun Explainer(headline: String, text: String, content: @Composable () -> Unit = {}) =

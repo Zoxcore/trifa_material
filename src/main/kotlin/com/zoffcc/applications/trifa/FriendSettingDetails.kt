@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import FriendActions
 import MessageRepository
 import SETTINGS_HEADER_SIZE
@@ -37,7 +38,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.sorm.FriendList
 import com.zoffcc.applications.trifa.MainActivity.Companion.get_friend_ip_str
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE
@@ -81,7 +81,7 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
             SelectionContainer(modifier = Modifier.padding(all = 0.dp)) {
                 Text(
                     text = t,
-                    style = MaterialTheme.typography.subtitle1.copy(fontSize = 16.sp, lineHeight = TextUnit.Unspecified),
+                    style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.body_large, lineHeight = TextUnit.Unspecified),
                     modifier = Modifier.padding(10.dp).weight(1.0f)
                 )
             }

@@ -26,7 +26,6 @@ import androidx.compose.ui.draganddrop.DragData
 import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import java.net.URI
 import java.nio.file.LinkOption
 import kotlin.io.path.exists
@@ -41,7 +40,7 @@ fun DragAndDropDescription(modifier: Modifier, color: Color) {
     val modifier2 = modifier.padding(vertical = 2.dp)
     Text(
         "Drag & drop files here",
-        fontSize = 20.sp,
+        fontSize = AppTheme.text.title_small,
         modifier = modifier2,
         color = color
     )

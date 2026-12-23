@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -18,7 +19,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Icon
@@ -429,7 +429,7 @@ private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelec
         properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier.padding(24.dp).wrapContentHeight().widthIn(max = AV_SELECTION_DIALOG_MAX_WIDTH),
     ) {
-        androidx.compose.material3.Surface(shape = RoundedCornerShape(24.dp), tonalElevation = 6.dp, color = androidx.compose.material3.MaterialTheme.colorScheme.surface) {
+        androidx.compose.material3.Surface(shape = AppTheme.shapes.sheet, tonalElevation = 6.dp, color = androidx.compose.material3.MaterialTheme.colorScheme.surface) {
             Column(modifier = Modifier.padding(24.dp)) {
                 Text(text = title, style = androidx.compose.material3.MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface)
                 Text(text = hint, style = androidx.compose.material3.MaterialTheme.typography.bodyMedium, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
@@ -464,7 +464,7 @@ private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelec
 private fun AvSelectionDialogLine(option: AvSelectionOption, onDismiss: () -> Unit)
 {
     Row(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable {
+        modifier = Modifier.fillMaxWidth().clip(AppTheme.shapes.large).clickable {
             option.onPick()
             onDismiss()
         }.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -502,7 +502,7 @@ private fun CompactSelectorRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(36.dp)
-                .clip(RoundedCornerShape(8.dp))
+                .clip(AppTheme.shapes.medium)
                 .background(androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
                 .padding(start = 10.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -524,7 +524,7 @@ private fun CompactSelectorRow(
                     color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     lineHeight = 12.sp,
-                    fontSize = 10.sp
+                    fontSize = AppTheme.text.very_small
                 )
                 Text(
                     text = (value ?: "").ifEmpty { "None" },
@@ -534,7 +534,7 @@ private fun CompactSelectorRow(
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     lineHeight = 14.sp,
-                    fontSize = 12.sp
+                    fontSize = AppTheme.text.caption
                 )
             }
             androidx.compose.material3.IconButton(

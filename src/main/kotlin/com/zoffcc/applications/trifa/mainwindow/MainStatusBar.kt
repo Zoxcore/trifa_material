@@ -25,7 +25,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_name
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_version
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
@@ -118,24 +117,24 @@ fun MainStatusBar()
         {
             val current_vicfps_state by avstatestorevcapfpsstate.stateFlow.collectAsState()
             Text(if (current_vicfps_state.videocapfps_state == 0) "" else (" cap fps: " + current_vicfps_state.videocapfps_state),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
             Text(if (current_vicfps_state.videocap_enc_bitrate == 0) "" else (" / BR: " + current_vicfps_state.videocap_enc_bitrate),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
 
             val current_vplayfps_state by avstatestorevplayfpsstate.stateFlow.collectAsState()
             Text(if (current_vplayfps_state.videoplayfps_state == 0) "" else ("  |  play fps: " + current_vplayfps_state.videoplayfps_state),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
             Text(if (current_vplayfps_state.videocap_dec_bitrate == 0) "" else (" / BR: " + current_vplayfps_state.videocap_dec_bitrate),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
             Text(if (current_vplayfps_state.network_rtt == 0) "" else ("  |  net RTT: " + current_vplayfps_state.network_rtt + " ms"),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
             Text(if (current_vplayfps_state.play_delay == 0) "" else ("  |  play delay: " + current_vplayfps_state.play_delay + " ms"),
-                fontSize = 11.sp,
+                fontSize = AppTheme.text.small,
                 maxLines = 1)
         }
 
@@ -150,7 +149,7 @@ fun MainStatusBar()
         }
         Spacer(modifier = Modifier.width(15.dp))
         Text(os_name_ver,
-            fontSize = 11.sp,
+            fontSize = AppTheme.text.small,
             maxLines = 1)
     }
 }

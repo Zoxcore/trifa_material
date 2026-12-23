@@ -62,7 +62,6 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
 import com.vanniktech.emoji.search.SearchEmojiManager
@@ -248,7 +247,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                 }
                                             }
                                         }) {
-                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = 30.sp, maxLines = 1)
+                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
                                         scope.launch {
                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                             curtext = emojistr
@@ -322,7 +321,7 @@ fun MessageInputField(focusRequester: FocusRequester,
         ),
         value = inputTextV,
         placeholder = {
-            Text(text = style.placeholder, fontSize = 14.sp)
+            Text(text = style.placeholder, fontSize = AppTheme.text.body)
         },
         onValueChange = {
             inputTextV = it
@@ -408,7 +407,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                             .size(emoji_box_width_dp, emoji_box_height_dp)
                             .padding(top = 1.dp, bottom = 1.dp)
                             .background(MaterialTheme.colors.background)
-                            .border(1.dp, color = AppTheme.colors.chat.emoji_suggestion_border, RoundedCornerShape(10.dp))
+                            .border(1.dp, color = AppTheme.colors.chat.emoji_suggestion_border, AppTheme.shapes.medium_plus)
                     ) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(top = 4.dp, bottom = 4.dp, end = 1.dp),
@@ -423,7 +422,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                             onClick = { cur_emoji_cat = k }) {
                                             Text(text = emojis_cat_all_cat_emoji.get(k),
                                                 fontFamily = NotoEmojiFont,
-                                                color = AppTheme.colors.chat.emoji_text, fontSize = 20.sp, maxLines = 1)
+                                                color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.title_small, maxLines = 1)
                                         }
                                     }
                                 }
@@ -467,7 +466,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                             focusRequester.requestFocus()
                                                         }
                                                     ) {
-                                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = 30.sp, maxLines = 1)
+                                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
                                                         scope.launch {
                                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                                             curtext = emojistr.char
