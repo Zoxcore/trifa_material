@@ -546,12 +546,13 @@ jobs:
            screencapture -T 300 -x -t png /Users/runner/screen13.png &
            pwd
            ls -al
+           perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
            ./gradlew run > trifa.log 2>&1 &
            pwd
            sleep 45
-           cliclick -m verbose c:77,124
+           echo "click intro_start" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 15
-           cliclick -m verbose c:139,124
+           echo "click tox_start_stop" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 20
            cd /Users/runner/work/trifa_material/trifa_material/java_tox_tester-master/
            ./do_compile.sh
@@ -560,9 +561,9 @@ jobs:
            sleep 68
            ls -al /Users/runner/work/trifa_material/trifa_material/
            cat /Users/runner/work/trifa_material/trifa_material/trifa.log
-           cliclick -m verbose c:195,347
+           echo "click select_first_contact" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
-           cliclick -m verbose c:745,627
+           echo "click friend_message_focus" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
            cliclick -m verbose c:367,623
            sleep 1
@@ -761,25 +762,23 @@ jobs:
                printf '/home/runner/work/trifa_material/trifa_material/gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64/ run &\n' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
                printf 'xwininfo -id $(xdotool getactivewindow)\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 80 74 click 1\n' >> /tmp/a.sh
+               printf 'echo "click intro_start" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 140 74 click 1\n' >> /tmp/a.sh
+               printf 'echo "click tox_start_stop" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'pwd\n' >> /tmp/a.sh
                printf 'sleep 1\n' >> /tmp/a.sh
                #######################
                # enter password
-               printf 'xdotool mousemove --sync 408 345 click 1\n' >> /tmp/a.sh
-               printf 'xdotool type "passW3rd?"\n' >> /tmp/a.sh
+               printf 'echo "type set_password_new passW3rd?" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 1\n' >> /tmp/a.sh
                # enter confirm password
-               printf 'xdotool mousemove --sync 408 429 click 1\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_001.png\n' >> /tmp/a.sh
-               printf 'xdotool type "passW3rd?"\n' >> /tmp/a.sh
+               printf 'echo "type set_password_confirm passW3rd?" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                # press "set password"
                printf 'sleep 5\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_001a.png\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 613 503 click 1\n' >> /tmp/a.sh
+               printf 'echo "click set_password_ok" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                #######################
                printf 'sleep 5\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_001b.png\n' >> /tmp/a.sh
@@ -789,15 +788,15 @@ jobs:
                printf 'cd /home/runner/work/trifa_material/trifa_material/java_tox_tester-ipv6only/\n' >> /tmp/a.sh
                printf './do_run.sh $(cat /home/runner/work/trifa_material/trifa_material/toxid.txt) >/home/runner/work/trifa_material/trifa_material/tester.log 2>&1 &\n' >> /tmp/a.sh
                printf 'sleep 240\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 214 295 click 1\n' >> /tmp/a.sh
+               printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 750 602 click 1\n' >> /tmp/a.sh
+               printf 'echo "click friend_message_focus" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_before_wm.png\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh
                printf 'fvwm2 &' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 823 305 click 1\n' >> /tmp/a.sh
+               printf 'echo "click friend_video_call" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 90\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux.png\n' >> /tmp/a.sh
                cat /tmp/a.sh
@@ -808,6 +807,7 @@ jobs:
                pwd
                ls -al
                sed -i -e 's#DEBUG_SET_FAKE_WEBCAM = false#DEBUG_SET_FAKE_WEBCAM = true#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
                git diff||echo "NO ERR"
 
         - name: patch-app1
@@ -1019,20 +1019,20 @@ jobs:
                printf 'sleep 20\n' >> /tmp/a.sh
                printf 'xwininfo -id $(xdotool getactivewindow)\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_001.png\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 80 74 click 1\n' >> /tmp/a.sh
+               printf 'echo "click intro_start" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_002.png\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 140 74 click 1\n' >> /tmp/a.sh
+               printf 'echo "click tox_start_stop" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'pwd\n' >> /tmp/a.sh
                printf 'sleep 10\n' >> /tmp/a.sh
                #######################
                # press "skip password"
-               printf 'xdotool mousemove --sync 426 484 click 1\n' >> /tmp/a.sh
+               printf 'echo "click set_password_skip" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_003.png\n' >> /tmp/a.sh
                # press "confirm warning"
-               printf 'xdotool mousemove --sync 562 469 click 1\n' >> /tmp/a.sh
+               printf 'echo "click skip_warning_continue" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_003a.png\n' >> /tmp/a.sh
                #######################
@@ -1043,16 +1043,16 @@ jobs:
                printf 'cd /home/runner/work/trifa_material/trifa_material/java_tox_tester-master/\n' >> /tmp/a.sh
                printf './do_run.sh $(cat /home/runner/work/trifa_material/trifa_material/toxid.txt) >/home/runner/work/trifa_material/trifa_material/tester.log 2>&1 &\n' >> /tmp/a.sh
                printf 'sleep 220\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 214 295 click 1\n' >> /tmp/a.sh
+               printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 4\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_004.png\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 750 602 click 1\n' >> /tmp/a.sh
+               printf 'echo "click friend_message_focus" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux-tor_before_wm.png\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh
                printf 'fvwm2 &' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
-               printf 'xdotool mousemove --sync 823 305 click 1\n' >> /tmp/a.sh
+               printf 'echo "click friend_video_call" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 90\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux-tor.png\n' >> /tmp/a.sh
                cat /tmp/a.sh
@@ -1063,6 +1063,7 @@ jobs:
                pwd
                ls -al
                sed -i -e 's#DEBUG_SET_FAKE_WEBCAM = false#DEBUG_SET_FAKE_WEBCAM = true#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
                git diff||echo "NO ERR"
 
         - name: patch-app1
@@ -1156,6 +1157,7 @@ jobs:
       - name: app_compile
         shell: bash
         run: |
+          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
           ./gradlew.bat assemble
 
       - name: app_startup
@@ -1175,18 +1177,9 @@ jobs:
           public static extern void mouse_event(long dwFlags, long dx, long dy, long cButtons, long dwExtraInfo);
           '@
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
-          $x = 84
-          $y = 104
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
+          Add-Content -Path ui_test_commands.txt -Value "click intro_start"
           sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
-          sleep -Seconds 02
-          $x = 146
-          $y = 104
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click tox_start_stop"
           Start-Sleep -Seconds 2
 
       - name: app_check_log
@@ -1224,25 +1217,11 @@ jobs:
           public static extern void mouse_event(long dwFlags, long dx, long dy, long cButtons, long dwExtraInfo);
           '@
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
-          $x = 215
-          $y = 325
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
+          Add-Content -Path ui_test_commands.txt -Value "click select_first_contact"
           sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click friend_message_focus"
           sleep -Seconds 02
-          $x = 735
-          $y = 595
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
-          sleep -Seconds 02
-          $x = 810
-          $y = 313
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click friend_video_call"
           sleep -Seconds 02
 
       - name: capture-screen
@@ -1314,6 +1293,7 @@ jobs:
       - name: app_compile
         shell: bash
         run: |
+          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
           ./gradlew.bat assemble
 
       - name: app_startup
@@ -1333,18 +1313,9 @@ jobs:
           public static extern void mouse_event(long dwFlags, long dx, long dy, long cButtons, long dwExtraInfo);
           '@
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
-          $x = 84
-          $y = 104
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
+          Add-Content -Path ui_test_commands.txt -Value "click intro_start"
           sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
-          sleep -Seconds 02
-          $x = 146
-          $y = 104
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click tox_start_stop"
           Start-Sleep -Seconds 2
 
       - name: app_check_log
@@ -1387,25 +1358,11 @@ jobs:
           public static extern void mouse_event(long dwFlags, long dx, long dy, long cButtons, long dwExtraInfo);
           '@
           $SendMouseClick = Add-Type -memberDefinition $signature -name "Win32MouseEventNew" -namespace Win32Functions -passThru
-          $x = 215
-          $y = 325
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
+          Add-Content -Path ui_test_commands.txt -Value "click select_first_contact"
           sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click friend_message_focus"
           sleep -Seconds 02
-          $x = 735
-          $y = 595
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          sleep -Seconds 02
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
-          sleep -Seconds 02
-          $x = 810
-          $y = 313
-          [System.Windows.Forms.Cursor]::Position = New-Object System.Drawing.Point($x, $y)
-          $SendMouseClick::mouse_event(0x00000002, 0, 0, 0, 0);
-          $SendMouseClick::mouse_event(0x00000004, 0, 0, 0, 0);
+          Add-Content -Path ui_test_commands.txt -Value "click friend_video_call"
           sleep -Seconds 02
 
       - name: capture-screen
