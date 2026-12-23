@@ -3,68 +3,39 @@
 package org.briarproject.briar.desktop.contact
 
 import GroupActions
-import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
-import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
-import CustomVerticalScrollbar
+import FriendActions
 import BG_COLOR_RELAY_CONTACT_ITEM
 import CONTACTITEM_HEIGHT
 import CONTACT_COLUMN_WIDTH
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Text
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
-import com.zoffcc.applications.trifa.HelperGeneric.delete_friend_wrapper
-import com.zoffcc.applications.trifa.HelperGeneric.delete_only_msgs_and_files_friend_wrapper
-import com.zoffcc.applications.trifa.HelperRelay.delete_relay
-import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
 import com.zoffcc.applications.trifa.HelperRelay.is_own_relay
-import com.zoffcc.applications.trifa.HelperRelay.remove_own_relay_in_db
 import com.zoffcc.applications.trifa.StateContacts
 import contactstore
 import friendsettingsstore
 import globalfrndstoreunreadmsgs
 import globalstore
-import groupstore
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import messagestore
 import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
@@ -82,500 +53,87 @@ fun ContactList(
 ) = Column(
     modifier = Modifier.fillMaxHeight().width(CONTACT_COLUMN_WIDTH).background(Color.Transparent),
 ) {
-    var showDeleteDialog by remember { mutableStateOf(false) }
+    // HINT: each of these is null while its dialog is closed
     var itemToDelete by remember { mutableStateOf<ContactItem?>(null) }
-
-    // New state variables for the separate "delete all messages and files" dialog
-    var showDeleteAllMessagesDialog by remember { mutableStateOf(false) }
     var itemToDeleteAllMessages by remember { mutableStateOf<ContactItem?>(null) }
+    var contactToPickGroupFor by remember { mutableStateOf<ContactItem?>(null) }
+    var pendingInvite by remember { mutableStateOf<PendingGroupInvite?>(null) }
 
-    var showInviteDialog by remember { mutableStateOf(false) }
-    var contactToInvite by remember { mutableStateOf<ContactItem?>(null) }
-
-    var showConfirmInviteDialog by remember { mutableStateOf(false) }
-    var pendingInviteGroupId by remember { mutableStateOf<String?>(null) }
-    var pendingInviteGroupName by remember { mutableStateOf<String?>(null) }
-
-    val dialogScope = rememberCoroutineScope()
-
-    if (showDeleteDialog) {
-        val itemToDeleteSnapshot = itemToDelete!!
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                Text(
-                    text = "Delete Contact",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+    val delete_item = itemToDelete
+    if (delete_item != null)
+    {
+        ConfirmContactDialog(
+            title = "Delete Contact",
+            question = "Are you sure you want to delete this contact and all associated messages and files?",
+            confirm_label = "Delete",
+            destructive = true,
+            contact = delete_item,
+            onConfirm = {
+                itemToDelete = null
+                FriendActions.delete_friend_or_relay(delete_item.pubkey)
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "Are you sure you want to delete this contact and all associated messages and files?",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Modern Contact Card
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Avatar Circle
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                ProfileCircle(40.dp, itemToDeleteSnapshot)
-                            }
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    // First 6 of pubkey, then username
-                                    text = "${FriendPubkeyShort(itemToDeleteSnapshot.pubkey)} / ${itemToDeleteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        contactstore.remove(item = ContactItem(name = "",
-                            isConnected = 0,
-                            is_relay = false,
-                            push_url = "",
-                            pubkey = itemToDeleteSnapshot.pubkey))
-                        GlobalScope.launch(Dispatchers.IO) {
-                            if (is_any_relay(itemToDeleteSnapshot.pubkey))
-                            {
-                                if (is_own_relay(itemToDeleteSnapshot.pubkey)) {
-                                    remove_own_relay_in_db()
-                                } else {
-                                    delete_relay(itemToDeleteSnapshot.pubkey, true)
-                                }
-                            } else {
-                                delete_friend_wrapper(itemToDeleteSnapshot.pubkey, "Friend removed")
-                            }
-                            itemToDelete = null
-                        }
-                        // delete a contact including all messages
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Delete", fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { itemToDelete = null ; showDeleteDialog = false },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
-                }
+            onDismiss = {
+                itemToDelete = null
             }
         )
     }
 
-    // Separate dialog for deleting all messages and files
-    if (showDeleteAllMessagesDialog) {
-        val itemToDeleteAllMessagesSnapshot = itemToDeleteAllMessages!!
-        AlertDialog(
-            onDismissRequest = { showDeleteAllMessagesDialog = false },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                Text(
-                    text = "Delete All Messages and Files",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
+    val delete_messages_item = itemToDeleteAllMessages
+    if (delete_messages_item != null)
+    {
+        ConfirmContactDialog(
+            title = "Delete All Messages and Files",
+            question = "Are you sure you want to delete all messages and files for this contact? The contact itself will remain",
+            confirm_label = "Delete All",
+            destructive = true,
+            contact = delete_messages_item,
+            onConfirm = {
+                itemToDeleteAllMessages = null
+                FriendActions.delete_all_messages_and_files(delete_messages_item.pubkey)
             },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "Are you sure you want to delete all messages and files for this contact? The contact itself will remain",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Modern Contact Card
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Avatar Circle
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                ProfileCircle(40.dp, itemToDeleteAllMessagesSnapshot)
-                            }
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    // First 6 of pubkey, then username
-                                    text = "${FriendPubkeyShort(itemToDeleteAllMessagesSnapshot.pubkey)} / ${itemToDeleteAllMessagesSnapshot.name.take(20).ifEmpty { "Unknown" }}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showDeleteAllMessagesDialog = false
-                        GlobalScope.launch(Dispatchers.IO) {
-                            delete_only_msgs_and_files_friend_wrapper(itemToDeleteAllMessagesSnapshot.pubkey, "Messages and Files removed")
-                            messagestore.removeAllForPubkey(itemToDeleteAllMessagesSnapshot.pubkey)
-                        }
-                        itemToDeleteAllMessages = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.error,
-                        contentColor = MaterialTheme.colorScheme.onError
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Delete All", fontWeight = FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { itemToDeleteAllMessages = null ; showDeleteAllMessagesDialog = false },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
-                }
+            onDismiss = {
+                itemToDeleteAllMessages = null
             }
         )
     }
 
-    if (showConfirmInviteDialog && contactToInvite != null && pendingInviteGroupId != null) {
-        val contactToInviteSnapshot = contactToInvite!!
-        val groupIdSnapshot = pendingInviteGroupId!!
-        val groupNameSnapshot = pendingInviteGroupName ?: "the selected group"
-
-        AlertDialog(
-            onDismissRequest = {
-                showConfirmInviteDialog = false
-            },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = RoundedCornerShape(28.dp),
-            containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                Text(
-                    text = "Confirm Invitation",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Text(
-                        text = "You are about to invite the following contact:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    // Modern Contact Card
-                    Surface(
-                        shape = RoundedCornerShape(20.dp),
-                        color = MaterialTheme.colorScheme.secondaryContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(16.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Avatar Circle
-                            Box(
-                                modifier = Modifier
-                                    .size(40.dp)
-                                    .background(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = CircleShape
-                                    ),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                ProfileCircle(40.dp, contactToInviteSnapshot)
-                            }
-
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    // First 6 of pubkey, then username
-                                    text = "${FriendPubkeyShort(contactToInviteSnapshot.pubkey)} / ${contactToInviteSnapshot.name.take(20).ifEmpty { "Unknown" }}",
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis
-                                )
-                            }
-                        }
-                    }
-
-                    // Stylish Group Item
-                    Surface(
-                        shape = RoundedCornerShape(16.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            Text(
-                                text = "To the group",
-                                style = MaterialTheme.typography.labelLarge,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                            Text(
-                                text = "${GroupIdShort(groupIdSnapshot)} / $groupNameSnapshot",
-                                style = MaterialTheme.typography.titleMedium,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+    val invite = pendingInvite
+    if (invite != null)
+    {
+        ConfirmContactDialog(
+            title = "Confirm Invitation",
+            question = "You are about to invite the following contact:",
+            confirm_label = "Invite",
+            destructive = false,
+            contact = invite.contact,
+            onConfirm = {
+                pendingInvite = null
+                GlobalScope.launch {
+                    GroupActions.invite_friend(invite.group_id, invite.contact.pubkey)
                 }
             },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        showConfirmInviteDialog = false
-                        GlobalScope.launch {
-                            GroupActions.invite_friend(groupIdSnapshot, contactToInviteSnapshot.pubkey)
-                        }
-                        contactToInvite = null
-                        pendingInviteGroupId = null
-                        pendingInviteGroupName = null
-                    },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = MaterialTheme.colorScheme.primary
-                    ),
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Invite", fontWeight = FontWeight.SemiBold)
-                }
+            onDismiss = {
+                pendingInvite = null
             },
-            dismissButton = {
-                TextButton(
-                    onClick = {
-                        showConfirmInviteDialog = false
-                        contactToInvite = null
-                        pendingInviteGroupId = null
-                        pendingInviteGroupName = null
-                    },
-                    shape = RoundedCornerShape(12.dp)
-                ) {
-                    Text("Cancel", fontWeight = FontWeight.SemiBold)
-                }
+            extra_content = {
+                InviteTargetGroupCard(invite.group_id, invite.group_name)
             }
         )
     }
 
-    if (showInviteDialog && contactToInvite != null) {
-        val contactToInviteSnapshot = contactToInvite!!
-
-        AlertDialog(
-            onDismissRequest = {
-                showInviteDialog = false
-                contactToInvite = null
+    val pick_group_contact = contactToPickGroupFor
+    if (pick_group_contact != null)
+    {
+        InviteToGroupDialog(
+            contact = pick_group_contact,
+            onGroupChosen = { group_id, group_name ->
+                contactToPickGroupFor = null
+                pendingInvite = PendingGroupInvite(pick_group_contact, group_id, group_name)
             },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier
-                .padding(24.dp)
-                .wrapContentHeight()
-                .widthIn(max = 360.dp),
-        ) {
-            Surface(
-                shape = RoundedCornerShape(24.dp),
-                tonalElevation = 6.dp,
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp)
-                ) {
-                    // Header Title
-                    Text(
-                        text = "Invite to Group",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.Bold,
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
-
-                    Text(
-                        text = "Select a group to invite ${FriendPubkeyShort(contactToInviteSnapshot.pubkey)} / ${contactToInviteSnapshot.name.take(20)} to:",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
-                    )
-
-                    val scrollState = rememberScrollState()
-
-                    // Scrollable Group Selection
-                    Box(
-                        modifier = Modifier
-                            .weight(weight = 1f, fill = false)
-                            .heightIn(max = 300.dp)
-                    ) {
-                        if (groupstore.state.groups.isEmpty()) {
-                            Box(
-                                modifier = Modifier.fillMaxSize().padding(vertical = 32.dp),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Text(
-                                    text = "No groups available",
-                                    style = MaterialTheme.typography.bodyLarge,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                        } else {
-                            Row(modifier = Modifier.fillMaxSize()) {
-                                Column(
-                                    modifier = Modifier
-                                        .weight(1f)
-                                        .verticalScroll(scrollState),
-                                    verticalArrangement = Arrangement.spacedBy(4.dp)
-                                ) {
-                                    // Top padding equivalent to LazyColumn's contentPadding
-                                    Spacer(modifier = Modifier.height(4.dp))
-
-                                    groupstore.state.groups.forEach { group ->
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .clip(RoundedCornerShape(12.dp))
-                                                .clickable {
-                                                    pendingInviteGroupId = group.groupId
-                                                    pendingInviteGroupName = group.name
-                                                    showConfirmInviteDialog = true
-                                                    showInviteDialog = false
-                                                }
-                                                .padding(horizontal = 16.dp, vertical = 14.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Column(modifier = Modifier.weight(1f)) {
-                                                Text(
-                                                    text = group.name,
-                                                    style = MaterialTheme.typography.bodyLarge,
-                                                    color = MaterialTheme.colorScheme.onSurface,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    fontWeight = FontWeight.SemiBold
-                                                )
-
-                                                Spacer(modifier = Modifier.height(4.dp))
-
-                                                Text(
-                                                    text = "ID: ${GroupIdShort(group.groupId)}...",
-                                                    style = MaterialTheme.typography.bodySmall,
-                                                    fontFamily = FontFamily.Monospace,
-                                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis
-                                                )
-                                            }
-                                        }
-                                    }
-
-                                    // Bottom padding equivalent to LazyColumn's contentPadding
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                }
-
-                                // The custom scrollbar placed next to the scrollable column
-                                CustomVerticalScrollbar(
-                                    scrollState = scrollState,
-                                    modifier = Modifier.fillMaxHeight()
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(20.dp))
-
-                    // Bottom Action Layout
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End
-                    ) {
-                        TextButton(
-                            onClick = {
-                                showInviteDialog = false
-                                contactToInvite = null
-                            }
-                        ) {
-                            Text(
-                                text = "Cancel",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
+            onDismiss = {
+                contactToPickGroupFor = null
             }
-        }
+        )
     }
 
     VerticallyScrollableArea(modifier = Modifier.randomDebugBorder().fillMaxSize()) { scrollState ->
@@ -623,16 +181,13 @@ fun ContactList(
                     ContextMenuArea(items = {
                         listOf(
                             ContextMenuItem("invite to group") {
-                                contactToInvite = item
-                                showInviteDialog = true
+                                contactToPickGroupFor = item
                             },
                             ContextMenuItem("delete") {
                                 itemToDelete = item
-                                showDeleteDialog = true
                             },
                             ContextMenuItem("delete all messages and files") {
                                 itemToDeleteAllMessages = item
-                                showDeleteAllMessagesDialog = true
                             },
                         )
                     }) {
@@ -646,3 +201,8 @@ fun ContactList(
         }
     }
 }
+
+/**
+ * An invite the user has picked a group for, but not confirmed yet.
+ */
+class PendingGroupInvite(val contact: ContactItem, val group_id: String, val group_name: String)
