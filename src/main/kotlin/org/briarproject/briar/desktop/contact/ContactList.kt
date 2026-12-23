@@ -6,6 +6,7 @@ import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
+import CustomVerticalScrollbar
 import BG_COLOR_RELAY_CONTACT_ITEM
 import CONTACTITEM_HEIGHT
 import CONTACT_COLUMN_WIDTH
@@ -13,7 +14,6 @@ import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -41,7 +41,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
@@ -543,53 +542,6 @@ fun ContactList(
 
                                     // Bottom padding equivalent to LazyColumn's contentPadding
                                     Spacer(modifier = Modifier.height(4.dp))
-                                }
-
-                                @Composable
-                                fun CustomVerticalScrollbar(
-                                    scrollState: androidx.compose.foundation.ScrollState,
-                                    modifier: Modifier = Modifier
-                                ) {
-                                    if (scrollState.maxValue > 0) {
-                                        androidx.compose.foundation.layout.BoxWithConstraints(
-                                            modifier = modifier
-                                                .fillMaxHeight()
-                                                .width(6.dp)
-                                                .padding(vertical = 4.dp)
-                                        ) {
-                                            val totalContent = scrollState.maxValue + scrollState.viewportSize
-                                            if (totalContent > 0 && scrollState.viewportSize > 0) {
-                                                val density = androidx.compose.ui.platform.LocalDensity.current
-                                                val trackHeightPx = with(density) { maxHeight.toPx() }
-                                                val thumbHeightPx = (scrollState.viewportSize.toFloat() / totalContent) * trackHeightPx
-                                                val thumbOffsetPx = (scrollState.value.toFloat() / totalContent) * trackHeightPx
-
-                                                val thumbHeight = thumbHeightPx / density.density
-                                                val thumbOffset = thumbOffsetPx / density.density
-
-                                                val draggableDistance = trackHeightPx - thumbHeightPx
-                                                val scrollRatio = if (draggableDistance > 0) scrollState.maxValue.toFloat() / draggableDistance else 0f
-
-                                                androidx.compose.foundation.layout.Box(
-                                                    modifier = Modifier
-                                                        .offset(y = thumbOffset.dp)
-                                                        .height(thumbHeight.dp)
-                                                        .fillMaxWidth()
-                                                        .clip(RoundedCornerShape(3.dp))
-                                                        .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                                                        .pointerInput(scrollState.maxValue, trackHeightPx, scrollRatio) {
-                                                            detectDragGestures { change, dragAmount ->
-                                                                change.consume()
-                                                                if (scrollRatio > 0f) {
-                                                                    val scrollDelta = dragAmount.y * scrollRatio
-                                                                    scrollState.dispatchRawDelta(scrollDelta)
-                                                                }
-                                                            }
-                                                        }
-                                                )
-                                            }
-                                        }
-                                    }
                                 }
 
                                 // The custom scrollbar placed next to the scrollable column
