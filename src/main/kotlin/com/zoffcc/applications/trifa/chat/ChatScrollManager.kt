@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
-package com.zoffcc.applications.trifa2
+package com.zoffcc.applications.trifa.chat
 
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.core.FastOutSlowInEasing

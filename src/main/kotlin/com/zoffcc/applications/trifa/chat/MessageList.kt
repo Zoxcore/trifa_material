@@ -34,7 +34,7 @@ import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_MESSAGE_SCROLLING
-import com.zoffcc.applications.trifa2.rememberChatScrollManager
+import com.zoffcc.applications.trifa.chat.rememberChatScrollManager
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
