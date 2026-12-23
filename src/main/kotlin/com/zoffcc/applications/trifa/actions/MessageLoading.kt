@@ -75,7 +75,7 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                     {
                         val friendnum = tox_friend_by_public_key(it.tox_friendpubkey.uppercase())
                         val fname = tox_friend_get_name(friendnum)
-                        val friend_user = User(FriendAlias.display_name(it.tox_friendpubkey, fname), picture = "friend_avatar.png", toxpk = selectedContactPubkey, color = ColorProvider.getColor(false))
+                        val friend_user = User(FriendAlias.display_name(it.tox_friendpubkey, fname), picture = "friend_avatar.png", toxpk = selectedContactPubkey)
                         uimessages.add(UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value,
                             user = friend_user, timeMs = it.rcvd_timestamp,
                             read = it.read,
@@ -199,7 +199,7 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                             }
                         }
 
-                        val friend_user = User(it.tox_group_peername + " / " + PeerPubkeyShort(it.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = it.tox_group_peer_pubkey.uppercase(), color = ColorProvider.getColor(true, it.tox_group_peer_pubkey.uppercase()))
+                        val friend_user = User(it.tox_group_peername + " / " + PeerPubkeyShort(it.tox_group_peer_pubkey), picture = "friend_avatar.png", toxpk = it.tox_group_peer_pubkey.uppercase())
                         when (it.TRIFA_MESSAGE_TYPE)
                         {
                             TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value ->

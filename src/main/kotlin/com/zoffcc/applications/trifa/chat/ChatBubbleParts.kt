@@ -211,7 +211,7 @@ fun private_recipient_color(isMyMessage: Boolean, recipient_pubkey: String?): Co
     {
         return AppTheme.colors.chat.private_marker_text
     }
-    return ColorProvider.getColor(true, recipient_pubkey.uppercase())
+    return peer_name_color(recipient_pubkey)
 }
 
 /**
