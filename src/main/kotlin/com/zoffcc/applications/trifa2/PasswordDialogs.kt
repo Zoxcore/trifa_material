@@ -16,12 +16,14 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
+import androidx.compose.material.ButtonDefaults
 import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.material.TextButton
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
+import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
@@ -37,6 +39,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
+import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
+import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
 
 /*
  * The three dialogs that can appear when the user clicks "start":
@@ -210,6 +214,102 @@ fun SetPasswordDialog(start_state: ToxStartState)
                     ) {
                         androidx.compose.material3.Text(
                             text = "Set Password",
+                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SkipPasswordWarningDialog(start_state: ToxStartState)
+{
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = { start_state.showSkipWarningDialog = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier
+            .padding(24.dp)
+            .wrapContentHeight()
+            .widthIn(max = 500.dp)
+    ) {
+        androidx.compose.material3.Surface(
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 6.dp,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        ) {
+            Column(modifier = Modifier.padding(24.dp)) {
+                // Warning Header
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.padding(bottom = 16.dp)
+                ) {
+                    androidx.compose.material3.Icon(
+                        imageVector = Icons.Filled.Warning,
+                        contentDescription = "Warning",
+                        tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(32.dp)
+                    )
+                    Spacer(modifier = Modifier.width(12.dp))
+                    androidx.compose.material3.Text(
+                        text = "Security Warning",
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                    )
+                }
+
+                androidx.compose.material3.Text(
+                    text = "You are about to skip setting a password. This means your Tox save file and database will NOT be encrypted on disk.",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Medium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                )
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                androidx.compose.material3.Text(
+                    text = "Anyone with physical or remote access to your files will be able to read your messages, contacts, and profile data in plain text. Are you sure you want to continue without encryption?",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    fontSize = 16.sp
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    androidx.compose.material3.TextButton(
+                        onClick = { start_state.showSkipWarningDialog = false }
+                    ) {
+                        androidx.compose.material3.Text(
+                            text = "Go Back",
+                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    androidx.compose.material3.Button(
+                        shape = RoundedCornerShape(100.dp),
+                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error
+                        ),
+                        onClick = {
+                            start_state.showSkipWarningDialog = false
+                            start_state.showSetPasswordDialog = false
+                            start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
+                        }
+                    ) {
+                        androidx.compose.material3.Text(
+                            text = "Continue Unencrypted",
                             style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
