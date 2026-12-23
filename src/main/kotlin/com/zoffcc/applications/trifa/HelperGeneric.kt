@@ -105,6 +105,16 @@ import java.util.*
 
 object HelperGeneric {
     private const val TAG = "trifa.Hlp.Generic"
+
+    private const val FILE_COPY_BUFFER_BYTES = 1024
+    // HINT: group (NGC) audio and video packets start with a header of this size
+    private const val NGC_AUDIO_HEADER_BYTES = 10
+    private const val NGC_VIDEO_HEADER_BYTES = 14
+    private const val NGC_AUDIO_DECODE_BUFFER_BYTES = 20000
+    // HINT: larger encoded video frames are dropped
+    private const val NGC_VIDEO_MAX_ENCODED_FRAME_BYTES = 40000
+    // HINT: a peer that has sent no video for this long leaves the video peer list
+    private const val NGC_VIDEO_PEER_TIMEOUT_MS = 5 * 1000
     @JvmStatic val hexArray = "0123456789ABCDEF".toCharArray()
 
     var ngc_video_showing_video_from_peer_pubkey = "-1"
@@ -583,7 +593,7 @@ object HelperGeneric {
         FileInputStream(src).use { `in` ->
             FileOutputStream(dst).use { out ->
                 // Transfer bytes from in to out
-                val buf = ByteArray(1024)
+                val buf = ByteArray(FILE_COPY_BUFFER_BYTES)
                 var len: Int
                 while (`in`.read(buf).also { len = it } > 0)
                 {
@@ -845,18 +855,17 @@ object HelperGeneric {
             // we are already showing the video of a different peer in the group
             return
         }
-        // remove header from data (10 bytes)
-        // remove header from data (10 bytes)
-        val pcm_encoded_length = (length - 10).toInt()
+        // remove header from data
+        val pcm_encoded_length = (length - NGC_AUDIO_HEADER_BYTES).toInt()
         val pcm_encoded_buf = ByteArray(pcm_encoded_length * 10)
-        val pcm_decoded_buf = ByteArray(20000)
+        val pcm_decoded_buf = ByteArray(NGC_AUDIO_DECODE_BUFFER_BYTES)
         val bytes_in_40ms = 1920
         val pcm_decoded_buf_delta_1 = ByteArray(bytes_in_40ms * 2)
         val pcm_decoded_buf_delta_2 = ByteArray(bytes_in_40ms * 2)
         val pcm_decoded_buf_delta_3 = ByteArray(bytes_in_40ms * 2)
         try
         {
-            System.arraycopy(encoded_audio_and_header, 10, pcm_encoded_buf, 0, pcm_encoded_length)
+            System.arraycopy(encoded_audio_and_header, NGC_AUDIO_HEADER_BYTES, pcm_encoded_buf, 0, pcm_encoded_length)
             //
             val decoded_samples: Int = toxav_ngc_audio_decode(
                 pcm_encoded_buf,
@@ -932,9 +941,9 @@ object HelperGeneric {
             return
         }
 
-        // remove header from data (14 bytes)
-        val yuv_frame_encoded_bytes = (length - 14).toInt()
-        if ((yuv_frame_encoded_bytes > 0) && (yuv_frame_encoded_bytes < 40000)) {
+        // remove header from data
+        val yuv_frame_encoded_bytes = (length - NGC_VIDEO_HEADER_BYTES).toInt()
+        if ((yuv_frame_encoded_bytes > 0) && (yuv_frame_encoded_bytes < NGC_VIDEO_MAX_ENCODED_FRAME_BYTES)) {
             // TODO: make faster and better. this is not optimized.
             val yuv_frame_encoded_buf = ByteArray(yuv_frame_encoded_bytes)
             val w2 = 480 + 32 // 240 + 16; // encoder stride added
@@ -950,7 +959,7 @@ object HelperGeneric {
             val low_seqnum = ByteArray(1)
             val high_seqnum = ByteArray(1)
             try {
-                System.arraycopy(encoded_video_and_header, 14, yuv_frame_encoded_buf, 0, yuv_frame_encoded_bytes)
+                System.arraycopy(encoded_video_and_header, NGC_VIDEO_HEADER_BYTES, yuv_frame_encoded_buf, 0, yuv_frame_encoded_bytes)
                 System.arraycopy(encoded_video_and_header, 11, low_seqnum, 0, 1)
                 System.arraycopy(encoded_video_and_header, 12, high_seqnum, 0, 1)
                 System.arraycopy(encoded_video_and_header, 13, chkskum, 0, 1)
@@ -1066,7 +1075,7 @@ object HelperGeneric {
         while (iterator.hasNext())
         {
             val item = iterator.next()
-            if (item.value < System.currentTimeMillis() - (5 * 1000))
+            if (item.value < System.currentTimeMillis() - NGC_VIDEO_PEER_TIMEOUT_MS)
             {
                 if (item.key.equals(ngc_video_showing_video_from_peer_pubkey, true))
                 {

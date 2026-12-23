@@ -39,6 +39,11 @@ public class HelperMessage {
 
     private static final String TAG = "trifa.Hlp.Message";
 
+    // HINT: the screenshot waits until the selection rectangle is closed, and then
+    //       a moment longer so that the rectangle itself is not in the picture
+    private static final int SELECTION_POLL_SLEEP_MS = 20;
+    private static final int SELECTION_WINDOW_GONE_WAIT_MS = 200;
+
     static void send_msgv3_high_level_ack(final long friend_number, String msgV3hash_hex_string)
     {
         if (msgV3hash_hex_string.length() < TOX_HASH_LENGTH)
@@ -387,10 +392,10 @@ public class HelperMessage {
                 {
                     while (SelectionRectangle.showing)
                     {
-                        Thread.sleep(20);
+                        Thread.sleep(SELECTION_POLL_SLEEP_MS);
                     }
 
-                    Thread.sleep(200);
+                    Thread.sleep(SELECTION_WINDOW_GONE_WAIT_MS);
                     Log.i(TAG, "CaptureOccured...SelectionRectangle done");
 
                     try

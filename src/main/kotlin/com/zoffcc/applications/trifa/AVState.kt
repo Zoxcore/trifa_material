@@ -35,6 +35,11 @@ import java.nio.ByteBuffer
  * The call UI is in CallPanel.kt and AvDeviceSelectors.kt.
  */
 
+// HINT: -1 as capture fps is the "Default" entry of the fps list
+private const val CAPTURE_FPS_DEFAULT = -1
+private const val CAPTURE_FPS_UPPER_LIMIT = 120
+private const val AUDIO_CAPTURE_BUFFER_BYTES = 50000
+
 data class AVStateCallState(val call_state: AVState.CALL_STATUS = AVState.CALL_STATUS.CALL_STATUS_NONE, val video_in_popout: Boolean = false, val display_av_stats: Boolean = false)
 data class AVStateVideoCaptureFpsState(val videocapfps_state: Int = 0, val videocap_enc_bitrate: Int = 0, val sourceResolution: String = "", val sourceFormat: String = "")
 data class AVStateVideoPlayFpsState(val videoplayfps_state: Int = 0, val videocap_dec_bitrate: Int = 0, val incomingResolution: String = "", val network_rtt: Int = 0, val play_delay: Int = 0)
@@ -205,7 +210,7 @@ data class AVState(val a: Int)
 
     fun video_capture_fps_set(value: Int)
     {
-        if ((value == -1) || ((value > 0) && (value < 120)))
+        if ((value == CAPTURE_FPS_DEFAULT) || ((value > 0) && (value < CAPTURE_FPS_UPPER_LIMIT)))
         {
             video_capture_fps = value
             save_device_information()
@@ -563,7 +568,7 @@ data class AVState(val a: Int)
                     println("ffmpeg open audio capture device: $res_ad")
                 }
             }
-            val buffer_size_in_bytes2 = 50000 // TODO: don't hardcode this
+            val buffer_size_in_bytes2 = AUDIO_CAPTURE_BUFFER_BYTES
             var audio_buffer_1 = ByteBuffer.allocateDirect(buffer_size_in_bytes2)
             AVActivity.ffmpegav_set_JNI_audio_buffer2_wrapper(audio_buffer_1)
 

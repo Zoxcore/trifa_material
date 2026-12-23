@@ -9,6 +9,11 @@ import java.nio.ByteBuffer
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.concurrent.thread
 
+
+private const val NO_FRAME_IDLE_AFTER_MS = 500
+private const val IDLE_SLEEP_MS = 100L
+private const val ACTIVE_SLEEP_MS = 5L
+
 class VideoStreamProcessor {
     // Compose state that the UI will observe
     var composeBitmap by mutableStateOf<ImageBitmap?>(null)
@@ -57,10 +62,10 @@ class VideoStreamProcessor {
             }
 
             // Smart Sleep Logic:
-            // If no frame has arrived in over 500ms, sleep deeply (100ms).
-            // Otherwise, sleep briefly (5ms) to maintain low latency for active video.
+            // If no frame has arrived for a while, sleep deeply.
+            // Otherwise, sleep briefly to maintain low latency for active video.
             val timeSinceLastFrame = System.currentTimeMillis() - lastFrameReceivedTime
-            val sleepTime = if (timeSinceLastFrame > 500) 100L else 5L
+            val sleepTime = if (timeSinceLastFrame > NO_FRAME_IDLE_AFTER_MS) IDLE_SLEEP_MS else ACTIVE_SLEEP_MS
 
             try {
                 Thread.sleep(sleepTime)

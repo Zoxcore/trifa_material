@@ -10,6 +10,8 @@ public class AVActivity {
     private static final String TAG = "ffmpegav.AVActivity";
     static final String Version = "0.99.33";
     public static final String JAVA_AUDIO_IN_DEVICE_NAME = "Java Audio in (-fallback-)";
+    // HINT: the audio recording thread sleeps this long when there is nothing to record
+    static final int AUDIO_REC_IDLE_SLEEP_MS = 50;
 
     private static boolean java_audio_in_device_used = false;
     public static native String ffmpegav_version();
@@ -326,10 +328,10 @@ public class AVActivity {
                                            targetDataLine.isRunning());
                                  */
                             } else {
-                                Thread.sleep(50);
+                                Thread.sleep(AUDIO_REC_IDLE_SLEEP_MS);
                             }
                         } else {
-                            Thread.sleep(50);
+                            Thread.sleep(AUDIO_REC_IDLE_SLEEP_MS);
                         }
                     }
                     catch(Exception e)

@@ -23,13 +23,14 @@ object JniCallSlotCompat
 {
     // The desktop app only ever has one call, so it always uses slot 0.
     private const val SLOT = 0
+    private const val DEFAULT_PLAY_GAIN_PERCENT = 100
 
     // Probe once: setting slot 0 gain to the default 100 is a safe no-op on
     // the new JNI. On an old JNI the symbol is missing -> UnsatisfiedLinkError.
     private val newApiAvailable: Boolean by lazy {
         try
         {
-            MainActivity.set_call_audio_play_gain(SLOT, 100)
+            MainActivity.set_call_audio_play_gain(SLOT, DEFAULT_PLAY_GAIN_PERCENT)
             true
         }
         catch (_: UnsatisfiedLinkError)
@@ -77,7 +78,7 @@ object JniCallSlotCompat
         try
         {
             MainActivity.set_call_slot(friend_number, SLOT)
-            MainActivity.set_call_audio_play_gain(SLOT, 100)
+            MainActivity.set_call_audio_play_gain(SLOT, DEFAULT_PLAY_GAIN_PERCENT)
         }
         catch (e: Exception)
         {
