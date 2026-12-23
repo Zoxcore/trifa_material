@@ -16,20 +16,13 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.threading
+package com.zoffcc.applications.trifa.threading
 
-import java.util.concurrent.Executor
+interface BriarExecutors {
+    fun onUiThread(@UiExecutor task: () -> Unit)
 
-class BriarExecutorsImpl
-@Inject
-constructor(
-    @UiExecutor private val uiExecutor: Executor,
-    @IoExecutor private val ioExecutor: Executor,
-) : BriarExecutors {
-
-    override fun onUiThread(@UiExecutor task: () -> Unit) = uiExecutor.execute(task)
-
-    override fun onIoThread(@IoExecutor task: () -> Unit) = ioExecutor.execute(task)
+    fun onIoThread(@IoExecutor task: () -> Unit)
 }
 
-annotation class Inject
+annotation class IoExecutor
+annotation class UiExecutor
