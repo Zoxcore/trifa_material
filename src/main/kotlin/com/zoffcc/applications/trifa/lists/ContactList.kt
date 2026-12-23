@@ -6,8 +6,6 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import GroupActions
 import FriendActions
-import CONTACTITEM_HEIGHT
-import CONTACT_COLUMN_WIDTH
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -51,7 +49,7 @@ import randomDebugBorder
 fun ContactList(
     contactList: StateContacts,
 ) = Column(
-    modifier = Modifier.fillMaxHeight().width(CONTACT_COLUMN_WIDTH).background(Color.Transparent),
+    modifier = Modifier.fillMaxHeight().width(AppTheme.sizes.contact_column_width).background(Color.Transparent),
 ) {
     // HINT: each of these is null while its dialog is closed
     var itemToDelete by remember { mutableStateOf<ContactItem?>(null) }
@@ -174,7 +172,7 @@ fun ContactList(
                         IgnoredErrors.log("ContactList.kt:ContactList", e)
                     }
                     val modifier = Modifier
-                        .heightIn(min = CONTACTITEM_HEIGHT)
+                        .heightIn(min = AppTheme.sizes.contactitem_height)
                         .fillMaxWidth()
                         .background(bgcolor)
                         .padding(vertical = 8.dp)

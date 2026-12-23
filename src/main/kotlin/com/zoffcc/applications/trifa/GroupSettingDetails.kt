@@ -6,7 +6,6 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import MessageRepository
 import com.zoffcc.applications.trifa.settings.SettingDetail
-import SETTINGS_HEADER_SIZE
 import SnackBarToast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -218,7 +217,7 @@ fun GroupDetailItem(
             contentAlignment = Alignment.Center
         ) {
             Row(Modifier.fillMaxWidth()
-                .height(SETTINGS_HEADER_SIZE)
+                .height(AppTheme.sizes.settings_header_size)
                 .padding(horizontal = 16.dp)
                 .semantics(mergeDescendants = true) {
                     contentDescription = description

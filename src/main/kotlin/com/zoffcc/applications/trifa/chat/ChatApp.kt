@@ -323,7 +323,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 }
                             }
                         }
-                        Box(Modifier.width(80.dp).height(MESSAGE_INPUT_LINE_HEIGHT).
+                        Box(Modifier.width(80.dp).height(AppTheme.sizes.message_input_line_height).
                         background(MaterialTheme.colors.background)) {
                             Row(modifier = Modifier.width(80.dp)){
                                 IconButton(
@@ -398,7 +398,7 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                         )
                     }
                     val attach_file_button: @Composable () -> Unit = {
-                        Box(Modifier.width(40.dp).height(MESSAGE_INPUT_LINE_HEIGHT).
+                        Box(Modifier.width(40.dp).height(AppTheme.sizes.message_input_line_height).
                         background(MaterialTheme.colors.background)) {
                             Row(modifier = Modifier.width(40.dp)){
                                 IconButton(

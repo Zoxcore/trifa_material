@@ -156,10 +156,10 @@ fun App()
                     var uiMode by remember { mutableStateOf(UiMode.CONTACTS) }
                     // HINT: the network profiler needs the space, so it gets a smaller top bar
                     val show_full_top_bar = (uiMode != UiMode.NETPROFILER)
-                    var top_bar_height = MAIN_TOP_TAB_MAPMODE_HEIGHT
+                    var top_bar_height = AppTheme.sizes.main_top_tab_mapmode_height
                     if (show_full_top_bar)
                     {
-                        top_bar_height = MAIN_TOP_TAB_HEIGHT
+                        top_bar_height = AppTheme.sizes.main_top_tab_height
                     }
 
                     BriarSidebar(uiMode = uiMode, setUiMode = { uiMode = it })

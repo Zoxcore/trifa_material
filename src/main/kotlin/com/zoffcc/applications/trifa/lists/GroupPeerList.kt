@@ -5,9 +5,6 @@ package com.zoffcc.applications.trifa.lists
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
-import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
-import GROUP_PEER_COLUMN_WIDTH
-import GROUP_PEER_HEIGHT
 import GroupPrivateLock
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
@@ -72,7 +69,7 @@ fun GroupPeerList(
     peercollapsed: Boolean,
 ) = Column(
     modifier = Modifier.fillMaxHeight().
-    width(if(peercollapsed) GROUP_COLLAPSED_PEER_COLUMN_WIDTH else GROUP_PEER_COLUMN_WIDTH).
+    width(if(peercollapsed) AppTheme.sizes.group_collapsed_peer_column_width else AppTheme.sizes.group_peer_column_width).
     background(Color.Transparent)
 ) {
     // HINT: each of these is null while its dialog is closed
@@ -141,7 +138,7 @@ fun GroupPeerList(
                     val can_switch_lock = (GroupPrivateLock.get_locked_peer(item.groupID) != null) &&
                             (!is_locked_peer) && (item.connectionStatus != 0) && (!is_peer_self(item.groupID, item.pubkey))
                     val modifier = Modifier
-                        .heightIn(min = GROUP_PEER_HEIGHT)
+                        .heightIn(min = AppTheme.sizes.group_peer_height)
                         .fillMaxWidth()
                         .randomDebugBorder()
                         .background(GroupPeerListBgColor(item))

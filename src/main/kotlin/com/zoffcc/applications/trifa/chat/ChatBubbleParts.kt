@@ -330,7 +330,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
     }
     Box(
         modifier = Modifier
-            .size(FILE_CARD_TILE_SIZE * ui_scale)
+            .size(AppTheme.sizes.file_card_tile_size * ui_scale)
             .background(tile_color, RoundedCornerShape(10.dp * ui_scale)),
         contentAlignment = Alignment.Center
     ) {
@@ -395,7 +395,7 @@ fun FileCard(file_name: String,
 
     Row(
         modifier = Modifier
-            .width(FILE_CARD_WIDTH * ui_scale)
+            .width(AppTheme.sizes.file_card_width * ui_scale)
             .then(click_modifier),
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -656,7 +656,7 @@ fun show_filetransfer_image(ui_scale: Float,
 {
     val isPaperclip = (icon == Icons.Default.Attachment)
     val isBrokenImage = (fullpath == null)
-    var imgSize = IMAGE_PREVIEW_SIZE.dp * ui_scale
+    var imgSize = AppTheme.sizes.image_preview_size.dp * ui_scale
     if (small_icons && (isPaperclip || isBrokenImage))
     {
         imgSize = FILETRANSFER_SMALL_ICON_SIZE
@@ -682,9 +682,9 @@ fun show_filetransfer_image(ui_scale: Float,
         HelperGeneric.AsyncImage(load = {
             HelperGeneric.loadImageBitmap(File(fullpath))
         }, painterFor = { remember { BitmapPainter(it) } },
-            placeholder_scale = IMAGE_PLACEHOLDER_SCALE,
+            placeholder_scale = AppTheme.sizes.image_placeholder_scale,
             contentDescription = description,
-            modifier = Modifier.size(imgSize).clip(RoundedCornerShape(IMAGE_PREVIEW_CORNER_RADIUS)).combinedClickable(
+            modifier = Modifier.size(imgSize).clip(RoundedCornerShape(AppTheme.sizes.image_preview_corner_radius)).combinedClickable(
                 onClick = {
                     if (clickable)
                     {
@@ -765,7 +765,7 @@ fun BoxScope.HoverMessageActionBar(visible: Boolean,
             .padding(
                 start = MESSAGE_ACTION_BAR_EDGE_PADDING,
                 end = MESSAGE_ACTION_BAR_EDGE_PADDING,
-                bottom = MESSAGE_BOX_BOTTOM_PADDING + MESSAGE_ACTION_BAR_INSET_VERTICAL
+                bottom = AppTheme.sizes.message_box_bottom_padding + MESSAGE_ACTION_BAR_INSET_VERTICAL
             )
     ) {
         MessageActionBar(

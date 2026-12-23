@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -58,7 +59,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
 
 @Composable
 fun PeerPic(user: User, ui_scale: Float) {
-    val imageSize = calc_avatar_size(AVATAR_SIZE * ui_scale)
+    val imageSize = calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale)
 
     val painter = user.picture?.let {
         painterResource(it)

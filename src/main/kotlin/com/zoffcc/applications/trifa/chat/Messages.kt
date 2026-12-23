@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -55,16 +56,16 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
 
 fun calc_avatar_size(avatar_size: Float): Float
 {
-    if (avatar_size > MAX_AVATAR_SIZE)
+    if (avatar_size > AppTheme.sizes.max_avatar_size)
     {
-        return MAX_AVATAR_SIZE
+        return AppTheme.sizes.max_avatar_size
     }
     return avatar_size
 }
 
 @Composable
 fun UserPic(user: User, ui_scale: Float) {
-    val imageSize = (calc_avatar_size(AVATAR_SIZE * ui_scale))
+    val imageSize = (calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale))
     val painter = user.picture?.let {
         painterResource(it)
     } ?: object : Painter() {

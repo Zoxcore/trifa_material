@@ -147,7 +147,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                 Column {
                     UserPic(message.user, ui_scale)
                 }
-                Spacer(Modifier.size(BUBBLE_AVATAR_GAP))
+                Spacer(Modifier.size(AppTheme.sizes.bubble_avatar_gap))
             }
             Column {
                 var image_save_ui_space = false
@@ -187,7 +187,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                         fontWeight = FontWeight.SemiBold,
                                         lineHeight = TextUnit.Unspecified,
                                         letterSpacing = 0.sp,
-                                        fontSize = ((MSG_TEXT_FONT_SIZE_MIXED * ui_scale / 1.285f).toDouble()).sp
+                                        fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / 1.285f).toDouble()).sp
                                     ),
                                     color = message.user.color
                                 )
@@ -267,7 +267,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                     // -------- Message Content Box --------
                     // -------- Message Content Box --------
                 }
-                Box(Modifier.size(MESSAGE_BOX_BOTTOM_PADDING))
+                Box(Modifier.size(AppTheme.sizes.message_box_bottom_padding))
             }
         }
 
@@ -312,7 +312,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
             if (msg_version_int == 2)
             {
                 Box(
-                    modifier = Modifier.height(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
+                    modifier = Modifier.height(AppTheme.sizes.message_checkmarks_container_size)
                         .background(Color.Transparent, CircleShape),
                 ) {
                     Tooltip(text = "Message delivery (confirmed)", textcolor = AppTheme.colors.base.tooltip_text) {
@@ -320,19 +320,19 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                             contentDescription = "Message delivered")
                         Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                             modifier = Modifier.padding(
-                                start = MESSAGE_CHECKMARKS_CONTAINER_SIZE * 0.4f),
+                                start = AppTheme.sizes.message_checkmarks_container_size * 0.4f),
                             contentDescription = "Message delivery (confirmed)")
                     }
                 }
             } else
             {
                 IconButton(
-                    modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
+                    modifier = Modifier.size(AppTheme.sizes.message_checkmarks_container_size)
                         .background(Color.Transparent, CircleShape),
                     icon = Icons.Filled.Check,
                     iconTint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                     enabled = false,
-                    iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
+                    iconSize = AppTheme.sizes.message_checkmarks_icon_size,
                     contentDescription = "Message delivered",
                     onClick = {}
                 )
@@ -340,12 +340,12 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
         } else if (message.sent_push == 1)
         {
             IconButton(
-                modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
+                modifier = Modifier.size(AppTheme.sizes.message_checkmarks_container_size)
                     .background(Color.Transparent, CircleShape),
                 icon = Icons.Filled.ArrowCircleUp,
                 iconTint = tint_override ?: AppTheme.colors.chat.push_checkmark,
                 enabled = false,
-                iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
+                iconSize = AppTheme.sizes.message_checkmarks_icon_size,
                 contentDescription = "Push Notification sent" + "\n"
                         + "The Push Notification does not contain any data," + "\n"
                         + "it is only a trigger to wake up the device of the friend",
@@ -745,13 +745,13 @@ fun message_text_block(message: UIMessage, ui_scale: Float, setLinkVars: (Boolea
     var text_is_only_emoji = false
     SelectionContainer(modifier = Modifier.padding(all = 0.dp))
     {
-        var msg_fontsize = MSG_TEXT_FONT_SIZE_MIXED
+        var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
         try
         {
             val emojiInformation = message.text.emojiInformation()
             if (emojiInformation.isOnlyEmojis)
             {
-                msg_fontsize = MSG_TEXT_FONT_SIZE_EMOJI_ONLY
+                msg_fontsize = AppTheme.sizes.msg_text_font_size_emoji_only
                 text_is_only_emoji = true
             }
         } catch (e: Exception)

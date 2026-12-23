@@ -167,12 +167,12 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                     val painter = painterResource("Tv-test-pattern-146649_640.png")
                     Tooltip(text = "incoming Video") {
                         Image(
-                            modifier = Modifier.fillMaxWidth(VIDEO_IN_BOX_WIDTH_FRACTION_SMALL)
+                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
                                 .padding(5.dp)
                                 .weight(80.0f)
                                 .clip(AppTheme.shapes.medium_plus)
                                 .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                            alpha = VIDEO_PLACEHOLDER_ALPHA,
+                            alpha = AppTheme.sizes.video_placeholder_alpha,
                             contentScale = ContentScale.Crop,
                             painter = painter,
                             contentDescription = "incoming Video"
@@ -183,7 +183,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                     if (avstatestorecallstate.state.video_in_popout)
                     {
                         IconButton(
-                            modifier = Modifier.fillMaxWidth(VIDEO_IN_BOX_WIDTH_FRACTION_SMALL)
+                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
                                 .padding(5.dp)
                                 .weight(80.0f)
                                 .clip(AppTheme.shapes.medium_plus)
@@ -199,7 +199,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                     {
                         VideoBox(
                             processor = videoInProcessor,
-                            modifier = Modifier.fillMaxWidth(VIDEO_IN_BOX_WIDTH_FRACTION_SMALL)
+                            modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
                                     .padding(5.dp)
                                     .weight(80.0f)
                         )
@@ -212,14 +212,14 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
     // element changes. i do not know why :-(
     Text(if (current_vplayfps_state.videoplayfps_state == 0) "" else (" fps: " + current_vplayfps_state.videoplayfps_state),
         fontSize = AppTheme.text.small,
-        modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
         maxLines = 1)
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vplayfps_state.videocap_dec_bitrate == 0) "" else (" BR: " + current_vplayfps_state.videocap_dec_bitrate),
         fontSize = AppTheme.text.small,
-        modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
         maxLines = 1)
     */
                 // !! IMPORTANT !!
@@ -227,7 +227,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                 // element changes. i do not know why :-(
                 Text(" " + current_vplayfps_state.incomingResolution,
                     fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
                     maxLines = 1)
             }
 }
@@ -385,8 +385,8 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
 {
             Column {
                 Spacer(modifier = Modifier.height(5.dp))
-                var video_out_box_width by remember { mutableStateOf(VIDEO_OUT_BOX_WIDTH_SMALL) }
-                var video_out_box_height by remember { mutableStateOf(VIDEO_OUT_BOX_HEIGHT_SMALL) }
+                var video_out_box_width by remember { mutableStateOf(AppTheme.sizes.video_out_box_width_small) }
+                var video_out_box_height by remember { mutableStateOf(AppTheme.sizes.video_out_box_height_small) }
                 var video_out_box_small by remember { mutableStateOf(true) }
                 if (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE)
                 {
@@ -396,7 +396,7 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                             modifier = Modifier.size(video_out_box_width, video_out_box_height)
                                 .clip(AppTheme.shapes.medium_plus)
                                 .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                            alpha = VIDEO_PLACEHOLDER_ALPHA,
+                            alpha = AppTheme.sizes.video_placeholder_alpha,
                             contentScale = ContentScale.Crop,
                             painter = painter,
                             contentDescription = "own Video"
@@ -415,12 +415,12 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                                     onClick = {
                                         if (video_out_box_small)
                                         {
-                                            video_out_box_width = VIDEO_OUT_BOX_WIDTH_BIG
-                                            video_out_box_height = VIDEO_OUT_BOX_HEIGHT_BIG
+                                            video_out_box_width = AppTheme.sizes.video_out_box_width_big
+                                            video_out_box_height = AppTheme.sizes.video_out_box_height_big
                                         } else
                                         {
-                                            video_out_box_width = VIDEO_OUT_BOX_WIDTH_SMALL
-                                            video_out_box_height = VIDEO_OUT_BOX_HEIGHT_SMALL
+                                            video_out_box_width = AppTheme.sizes.video_out_box_width_small
+                                            video_out_box_height = AppTheme.sizes.video_out_box_height_small
                                         }
                                         video_out_box_small = !video_out_box_small
                                         Log.i(TAG, "update1: " + video_out_box_small)
@@ -436,14 +436,14 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
     // element changes. i do not know why :-(
     Text(if (current_vicfps_state.videocapfps_state == 0) "" else ("fps: " + current_vicfps_state.videocapfps_state),
         fontSize = AppTheme.text.small,
-        modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
         maxLines = 1)
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vicfps_state.videocap_enc_bitrate == 0) "" else (" BR: " + current_vicfps_state.videocap_enc_bitrate),
         fontSize = AppTheme.text.small,
-        modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
         maxLines = 1)
     */
                 // !! IMPORTANT !!
@@ -451,14 +451,14 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                 // element changes. i do not know why :-(
                 Text("" + current_vicfps_state.sourceResolution,
                     fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
                     maxLines = 1)
                 // !! IMPORTANT !!
                 // because for some reason the whole UI and all chat messages will repaint when this
                 // element changes. i do not know why :-(
                 Text("" + current_vicfps_state.sourceFormat,
                     fontSize = AppTheme.text.small,
-                    modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
+                    modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
                     maxLines = 1)
             }
 }

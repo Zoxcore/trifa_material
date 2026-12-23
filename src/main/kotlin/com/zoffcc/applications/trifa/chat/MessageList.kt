@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -197,7 +198,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
             state = listState
         ) {
             item(key = "FIRST_ITEM") {
-                Spacer(Modifier.size(SPACE_BEFORE_FIRST_MESSAGE))
+                Spacer(Modifier.size(AppTheme.sizes.space_before_first_message))
             }
 
             if (!isFullHistoryActive()) {
@@ -237,7 +238,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
             }
 
             item(key = "LAST_ITEM") {
-                Box(Modifier.height(SPACE_AFTER_LAST_MESSAGE))
+                Box(Modifier.height(AppTheme.sizes.space_after_last_message))
             }
         }
 

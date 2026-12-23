@@ -118,7 +118,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 Column {
                     PeerPic(groupmessage.user, ui_scale)
                 }
-                Spacer(Modifier.size(BUBBLE_AVATAR_GAP))
+                Spacer(Modifier.size(AppTheme.sizes.bubble_avatar_gap))
             }
             Column {
                 var image_save_ui_space = false
@@ -209,7 +209,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                         // -------- GroupMessage Content Box --------
                     }
                 }
-                Box(Modifier.size(MESSAGE_BOX_BOTTOM_PADDING))
+                Box(Modifier.size(AppTheme.sizes.message_box_bottom_padding))
             }
         }
 
@@ -263,7 +263,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = TextUnit.Unspecified,
                     letterSpacing = 0.sp,
-                    fontSize = ((MSG_TEXT_FONT_SIZE_MIXED * ui_scale / 1.285f).toDouble()).sp
+                    fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / 1.285f).toDouble()).sp
                 ),
                 color = groupmessage.user.color
             )
@@ -313,13 +313,13 @@ fun FounderBorder(groupmessage: UIGroupMessage,
                   isLastInCluster: Boolean): Modifier =
     if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
-        Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
+        Modifier.border(width = AppTheme.sizes.bubble_role_border_width,
             color = AppTheme.colors.roles.founder_border,
             shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
     else if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
-        Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
+        Modifier.border(width = AppTheme.sizes.bubble_role_border_width,
             color = AppTheme.colors.roles.moderator_border,
             shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
@@ -446,13 +446,13 @@ fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setL
     var text_is_only_emoji = false
     SelectionContainer(modifier = Modifier.padding(all = 0.dp))
     {
-        var msg_fontsize = MSG_TEXT_FONT_SIZE_MIXED
+        var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
         try
         {
             val emojiInformation = groupmessage.text.emojiInformation()
             if (emojiInformation.isOnlyEmojis)
             {
-                msg_fontsize = MSG_TEXT_FONT_SIZE_EMOJI_ONLY
+                msg_fontsize = AppTheme.sizes.msg_text_font_size_emoji_only
                 text_is_only_emoji = true
             }
         }
