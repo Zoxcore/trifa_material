@@ -96,6 +96,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
     }
     // HINT: names for automated tests. They do nothing in normal builds, see UiTestAutomation.kt
     UiTestTextTarget("friend_message_input") { inputTextV = TextFieldValue(text = it) }
+    ui_test_clickable("friend_message_focus") { focusRequester.requestFocus() }
     ui_test_clickable("friend_message_send") {
         if (inputTextV.text.isNotEmpty())
         {

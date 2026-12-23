@@ -22,11 +22,11 @@ import javax.swing.SwingUtilities
  *
  * How a test uses it (when switched on):
  *
- *   echo "click tox_start_stop"            > ui_test_commands.txt
- *   echo "type set_password_new passW3rd?" > ui_test_commands.txt
+ *   echo "click tox_start_stop"            >> ui_test_commands.txt
+ *   echo "type set_password_new passW3rd?" >> ui_test_commands.txt
  *
- * The app reads ui_test_commands.txt from the folder it was started in,
- * deletes it, runs every line, and appends one line per command to
+ * The app takes ui_test_commands.txt from the folder it was started in,
+ * runs every line in order, and appends one line per command to
  * ui_test_results.txt:   "OK click tox_start_stop"   or   "ERROR ..."
  *
  * Commands:
@@ -53,6 +53,12 @@ const val UI_TEST_COMMAND_FILE_MIN_AGE_MS = 300L
 // how long a command waits for its button or text field to appear on screen
 const val UI_TEST_TARGET_WAIT_MS = 30000L
 const val UI_TEST_TARGET_WAIT_STEP_MS = 200L
+
+/**
+ * An action throws this when it can not work yet (for example the friend
+ * list is still empty). The command is then tried again a little later.
+ */
+class UiTestNotReady : Exception()
 
 object UiTestAutomation
 {
@@ -127,10 +133,12 @@ object UiTestAutomation
     {
         register_click("select_first_contact") {
             val contacts = contactstore.state.contacts
-            if (contacts.isNotEmpty())
+            if (contacts.isEmpty())
             {
-                contactstore.select(contacts[0].pubkey)
+                // HINT: the friend list is not loaded yet, the command is tried again
+                throw UiTestNotReady()
             }
+            contactstore.select(contacts[0].pubkey)
         }
     }
 
@@ -145,8 +153,15 @@ object UiTestAutomation
         {
             return
         }
-        val lines = command_file.readLines()
-        command_file.delete()
+        // HINT: take the file away first, so a test can add ("echo ... >>") more commands at any time without losing one
+        val taken_file = File(UI_TEST_COMMAND_FILE + ".running")
+        taken_file.delete()
+        if (!command_file.renameTo(taken_file))
+        {
+            return
+        }
+        val lines = taken_file.readLines()
+        taken_file.delete()
         for (line in lines)
         {
             val command = line.trim()
@@ -186,57 +201,55 @@ object UiTestAutomation
             return "ERROR " + command + " : unknown command"
         }
 
-        // wait until the button or text field is on screen
+        // HINT: try again and again until the button or text field is on screen
+        //       and ready, or until the waiting time is over
+        var last_problem = "nothing with this name on screen"
         var waited_ms = 0L
         while (waited_ms < UI_TEST_TARGET_WAIT_MS)
         {
-            if ((verb == "click") && click_targets.containsKey(name))
+            val click_action = click_targets[name]
+            val text_action = text_targets[name]
+            val target_exists = ((verb == "click") && (click_action != null)) || ((verb == "type") && (text_action != null))
+            if (target_exists)
             {
-                break
-            }
-            if ((verb == "type") && text_targets.containsKey(name))
-            {
-                break
+                var error_text: String? = null
+                var not_ready = false
+                // HINT: the UI may only be changed from the UI thread
+                SwingUtilities.invokeAndWait {
+                    try
+                    {
+                        if (verb == "click")
+                        {
+                            click_action!!()
+                        }
+                        else
+                        {
+                            text_action!!(text)
+                        }
+                    }
+                    catch (_: UiTestNotReady)
+                    {
+                        not_ready = true
+                    }
+                    catch (e: Exception)
+                    {
+                        error_text = "" + e
+                    }
+                }
+                if (error_text != null)
+                {
+                    return "ERROR " + command + " : " + error_text
+                }
+                if (!not_ready)
+                {
+                    return "OK " + command
+                }
+                last_problem = "not ready"
             }
             Thread.sleep(UI_TEST_TARGET_WAIT_STEP_MS)
             waited_ms = waited_ms + UI_TEST_TARGET_WAIT_STEP_MS
         }
-
-        val click_action = click_targets[name]
-        val text_action = text_targets[name]
-        if ((verb == "click") && (click_action == null))
-        {
-            return "ERROR " + command + " : no button with this name on screen"
-        }
-        if ((verb == "type") && (text_action == null))
-        {
-            return "ERROR " + command + " : no text field with this name on screen"
-        }
-
-        var error_text: String? = null
-        // HINT: the UI may only be changed from the UI thread
-        SwingUtilities.invokeAndWait {
-            try
-            {
-                if (verb == "click")
-                {
-                    click_action!!()
-                }
-                else
-                {
-                    text_action!!(text)
-                }
-            }
-            catch (e: Exception)
-            {
-                error_text = "" + e
-            }
-        }
-        if (error_text != null)
-        {
-            return "ERROR " + command + " : " + error_text
-        }
-        return "OK " + command
+        return "ERROR " + command + " : " + last_problem
     }
 }
 
