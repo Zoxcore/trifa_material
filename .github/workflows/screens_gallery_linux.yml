@@ -1,0 +1,69 @@
+name: Screenshot Gallery Linux
+
+# Makes the screenshots of the gallery in README.md and puts them
+# into the nightly release as gallery_linux_<number>_<name>.png
+# The work is done by tools/screenshot_gallery.sh
+
+on:
+  push:
+    branches:
+      - master
+    paths-ignore:
+     - 'README.md'
+     - 'CHANGELOG.md'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: dummy
+        default: dummy
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  linux-gallery:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+        - uses: actions/checkout@v7
+
+        - name: install deps
+          run: |
+               sudo apt-get update
+               sudo apt-get install openjdk-17-jdk-headless openjdk-17-jdk
+               sudo apt-get install imagemagick
+               sudo apt-get install xvfb
+               sudo apt-get install libpulse0 libnotify4 libv4l-0
+
+        - name: switch on the UI test automation (test build only)
+          run: |
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
+               git diff||echo "NO ERR"
+
+        - name: make the screenshots
+          run: |
+               export GALLERY_JAVA=/usr/lib/jvm/java-17-openjdk-amd64/bin/java
+               export JAVA_HOME=/usr/lib/jvm/java-17-openjdk-amd64/
+               tools/screenshot_gallery.sh gallery
+               ls -al gallery/
+
+        - name: upload-screenshots
+          uses: actions/upload-artifact@v7
+          with:
+            name: screenshot-gallery-linux
+            path: gallery/gallery_linux_*.png
+
+        - name: Upload to nightly release
+          uses: ncipollo/release-action@v1
+          if: github.ref == 'refs/heads/master'
+          with:
+            allowUpdates: true
+            tag: nightly
+            omitBodyDuringUpdate: true
+            omitNameDuringUpdate: true
+            prerelease: true
+            replacesArtifacts: true
+            token: ${{ secrets.GITHUB_TOKEN }}
+            artifacts: "gallery/gallery_linux_*.png"
