@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -15,16 +16,13 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
-import androidx.compose.material.LocalTextStyle
 import androidx.compose.material.MaterialTheme
-import androidx.compose.material.ProvideTextStyle
 import androidx.compose.material.Scaffold
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.TextField
 import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material.TopAppBar
-import androidx.compose.material.Typography
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Call
@@ -32,7 +30,6 @@ import androidx.compose.material.icons.filled.Screenshot
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Videocam
-import androidx.compose.material.lightColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -50,7 +47,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
 import com.zoffcc.applications.trifa.HelperMessage.take_screen_shot_with_selection
@@ -113,7 +109,7 @@ val avstatestorevplayfpsstate = CoroutineScope(SupervisorJob()).createAVStateSto
 @Composable
 fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolean = true, contactList: StateContacts, ui_scale: Float)
 {
-    Theme {
+    AppThemeRoot {
         Column(modifier = Modifier.fillMaxWidth())
         {
             val focusRequester2 = remember { FocusRequester() }
@@ -122,14 +118,14 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 var message_filter_str by remember { mutableStateOf(contactList.messageFilterString) }
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
-                    textStyle = TextStyle(fontSize = 16.sp),
+                    textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                     colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
                     ),
                     placeholder = {
-                        Text("type search text ...", fontSize = 16.sp)
+                        Text("type search text ...", fontSize = AppTheme.text.body_large)
                     },
                     value = message_filter_str,
                     onValueChange = {
@@ -202,7 +198,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
 @Composable
 fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolean = true, groupList: StateGroups, ui_scale: Float)
 {
-    Theme {
+    AppThemeRoot {
         Column(modifier = Modifier.fillMaxWidth())
         {
             val focusRequester2 = remember { FocusRequester() }
@@ -211,14 +207,14 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 var message_filter_str by remember { mutableStateOf(groupList.groupmessageFilterString) }
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
-                    textStyle = TextStyle(fontSize = 16.sp),
+                    textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                     colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
                     ),
                     placeholder = {
-                        Text("type search text ...", fontSize = 16.sp)
+                        Text("type search text ...", fontSize = AppTheme.text.body_large)
                     },
                     value = message_filter_str,
                     onValueChange = {
@@ -270,7 +266,7 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
 @Composable
 fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, selectedContactPubkey: String?, ui_scale: Float)
 {
-    Theme {
+    AppThemeRoot {
         Surface {
             Box(modifier = Modifier.fillMaxSize().randomDebugBorder()) {
                 Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(), contentDescription = null, contentScale = ContentScale.Crop)
@@ -365,7 +361,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
 @Composable
 fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, selectedGroupId: String?, ui_scale: Float)
 {
-    Theme {
+    AppThemeRoot {
         Surface {
             Box(modifier = Modifier.fillMaxSize().randomDebugBorder()) {
                 Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(),
@@ -465,33 +461,4 @@ fun group_files_allowed(group_id: String?): Boolean
         return false
     }
     return true
-}
-
-@Composable
-fun Theme(content: @Composable () -> Unit)
-{
-    var Typography: Typography? = null
-    try
-    {
-        Typography = Typography(
-            defaultFontFamily = DefaultFont!!
-        )
-    }
-    catch(_: Exception)
-    {
-        Typography = MaterialTheme.typography
-    }
-
-    // TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background)
-    MaterialTheme(
-        typography = Typography!!,
-        colors = lightColors(
-            surface = AppTheme.colors.base.surface,
-            background = AppTheme.colors.base.window_background,
-        ),
-    ) {
-        ProvideTextStyle(LocalTextStyle.current.copy(letterSpacing = 0.sp)) {
-            content()
-        }
-    }
 }

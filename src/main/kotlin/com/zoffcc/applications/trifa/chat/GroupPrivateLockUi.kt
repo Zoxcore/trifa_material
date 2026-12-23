@@ -61,7 +61,6 @@ import androidx.compose.ui.unit.IntRect
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
@@ -149,7 +148,7 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
                 color = text_color,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
-                fontSize = 12.sp,
+                fontSize = AppTheme.text.caption,
                 maxLines = 1
             )
         }
@@ -216,7 +215,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
                 text = label_text,
                 color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
-                fontSize = 13.sp,
+                fontSize = AppTheme.text.body_small,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
@@ -306,7 +305,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     {
         row_color = M3Theme.colorScheme.secondaryContainer
     }
-    var row_modifier = Modifier.fillMaxWidth().height(56.dp).clip(RoundedCornerShape(28.dp)).background(row_color)
+    var row_modifier = Modifier.fillMaxWidth().height(56.dp).clip(AppTheme.shapes.dialog).background(row_color)
     if (is_online)
     {
         row_modifier = row_modifier.clickable { onPick() }
@@ -400,7 +399,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
         properties = PopupProperties(focusable = true)
     ) {
         M3Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = AppTheme.shapes.sheet,
             color = M3Theme.colorScheme.surface,
             tonalElevation = 3.dp,
             shadowElevation = 8.dp
@@ -500,7 +499,7 @@ fun PrivateLockNoticeStrip(notice: PrivateLockNotice)
             color = text_color,
             fontFamily = DefaultFont,
             fontWeight = FontWeight.SemiBold,
-            fontSize = 12.sp,
+            fontSize = AppTheme.text.caption,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -535,7 +534,7 @@ fun PrivateSwitchStrip(text: String)
             color = AppTheme.colors.private_lock.unlock_button_text,
             fontFamily = DefaultFont,
             fontWeight = FontWeight.Bold,
-            fontSize = 14.sp,
+            fontSize = AppTheme.text.body,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )

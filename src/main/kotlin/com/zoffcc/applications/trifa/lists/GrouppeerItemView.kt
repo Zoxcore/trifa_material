@@ -169,7 +169,7 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHin
     val tooltip_name = if (grouppeerItem.name.isEmpty()) "" else grouppeerItem.name
     var name_style = if ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!peercollapsed))
         MaterialTheme.typography.body1.copy(
-            fontSize = 12.sp,
+            fontSize = AppTheme.text.caption,
             lineHeight = TextUnit.Unspecified
         ) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
     val ip_addr_str =  grouppeerItem.ip_addr

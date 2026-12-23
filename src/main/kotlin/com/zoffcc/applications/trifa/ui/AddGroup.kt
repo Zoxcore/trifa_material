@@ -30,7 +30,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.ToxVars.TOX_GROUP_CHAT_ID_SIZE
@@ -52,14 +51,14 @@ fun AddGroup() = Box {
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(30.dp))
             TextField(singleLine = true,
-                textStyle = TextStyle(fontSize = 14.sp),
+                textStyle = TextStyle(fontSize = AppTheme.text.body),
                 modifier = Modifier.padding(0.dp).width(400.dp),
                 colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
                 ), value = join_group_id, placeholder = {
-                    Text(i18n("ui.group.enter_groupid"), fontSize = 13.sp)
+                    Text(i18n("ui.group.enter_groupid"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = {
                     join_group_id = it
                     if (it.length == (ToxVars.TOX_GROUP_CHAT_ID_SIZE * 2))
@@ -117,10 +116,10 @@ fun AddGroup() = Box {
         Row {
             Spacer(modifier = Modifier.width(35.dp))
             Text(fontWeight = FontWeight.ExtraBold,
-                fontSize = 16.sp,
+                fontSize = AppTheme.text.body_large,
                 text =i18n("ui.group.important_notice") + " ")
             Text(fontWeight = FontWeight.Normal,
-                fontSize = 16.sp,
+                fontSize = AppTheme.text.body_large,
                 text =i18n("ui.group.joining_minutes"))
         }
         Spacer(modifier = Modifier.height(30.dp))
@@ -131,14 +130,14 @@ fun AddGroup() = Box {
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(30.dp))
             TextField(singleLine = true,
-                textStyle = TextStyle(fontSize = 14.sp),
+                textStyle = TextStyle(fontSize = AppTheme.text.body),
                 modifier = Modifier.padding(0.dp).width(400.dp),
                 colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
                 ), value = new_public_group_name, placeholder = {
-                    Text(i18n("ui.group.enter_group_name"), fontSize = 13.sp)
+                    Text(i18n("ui.group.enter_group_name"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = {
                     new_public_group_name = it
                 })

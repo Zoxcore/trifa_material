@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -65,7 +66,6 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowExceptionHandler
@@ -149,7 +149,7 @@ fun App()
         }
     }
 
-    Theme {
+    AppThemeRoot {
         Scaffold(modifier = Modifier.randomDebugBorder(), scaffoldState = scaffoldState) {
             Column() {
                 Row(modifier = Modifier.randomDebugBorder().weight(0.999f)) {
@@ -271,7 +271,7 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                     Text(
                         text = "TRIfA is already running",
                         style = MaterialTheme.typography.body1.copy(
-                            fontSize = 22.sp,
+                            fontSize = AppTheme.text.title,
                         ),
                     )
                     Spacer(modifier = Modifier.height(5.dp))
@@ -740,21 +740,21 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                 Text(
                     text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
                     style = MaterialTheme.typography.body1.copy(
-                        fontSize = 22.sp,
+                        fontSize = AppTheme.text.title,
                     ),
                 )
                 Text(
                     modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
                     text = "Choose a Name:",
                     style = MaterialTheme.typography.body1.copy(
-                        fontSize = 15.sp,
+                        fontSize = AppTheme.text.body_plus,
                     ),
                 )
                 TextField(enabled = true,
                     modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
                     readOnly = false,
                     singleLine = true,
-                    textStyle = TextStyle(fontSize = 18.sp),
+                    textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
                     colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                     value = self_name,

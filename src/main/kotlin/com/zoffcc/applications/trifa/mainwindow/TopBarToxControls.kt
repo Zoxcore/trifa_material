@@ -34,7 +34,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.TAG
@@ -114,7 +113,7 @@ fun ToxControlRow(start_state: ToxStartState)
                 // HINT: if you remove the next 2 lines, the button wont update!!
                 val dummy = getOnlineButtonText(online_button_text)
                 Text(text = dummy.take(0),
-                    fontSize = 8.sp)
+                    fontSize = AppTheme.text.micro)
             }
         }
 
@@ -158,11 +157,11 @@ fun ToxControlRow(start_state: ToxStartState)
                     ) {
                         Box(modifier = Modifier.weight(1f)) {
                             val dummyNet = tox_network_health_text
-                            Text(text = dummyNet.take(0), fontSize = 8.sp, color = Color.Transparent)
+                            Text(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                         }
                         Box(modifier = Modifier.weight(1f)) {
                             val dummyGc = tox_gc_health_text
-                            Text(text = dummyGc.take(0), fontSize = 8.sp, color = Color.Transparent)
+                            Text(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                         }
                     }
                 }

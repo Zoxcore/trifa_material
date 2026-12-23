@@ -719,7 +719,7 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
         content_spacing = DELETE_MESSAGE_DIALOG_CONTENT_SPACING
     ) {
         androidx.compose.material3.Surface(
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            shape = AppTheme.shapes.large,
             color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
             modifier = androidx.compose.ui.Modifier.fillMaxWidth()
         ) {

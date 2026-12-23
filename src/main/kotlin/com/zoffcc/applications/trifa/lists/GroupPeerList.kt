@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
@@ -257,7 +256,7 @@ fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> 
         content_spacing = KICK_DIALOG_CONTENT_SPACING
     ) {
             androidx.compose.material3.Surface(
-                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                shape = AppTheme.shapes.large,
                 color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth()
             ) {
@@ -296,7 +295,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
             .widthIn(max = 1200.dp)
     ) {
         Surface(
-            shape = RoundedCornerShape(28.dp),
+            shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
             color = MaterialTheme.colorScheme.surface
         ) {
@@ -326,7 +325,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     onValueChange = { pmTextMessage = it },
                     textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
                     label = { Text("Your Message") },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = AppTheme.shapes.large,
                     singleLine = false,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -360,7 +359,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
 
                     Button(
                         enabled = pmTextMessage.isNotBlank(), // UX Improvement: Disables when input is empty
-                        shape = RoundedCornerShape(100.dp),
+                        shape = AppTheme.shapes.pill,
                         onClick = {
                             if (pmTextMessage.isNotBlank())
                             {

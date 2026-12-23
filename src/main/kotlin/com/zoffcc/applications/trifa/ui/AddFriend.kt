@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ToxVars.TOX_ADDRESS_SIZE
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
@@ -45,14 +44,14 @@ fun AddFriend() = Box {
     Row(modifier = Modifier.fillMaxWidth()) {
         Spacer(modifier = Modifier.width(30.dp))
         TextField(singleLine = true,
-            textStyle = TextStyle(fontSize = 14.sp),
+            textStyle = TextStyle(fontSize = AppTheme.text.body),
             modifier = Modifier.padding(0.dp).width(400.dp),
             colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
             ), value = add_friend_toxid, placeholder = {
-                Text(i18n("ui.addfriend.add_friend_toxid"), fontSize = 13.sp)
+                Text(i18n("ui.addfriend.add_friend_toxid"), fontSize = AppTheme.text.body_small)
             }, onValueChange = {
                 add_friend_toxid = it
                 if (it.length == (TOX_ADDRESS_SIZE * 2))

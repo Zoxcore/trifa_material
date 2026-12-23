@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import CustomVerticalScrollbar
@@ -111,7 +112,7 @@ fun InviteTargetGroupCard(group_id: String, group_name: String)
 {
     // Stylish Group Item
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = AppTheme.shapes.extra_large,
         color = MaterialTheme.colorScheme.surfaceVariant,
         modifier = Modifier.fillMaxWidth()
     ) {
@@ -156,7 +157,7 @@ fun InviteToGroupDialog(contact: ContactItem,
             .widthIn(max = 360.dp),
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = AppTheme.shapes.sheet,
             tonalElevation = 6.dp,
             color = MaterialTheme.colorScheme.surface
         ) {
@@ -212,7 +213,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(12.dp))
+                                            .clip(AppTheme.shapes.large)
                                             .clickable {
                                                 onGroupChosen(group.groupId, group.name)
                                             }

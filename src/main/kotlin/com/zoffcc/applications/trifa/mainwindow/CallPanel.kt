@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
 import androidx.compose.material.IconButton
 import androidx.compose.material.Text
@@ -49,7 +48,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Window
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.trifa.AVState
@@ -117,7 +115,7 @@ private fun IncomingCallBox()
                     text_value = "incoming Call from: " + fname
                 }
                 Text(modifier = Modifier.align(Alignment.CenterVertically),
-                    fontSize = 20.sp,
+                    fontSize = AppTheme.text.title_small,
                     textAlign = TextAlign.Center,
                     text = text_value)
                 Spacer(Modifier.size(2.dp).weight(0.3f))
@@ -172,8 +170,8 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                             modifier = Modifier.fillMaxWidth(VIDEO_IN_BOX_WIDTH_FRACTION_SMALL)
                                 .padding(5.dp)
                                 .weight(80.0f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
+                                .clip(AppTheme.shapes.medium_plus)
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
                             alpha = VIDEO_PLACEHOLDER_ALPHA,
                             contentScale = ContentScale.Crop,
                             painter = painter,
@@ -188,8 +186,8 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                             modifier = Modifier.fillMaxWidth(VIDEO_IN_BOX_WIDTH_FRACTION_SMALL)
                                 .padding(5.dp)
                                 .weight(80.0f)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
+                                .clip(AppTheme.shapes.medium_plus)
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
                             icon = Icons.Filled.Check,
                             iconTint = AppTheme.colors.chat.delivery_checkmark,
                             enabled = false,
@@ -213,14 +211,14 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vplayfps_state.videoplayfps_state == 0) "" else (" fps: " + current_vplayfps_state.videoplayfps_state),
-        fontSize = 11.sp,
+        fontSize = AppTheme.text.small,
         modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
         maxLines = 1)
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vplayfps_state.videocap_dec_bitrate == 0) "" else (" BR: " + current_vplayfps_state.videocap_dec_bitrate),
-        fontSize = 11.sp,
+        fontSize = AppTheme.text.small,
         modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
         maxLines = 1)
     */
@@ -228,7 +226,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                 // because for some reason the whole UI and all chat messages will repaint when this
                 // element changes. i do not know why :-(
                 Text(" " + current_vplayfps_state.incomingResolution,
-                    fontSize = 11.sp,
+                    fontSize = AppTheme.text.small,
                     modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
                     maxLines = 1)
             }
@@ -396,8 +394,8 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                     Tooltip(text = "own Video") {
                         Image(
                             modifier = Modifier.size(video_out_box_width, video_out_box_height)
-                                .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
+                                .clip(AppTheme.shapes.medium_plus)
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
                             alpha = VIDEO_PLACEHOLDER_ALPHA,
                             contentScale = ContentScale.Crop,
                             painter = painter,
@@ -437,14 +435,14 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vicfps_state.videocapfps_state == 0) "" else ("fps: " + current_vicfps_state.videocapfps_state),
-        fontSize = 11.sp,
+        fontSize = AppTheme.text.small,
         modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
         maxLines = 1)
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     Text(if (current_vicfps_state.videocap_enc_bitrate == 0) "" else (" BR: " + current_vicfps_state.videocap_enc_bitrate),
-        fontSize = 11.sp,
+        fontSize = AppTheme.text.small,
         modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
         maxLines = 1)
     */
@@ -452,14 +450,14 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                 // because for some reason the whole UI and all chat messages will repaint when this
                 // element changes. i do not know why :-(
                 Text("" + current_vicfps_state.sourceResolution,
-                    fontSize = 11.sp,
+                    fontSize = AppTheme.text.small,
                     modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
                     maxLines = 1)
                 // !! IMPORTANT !!
                 // because for some reason the whole UI and all chat messages will repaint when this
                 // element changes. i do not know why :-(
                 Text("" + current_vicfps_state.sourceFormat,
-                    fontSize = 11.sp,
+                    fontSize = AppTheme.text.small,
                     modifier = Modifier.height(VIDEO_STATS_TEXT_HEIGHT),
                     maxLines = 1)
             }

@@ -18,12 +18,11 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD
 import PUSHURL_SHOW_LEN_THRESHOLD
-import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.material.MaterialTheme
@@ -36,24 +35,16 @@ import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Alignment.Companion.Top
 import androidx.compose.ui.Alignment.Companion.TopEnd
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
-import androidx.compose.ui.text.toUpperCase
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFriend.get_friend_name_from_pubkey
 import com.zoffcc.applications.trifa.HelperRelay.get_friend_of_relay
 import com.zoffcc.applications.trifa.HelperRelay.get_relay_for_friend
 import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
-import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.TAG
 import globalfrndstoreunreadmsgs
-import globalstore
 import com.zoffcc.applications.trifa.ui.NumberBadge
 import com.zoffcc.applications.trifa.ui.Tooltip
-import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
 fun ContactItemView(
@@ -112,18 +103,18 @@ private fun ContactItemViewInfo(contactItem: ContactItem) = Column(
     }
     val tooltip_name = show_name
     var name_style = if (show_name.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-        MaterialTheme.typography.body1.copy(fontSize = 13.sp, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
+        MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
     val friend_relay = get_relay_for_friend(contactItem.pubkey.uppercase())
     var pushurl_str = if (contactItem.push_url.isNullOrEmpty()) "" else ("\n" + "Push URL: " + contactItem.push_url)
     pushurl_str = if (pushurl_str.length > PUSHURL_SHOW_LEN_THRESHOLD) (pushurl_str.take(PUSHURL_SHOW_LEN_THRESHOLD) + "...") else pushurl_str
     val relay_str = if (friend_relay.isNullOrEmpty()) "" else ("\n" + "Relay (ToxProxy): " + friend_relay)
     val ip_addr_str =  contactItem.ip_addr
     var show_ip = ""
-    var ip_style = MaterialTheme.typography.body1.copy(fontSize = 13.sp, lineHeight = TextUnit.Unspecified)
+    var ip_style = MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified)
     if (ip_addr_str.length > 0) {
         show_ip = ip_addr_str
         ip_style = if (show_ip.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-            MaterialTheme.typography.body1.copy(fontSize = 12.sp, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
+            MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.caption, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
     }
     Tooltip(text = "Name: " + tooltip_name + "\n" +
             "Pubkey: " + contactItem.pubkey + relay_str + pushurl_str + "\n" +

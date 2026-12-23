@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.IconButton
 import androidx.compose.material.MaterialTheme
@@ -291,7 +290,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
 fun ActionTooltip(text: String, ui_scale: Float) {
     Surface(
         elevation = 4.dp,
-        shape = RoundedCornerShape(4.dp),
+        shape = AppTheme.shapes.small,
         color = AppTheme.colors.chat.quote_background,
         modifier = Modifier.padding(top = 4.dp)
     ) {
@@ -534,7 +533,7 @@ fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolea
             modifier = Modifier.padding(all = 0.dp),
             text = timeToString(groupmessage.timeMs),
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
         )
     }
@@ -560,7 +559,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
         Text(
             text = "Synced \u00B7 ",
             fontFamily = DefaultFont,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = AppTheme.colors.chat.synced_text
         )
     }
