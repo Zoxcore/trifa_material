@@ -46,32 +46,65 @@ import com.zoffcc.applications.trifa.ui.Tooltip
  * The first row of the top bar: the start/stop button, the online state
  * button and the health button.
  *
- * The texts come from ToxStatus.kt. The Tox threads write them there and
- * this row reads them a few times per second.
+ * The values come from ToxStatus.kt. The Tox threads write them there and
+ * ToxControlRow() reads them a few times per second.
  */
 
 private const val TAG = "trifa.TopBarToxControl"
 
+/**
+ * What the first row of the top bar shows.
+ */
+class ToxControlRowState(
+    val start_button_text: String,
+    val self_online: SelfOnlineKind,
+    val self_online_text: String,
+    val noise_enabled: Boolean,
+    val network_health: HealthLevel,
+    val network_health_text: String,
+    val group_health: HealthLevel,
+    val group_health_text: String
+)
+
+/**
+ * Collects what the row shows and what its button does, and draws it
+ * with ToxControlRowLayout. All reading of Tox values is here, the layout
+ * function below only draws.
+ */
 @Composable
 fun ToxControlRow(start_state: ToxStartState)
 {
-    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(5.dp)) {
-        if (globalstore.getApp_startup())
-        {
-            Log.i(TAG, "XXXXXXXXX:00:" + globalstore.getApp_startup())
-            globalstore.setApp_startup(false)
-            Log.i(TAG, "XXXXXXXXX:11:" + globalstore.getApp_startup())
+    if (globalstore.getApp_startup())
+    {
+        Log.i(TAG, "XXXXXXXXX:00:" + globalstore.getApp_startup())
+        globalstore.setApp_startup(false)
+        Log.i(TAG, "XXXXXXXXX:11:" + globalstore.getApp_startup())
 
-            if (start_state.tox_running_state == "stopped")
+        if (start_state.tox_running_state == "stopped")
+        {
+            if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
             {
-                if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
-                {
-                    start_tox_core(start_state)
-                }
+                start_tox_core(start_state)
             }
         }
+    }
 
-        AppButton(modifier = Modifier.width(140.dp), onClick = ui_test_clickable("tox_start_stop") { // start/stop tox button
+    // HINT: the Tox threads write these values (see ToxStatus.kt). They are plain
+    //       variables, so the UI has to look at them again and again.
+    val state = ToxControlRowState(
+        start_button_text = start_state.start_button_text,
+        self_online = rememberPolledValue { self_online_kind_wrapper },
+        self_online_text = getOnlineButtonText(rememberPolledValue { online_button_text_wrapper }),
+        noise_enabled = (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1),
+        network_health = rememberPolledValue { tox_network_health_level_wrapper },
+        network_health_text = rememberPolledValue { tox_network_health_text_wrapper },
+        group_health = rememberPolledValue { tox_group_health_level_wrapper },
+        group_health_text = rememberPolledValue { tox_group_health_text_wrapper }
+    )
+
+    ToxControlRowLayout(
+        state = state,
+        onStartStop = ui_test_clickable("tox_start_stop") {
             if (start_state.tox_running_state == "running")
             {
                 stop_tox(start_state)
@@ -80,99 +113,137 @@ fun ToxControlRow(start_state: ToxStartState)
             {
                 start_tox_or_ask_for_password(start_state)
             }
-        }) {
-            Text(start_state.start_button_text)
         }
-        // HINT: the Tox threads write these values (see ToxStatus.kt). They are plain
-        //       variables, so the UI has to look at them again and again.
-        val online_button_text = rememberPolledValue { online_button_text_wrapper }
-        val online_button_color = rememberPolledValue { online_button_color_wrapper }
-        val tox_network_health_text = rememberPolledValue { tox_network_health_text_wrapper }
-        val tox_network_health_color = rememberPolledValue { tox_network_health_color_wrapper }
-        val tox_gc_health_text = rememberPolledValue { tox_group_health_text_wrapper }
-        val tox_gc_health_color = rememberPolledValue { tox_group_health_color_wrapper }
+    )
+}
 
-        Tooltip(text = getOnlineButtonText(online_button_text)) {
+private val START_BUTTON_WIDTH = 140.dp
+private val SELF_ONLINE_BUTTON_WIDTH = 85.dp
+private val SELF_ONLINE_DOT_SIZE = 16.dp
+private val NOISE_BORDER_WIDTH = 3.dp
+
+/**
+ * Draws the start/stop button, the online state button and the health
+ * button. It only uses [state] and [onStartStop], so its look can be
+ * changed without touching any Tox code.
+ */
+@Composable
+fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
+{
+    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(5.dp)) {
+        AppButton(modifier = Modifier.width(START_BUTTON_WIDTH), onClick = onStartStop) {
+            Text(state.start_button_text)
+        }
+
+        var noise_border_width = 0.dp
+        var noise_border_color = Color.Transparent
+        if (state.noise_enabled)
+        {
+            noise_border_width = NOISE_BORDER_WIDTH
+            noise_border_color = AppTheme.colors.status.state_button_noise_border
+        }
+        Tooltip(text = state.self_online_text) {
             // HINT: the 2 buttons below only show a state, a click does nothing
-            Button( // self connection state button
-                modifier = Modifier.width(85.dp),
+            Button(
+                modifier = Modifier.width(SELF_ONLINE_BUTTON_WIDTH),
                 shape = AppTheme.shapes.button,
                 onClick = {},
-                border = BorderStroke(
-                    if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                        3.dp
-                    else
-                        0.dp,
-                    if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                        AppTheme.colors.status.state_button_noise_border
-                    else
-                        Color.Transparent
-                ),
+                border = BorderStroke(noise_border_width, noise_border_color),
                 colors = ButtonDefaults.buttonColors(
                     disabledContainerColor = AppTheme.colors.status.state_button_background
                 ),
                 enabled = false) {
-                Box(modifier = Modifier.size(16.dp).border(1.dp,
+                Box(modifier = Modifier.size(SELF_ONLINE_DOT_SIZE).border(1.dp,
                     AppTheme.colors.base.outline,
-                    CircleShape).background(Color(online_button_color), CircleShape))
-                // HINT: if you remove the next 2 lines, the button wont update!!
-                val dummy = getOnlineButtonText(online_button_text)
-                Text(text = dummy.take(0),
-                    fontSize = AppTheme.text.micro)
+                    CircleShape).background(self_online_color(state.self_online), CircleShape))
             }
         }
 
-        Tooltip(text = "Tox Health: Net=$tox_network_health_text | Group=$tox_gc_health_text") {
-            Button(
-                modifier = Modifier.width(35.dp), // No explicit height, just like the original
-                shape = AppTheme.shapes.button,
-                onClick = {},
-                // Transparent so our inner Row handles the colors edge-to-edge
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-                // Remove default padding so the colors touch the edges of the button
-                contentPadding = PaddingValues(0.dp),
-                enabled = true
+        Tooltip(text = "Tox Health: Net=" + state.network_health_text + " | Group=" + state.group_health_text) {
+        Button(
+            modifier = Modifier.width(35.dp), // No explicit height, just like the original
+            shape = AppTheme.shapes.button,
+            onClick = {},
+            // Transparent so our inner Row handles the colors edge-to-edge
+            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
+            // Remove default padding so the colors touch the edges of the button
+            contentPadding = PaddingValues(0.dp),
+            enabled = true
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    // Ensure it respects the standard Material button minimum height
+                    .heightIn(min = 36.dp)
+                    // Clip to the button's rounded corners so colors don't poke out
+                    .clip(MaterialTheme.shapes.small)
             ) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        // Ensure it respects the standard Material button minimum height
-                        .heightIn(min = 36.dp)
-                        // Clip to the button's rounded corners so colors don't poke out
-                        .clip(MaterialTheme.shapes.small)
+                // 1. The split colors: matches the exact size of the content Box below
+                Row(modifier = Modifier.matchParentSize()) {
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(health_color(state.network_health))
+                    )
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .fillMaxHeight()
+                            .background(health_color(state.group_health))
+                    )
+                }
+                // 2. The invisible content: defines the natural height exactly like your original code
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // 1. The split colors: matches the exact size of the content Box below
-                    Row(modifier = Modifier.matchParentSize()) {
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(Color(tox_network_health_color))
-                        )
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .fillMaxHeight()
-                                .background(Color(tox_gc_health_color))
-                        )
+                    Box(modifier = Modifier.weight(1f)) {
+                        val dummyNet = state.network_health_text
+                        Text(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                     }
-                    // 2. The invisible content: defines the natural height exactly like your original code
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Box(modifier = Modifier.weight(1f)) {
-                            val dummyNet = tox_network_health_text
-                            Text(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
-                        }
-                        Box(modifier = Modifier.weight(1f)) {
-                            val dummyGc = tox_gc_health_text
-                            Text(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
-                        }
+                    Box(modifier = Modifier.weight(1f)) {
+                        val dummyGc = state.group_health_text
+                        Text(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
                     }
                 }
             }
         }
+        }
+    }
+}
+
+/**
+ * The color of the "online" dot.
+ */
+fun self_online_color(kind: SelfOnlineKind): Color
+{
+    val colors = AppTheme.colors.status
+    return when (kind)
+    {
+        SelfOnlineKind.OFFLINE -> colors.self_offline
+        SelfOnlineKind.UDP -> colors.self_online_udp
+        SelfOnlineKind.TCP -> colors.self_online_tcp
+        SelfOnlineKind.TCP_TOR -> colors.self_online_tcp_tor
+        SelfOnlineKind.UNKNOWN -> colors.self_online_unknown
+    }
+}
+
+/**
+ * The color for a health level.
+ */
+fun health_color(level: HealthLevel): Color
+{
+    val colors = AppTheme.colors.status
+    return when (level)
+    {
+        HealthLevel.UNKNOWN -> colors.health_unknown
+        HealthLevel.VERY_GOOD -> colors.health_very_good
+        HealthLevel.GOOD -> colors.health_good
+        HealthLevel.MEDIUM -> colors.health_medium
+        HealthLevel.BAD -> colors.health_bad
+        HealthLevel.VERY_BAD -> colors.health_very_bad
+        HealthLevel.NONE -> colors.health_none
     }
 }
 
