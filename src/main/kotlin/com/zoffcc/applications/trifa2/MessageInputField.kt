@@ -78,6 +78,10 @@ import org.briarproject.briar.desktop.ui.Tooltip
  * while typing ":name", and putting a quoted message into the field for a reply.
  */
 
+// HINT: an emoji is first drawn as an empty text and filled in a moment later,
+//       so that opening a list of many emojis does not block the UI
+private const val EMOJI_GLYPH_SHOW_DELAY_MS = 62L
+
 private const val TAG = "trifa.MessageInput"
 
 /**
@@ -245,7 +249,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                         }) {
                                         Text(text = curtext, fontFamily = NotoEmojiFont, color = Color.Black, fontSize = 30.sp, maxLines = 1)
                                         scope.launch {
-                                            delay(62)
+                                            delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                             curtext = emojistr
                                         }
                                     }
@@ -464,7 +468,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                     ) {
                                                         Text(text = curtext, fontFamily = NotoEmojiFont, color = Color.Black, fontSize = 30.sp, maxLines = 1)
                                                         scope.launch {
-                                                            delay(62)
+                                                            delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                                             curtext = emojistr.char
                                                         }
                                                     }

@@ -12,6 +12,9 @@ import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
 import javax.sound.sampled.SourceDataLine
 
+// HINT: the player thread waits this long before it tries again after an error
+private const val WORKER_RETRY_SLEEP_MS = 20L
+
 // ---------------------------------------------------------------------------
 // Plays the audio file shown in an audio bubble.
 //
@@ -592,7 +595,7 @@ object AudioBubblePlayer
                     {
                         IgnoredErrors.log("AudioBubblePlayer.kt:run_worker#2", e)
                     }
-                    Thread.sleep(20L)
+                    Thread.sleep(WORKER_RETRY_SLEEP_MS)
                     continue
                 }
 

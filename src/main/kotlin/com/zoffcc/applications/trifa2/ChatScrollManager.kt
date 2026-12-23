@@ -24,6 +24,26 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
+// HINT: limits for the scroll animations. Distances are in pixels, times in milliseconds.
+//       A longer way to scroll gets a longer animation, but only within these limits.
+// smooth scroll to the bottom when a new message arrives
+private const val SMOOTH_SCROLL_MAX_DELTA_PX = 800
+private const val SMOOTH_SCROLL_MIN_MS = 140
+private const val SMOOTH_SCROLL_MAX_MS = 320
+// the "jump to bottom" button, when messages below are not laid out yet
+private const val JUMP_SCROLL_MIN_DISTANCE_PX = 80f
+private const val JUMP_SCROLL_MAX_DISTANCE_PX = 1600f
+private const val JUMP_SCROLL_MIN_MS = 220
+private const val JUMP_SCROLL_MAX_MS = 650
+// the last small correction after the list has settled
+private const val SETTLE_SCROLL_MAX_DELTA_PX = 350
+private const val SETTLE_SCROLL_MIN_MS = 120
+private const val SETTLE_SCROLL_MAX_MS = 260
+private const val SETTLE_HIDDEN_MIN_DISTANCE_PX = 40f
+private const val SETTLE_HIDDEN_MAX_DISTANCE_PX = 450f
+// used when the height of a message can not be measured
+private const val FALLBACK_ITEM_HEIGHT_PX = 120f
+
 class ChatScrollManager(
     val listState: LazyListState,
     val scrollToBottomOffset: Int,
@@ -229,8 +249,8 @@ class ChatScrollManager(
                 val delta = itemEnd - layoutInfo.viewportEndOffset
 
                 if (delta > 2f) {
-                    val safeDelta = delta.coerceIn(1, 800)
-                    val duration = (safeDelta / 2f).toInt().coerceIn(140, 320)
+                    val safeDelta = delta.coerceIn(1, SMOOTH_SCROLL_MAX_DELTA_PX)
+                    val duration = (safeDelta / 2f).toInt().coerceIn(SMOOTH_SCROLL_MIN_MS, SMOOTH_SCROLL_MAX_MS)
 
                     if (DEBUG_MESSAGE_SCROLLING) {
                         println("[SMOOTH BOTTOM] Exact follow. delta=$safeDelta, duration=$duration")
@@ -273,10 +293,10 @@ class ChatScrollManager(
                 }
 
                 val averageHeight = layoutInfo.visibleItemsInfo.map { it.size }.average().toFloat()
-                val itemHeight = if (averageHeight > 0f) averageHeight else 120f
+                val itemHeight = if (averageHeight > 0f) averageHeight else FALLBACK_ITEM_HEIGHT_PX
 
-                val distance = (itemHeight * hiddenItems).coerceIn(80f, 1600f)
-                val duration = (distance / 3f).toInt().coerceIn(220, 650)
+                val distance = (itemHeight * hiddenItems).coerceIn(JUMP_SCROLL_MIN_DISTANCE_PX, JUMP_SCROLL_MAX_DISTANCE_PX)
+                val duration = (distance / 3f).toInt().coerceIn(JUMP_SCROLL_MIN_MS, JUMP_SCROLL_MAX_MS)
 
                 if (DEBUG_MESSAGE_SCROLLING) {
                     println("[SMOOTH BOTTOM] Catch up. hiddenItems=$hiddenItems, distance=$distance, duration=$duration")
@@ -326,8 +346,8 @@ class ChatScrollManager(
             val delta = itemEnd - finalLayoutInfo.viewportEndOffset
 
             if (delta > 2f) {
-                val safeDelta = delta.coerceIn(1, 350)
-                val duration = (safeDelta / 2f).toInt().coerceIn(120, 260)
+                val safeDelta = delta.coerceIn(1, SETTLE_SCROLL_MAX_DELTA_PX)
+                val duration = (safeDelta / 2f).toInt().coerceIn(SETTLE_SCROLL_MIN_MS, SETTLE_SCROLL_MAX_MS)
 
                 if (DEBUG_MESSAGE_SCROLLING) {
                     println("[SMOOTH BOTTOM] Final micro correction. delta=$safeDelta, duration=$duration")
@@ -343,9 +363,9 @@ class ChatScrollManager(
 
             if (hidden <= 2) {
                 val averageHeight = finalLayoutInfo.visibleItemsInfo.map { it.size }.average().toFloat()
-                val itemHeight = if (averageHeight > 0f) averageHeight else 120f
-                val distance = (itemHeight * hidden).coerceIn(40f, 450f)
-                val duration = (distance / 2f).toInt().coerceIn(140, 320)
+                val itemHeight = if (averageHeight > 0f) averageHeight else FALLBACK_ITEM_HEIGHT_PX
+                val distance = (itemHeight * hidden).coerceIn(SETTLE_HIDDEN_MIN_DISTANCE_PX, SETTLE_HIDDEN_MAX_DISTANCE_PX)
+                val duration = (distance / 2f).toInt().coerceIn(SMOOTH_SCROLL_MIN_MS, SMOOTH_SCROLL_MAX_MS)
 
                 if (DEBUG_MESSAGE_SCROLLING) {
                     println("[SMOOTH BOTTOM] Final catch up. hidden=$hidden, distance=$distance, duration=$duration")

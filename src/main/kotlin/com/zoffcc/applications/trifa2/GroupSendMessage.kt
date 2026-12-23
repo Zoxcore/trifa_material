@@ -20,6 +20,17 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import kotlinx.coroutines.delay
 
+// HINT: how long the notice above the input ("... left the group ...") stays
+private const val PRIVATE_LOCK_NOTICE_VISIBLE_MS = 5000L
+// HINT: the banner flashes when the lock moves to another peer
+private const val PRIVATE_LOCK_SWITCH_FLASH_COUNT = 3
+private const val PRIVATE_LOCK_SWITCH_FLASH_IN_MS = 150
+private const val PRIVATE_LOCK_SWITCH_FLASH_OUT_MS = 250
+private const val PRIVATE_LOCK_SWITCH_TEXT_VISIBLE_MS = 5000L
+// HINT: the peer list is reloaded from time to time. The lock is only
+//       opened if the locked peer is still missing after this time
+private const val PRIVATE_LOCK_PEER_GONE_GRACE_MS = 3000L
+
 private const val TAG = "trifa.SendGroupMessage"
 
 /**
@@ -49,7 +60,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     {
         if ((notice != null) && (selectedGroupId != null))
         {
-            delay(5000)
+            delay(PRIVATE_LOCK_NOTICE_VISIBLE_MS)
             GroupPrivateLock.clear_notice(selectedGroupId)
         }
     }
@@ -82,12 +93,12 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     {
         if (switch_counter > 0)
         {
-            repeat(3)
+            repeat(PRIVATE_LOCK_SWITCH_FLASH_COUNT)
             {
-                flash_value.animateTo(1f, tween(150))
-                flash_value.animateTo(0f, tween(250))
+                flash_value.animateTo(1f, tween(PRIVATE_LOCK_SWITCH_FLASH_IN_MS))
+                flash_value.animateTo(0f, tween(PRIVATE_LOCK_SWITCH_FLASH_OUT_MS))
             }
-            delay(5000)
+            delay(PRIVATE_LOCK_SWITCH_TEXT_VISIBLE_MS)
             switch_text = null
         }
     }
@@ -110,7 +121,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
     {
         if (locked_peer_missing && (locked_pubkey != null) && (selectedGroupId != null))
         {
-            delay(3000)
+            delay(PRIVATE_LOCK_PEER_GONE_GRACE_MS)
             val left_name = private_lock_short_name(locked_pubkey, last_peer_name)
             GroupPrivateLock.unlock(selectedGroupId, left_name + " left the group. Private chat unlocked", true)
         }

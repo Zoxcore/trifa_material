@@ -57,6 +57,14 @@ import kotlinx.coroutines.withContext
 import kotlin.math.log10
 import kotlin.time.Duration.Companion.milliseconds
 
+// HINT: one point is added per second, so 300 points are the last 5 minutes
+private const val NETPROF_HISTORY_MAX_POINTS = 300
+private const val BYTES_PER_KB = 1024.0
+private const val CYCLES_PER_KILO = 1000.0
+private const val MILLIS_PER_SECOND = 1000L
+private const val SECONDS_PER_MINUTE = 60L
+private const val SECONDS_PER_HOUR = 3600L
+
 /*
  * The network profiler screen: live numbers and charts about the packets Tox sends and receives.
  */
@@ -107,7 +115,7 @@ object ProfilerState {
         recvHistory.add(recvKBs)
         iterHistory.add(data.iterationIntervalMs.toFloat())
         sleepHistory.add(TrifaToxService.current_trifa_sleep_ms.toFloat())
-        if (sentHistory.size > 300) {
+        if (sentHistory.size > NETPROF_HISTORY_MAX_POINTS) {
             sentHistory.removeAt(0)
             recvHistory.removeAt(0)
             iterHistory.removeAt(0)
@@ -125,43 +133,43 @@ object ProfilerState {
 }
 
 fun formatBytes(bytes: Long): String {
-    if (bytes < 1024) return "$bytes B"
-    val kb = bytes / 1024.0
-    if (kb < 1024) return String.format("%.1f KB", kb)
-    val mb = kb / 1024.0
-    if (mb < 1024) return String.format("%.2f MB", mb)
-    val gb = mb / 1024.0
+    if (bytes < BYTES_PER_KB) return "$bytes B"
+    val kb = bytes / BYTES_PER_KB
+    if (kb < BYTES_PER_KB) return String.format("%.1f KB", kb)
+    val mb = kb / BYTES_PER_KB
+    if (mb < BYTES_PER_KB) return String.format("%.2f MB", mb)
+    val gb = mb / BYTES_PER_KB
     return String.format("%.2f GB", gb)
 }
 
 fun formatRate(bytesPerSec: Long): String {
     if (bytesPerSec <= 0) return "0 B/s"
-    if (bytesPerSec < 1024) return "$bytesPerSec B/s"
-    val kb = bytesPerSec / 1024.0
-    if (kb < 1024) return String.format("%.1f KB/s", kb)
-    val mb = kb / 1024.0
-    if (mb < 1024) return String.format("%.2f MB/s", mb)
-    val gb = mb / 1024.0
+    if (bytesPerSec < BYTES_PER_KB) return "$bytesPerSec B/s"
+    val kb = bytesPerSec / BYTES_PER_KB
+    if (kb < BYTES_PER_KB) return String.format("%.1f KB/s", kb)
+    val mb = kb / BYTES_PER_KB
+    if (mb < BYTES_PER_KB) return String.format("%.2f MB/s", mb)
+    val gb = mb / BYTES_PER_KB
     return String.format("%.2f GB/s", gb)
 }
 
 fun formatCycles(cps: Long): String {
     if (cps <= 0) return "0 c/s"
-    if (cps < 1000) return "$cps c/s"
-    val k = cps / 1000.0
-    if (k < 1000) return String.format("%.1f Kc/s", k)
-    val m = k / 1000.0
-    if (m < 1000) return String.format("%.1f Mc/s", m)
-    val g = m / 1000.0
+    if (cps < CYCLES_PER_KILO) return "$cps c/s"
+    val k = cps / CYCLES_PER_KILO
+    if (k < CYCLES_PER_KILO) return String.format("%.1f Kc/s", k)
+    val m = k / CYCLES_PER_KILO
+    if (m < CYCLES_PER_KILO) return String.format("%.1f Mc/s", m)
+    val g = m / CYCLES_PER_KILO
     return String.format("%.2f Gc/s", g)
 }
 
 fun formatUptime(millis: Long): String {
     if (millis < 0) return "00:00:00"
-    val totalSeconds = millis / 1000
-    val hours = totalSeconds / 3600
-    val minutes = (totalSeconds % 3600) / 60
-    val seconds = totalSeconds % 60
+    val totalSeconds = millis / MILLIS_PER_SECOND
+    val hours = totalSeconds / SECONDS_PER_HOUR
+    val minutes = (totalSeconds % SECONDS_PER_HOUR) / SECONDS_PER_MINUTE
+    val seconds = totalSeconds % SECONDS_PER_MINUTE
     return String.format("%02d:%02d:%02d", hours, minutes, seconds)
 }
 
@@ -463,7 +471,7 @@ fun NetworkChart(
                     val height = size.height
                     if (width <= 0f || height <= 0f) return@Canvas
 
-                    val maxPoints = 300 // always represent 5 minutes
+                    val maxPoints = NETPROF_HISTORY_MAX_POINTS
                     val pointCount = sentHistory.size
                     val dx = width / (maxPoints - 1)
                     val startOffset = (maxPoints - pointCount) * dx
@@ -731,7 +739,7 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                         localRecvHistory.add(recvKBs)
                         localIterHistory.add(d.iterationIntervalMs.toFloat())
                         localSleepHistory.add(TrifaToxService.current_trifa_sleep_ms.toFloat())
-                        if (localSentHistory.size > 300) {
+                        if (localSentHistory.size > NETPROF_HISTORY_MAX_POINTS) {
                             localSentHistory.removeAt(0)
                             localRecvHistory.removeAt(0)
                             localIterHistory.removeAt(0)
