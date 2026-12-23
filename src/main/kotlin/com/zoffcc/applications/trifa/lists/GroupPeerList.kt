@@ -52,6 +52,10 @@ import randomDebugBorder
 import send_private_group_message
 import kotlin.math.min
 
+// HINT: sizes that only this file uses
+private val PRIVATE_MESSAGE_DIALOG_MAX_WIDTH = 1200.dp
+private val PRIVATE_MESSAGE_FIELD_HEIGHT = 130.dp
+
 /*
  * The peer list of the open group, its right click menu (roles, kick,
  * private chat) and the dialogs that belong to it.
@@ -138,8 +142,8 @@ fun GroupPeerList(
                         .randomDebugBorder()
                         .background(GroupPeerListBgColor(item))
                         .privateLockLine(is_locked_peer)
-                        .padding(vertical = 8.dp)
-                        .padding(start = if(peercollapsed) 2.dp else 3.dp, end = if(peercollapsed) 0.dp else 3.dp)
+                        .padding(vertical = AppTheme.spacing.small)
+                        .padding(start = if(peercollapsed) AppTheme.spacing.tiny else AppTheme.spacing.tiny_plus, end = if(peercollapsed) 0.dp else AppTheme.spacing.tiny_plus)
                     ContextMenuArea(items = {
                         peer_context_menu_items(
                             item = item,
@@ -257,7 +261,7 @@ fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> 
                     style = AppTheme.type.body,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = androidx.compose.ui.Modifier.padding(12.dp),
+                    modifier = androidx.compose.ui.Modifier.padding(AppTheme.spacing.medium),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                 )
@@ -278,19 +282,19 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
-    AppDialog(onDismiss = onDismiss, max_width = 1200.dp) {
+    AppDialog(onDismiss = onDismiss, max_width = PRIVATE_MESSAGE_DIALOG_MAX_WIDTH) {
         Column(
-            modifier = Modifier.padding(24.dp)
+            modifier = Modifier.padding(AppTheme.spacing.extra_large)
         ) {
             // Modern Two-Tier Header Layout
-            Column(modifier = Modifier.padding(bottom = 16.dp)) {
+            Column(modifier = Modifier.padding(bottom = AppTheme.spacing.large)) {
                 AppText(
                     text = "Private Message",
                     style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
-                Spacer(modifier = Modifier.height(2.dp))
+                Spacer(modifier = Modifier.height(AppTheme.spacing.tiny))
                 AppText(
                     text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
                     style = AppTheme.type.body_large,
@@ -308,11 +312,11 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                 singleLine = false,
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(130.dp)
+                    .height(PRIVATE_MESSAGE_FIELD_HEIGHT)
                     .focusRequester(focusRequester)
             )
 
-            Spacer(modifier = Modifier.height(24.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.extra_large))
 
             // Modern Action Buttons Layer
             Row(
@@ -330,7 +334,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     )
                 }
 
-                Spacer(modifier = Modifier.width(8.dp))
+                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
 
                 AppButton(
                     enabled = pmTextMessage.isNotBlank(),

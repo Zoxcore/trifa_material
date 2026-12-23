@@ -57,6 +57,21 @@ import kotlinx.coroutines.withContext
 import kotlin.math.log10
 import kotlin.time.Duration.Companion.milliseconds
 
+// HINT: sizes that only this file uses
+private val NETPROF_CHART_AXIS_WIDTH = 50.dp
+private val NETPROF_CHART_HEIGHT = 250.dp
+private val NETPROF_CHART_LABEL_ROW_HEIGHT = 20.dp
+private val NETPROF_HEAT_BAR_HEIGHT = 14.dp
+private val NETPROF_HEAT_BAR_LABEL_WIDTH = 70.dp
+private val NETPROF_HEAT_BAR_VALUE_WIDTH = 90.dp
+private val NETPROF_HEAT_LEGEND_BOX_HEIGHT = 10.dp
+private val NETPROF_HEAT_LEGEND_BOX_WIDTH = 16.dp
+private val NETPROF_LEGEND_LINE_HEIGHT = 4.dp
+private val NETPROF_LEGEND_LINE_WIDTH = 12.dp
+private val NETPROF_PACKET_BOX_CORNER_RADIUS = 6.dp
+private val NETPROF_UPTIME_CARD_BOTTOM_PADDING = 9.dp
+private val NETPROF_UPTIME_RATE_WIDTH = 75.dp
+
 // HINT: one point is added per second, so 300 points are the last 5 minutes
 private const val NETPROF_HISTORY_MAX_POINTS = 300
 private const val BYTES_PER_KB = 1024.0
@@ -239,10 +254,10 @@ fun RowScope.SummaryCard(
             .weight(1f)
             .clip(AppTheme.shapes.medium)
             .background(accent.copy(alpha = if (isLight) 0.10f else 0.20f))
-            .padding(12.dp)
+            .padding(AppTheme.spacing.medium)
     ) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.small),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -284,9 +299,9 @@ fun UptimeCard(
         modifier = modifier
             .clip(AppTheme.shapes.medium)
             .background(accent.copy(alpha = if (isLight) 0.10f else 0.20f))
-            .padding(12.dp, 12.dp, 5.dp, 9.dp),
+            .padding(AppTheme.spacing.medium, AppTheme.spacing.medium, AppTheme.spacing.extra_small_plus, NETPROF_UPTIME_CARD_BOTTOM_PADDING),
         horizontalAlignment = Alignment.Start,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small_minus)
     ) {
         // Row 1: Tox uptime | 00:00:00
         Row(
@@ -328,7 +343,7 @@ fun UptimeCard(
                     text = "S:",
                     color = secondaryText,
                     fontSize = AppTheme.text.small,
-                    modifier = Modifier.padding(end = 4.dp)
+                    modifier = Modifier.padding(end = AppTheme.spacing.extra_small)
                 )
                 AppText(
                     text = avgSendRate,
@@ -337,16 +352,16 @@ fun UptimeCard(
                     fontSize = AppTheme.text.caption,
                     textAlign = TextAlign.End,
                     fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.width(75.dp) // Fixed width prevents S from jumping
+                    modifier = Modifier.width(NETPROF_UPTIME_RATE_WIDTH) // Fixed width prevents S from jumping
                 )
 
-                Spacer(modifier = Modifier.width(16.dp))
+                Spacer(modifier = Modifier.width(AppTheme.spacing.large))
 
                 AppText(
                     text = "R:",
                     color = secondaryText,
                     fontSize = AppTheme.text.small,
-                    modifier = Modifier.padding(end = 4.dp)
+                    modifier = Modifier.padding(end = AppTheme.spacing.extra_small)
                 )
                 AppText(
                     text = avgRecvRate,
@@ -355,7 +370,7 @@ fun UptimeCard(
                     fontSize = AppTheme.text.caption,
                     textAlign = TextAlign.End,
                     fontFamily = FontFamily.Monospace,
-                    modifier = Modifier.width(75.dp) // R expands left inside this box only
+                    modifier = Modifier.width(NETPROF_UPTIME_RATE_WIDTH) // R expands left inside this box only
                 )
             }
         }
@@ -402,20 +417,20 @@ fun NetworkChart(
     val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
     val bgColor = if (AppTheme.look.is_light) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
-    Column(modifier = modifier.padding(top = 8.dp)) {
+    Column(modifier = modifier.padding(top = AppTheme.spacing.small)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp, start = 4.dp, end = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.small, start = AppTheme.spacing.extra_small, end = AppTheme.spacing.extra_small),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppText("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sentColor).clip(AppTheme.shapes.tiny))
+                    Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(sentColor).clip(AppTheme.shapes.tiny))
                     AppText(text = " Sent", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(recvColor).clip(AppTheme.shapes.tiny))
+                    Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(recvColor).clip(AppTheme.shapes.tiny))
                     AppText(text = " Recv", fontSize = AppTheme.text.small, color = textColor)
                 }
                 AppText(text = String.format("Max: %.1f KB/s", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
@@ -425,19 +440,19 @@ fun NetworkChart(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp) // Increased from 180.dp to match IterationChart fix
+                .height(NETPROF_CHART_HEIGHT) // Increased from 180.dp to match IterationChart fix
                 .clip(AppTheme.shapes.medium)
                 .background(bgColor)
         ) {
             // Y-Axis with unit label
             Column(
-                modifier = Modifier.width(50.dp).fillMaxHeight().padding(end = 2.dp)
+                modifier = Modifier.width(NETPROF_CHART_AXIS_WIDTH).fillMaxHeight().padding(end = AppTheme.spacing.tiny)
             ) {
                 // 1. Top spacer to align with Canvas top padding
-                Spacer(modifier = Modifier.fillMaxWidth().height(1.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.hairline))
 
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 2.dp, bottom = 20.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(top = AppTheme.spacing.tiny, bottom = AppTheme.spacing.large_plus),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.End
                 ) {
@@ -461,14 +476,14 @@ fun NetworkChart(
                     color = textColor.copy(alpha = 0.6f),
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth().height(20.dp).padding(top = 4.dp, start = 2.dp, end = 2.dp)
+                    modifier = Modifier.fillMaxWidth().height(NETPROF_CHART_LABEL_ROW_HEIGHT).padding(top = AppTheme.spacing.extra_small, start = AppTheme.spacing.tiny, end = AppTheme.spacing.tiny)
                 )
             }
 
             // Canvas and X-Axis
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
                 // 3. Top spacer to align Canvas drawing area with Y-axis labels
-                Spacer(modifier = Modifier.fillMaxWidth().height(15.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.large_minus))
 
                 Canvas(
                     modifier = Modifier
@@ -528,10 +543,10 @@ fun NetworkChart(
                 }
 
                 // 4. Bottom spacer to separate Canvas from X-axis labels
-                Spacer(modifier = Modifier.fillMaxWidth().height(10.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.small_plus))
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(20.dp).padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                    modifier = Modifier.fillMaxWidth().height(NETPROF_CHART_LABEL_ROW_HEIGHT).padding(top = AppTheme.spacing.extra_small, start = AppTheme.spacing.tiny, end = AppTheme.spacing.tiny),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     val labels = listOf("5m", "4m", "3m", "2m", "1m", "Now")
@@ -570,20 +585,20 @@ fun IterationChart(
     val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
     val bgColor = if (AppTheme.look.is_light) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
-    Column(modifier = modifier.padding(top = 8.dp)) {
+    Column(modifier = modifier.padding(top = AppTheme.spacing.small)) {
         Row(
-            modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp, start = 4.dp, end = 4.dp),
+            modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.small, start = AppTheme.spacing.extra_small, end = AppTheme.spacing.extra_small),
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppText("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
-            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(iterColor).clip(AppTheme.shapes.tiny))
+                    Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(iterColor).clip(AppTheme.shapes.tiny))
                     AppText(text = " Interval", fontSize = AppTheme.text.small, color = textColor)
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(modifier = Modifier.width(12.dp).height(4.dp).background(sleepColor).clip(AppTheme.shapes.tiny))
+                    Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(sleepColor).clip(AppTheme.shapes.tiny))
                     AppText(text = " Sleep", fontSize = AppTheme.text.small, color = textColor)
                 }
                 AppText(text = String.format("Max: %.0f ms", maxVal), fontSize = AppTheme.text.small, color = textColor, fontWeight = FontWeight.SemiBold)
@@ -592,16 +607,16 @@ fun IterationChart(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(250.dp)
+                .height(NETPROF_CHART_HEIGHT)
                 .clip(AppTheme.shapes.medium)
                 .background(bgColor)
         ) {
             Column(
-                modifier = Modifier.width(50.dp).fillMaxHeight().padding(end = 2.dp)
+                modifier = Modifier.width(NETPROF_CHART_AXIS_WIDTH).fillMaxHeight().padding(end = AppTheme.spacing.tiny)
             ) {
-                Spacer(modifier = Modifier.fillMaxWidth().height(1.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.hairline))
                 Column(
-                    modifier = Modifier.weight(1f).fillMaxWidth().padding(top = 2.dp, bottom = 20.dp),
+                    modifier = Modifier.weight(1f).fillMaxWidth().padding(top = AppTheme.spacing.tiny, bottom = AppTheme.spacing.large_plus),
                     verticalArrangement = Arrangement.SpaceBetween,
                     horizontalAlignment = Alignment.End
                 ) {
@@ -623,11 +638,11 @@ fun IterationChart(
                     color = textColor.copy(alpha = 0.6f),
                     textAlign = TextAlign.End,
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.fillMaxWidth().height(20.dp).padding(top = 4.dp, start = 2.dp, end = 2.dp)
+                    modifier = Modifier.fillMaxWidth().height(NETPROF_CHART_LABEL_ROW_HEIGHT).padding(top = AppTheme.spacing.extra_small, start = AppTheme.spacing.tiny, end = AppTheme.spacing.tiny)
                 )
             }
             Column(modifier = Modifier.weight(1f).fillMaxHeight()) {
-                Spacer(modifier = Modifier.fillMaxWidth().height(15.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.large_minus))
                 Canvas(
                     modifier = Modifier
                         .weight(1f)
@@ -681,7 +696,7 @@ fun IterationChart(
                     drawDataLine(iterHistory, iterColor)
                 }
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(20.dp).padding(top = 4.dp, start = 2.dp, end = 2.dp),
+                    modifier = Modifier.fillMaxWidth().height(NETPROF_CHART_LABEL_ROW_HEIGHT).padding(top = AppTheme.spacing.extra_small, start = AppTheme.spacing.tiny, end = AppTheme.spacing.tiny),
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
                     val labels = listOf("5m", "4m", "3m", "2m", "1m", "Now")
@@ -699,7 +714,7 @@ fun IterationChart(
                         )
                     }
                 }
-                Spacer(modifier = Modifier.fillMaxWidth().height(10.dp))
+                Spacer(modifier = Modifier.fillMaxWidth().height(AppTheme.spacing.small_plus))
             }
         }
     }
@@ -915,10 +930,10 @@ private fun MiddlewarePacketBox(data: NetprofData, itemModifier: Modifier)
 
     Tooltip(text = tooltipTextMid) {
         Column(
-            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(AppTheme.colors.netprof.middleware_box).padding(6.dp),
+            modifier = itemModifier.clip(RoundedCornerShape(NETPROF_PACKET_BOX_CORNER_RADIUS)).background(AppTheme.colors.netprof.middleware_box).padding(AppTheme.spacing.small_minus),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)) {
                 AppText(text = "MIDDLEWARE", fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 AppText(text = "NGC", fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
             }
@@ -954,10 +969,10 @@ private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
 
     Tooltip(text = tooltipText) {
         Column(
-            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(bgColor).padding(6.dp),
+            modifier = itemModifier.clip(RoundedCornerShape(NETPROF_PACKET_BOX_CORNER_RADIUS)).background(bgColor).padding(AppTheme.spacing.small_minus),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)) {
                 AppText(text = stat.name, fontSize = AppTheme.text.tiny, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 AppText(text = stat.transport, fontSize = AppTheme.text.micro, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
             }
@@ -973,20 +988,20 @@ private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
 private fun NetprofHeatLegend()
 {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.medium),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
     ) {
         AppText("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.small)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_none, AppTheme.shapes.tiny))
+        Box(modifier = Modifier.width(NETPROF_HEAT_LEGEND_BOX_WIDTH).height(NETPROF_HEAT_LEGEND_BOX_HEIGHT).background(AppTheme.colors.netprof.heat_none, AppTheme.shapes.tiny))
         AppText("0 B/s", fontSize = AppTheme.text.tiny)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_low_1, AppTheme.shapes.tiny))
+        Box(modifier = Modifier.width(NETPROF_HEAT_LEGEND_BOX_WIDTH).height(NETPROF_HEAT_LEGEND_BOX_HEIGHT).background(AppTheme.colors.netprof.heat_low_1, AppTheme.shapes.tiny))
         AppText("~100 B/s", fontSize = AppTheme.text.tiny)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_medium, AppTheme.shapes.tiny))
+        Box(modifier = Modifier.width(NETPROF_HEAT_LEGEND_BOX_WIDTH).height(NETPROF_HEAT_LEGEND_BOX_HEIGHT).background(AppTheme.colors.netprof.heat_medium, AppTheme.shapes.tiny))
         AppText("~1 KB/s", fontSize = AppTheme.text.tiny)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_high, AppTheme.shapes.tiny))
+        Box(modifier = Modifier.width(NETPROF_HEAT_LEGEND_BOX_WIDTH).height(NETPROF_HEAT_LEGEND_BOX_HEIGHT).background(AppTheme.colors.netprof.heat_high, AppTheme.shapes.tiny))
         AppText("~50 KB/s", fontSize = AppTheme.text.tiny)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_max, AppTheme.shapes.tiny))
+        Box(modifier = Modifier.width(NETPROF_HEAT_LEGEND_BOX_WIDTH).height(NETPROF_HEAT_LEGEND_BOX_HEIGHT).background(AppTheme.colors.netprof.heat_max, AppTheme.shapes.tiny))
         AppText("≥500 KB/s", fontSize = AppTheme.text.tiny)
     }
 }
@@ -1012,7 +1027,7 @@ private fun heat_bar_width_ratio(value: Long, full_value: Double): Float
 @Composable
 private fun NetprofHeatBars(data: NetprofData)
 {
-    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.medium), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small_minus)) {
         HeatBar(
             label = "Sent Heat",
             width_ratio = heat_bar_width_ratio(data.sentBytesPerSec, HEAT_BAR_FULL_BYTES_PER_SEC),
@@ -1040,14 +1055,14 @@ private fun NetprofHeatBars(data: NetprofData)
 @Composable
 private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text: String)
 {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        AppText(label, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
+        AppText(label, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(NETPROF_HEAT_BAR_LABEL_WIDTH))
         Box(
-            modifier = Modifier.weight(1f).height(14.dp).clip(AppTheme.shapes.small).background(AppTheme.colors.netprof.heat_none)
+            modifier = Modifier.weight(1f).height(NETPROF_HEAT_BAR_HEIGHT).clip(AppTheme.shapes.small).background(AppTheme.colors.netprof.heat_none)
         ) {
             Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(width_ratio).background(color))
         }
-        AppText(value_text, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
+        AppText(value_text, fontSize = AppTheme.text.small, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(NETPROF_HEAT_BAR_VALUE_WIDTH), textAlign = TextAlign.End)
     }
 }
 
@@ -1055,8 +1070,8 @@ private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text:
 private fun NetprofSummaryRow(data: NetprofData)
 {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.medium),
+        horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium),
         verticalAlignment = Alignment.Top // Align to top since card heights vary now
     ) {
         SummaryCard(
@@ -1102,7 +1117,7 @@ private fun NetprofSummaryRow(data: NetprofData)
 private fun NetprofHeader(background_enabled: Boolean, onBackgroundEnabledChange: (Boolean) -> Unit)
 {
     Row(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(bottom = AppTheme.spacing.large),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -1113,7 +1128,7 @@ private fun NetprofHeader(background_enabled: Boolean, onBackgroundEnabledChange
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             AppText("Run in background", fontSize = AppTheme.text.body)
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             AppSwitch(checked = background_enabled, onCheckedChange = onBackgroundEnabledChange)
         }
     }

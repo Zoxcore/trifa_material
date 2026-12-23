@@ -37,7 +37,7 @@ import kotlin.io.path.toPath
 
 @Composable
 fun DragAndDropDescription(modifier: Modifier, color: Color) {
-    val modifier2 = modifier.padding(vertical = 2.dp)
+    val modifier2 = modifier.padding(vertical = AppTheme.spacing.tiny)
     AppText(
         "Drag & drop files here",
         fontSize = AppTheme.text.title_small,

@@ -77,8 +77,8 @@ fun GroupList(
             modifier = Modifier.fillMaxWidth()
         ) {
             Column(
-                modifier = Modifier.padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp)
+                modifier = Modifier.padding(AppTheme.spacing.large),
+                verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
             ) {
                 AppText(
                     // First 8 of groupid, then name
@@ -124,8 +124,8 @@ fun GroupList(
                     val modifier = Modifier
                         .heightIn(min = AppTheme.sizes.groupitem_height)
                         .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .padding(start = if(peercollapsed) 2.dp else 3.dp, end = if(peercollapsed) 0.dp else 3.dp)
+                        .padding(vertical = AppTheme.spacing.small)
+                        .padding(start = if(peercollapsed) AppTheme.spacing.tiny else AppTheme.spacing.tiny_plus, end = if(peercollapsed) 0.dp else AppTheme.spacing.tiny_plus)
                     ContextMenuArea(items = {
                         listOf(
                             ContextMenuItem("reconnect") {

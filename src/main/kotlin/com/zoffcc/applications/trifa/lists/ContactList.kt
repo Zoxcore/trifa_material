@@ -175,8 +175,8 @@ fun ContactList(
                         .heightIn(min = AppTheme.sizes.contactitem_height)
                         .fillMaxWidth()
                         .background(bgcolor)
-                        .padding(vertical = 8.dp)
-                        .padding(start = 16.dp, end = 4.dp)
+                        .padding(vertical = AppTheme.spacing.small)
+                        .padding(start = AppTheme.spacing.large, end = AppTheme.spacing.extra_small)
                     ContextMenuArea(items = {
                         listOf(
                             ContextMenuItem("invite to group") {

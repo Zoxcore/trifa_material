@@ -99,6 +99,9 @@ import java.io.File
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
+// HINT: sizes that only this file uses
+private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
+
 /*
  * The settings screen. Each section is its own function: general settings,
  * Tox settings, database, own name and nospam, own relay, passwords.
@@ -202,18 +205,18 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                 Column(
                     modifier = Modifier
                         .verticalScroll(scrollState)
-                        .padding(end = 12.dp) // Prevents text from hiding under the scrollbar
+                        .padding(end = AppTheme.spacing.medium) // Prevents text from hiding under the scrollbar
                 ) {
                     AppText(
                         text = "⚠️  Privacy Warning",
                         style = AppTheme.type.section_title,
                         color = AppTheme.colors.base.danger_dark,
-                        modifier = Modifier.padding(bottom = 12.dp)
+                        modifier = Modifier.padding(bottom = AppTheme.spacing.medium)
                     )
                     AppText(
                         text = "Enabling the Persistent Peerlist makes your presence in NGC groups CRYPTOGRAPHICALLY PROVABLE and PERSISTENT (30-day cache) instead of ephemeral and deniable.",
                         style = AppTheme.type.body_large,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        modifier = Modifier.padding(bottom = AppTheme.spacing.large)
                     )
 
                     WarningScenarioItem(
@@ -238,7 +241,7 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                     AppText(
                         text = "Do you understand these trade-offs and still want to enable the Persistent Peerlist?",
                         style = AppTheme.type.body_large.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
+                        modifier = Modifier.padding(top = AppTheme.spacing.large_plus, bottom = AppTheme.spacing.small)
                     )
                 }
 
@@ -267,30 +270,30 @@ fun WarningScenarioItem(color: Color, title: String, likelihood: String, effect:
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(bottom = 14.dp)
+            .padding(bottom = AppTheme.spacing.medium_plus)
             .height(IntrinsicSize.Min) // Allows the color stripe to stretch to the full height of the text
     ) {
         // Severity color stripe
         Box(
             modifier = Modifier
-                .width(4.dp)
+                .width(WARNING_SCENARIO_STRIPE_WIDTH)
                 .fillMaxHeight()
                 .background(color)
         )
-        Spacer(modifier = Modifier.width(12.dp))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
 
         Column(modifier = Modifier.weight(1f)) {
             AppText(
                 text = title,
                 style = AppTheme.type.body_large.copy(fontWeight = FontWeight.Bold)
             )
-            Spacer(modifier = Modifier.height(4.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small))
             AppText(
                 text = "Likelihood: $likelihood",
                 style = AppTheme.type.body.copy(fontWeight = FontWeight.Bold),
                 color = color
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.small_minus))
             AppText(
                 text = effect,
                 style = AppTheme.type.body,
@@ -419,7 +422,7 @@ private fun general_settings()
         UIScaleItem(
             label = "" + "%06.2f".format(ui_density),
             description = i18n("ui.drag_slider_to_change")) {
-            Row(horizontalArrangement = Arrangement.spacedBy(2.dp),
+            Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tiny),
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.FormatSize, null, Modifier.scale(0.7f))

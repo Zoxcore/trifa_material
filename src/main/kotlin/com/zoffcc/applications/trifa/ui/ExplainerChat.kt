@@ -37,18 +37,18 @@ Explainer(headline = i18n("ui.tox_is_not_running"), text = i18n("ui.press_the_st
 @Composable
 fun Explainer(headline: String, text: String, content: @Composable () -> Unit = {}) =
     Column(
-        modifier = Modifier.padding(16.dp).fillMaxSize(),
+        modifier = Modifier.padding(AppTheme.spacing.large).fillMaxSize(),
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         AppText(
             text = headline,
-            modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
+            modifier = Modifier.padding(top = AppTheme.spacing.large, bottom = AppTheme.spacing.extra_small),
             style = AppTheme.type.page_title
         )
         AppText(
             text = text,
-            modifier = Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = PARAGRAPH_WIDTH),
+            modifier = Modifier.padding(top = AppTheme.spacing.extra_small, bottom = AppTheme.spacing.large).widthIn(max = PARAGRAPH_WIDTH),
             style = AppTheme.type.body.copy(textAlign = TextAlign.Center)
         )
         content()

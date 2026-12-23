@@ -36,6 +36,11 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+// HINT: sizes that only this file uses
+private val ACTION_BAR_BORDER_WIDTH = 0.5.dp
+private val ACTION_BAR_SEPARATOR_WIDTH = 1.dp
+private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
+
 /**
  * Compact floating hover action bar for chat messages (1-on-1 and NGC group chats).
  *
@@ -123,10 +128,10 @@ fun MessageActionBar(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        shadowElevation = 2.dp,
+        shadowElevation = AppTheme.sizes.elevation_low,
         shape = AppTheme.shapes.pill,
         color = MaterialTheme.colorScheme.surface,
-        border = BorderStroke(0.5.dp, AppTheme.colors.chat.action_bar_border),
+        border = BorderStroke(ACTION_BAR_BORDER_WIDTH, AppTheme.colors.chat.action_bar_border),
         modifier = Modifier
             .pointerInput(Unit) {
                 // Right-click anywhere on the bar container hides it
@@ -157,8 +162,8 @@ fun MessageActionBar(
             // Subtle vertical separator line between reactions and actions
             Box(
                 modifier = Modifier
-                    .padding(horizontal = 3.dp)
-                    .width(1.dp)
+                    .padding(horizontal = AppTheme.spacing.tiny_plus)
+                    .width(ACTION_BAR_SEPARATOR_WIDTH)
                     .height((ACTION_SEPARATOR_HEIGHT * ui_scale).dp)
                     .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
             )
@@ -168,7 +173,7 @@ fun MessageActionBar(
                 tooltip = { ActionTooltip(text = "Copy", ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 8.dp)
+                    offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
                 ),
                 delayMillis = 400
             ) {
@@ -190,7 +195,7 @@ fun MessageActionBar(
                 tooltip = { ActionTooltip(text = "Reply", ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 8.dp)
+                    offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
                 ),
                 delayMillis = 400
             ) {
@@ -216,7 +221,7 @@ fun MessageActionBar(
                 tooltip = { ActionTooltip(text = "Delete", ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 8.dp)
+                    offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
                 ),
                 delayMillis = 400
             ) {

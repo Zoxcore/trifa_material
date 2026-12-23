@@ -156,7 +156,7 @@ fun UIScaleItem(
     description: String,
     setting: @Composable (RowScope.() -> Unit),
 ) = Row(Modifier.randomDebugBorder().fillMaxWidth().height(AppTheme.sizes.uiscale_item_height)
-    .padding(horizontal = 16.dp).
+    .padding(horizontal = AppTheme.spacing.large).
     semantics(mergeDescendants = true) { // it would be nicer to derive the contentDescriptions from the descendants automatically
     // which is currently not supported in Compose for Desktop
     // see https://github.com/JetBrains/compose-jb/issues/2111
