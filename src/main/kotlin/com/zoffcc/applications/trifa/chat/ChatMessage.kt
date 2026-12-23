@@ -1,5 +1,6 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -168,7 +169,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                 var start_bottom = 5.dp
                 Box(
                     Modifier.clip(chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-                        .background(color = if (!isMyMessage) ChatColorsConfig.OTHERS_MESSAGE else ChatColorsConfig.MY_MESSAGE)
+                        .background(color = if (!isMyMessage) AppTheme.colors.chat.others_message else AppTheme.colors.chat.my_message)
                         .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
                 ) {
                     // -------- Message Content Box --------
@@ -315,10 +316,10 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                     modifier = Modifier.height(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
                         .background(Color.Transparent, CircleShape),
                 ) {
-                    Tooltip(text = "Message delivery (confirmed)", textcolor = Color.Black) {
-                        Icon(Icons.Filled.Check, tint = tint_override ?: DELIVERY_CHECKMARK_COLOR,
+                    Tooltip(text = "Message delivery (confirmed)", textcolor = AppTheme.colors.base.tooltip_text) {
+                        Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                             contentDescription = "Message delivered")
-                        Icon(Icons.Filled.Check, tint = tint_override ?: DELIVERY_CONFIRM_CHECKMARK_COLOR,
+                        Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                             modifier = Modifier.padding(
                                 start = MESSAGE_CHECKMARKS_CONTAINER_SIZE * 0.4f),
                             contentDescription = "Message delivery (confirmed)")
@@ -330,7 +331,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                     modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
                         .background(Color.Transparent, CircleShape),
                     icon = Icons.Filled.Check,
-                    iconTint = tint_override ?: DELIVERY_CHECKMARK_COLOR,
+                    iconTint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                     enabled = false,
                     iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
                     contentDescription = "Message delivered",
@@ -343,7 +344,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                 modifier = Modifier.size(MESSAGE_CHECKMARKS_CONTAINER_SIZE)
                     .background(Color.Transparent, CircleShape),
                 icon = Icons.Filled.ArrowCircleUp,
-                iconTint = tint_override ?: MESSAGE_PUSH_CHECKMARK_COLOR,
+                iconTint = tint_override ?: AppTheme.colors.chat.push_checkmark,
                 enabled = false,
                 iconSize = MESSAGE_CHECKMARKS_ICON_SIZE,
                 contentDescription = "Push Notification sent" + "\n"
@@ -404,7 +405,7 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                 Tooltip(text = "Filename: " + file_name_without_path + "\n"
                         + "Filesize: " + file_size_human + "\n"
                         + "Filesize: " + file_size_in_bytes + " Bytes",
-                    textcolor = Color.Black) {
+                    textcolor = AppTheme.colors.base.tooltip_text) {
                     show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
                         fullpath = message.filename_fullpath, description = "Image")
                 }
@@ -507,7 +508,7 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                 Tooltip(text = "Filename: " + file_name_without_path + "\n"
                         + "Filesize: " + file_size_human + "\n"
                         + "Filesize: " + file_size_in_bytes + " Bytes",
-                    textcolor = Color.Black) {
+                    textcolor = AppTheme.colors.base.tooltip_text) {
                     show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
                         fullpath = message.filename_fullpath, description = "Image")
                 }
@@ -560,7 +561,7 @@ fun is_filetransfer_finished_or_canceled(message: UIMessage, direction_outgoing:
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_color: Color = ChatColorsConfig.TIME_TEXT)
+fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_color: Color = AppTheme.colors.chat.time_text)
 {
     var message_size_in_bytes = 0
     try
@@ -808,7 +809,7 @@ fun UrlHighlightTextView(
 ) {
     val colorScheme = MaterialTheme.colors
     val textStyle = SpanStyle(color = colorScheme.onBackground)
-    val urlStyle = SpanStyle(color = Color(URL_TEXTVIEW_URL_COLOR))
+    val urlStyle = SpanStyle(color = AppTheme.colors.base.link_text)
 
     // Configure the high-performance link extractor
     val linkExtractor = remember {

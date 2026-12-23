@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -44,7 +45,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
@@ -123,7 +123,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = 16.sp),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
@@ -182,7 +182,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                                 if (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
                                 {
                                     Icon(imageVector = Icons.Filled.Videocam, contentDescription = "",
-                                        tint = Color.Red)
+                                        tint = AppTheme.colors.chat.call_button_active)
                                 } else
                                 {
                                     Icon(imageVector = Icons.Filled.Videocam, contentDescription = null)
@@ -212,7 +212,7 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = 16.sp),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
@@ -332,7 +332,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                             Row(modifier = Modifier.width(80.dp)){
                                 IconButton(
                                     icon = Icons.Filled.AttachFile,
-                                    iconTint = Color.DarkGray,
+                                    iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,
                                     modifier = Modifier.width(40.dp),
                                     contentDescription = "send File",
@@ -344,7 +344,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 )
                                 IconButton(
                                     icon = Icons.Filled.Screenshot,
-                                    iconTint = Color.DarkGray,
+                                    iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,
                                     modifier = Modifier.width(40.dp),
                                     contentDescription = "take Screenshot",
@@ -407,7 +407,7 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                             Row(modifier = Modifier.width(40.dp)){
                                 IconButton(
                                     icon = Icons.Filled.AttachFile,
-                                    iconTint = Color.DarkGray,
+                                    iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,
                                     modifier = Modifier.width(40.dp),
                                     contentDescription = "send File",
@@ -482,12 +482,12 @@ fun Theme(content: @Composable () -> Unit)
         Typography = MaterialTheme.typography
     }
 
-    // TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR))
+    // TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background)
     MaterialTheme(
         typography = Typography!!,
         colors = lightColors(
-            surface = Color(ChatColorsConfig.LIGHT__FGCOLOR),
-            background = Color(ChatColorsConfig.LIGHT__BGCOLOR),
+            surface = AppTheme.colors.base.surface,
+            background = AppTheme.colors.base.window_background,
         ),
     ) {
         ProvideTextStyle(LocalTextStyle.current.copy(letterSpacing = 0.sp)) {

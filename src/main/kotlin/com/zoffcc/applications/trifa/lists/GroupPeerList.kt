@@ -2,11 +2,11 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
 import GROUP_PEER_COLUMN_WIDTH
-import ChatColorsConfig
 import GROUP_PEER_HEIGHT
 import GroupPrivateLock
 import androidx.compose.foundation.ContextMenuArea
@@ -178,11 +178,11 @@ fun GroupPeerListBgColor(item: GroupPeerItem): Color
     // HINT: the peer that the group is locked to for private messages
     if (GroupPrivateLock.is_locked_peer(item.groupID, item.pubkey))
     {
-        return ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
+        return AppTheme.colors.private_lock.banner_background
     }
     if (is_peer_self(item.groupID.lowercase(), item.pubkey))
     {
-        return Color(0x12FF00FF)
+        return AppTheme.colors.lists.self_peer_row_background
     }
     else
     {

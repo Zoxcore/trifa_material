@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import MessageRepository
 import com.zoffcc.applications.trifa.settings.SettingDetail
@@ -38,7 +39,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -164,7 +164,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
             TextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = 16.sp),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -215,7 +215,7 @@ fun GroupDetailItem(
                     elevation = 4.dp,
                     shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
                 )
-                .background(Color.White),
+                .background(AppTheme.colors.base.panel_background),
             contentAlignment = Alignment.Center
         ) {
             Row(Modifier.fillMaxWidth()

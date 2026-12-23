@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import UiTestTextTarget
 import ui_test_clickable
 import GroupActions
@@ -25,7 +26,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -54,7 +54,7 @@ fun AddGroup() = Box {
             TextField(singleLine = true,
                 textStyle = TextStyle(fontSize = 14.sp),
                 modifier = Modifier.padding(0.dp).width(400.dp),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -133,7 +133,7 @@ fun AddGroup() = Box {
             TextField(singleLine = true,
                 textStyle = TextStyle(fontSize = 14.sp),
                 modifier = Modifier.padding(0.dp).width(400.dp),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,

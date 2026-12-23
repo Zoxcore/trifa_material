@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -101,14 +102,14 @@ fun ToxControlRow(start_state: ToxStartState)
                     else
                         0.dp,
                     if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                        Color.Red
+                        AppTheme.colors.status.tox_start_error_text
                     else
                         Color.Transparent
                 ),
                 colors = ButtonDefaults.buttonColors(),
                 enabled = false) {
                 Box(modifier = Modifier.size(16.dp).border(1.dp,
-                    Color.Black,
+                    AppTheme.colors.status.tox_state_text,
                     CircleShape).background(Color(online_button_color), CircleShape))
                 // HINT: if you remove the next 2 lines, the button wont update!!
                 val dummy = getOnlineButtonText(online_button_text)

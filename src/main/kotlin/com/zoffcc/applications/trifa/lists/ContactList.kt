@@ -2,11 +2,10 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import GroupActions
-import BG_COLOR_OWN_RELAY_CONTACT_ITEM
 import FriendActions
-import BG_COLOR_RELAY_CONTACT_ITEM
 import CONTACTITEM_HEIGHT
 import CONTACT_COLUMN_WIDTH
 import androidx.compose.foundation.ContextMenuArea
@@ -162,12 +161,12 @@ fun ContactList(
                     },
                     selected = (contactList.selectedContactPubkey == item.pubkey)
                 ) {
-                    var bgcolor = if (item.is_relay) Color(BG_COLOR_RELAY_CONTACT_ITEM) else Color.Transparent
+                    var bgcolor = if (item.is_relay) AppTheme.colors.lists.relay_row_background else Color.Transparent
                     try
                     {
                         if (is_own_relay(item.pubkey))
                         {
-                            bgcolor = Color(BG_COLOR_OWN_RELAY_CONTACT_ITEM)
+                            bgcolor = AppTheme.colors.lists.own_relay_row_background
                         }
                     }
                     catch(e: Exception)

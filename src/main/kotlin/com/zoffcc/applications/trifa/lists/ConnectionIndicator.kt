@@ -18,12 +18,12 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -31,8 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.ToxVars.TOX_CONNECTION
 
 val notConnectedColor: Color = Color.Transparent
-val connectedColor: Color = Color.Green
-val connectedTCPColor: Color = Color.Yellow
 
 @Composable
 fun ConnectionIndicator(
@@ -44,14 +42,14 @@ fun ConnectionIndicator(
             .background(getConnectionColor(isConnected), CircleShape)
          else
              modifier
-            .border(1.dp, Color.Black, CircleShape)
+            .border(1.dp, AppTheme.colors.base.outline, CircleShape)
             .background(getConnectionColor(isConnected), CircleShape)
 )
 
 fun getConnectionColor(connection_status : Int): Color {
     return when(connection_status) {
-        TOX_CONNECTION.TOX_CONNECTION_TCP.value -> connectedTCPColor
-        TOX_CONNECTION.TOX_CONNECTION_UDP.value -> connectedColor
+        TOX_CONNECTION.TOX_CONNECTION_TCP.value -> AppTheme.colors.status.connected_tcp
+        TOX_CONNECTION.TOX_CONNECTION_UDP.value -> AppTheme.colors.status.connected_udp
         else -> notConnectedColor
     }
 }

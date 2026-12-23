@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD
 import androidx.compose.desktop.ui.tooling.preview.Preview
@@ -43,7 +44,6 @@ import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Alignment.Companion.TopStart
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
@@ -127,8 +127,8 @@ fun PeerCountCircle(
     modifier: Modifier = Modifier.size(if (peercollapsed) 12.dp else 25.dp),
 ) = Box(
     modifier = modifier
-        .border(if(peercollapsed) 0.dp else 1.dp, Color.Black, CircleShape)
-        .background(Color.LightGray, CircleShape)
+        .border(if(peercollapsed) 0.dp else 1.dp, AppTheme.colors.base.outline, CircleShape)
+        .background(AppTheme.colors.lists.peer_count_background, CircleShape)
 )
 {
     Text(text = "" + peerCount,

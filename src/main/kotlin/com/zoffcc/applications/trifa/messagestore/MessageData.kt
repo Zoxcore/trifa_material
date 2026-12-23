@@ -1,5 +1,6 @@
 @file:Suppress("PropertyName", "LocalVariableName")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.ui.graphics.Color
 import com.zoffcc.applications.trifa.ChatColors
 import com.zoffcc.applications.trifa.ToxVars
@@ -96,7 +97,7 @@ object ColorProvider {
     fun getColor(isGroupPeer: Boolean = false, peer_pubkey : String? = null): Color {
         return when(isGroupPeer)
         {
-            false -> Color(0xFFC8244F)
+            false -> AppTheme.colors.lists.friend_name_in_chat
             true ->
             {
                 Color(ChatColors.get_ngc_peer_color(peer_pubkey))

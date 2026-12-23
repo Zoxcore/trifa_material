@@ -1,12 +1,11 @@
 package com.zoffcc.applications.trifa
 
-import VIDEO_BOX_BG_COLOR
+import com.zoffcc.applications.trifa.design.AppTheme
 import VideoStreamProcessor
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -19,7 +18,7 @@ import androidx.compose.ui.unit.dp
 fun VideoBox(
     processor: VideoStreamProcessor,
     modifier: Modifier = Modifier,
-    backgroundColor: Color = VIDEO_BOX_BG_COLOR
+    backgroundColor: Color = AppTheme.colors.call.video_box_background
 ) {
     Box(
         modifier = modifier

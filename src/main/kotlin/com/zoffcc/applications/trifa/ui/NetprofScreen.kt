@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import CustomVerticalScrollbar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -70,23 +71,8 @@ private const val SECONDS_PER_HOUR = 3600L
  */
 
 // --- Netprof Color Palette ---
-private val NetprofSentAccentLight = Color(0xFF0D47A1)
-private val NetprofSentAccentDark = Color(0xFF82B1FF)
-private val NetprofRecvAccentLight = Color(0xFF1B5E20)
-private val NetprofRecvAccentDark = Color(0xFF69F0AE)
-private val NetprofUptimeAccentLight = Color(0xFF00695C)
-private val NetprofUptimeAccentDark = Color(0xFF64FFDA)
 
-private val NetprofColorMiddleware = Color(0xFF9C27B0)
 
-private val NetprofColorHeatNone = Color(0xFF2C2C2E)
-private val NetprofColorHeatLow1 = Color(0xFF1A237E)
-private val NetprofColorHeatLow2 = Color(0xFF0288D1)
-private val NetprofColorHeatMed = Color(0xFF4CAF50)
-private val NetprofColorHeatHigh = Color(0xFFFFEB3B)
-private val NetprofColorHeatMax = Color(0xFFF44336)
-private val NetprofColorTextDark = Color.Black
-private val NetprofColorTextLight = Color.White
 // -----------------------------
 
 @Composable
@@ -204,11 +190,11 @@ fun lerpColor(c1: Color, c2: Color, t: Float): Color {
 fun getHeatColor(ratio: Float): Color {
     val r = ratio.coerceIn(0f, 1f)
     return when {
-        r == 0f -> NetprofColorHeatNone
-        r < 0.25f -> lerpColor(NetprofColorHeatLow1, NetprofColorHeatLow2, r / 0.25f)
-        r < 0.5f -> lerpColor(NetprofColorHeatLow2, NetprofColorHeatMed, (r - 0.25f) / 0.25f)
-        r < 0.75f -> lerpColor(NetprofColorHeatMed, NetprofColorHeatHigh, (r - 0.5f) / 0.25f)
-        else -> lerpColor(NetprofColorHeatHigh, NetprofColorHeatMax, (r - 0.75f) / 0.25f)
+        r == 0f -> AppTheme.colors.netprof.heat_none
+        r < 0.25f -> lerpColor(AppTheme.colors.netprof.heat_low_1, AppTheme.colors.netprof.heat_low_2, r / 0.25f)
+        r < 0.5f -> lerpColor(AppTheme.colors.netprof.heat_low_2, AppTheme.colors.netprof.heat_medium, (r - 0.25f) / 0.25f)
+        r < 0.75f -> lerpColor(AppTheme.colors.netprof.heat_medium, AppTheme.colors.netprof.heat_high, (r - 0.5f) / 0.25f)
+        else -> lerpColor(AppTheme.colors.netprof.heat_high, AppTheme.colors.netprof.heat_max, (r - 0.75f) / 0.25f)
     }
 }
 
@@ -387,12 +373,12 @@ fun NetworkChart(
         .coerceAtLeast(1f)
 
     // Highly contrasting colors specifically for the chart lines
-    val sentColor = Color(0xFF2196F3) // Bright Blue
-    val recvColor = Color(0xFFFF5722) // Bright Deep Orange
+    val sentColor = AppTheme.colors.netprof.chart_sent
+    val recvColor = AppTheme.colors.netprof.chart_received
 
     val textColor = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
     val gridColor = MaterialTheme.colors.onSurface.copy(alpha = 0.15f)
-    val bgColor = if (MaterialTheme.colors.isLight) Color(0xFFF5F5F5) else Color(0xFF1E1E1E)
+    val bgColor = if (MaterialTheme.colors.isLight) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
     Column(modifier = modifier.padding(top = 8.dp)) {
         Row(
@@ -556,11 +542,11 @@ fun IterationChart(
     val maxSleep = sleepHistory.maxOrNull() ?: 0f
     val maxVal = maxIter.coerceAtLeast(maxSleep).coerceAtLeast(1f)
 
-    val iterColor = Color(0xFF9C27B0)  // Purple for interval
-    val sleepColor = Color(0xFFFF9800) // Orange for actual sleep
+    val iterColor = AppTheme.colors.netprof.chart_iteration
+    val sleepColor = AppTheme.colors.netprof.chart_sleep
     val textColor = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
     val gridColor = MaterialTheme.colors.onSurface.copy(alpha = 0.15f)
-    val bgColor = if (MaterialTheme.colors.isLight) Color(0xFFF5F5F5) else Color(0xFF1E1E1E)
+    val bgColor = if (MaterialTheme.colors.isLight) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
     Column(modifier = modifier.padding(top = 8.dp)) {
         Row(
@@ -864,16 +850,16 @@ private fun MiddlewarePacketBox(data: NetprofData, itemModifier: Modifier)
 
     Tooltip(text = tooltipTextMid) {
         Column(
-            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(NetprofColorMiddleware).padding(6.dp),
+            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(AppTheme.colors.netprof.middleware_box).padding(6.dp),
             verticalArrangement = Arrangement.SpaceBetween
         ) {
             Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(text = "MIDDLEWARE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                Text(text = "NGC", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight.copy(alpha = 0.7f))
+                Text(text = "MIDDLEWARE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(text = "NGC", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.7f))
             }
             Column {
-                Text(text = formatBytes(totalMidBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = NetprofColorTextLight)
-                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = 8.sp, color = NetprofColorTextLight.copy(alpha = 0.8f))
+                Text(text = formatBytes(totalMidBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = AppTheme.colors.netprof.box_text_on_dark)
+                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = 8.sp, color = AppTheme.colors.netprof.box_text_on_dark.copy(alpha = 0.8f))
             }
         }
     }
@@ -887,7 +873,7 @@ private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
     val totalPkts = stat.sentCount + stat.recvCount
     val heatRatio = rateToHeatRatio(stat.bytesPerSec)
     val bgColor = getHeatColor(heatRatio)
-    val textColor = if (heatRatio > 0.6f) NetprofColorTextDark else NetprofColorTextLight
+    val textColor = if (heatRatio > 0.6f) AppTheme.colors.netprof.box_text_on_light else AppTheme.colors.netprof.box_text_on_dark
 
     val tooltipText = buildString {
         appendLine("Packet: ${stat.name}")
@@ -927,15 +913,15 @@ private fun NetprofHeatLegend()
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatNone, RoundedCornerShape(2.dp)))
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_none, RoundedCornerShape(2.dp)))
         Text("0 B/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatLow1, RoundedCornerShape(2.dp)))
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_low_1, RoundedCornerShape(2.dp)))
         Text("~100 B/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMed, RoundedCornerShape(2.dp)))
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_medium, RoundedCornerShape(2.dp)))
         Text("~1 KB/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatHigh, RoundedCornerShape(2.dp)))
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_high, RoundedCornerShape(2.dp)))
         Text("~50 KB/s", fontSize = 9.sp)
-        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMax, RoundedCornerShape(2.dp)))
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(AppTheme.colors.netprof.heat_max, RoundedCornerShape(2.dp)))
         Text("≥500 KB/s", fontSize = 9.sp)
     }
 }
@@ -992,7 +978,7 @@ private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text:
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
         Box(
-            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(NetprofColorHeatNone)
+            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(AppTheme.colors.netprof.heat_none)
         ) {
             Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(width_ratio).background(color))
         }
@@ -1013,7 +999,7 @@ private fun NetprofSummaryRow(data: NetprofData)
             formatBytes(data.totalSentBytes),
             data.totalSentCount.toString(),
             formatRate(data.sentBytesPerSec),
-            netprofAccent(NetprofSentAccentLight, NetprofSentAccentDark),
+            netprofAccent(AppTheme.colors.netprof.sent_accent, AppTheme.colors.netprof.sent_accent_on_dark),
             formatBytes(data.tcpSentBytes),
             formatBytes(data.udpSentBytes)
         )
@@ -1022,7 +1008,7 @@ private fun NetprofSummaryRow(data: NetprofData)
             formatBytes(data.totalRecvBytes),
             data.totalRecvCount.toString(),
             formatRate(data.recvBytesPerSec),
-            netprofAccent(NetprofRecvAccentLight, NetprofRecvAccentDark),
+            netprofAccent(AppTheme.colors.netprof.received_accent, AppTheme.colors.netprof.received_accent_on_dark),
             formatBytes(data.tcpRecvBytes),
             formatBytes(data.udpRecvBytes)
         )
@@ -1041,7 +1027,7 @@ private fun NetprofSummaryRow(data: NetprofData)
             avgSendRate = formatRate(avgSentBps),
             avgRecvRate = formatRate(avgRecvBps),
             estimate24h = formatBytes(estimate24hBytes),
-            accent = netprofAccent(NetprofUptimeAccentLight, NetprofUptimeAccentDark),
+            accent = netprofAccent(AppTheme.colors.netprof.uptime_accent, AppTheme.colors.netprof.uptime_accent_on_dark),
             modifier = Modifier.weight(1f) // Makes it exactly 1/3 of the row width
         )
     }

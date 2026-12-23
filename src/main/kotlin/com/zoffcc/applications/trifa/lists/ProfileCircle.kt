@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.size
@@ -26,7 +27,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.res.loadImageBitmap
 import androidx.compose.ui.unit.Dp
@@ -38,7 +38,6 @@ import java.io.ByteArrayInputStream
 
 private val AVATAR_BORDER_WIDTH = 1.dp
 private val AVATAR_PUSH_BORDER_WIDTH = 4.dp
-private val AVATAR_PUSH_BORDER_COLOR = Color(0xFFFFC300)
 
 /**
  * Display the avatar for a [ContactItem] within a circle. If the friend has
@@ -53,12 +52,12 @@ private val AVATAR_PUSH_BORDER_COLOR = Color(0xFFFFC300)
 fun ProfileCircle(size: Dp, contactItem: ContactItem)
 {
     var circle_border_width = AVATAR_BORDER_WIDTH
-    var circle_border_color = Color.Black
+    var circle_border_color = AppTheme.colors.lists.avatar_border
 
     if (!contactItem.push_url.isNullOrEmpty())
     {
         circle_border_width = AVATAR_PUSH_BORDER_WIDTH
-        circle_border_color = AVATAR_PUSH_BORDER_COLOR
+        circle_border_color = AppTheme.colors.lists.avatar_push_border
     }
 
     val circle_modifier = Modifier.size(size).clip(CircleShape)

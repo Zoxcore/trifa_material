@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Row
@@ -22,7 +23,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -56,7 +56,7 @@ fun MainStatusBar()
             text = if (globalstore2.native_sqlite_type == SQLITE_TYPE.SQLCIPHER) "using sqlcipher"
             else if (globalstore2.native_sqlite_type == SQLITE_TYPE.UNLOADED) "sqlite lib not yet loaded"
             else "regular sqlite database",
-            textcolor = Color.Black) {
+            textcolor = AppTheme.colors.base.tooltip_text) {
             IconButton(
                 modifier = Modifier.padding(vertical = 0.dp),
                 icon = if (globalstore2.native_sqlite_type == SQLITE_TYPE.SQLCIPHER) Icons.Filled.SafetyCheck
@@ -66,15 +66,15 @@ fun MainStatusBar()
                 enabled = false,
                 iconTint = if (globalstore2.native_sqlite_type == SQLITE_TYPE.SQLCIPHER) {
                     if (db_password == db_password_unencrypted_default) {
-                        Color(COLOR_SQLCIPHER_BUT_NOT_ENCRYPTED)
+                        AppTheme.colors.status.database_not_encrypted
                     }
                     else
                     {
-                        Color(COLOR_SQLCIPHER_USING_PASSWORD)
+                        AppTheme.colors.status.database_encrypted
                     }
                 }
-                    else if (globalstore2.native_sqlite_type == SQLITE_TYPE.UNLOADED) Color.DarkGray.copy(alpha = 0.7f)
-                    else Color.DarkGray.copy(alpha = 0.7f),
+                    else if (globalstore2.native_sqlite_type == SQLITE_TYPE.UNLOADED) AppTheme.colors.base.icon_inactive
+                    else AppTheme.colors.base.icon_inactive,
                 contentDescription = "",
                 onClick = {},
             )
@@ -83,13 +83,13 @@ fun MainStatusBar()
             modifier = Modifier.randomDebugBorder().width(18.dp),
             text = if (globalstore2.native_ffmpegav_lib_loaded) "ffmpeg AV JNI lib loaded"
         else "ffmpeg AV JNI lib not loaded",
-            textcolor = Color.Black) {
+            textcolor = AppTheme.colors.base.tooltip_text) {
             IconButton(
                 modifier = Modifier.padding(vertical = 0.dp),
                 icon = if (globalstore2.native_ffmpegav_lib_loaded) Icons.Filled.Info else Icons.Filled.Error,
                 iconSize = 16.dp,
                 enabled = false,
-                iconTint = if (globalstore2.native_ffmpegav_lib_loaded) Color.DarkGray.copy(alpha = 0.7f) else Color(0xff9c7924),
+                iconTint = if (globalstore2.native_ffmpegav_lib_loaded) AppTheme.colors.base.icon_inactive else AppTheme.colors.base.icon_warning,
                 contentDescription = "",
                 onClick = {},
             )
@@ -101,13 +101,13 @@ fun MainStatusBar()
                 modifier = Modifier.randomDebugBorder().width(18.dp),
                 text = if (globalstore2.native_notification_lib_loaded) "Notification JNI lib loaded"
             else "Notification JNI lib not loaded",
-                textcolor = Color.Black) {
+                textcolor = AppTheme.colors.base.tooltip_text) {
                 IconButton(
                     modifier = Modifier.padding(vertical = 0.dp),
                     icon = if (globalstore2.native_notification_lib_loaded) Icons.Filled.Info else Icons.Filled.Error,
                     iconSize = 16.dp,
                     enabled = false,
-                    iconTint = if (globalstore2.native_notification_lib_loaded) Color.DarkGray.copy(alpha = 0.7f) else Color(0xff9c7924),
+                    iconTint = if (globalstore2.native_notification_lib_loaded) AppTheme.colors.base.icon_inactive else AppTheme.colors.base.icon_warning,
                     contentDescription = "",
                     onClick = {},
                 )

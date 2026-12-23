@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
@@ -33,7 +33,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -213,7 +212,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             Text(
                 text = time_text,
                 fontSize = 10.sp * ui_scale,
-                color = ChatColorsConfig.TIME_TEXT
+                color = AppTheme.colors.chat.time_text
             )
             Spacer(Modifier.weight(1f))
             if (has_error)
@@ -242,7 +241,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
         Text(
             text = audio_file_label(fullpath),
             fontSize = 9.sp * ui_scale,
-            color = ChatColorsConfig.TIME_TEXT,
+            color = AppTheme.colors.chat.time_text,
             maxLines = 1
         )
     }
@@ -294,11 +293,11 @@ fun AudioPlayButton(is_playing: Boolean,
 {
     val background = if (is_enabled)
     {
-        ChatColorsConfig.AUDIO_ACCENT
+        AppTheme.colors.audio.accent
     }
     else
     {
-        Color.Black.copy(alpha = 0.18f)
+        AppTheme.colors.audio.play_button_disabled
     }
 
     val icon = if (is_playing)
@@ -329,7 +328,7 @@ fun AudioPlayButton(is_playing: Boolean,
             {
                 "play"
             },
-            tint = Color.White,
+            tint = AppTheme.colors.audio.play_icon,
             modifier = Modifier.padding(6.dp * ui_scale)
         )
     }
@@ -358,12 +357,12 @@ fun AudioChip(text: String, ui_scale: Float, on_click: (() -> Unit)? = null)
 
     Surface(
         shape = CircleShape,
-        color = Color.Black.copy(alpha = 0.06f)
+        color = AppTheme.colors.audio.card_tint
     ) {
         Text(
             text = text,
             fontSize = 9.sp * ui_scale,
-            color = ChatColorsConfig.TIME_TEXT,
+            color = AppTheme.colors.chat.time_text,
             modifier = modifier
         )
     }
@@ -440,8 +439,8 @@ fun AudioWaveformStrip(peaks: FloatArray?,
                        on_scrub: ((Float, Boolean) -> Unit)?,
                        modifier: Modifier = Modifier)
 {
-    val played_color = ChatColorsConfig.AUDIO_ACCENT
-    val unplayed_color = Color.Black.copy(alpha = 0.13f)
+    val played_color = AppTheme.colors.audio.accent
+    val unplayed_color = AppTheme.colors.audio.waveform_unplayed
     val has_peaks = (peaks != null) && (peaks.size > 0)
 
     var touch_modifier: Modifier = Modifier

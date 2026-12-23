@@ -1,6 +1,5 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 
 /*
@@ -61,18 +60,7 @@ const val MAX_EMOJI_POP_RESULT = 15
 const val MAX_ONE_ON_ONE_MESSAGES_TO_SHOW = 20000
 const val MAX_GROUP_MESSAGES_TO_SHOW = 20000
 const val SNACKBAR_TOAST_MS_DURATION: Long = 1200
-const val COLOR_SQLCIPHER_USING_PASSWORD = 0xff116B1B
-const val COLOR_SQLCIPHER_BUT_NOT_ENCRYPTED = 0xff6685C4
-const val BG_COLOR_RELAY_CONTACT_ITEM = 0x448ABEB9
-const val BG_COLOR_OWN_RELAY_CONTACT_ITEM = 0x44FFFFB9
-const val URL_TEXTVIEW_URL_COLOR = 0xFF223DDC
-const val NGC_PRIVATE_MSG_INDICATOR_COLOR = 0xFFFFA255
-val VIDEO_BOX_BG_COLOR = Color(0x00E7E7E7) // this is now fully transparent. but just in case the color vaule of the grey BG is saved here
-val MESSAGE_PUSH_CHECKMARK_COLOR = Color(0xFF2684A7)
-val DELIVERY_CHECKMARK_COLOR = Color(0xFF2684A7)
-val DELIVERY_CONFIRM_CHECKMARK_COLOR = Color(0xFF2684A7)
 val MESSAGE_CHECKMARKS_ICON_SIZE = 12.dp
 val MESSAGE_CHECKMARKS_CONTAINER_SIZE = 12.dp
 const val emojis_per_row = 6
 const val NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW = 0.733 // 0.85f // 0.935f // 0.733f // 0.935f
-const val NGC_PEER_SHADOW_COLOR = 0xFF444444

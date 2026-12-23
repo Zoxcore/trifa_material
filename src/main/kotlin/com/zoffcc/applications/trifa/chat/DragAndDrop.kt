@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.draganddrop.dragAndDropTarget
@@ -34,13 +35,6 @@ import kotlin.io.path.toPath
 /*
  * What the chat shows while the user drags a file over it.
  */
-
-object DragAndDropColors {
-    val default = Color.Gray
-    val active = Color(29, 117, 223, 255)
-    val fileItemBg = Color(233, 30, 99, 255)
-    val fileItemFg = Color.White
-}
 
 @Composable
 fun DragAndDropDescription(modifier: Modifier, color: Color) {
@@ -134,7 +128,7 @@ fun ColumnScope.FileDropArea(key: String?,
     var area_background = Color.Transparent
     if (isDragging)
     {
-        area_background = Color.LightGray
+        area_background = AppTheme.colors.base.drop_area_background
     }
     Box(Modifier.weight(1f)
         .background(color = area_background)
@@ -146,13 +140,13 @@ fun ColumnScope.FileDropArea(key: String?,
         {
             Column(modifier = Modifier.fillMaxSize()
                 .padding(all = DROP_AREA_PADDING)
-                .dashedBorder(color = DragAndDropColors.active,
+                .dashedBorder(color = AppTheme.colors.base.drop_area_active,
                     strokeWidth = DROP_AREA_BORDER_WIDTH,
                     cornerRadiusDp = DROP_AREA_BORDER_CORNER_RADIUS)) {
                 Spacer(modifier = Modifier.weight(DROP_AREA_TEXT_SPACER_WEIGHT))
                 DragAndDropDescription(
                     modifier = Modifier.align(Alignment.CenterHorizontally),
-                    color = DragAndDropColors.active
+                    color = AppTheme.colors.base.drop_area_active
                 )
                 Spacer(modifier = Modifier.weight(DROP_AREA_TEXT_SPACER_WEIGHT))
             }
