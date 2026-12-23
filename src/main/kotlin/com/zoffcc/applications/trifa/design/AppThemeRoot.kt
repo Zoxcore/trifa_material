@@ -2,6 +2,9 @@
 
 package com.zoffcc.applications.trifa.design
 
+import androidx.compose.foundation.LocalScrollbarStyle
+import androidx.compose.foundation.defaultScrollbarStyle
+import androidx.compose.runtime.CompositionLocalProvider
 import DefaultFont
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -49,9 +52,18 @@ fun AppThemeRoot(content: @Composable () -> Unit)
 {
     MaterialTheme(
         colorScheme = AppTheme.look.material3_colors,
-        typography = app_typography(),
-        content = content
-    )
+        typography = app_typography()
+    ) {
+        // HINT: every VerticalScrollbar inside gets the scrollbar colors of the look.
+        //       All other values are the standard ones of Compose
+        val scrollbar_style = defaultScrollbarStyle().copy(
+            unhoverColor = AppTheme.colors.base.scrollbar,
+            hoverColor = AppTheme.colors.base.scrollbar_hover
+        )
+        CompositionLocalProvider(LocalScrollbarStyle provides scrollbar_style) {
+            content()
+        }
+    }
 }
 
 /**

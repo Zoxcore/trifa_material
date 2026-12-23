@@ -63,6 +63,10 @@ class BaseColors(
     val danger_dark: Color = Color(0xFFD32F2F),
     val neutral: Color = Color(0xFF9E9E9E),
 
+    // the bar of a scrollbar, and the same while the mouse is over it
+    val scrollbar: Color = Color.Black.copy(alpha = 0.12f),
+    val scrollbar_hover: Color = Color.Black.copy(alpha = 0.50f),
+
     val qr_code_dark: Color = Color.Black,
     val qr_code_light: Color = Color.White,
     val qr_code_frame: Color = Color.Blue,
