@@ -150,8 +150,6 @@ import com.vanniktech.emoji.ios.IosEmojiProvider
 import com.vanniktech.emoji.search.SearchEmojiManager
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.ffmpegav.AVActivity.JAVA_AUDIO_IN_DEVICE_NAME
-import com.zoffcc.applications.sorm.OrmaDatabase
-import com.zoffcc.applications.sorm.OrmaDatabase.set_schema_upgrade_callback
 import com.zoffcc.applications.trifa.FriendAlias
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.AudioBar
@@ -194,7 +192,6 @@ import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.TrifaToxService
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.clear_grouppeers
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.load_grouppeers
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
 import com.zoffcc.applications.trifa.VideoBox
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
@@ -2972,34 +2969,4 @@ fun UIScaleItem(
 }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
     Text(label)
     setting()
-}
-
-/**
- * Attempts to open the database with the given password and checks if it's valid.
- * Returns true if the database opens successfully and PRAGMA cipher_version returns a valid string.
- */
-fun testDatabasePassword(password: String): Boolean {
-    var debug__cipher_version: String? = null
-    val dbPath = MainActivity.PREF__database_files_dir + java.io.File.separator + "main.db"
-
-    try {
-        // Attempt to open the DB with the entered password
-        set_schema_upgrade_callback { old_version, new_version ->
-            Log.i(TAG, "PW:CHECK:trying to upgrade schema from " + old_version + " to " + new_version)
-        }
-        orma = OrmaDatabase(dbPath, password, false)
-        OrmaDatabase.init(1)
-        debug__cipher_version = OrmaDatabase.run_query_for_single_result("PRAGMA cipher_version")
-    } catch (e: java.lang.Exception) {
-        e.printStackTrace()
-    } finally {
-        orma = null
-        try {
-            OrmaDatabase.shutdown()
-        } catch(e: java.lang.Exception) {
-            e.printStackTrace()
-        }
-    }
-
-    return debug__cipher_version != null && debug__cipher_version.length >= 1
 }
