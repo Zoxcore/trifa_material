@@ -16,6 +16,9 @@ import java.sql.DriverManager
  * carries on. That is not good enough here, because we replace the user's
  * database afterwards. Every function below throws an exception on any error.
  */
+// how long to wait after asking the Tox thread to pause, so that it really has paused
+const val HALT_TOX_THREAD_WAIT_MS = 100L
+
 object DatabasePassword
 {
     private const val TAG = "trifa.DbPassword"
@@ -149,6 +152,93 @@ object DatabasePassword
                 result.next()
                 return result.getLong(1)
             }
+        }
+    }
+
+    /**
+     * True if the database is open and can be used.
+     */
+    fun is_database_open(): Boolean
+    {
+        return (TrifaToxService.orma != null)
+    }
+
+    /**
+     * Remembers the new password for this run and writes the Tox data
+     * file again, encrypted with the new password.
+     */
+    fun use_new_password(new_password: String)
+    {
+        MainActivity.db_password = new_password
+        MainActivity.password_hash = new_password
+        HelperGeneric.update_savedata_file_wrapper()
+    }
+
+    /**
+     * Turns a database without a password into an encrypted one, and
+     * encrypts the Tox data file with the same password.
+     *
+     * The Tox thread is paused while this runs. Throws with a readable
+     * message on any error. The old database is only replaced after the
+     * encrypted copy was written and checked.
+     */
+    fun encrypt_unencrypted_database(newPasswordInput: String)
+    {
+        try
+        {
+            val dbDir = MainActivity.PREF__database_files_dir
+            val originalDbPath = dbDir + File.separator + "main.db"
+            val encryptedDbPath = dbDir + File.separator + "encrypted_temp.db"
+
+            // remove leftover temp file from a previous failed attempt
+            val leftover = File(encryptedDbPath)
+            if (leftover.exists()) leftover.delete()
+
+            MainActivity.HALT_TOX_THREAD = true
+            Thread.sleep(HALT_TOX_THREAD_WAIT_MS)
+
+            // 1. copy everything into a new encrypted database file, and check it
+            //    HINT: this throws on any error, so we never delete a database without a good copy
+            export_encrypted_copy(encryptedDbPath, newPasswordInput)
+
+            // 2. swap files: the encrypted file replaces the original in one step
+            val originalFile = File(originalDbPath)
+            val encryptedFile = File(encryptedDbPath)
+
+            TrifaToxService.orma = null
+            try {
+                OrmaDatabase.shutdown()
+            } catch(e: java.lang.Exception) {
+                e.printStackTrace()
+            }
+
+            try
+            {
+                replace_file(encryptedFile, originalFile)
+            }
+            catch (e: Exception)
+            {
+                // the original is still there, so keep using it with the old password
+                encryptedFile.delete()
+                open_database(MainActivity.db_password)
+                throw java.lang.Exception("Failed to replace the database file: ${e.message}")
+            }
+
+            // update global passwords + re-encrypt tox save
+            use_new_password(newPasswordInput)
+
+            // re-initialize orma with the new password
+            try {
+                open_database(MainActivity.db_password)
+            } catch (e: Exception) {
+                e.printStackTrace()
+                MainActivity.HALT_TOX_THREAD = false
+                throw java.lang.Exception("Failed to re-initialize database: ${e.message}")
+            }
+        }
+        finally
+        {
+            MainActivity.HALT_TOX_THREAD = false
         }
     }
 }

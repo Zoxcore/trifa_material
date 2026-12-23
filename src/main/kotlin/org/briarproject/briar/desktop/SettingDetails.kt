@@ -83,12 +83,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
 import avstatestorecallstate
-import com.zoffcc.applications.sorm.OrmaDatabase
 import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend.get_g_opts
 import com.zoffcc.applications.trifa.HelperFriend.set_g_opts
 import com.zoffcc.applications.trifa.HelperGeneric.long_to_hex
-import com.zoffcc.applications.trifa.HelperGeneric.update_savedata_file_wrapper
 import com.zoffcc.applications.trifa.HelperNotification
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperRelay.add_or_update_own_relay
@@ -109,7 +107,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
 import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_running
 import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import global_prefs
 import globalstore
 import kotlinx.coroutines.GlobalScope
@@ -120,7 +117,6 @@ import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import savepathstore
 import update_bootstrap_nodes_from_internet
 import java.io.File
-import java.lang.Thread.sleep
 import kotlin.random.Random
 import kotlin.random.nextUInt
 
@@ -416,7 +412,7 @@ private fun button_settings()
 @Composable
 private fun database_settings()
 {
-    if (orma != null)
+    if (DatabasePassword.is_database_open())
     {
         // ---- open files directly ----
         var open_files_directly by remember { mutableStateOf(false) }
@@ -1109,59 +1105,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                 //  UNENCRYPTED  ->  ENCRYPTED
                                 // =============================================
                                 try {
-                                    val dbDir = MainActivity.PREF__database_files_dir
-                                    val originalDbPath = dbDir + File.separator + "main.db"
-                                    val encryptedDbPath = dbDir + File.separator + "encrypted_temp.db"
-
-                                    // remove leftover temp file from a previous failed attempt
-                                    val leftover = File(encryptedDbPath)
-                                    if (leftover.exists()) leftover.delete()
-
-                                    HALT_TOX_THREAD = true
-                                    sleep(100)
-
-                                    // 1. copy everything into a new encrypted database file, and check it
-                                    //    HINT: this throws on any error, so we never delete a database without a good copy
-                                    DatabasePassword.export_encrypted_copy(encryptedDbPath, newPasswordInput)
-
-                                    // 2. swap files: the encrypted file replaces the original in one step
-                                    val originalFile = File(originalDbPath)
-                                    val encryptedFile = File(encryptedDbPath)
-
-                                    orma = null
-                                    try {
-                                        OrmaDatabase.shutdown()
-                                    } catch(e: java.lang.Exception) {
-                                        e.printStackTrace()
-                                    }
-
-                                    try
-                                    {
-                                        DatabasePassword.replace_file(encryptedFile, originalFile)
-                                    }
-                                    catch (e: Exception)
-                                    {
-                                        // the original is still there, so keep using it with the old password
-                                        encryptedFile.delete()
-                                        DatabasePassword.open_database(db_password)
-                                        throw java.lang.Exception("Failed to replace the database file: ${e.message}")
-                                    }
-
-                                    // update global passwords + re-encrypt tox save
-                                    db_password = newPasswordInput
-                                    password_hash = newPasswordInput
-                                    update_savedata_file_wrapper()
-
-                                    // re-initialize orma with the new password
-                                    try {
-                                        DatabasePassword.open_database(db_password)
-                                    } catch (e: Exception) {
-                                        e.printStackTrace()
-                                        HALT_TOX_THREAD = false
-                                        throw java.lang.Exception("Failed to re-initialize database: ${e.message}")
-                                    }
-
-                                    HALT_TOX_THREAD = false
+                                    DatabasePassword.encrypt_unencrypted_database(newPasswordInput)
 
                                     SnackBarToast("Database encrypted successfully")
                                     onDismiss()
@@ -1169,10 +1113,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                                 } catch (e: Exception) {
                                     e.printStackTrace()
                                     passwordError = "Encryption failed: ${e.message}"
-                                    HALT_TOX_THREAD = false
                                 }
-
-                                HALT_TOX_THREAD = false
 
                             } else {
                                 // =============================================
@@ -1190,9 +1131,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
 
                                 if (dbSuccess) {
                                     try {
-                                        db_password = newPasswordInput
-                                        password_hash = newPasswordInput
-                                        update_savedata_file_wrapper()
+                                        DatabasePassword.use_new_password(newPasswordInput)
 
                                         SnackBarToast("Password changed successfully")
                                         onDismiss()
