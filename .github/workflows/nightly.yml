@@ -546,7 +546,7 @@ jobs:
            screencapture -T 300 -x -t png /Users/runner/screen13.png &
            pwd
            ls -al
-           perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+           perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
            ./gradlew run > trifa.log 2>&1 &
            pwd
            sleep 45
@@ -807,7 +807,7 @@ jobs:
                pwd
                ls -al
                sed -i -e 's#DEBUG_SET_FAKE_WEBCAM = false#DEBUG_SET_FAKE_WEBCAM = true#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
-               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
                git diff||echo "NO ERR"
 
         - name: patch-app1
@@ -1063,7 +1063,7 @@ jobs:
                pwd
                ls -al
                sed -i -e 's#DEBUG_SET_FAKE_WEBCAM = false#DEBUG_SET_FAKE_WEBCAM = true#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
-               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
                git diff||echo "NO ERR"
 
         - name: patch-app1
@@ -1157,7 +1157,7 @@ jobs:
       - name: app_compile
         shell: bash
         run: |
-          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
           ./gradlew.bat assemble
 
       - name: app_startup
@@ -1293,7 +1293,7 @@ jobs:
       - name: app_compile
         shell: bash
         run: |
-          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa2/UiTestAutomation.kt
+          perl -pi -e 's/UI_TEST_AUTOMATION_ENABLED = false/UI_TEST_AUTOMATION_ENABLED = true/' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
           ./gradlew.bat assemble
 
       - name: app_startup
