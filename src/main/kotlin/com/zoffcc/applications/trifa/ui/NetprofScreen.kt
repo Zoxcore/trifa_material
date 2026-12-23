@@ -77,41 +77,65 @@ private const val SECONDS_PER_HOUR = 3600L
 fun netprofAccent(lightVariant: Color, darkVariant: Color): Color =
     if (AppTheme.look.is_light) lightVariant else darkVariant
 
-object ProfilerState {
-    val sentHistory = mutableStateListOf<Float>()
-    val recvHistory = mutableStateListOf<Float>()
-    val iterHistory = mutableStateListOf<Float>()
-    val sleepHistory = mutableStateListOf<Float>()
+/**
+ * The last points of the two charts, one point per second.
+ */
+class NetprofHistory
+{
+    val sent = mutableStateListOf<Float>()
+    val received = mutableStateListOf<Float>()
+    val iteration = mutableStateListOf<Float>()
+    val sleep = mutableStateListOf<Float>()
+
+    fun add_point(data: NetprofData)
+    {
+        sent.add(data.sentBytesPerSec / BYTES_PER_KB.toFloat())
+        received.add(data.recvBytesPerSec / BYTES_PER_KB.toFloat())
+        iteration.add(data.iterationIntervalMs.toFloat())
+        sleep.add(TrifaToxService.current_trifa_sleep_ms.toFloat())
+        if (sent.size > NETPROF_HISTORY_MAX_POINTS)
+        {
+            sent.removeAt(0)
+            received.removeAt(0)
+            iteration.removeAt(0)
+            sleep.removeAt(0)
+        }
+    }
+
+    fun clear()
+    {
+        sent.clear()
+        received.clear()
+        iteration.clear()
+        sleep.clear()
+    }
+}
+
+/**
+ * The profiler data that stays alive when the user leaves the profiler
+ * screen. It is only filled while "Run in background" is switched on.
+ */
+object ProfilerState
+{
+    val history = NetprofHistory()
     val prevStats = NetprofPrevStats()
     var job: Job? = null
 
     // Persist the background state across UI navigations
     var backgroundEnabled by mutableStateOf(false)
 
-    // FIXED: Persist the latest data so it survives navigation when background mode is on
+    // Persist the latest data so it survives navigation when background mode is on
     var latestData by mutableStateOf<NetprofData?>(null)
 
-    fun addPoint(data: NetprofData) {
+    fun addPoint(data: NetprofData)
+    {
         latestData = data
-        val sentKBs = data.sentBytesPerSec / 1024f
-        val recvKBs = data.recvBytesPerSec / 1024f
-        sentHistory.add(sentKBs)
-        recvHistory.add(recvKBs)
-        iterHistory.add(data.iterationIntervalMs.toFloat())
-        sleepHistory.add(TrifaToxService.current_trifa_sleep_ms.toFloat())
-        if (sentHistory.size > NETPROF_HISTORY_MAX_POINTS) {
-            sentHistory.removeAt(0)
-            recvHistory.removeAt(0)
-            iterHistory.removeAt(0)
-            sleepHistory.removeAt(0)
-        }
+        history.add_point(data)
     }
 
-    fun clearHistory() {
-        sentHistory.clear()
-        recvHistory.clear()
-        iterHistory.clear()
-        sleepHistory.clear()
+    fun clearHistory()
+    {
+        history.clear()
         latestData = null
     }
 }
@@ -681,153 +705,196 @@ fun IterationChart(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+/*
+ * NetprofScreen         runs the loop that reads the numbers once per second
+ * NetprofScreenLayout   only draws what it gets
+ */
+
+private val NETPROF_SCREEN_PADDING = 16.dp
+private val NETPROF_SCROLL_END_PADDING = 12.dp
+private val NETPROF_SCROLL_BOTTOM_PADDING = 16.dp
+private val NETPROF_PACKET_BOX_GAP = 4.dp
+private val NETPROF_PACKET_BOX_WIDTH = 118.dp
+private val NETPROF_PACKET_BOX_HEIGHT = 64.dp
+private val NETPROF_SECTION_GAP = 16.dp
+private const val NETPROF_READ_INTERVAL_MS = 1000
+
 @Composable
-fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
+fun NetprofScreen(modifier: Modifier = Modifier.padding(NETPROF_SCREEN_PADDING))
+{
     val global_store by globalstore.stateFlow.collectAsState()
-    if (global_store.toxRunning) {
-        var netprofData by remember { mutableStateOf<NetprofData?>(null) }
+    if (!global_store.toxRunning)
+    {
+        ExplainerToxNotRunning()
+        return
+    }
 
-        // FIXED: Use separate prevStats for foreground vs background to prevent stale delta calculations
-        val localPrevStats = remember { NetprofPrevStats() }
-        val startTs = global_store.toxStartedTimestamp
+    var netprofData by remember { mutableStateOf<NetprofData?>(null) }
 
-        // FIXED: Local chart history for foreground-only mode.
-        // This is destroyed when navigating away, so charts reset properly.
-        val localSentHistory = remember { mutableStateListOf<Float>() }
-        val localRecvHistory = remember { mutableStateListOf<Float>() }
-        val localIterHistory = remember { mutableStateListOf<Float>() }
-        val localSleepHistory = remember { mutableStateListOf<Float>() }
+    // HINT: separate prevStats for foreground and background, to prevent stale delta calculations
+    val localPrevStats = remember { NetprofPrevStats() }
+    val startTs = global_store.toxStartedTimestamp
 
-        suspend fun fetchLoop(isBackground: Boolean) {
-            // Select the correct prevStats tracker based on execution mode
-            val activePrevStats = if (isBackground) ProfilerState.prevStats else localPrevStats
+    // HINT: the chart history of the foreground mode is thrown away when
+    //       the user leaves the screen, so the charts start empty again
+    val local_history = remember { NetprofHistory() }
 
-            while (currentCoroutineContext().isActive) {
-                val currentTime = System.currentTimeMillis()
-                val deltaTimeSec = (currentTime - activePrevStats.lastTimestamp) / 1000.0
-
-                val data = withContext(Dispatchers.IO) {
-                    read_netprof_data(activePrevStats, deltaTimeSec, currentTime, startTs)
-                }
-
-                // FIXED: Only update global state when running in background mode
-                if (isBackground) {
-                    data?.let { ProfilerState.addPoint(it) }
-                } else {
-                    netprofData = data
-                    data?.let { d ->
-                        val sentKBs = d.sentBytesPerSec / 1024f
-                        val recvKBs = d.recvBytesPerSec / 1024f
-                        localSentHistory.add(sentKBs)
-                        localRecvHistory.add(recvKBs)
-                        localIterHistory.add(d.iterationIntervalMs.toFloat())
-                        localSleepHistory.add(TrifaToxService.current_trifa_sleep_ms.toFloat())
-                        if (localSentHistory.size > NETPROF_HISTORY_MAX_POINTS) {
-                            localSentHistory.removeAt(0)
-                            localRecvHistory.removeAt(0)
-                            localIterHistory.removeAt(0)
-                            localSleepHistory.removeAt(0)
-                        }
-                    }
-                }
-                delay(1000.milliseconds)
-            }
+    suspend fun fetchLoop(isBackground: Boolean)
+    {
+        var activePrevStats = localPrevStats
+        if (isBackground)
+        {
+            activePrevStats = ProfilerState.prevStats
         }
 
-        // FIXED: Properly cancel background job AND clear stale history when switch is turned OFF
-        LaunchedEffect(ProfilerState.backgroundEnabled, global_store.toxRunning) {
-            if (global_store.toxRunning && ProfilerState.backgroundEnabled) {
-                if (ProfilerState.job == null || ProfilerState.job?.isActive != true) {
-                    ProfilerState.job = GlobalScope.launch {
-                        fetchLoop(isBackground = true)
-                    }
+        while (currentCoroutineContext().isActive)
+        {
+            val currentTime = System.currentTimeMillis()
+            val deltaTimeSec = (currentTime - activePrevStats.lastTimestamp) / MILLIS_PER_SECOND.toDouble()
+
+            val data = withContext(Dispatchers.IO) {
+                read_netprof_data(activePrevStats, deltaTimeSec, currentTime, startTs)
+            }
+
+            // HINT: only the background mode writes into the global state
+            if (isBackground)
+            {
+                if (data != null)
+                {
+                    ProfilerState.addPoint(data)
                 }
-            } else {
-                ProfilerState.job?.cancel()
-                ProfilerState.job = null
-                // Clear global history so charts don't show stale background data when switch is off
-                ProfilerState.clearHistory()
+            }
+            else
+            {
+                netprofData = data
+                if (data != null)
+                {
+                    local_history.add_point(data)
+                }
+            }
+            delay(NETPROF_READ_INTERVAL_MS.milliseconds)
+        }
+    }
+
+    // HINT: stop the background job AND clear its history when the switch is turned off
+    LaunchedEffect(ProfilerState.backgroundEnabled, global_store.toxRunning) {
+        if (global_store.toxRunning && ProfilerState.backgroundEnabled)
+        {
+            if (ProfilerState.job == null || ProfilerState.job?.isActive != true)
+            {
+                ProfilerState.job = GlobalScope.launch {
+                    fetchLoop(isBackground = true)
+                }
             }
         }
+        else
+        {
+            ProfilerState.job?.cancel()
+            ProfilerState.job = null
+            // Clear global history so charts don't show stale background data when switch is off
+            ProfilerState.clearHistory()
+        }
+    }
 
-        // Foreground loop: only runs when background is disabled
-        if (!ProfilerState.backgroundEnabled && global_store.toxRunning) {
-            LaunchedEffect(Unit) {
-                fetchLoop(isBackground = false)
+    // Foreground loop: only runs when background is disabled
+    if (!ProfilerState.backgroundEnabled)
+    {
+        LaunchedEffect(Unit) {
+            fetchLoop(isBackground = false)
+        }
+    }
+
+    // HINT: what is shown depends on the switch
+    var display_data = netprofData
+    var display_history = local_history
+    if (ProfilerState.backgroundEnabled)
+    {
+        display_data = ProfilerState.latestData
+        display_history = ProfilerState.history
+    }
+
+    NetprofScreenLayout(
+        data = display_data,
+        history = display_history,
+        background_enabled = ProfilerState.backgroundEnabled,
+        onBackgroundEnabledChange = { ProfilerState.backgroundEnabled = it },
+        modifier = modifier
+    )
+}
+
+/**
+ * Draws the profiler screen. [data] is null until the first numbers are
+ * there. It only uses its parameters.
+ */
+@Composable
+fun NetprofScreenLayout(data: NetprofData?,
+                        history: NetprofHistory,
+                        background_enabled: Boolean,
+                        onBackgroundEnabledChange: (Boolean) -> Unit,
+                        modifier: Modifier = Modifier)
+{
+    Column(modifier = modifier.fillMaxSize()) {
+        NetprofHeader(background_enabled, onBackgroundEnabledChange)
+
+        if (data == null)
+        {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
+                Text("Loading network statistics...", style = MaterialTheme.typography.titleLarge)
             }
         }
+        else
+        {
+            NetprofSummaryRow(data)
 
-        // FIXED: Choose data source based on current switch state
-        val displayData = if (ProfilerState.backgroundEnabled) ProfilerState.latestData else netprofData
-        val displaySentHistory = if (ProfilerState.backgroundEnabled) ProfilerState.sentHistory else localSentHistory
-        val displayRecvHistory = if (ProfilerState.backgroundEnabled) ProfilerState.recvHistory else localRecvHistory
-        val displayIterHistory = if (ProfilerState.backgroundEnabled) ProfilerState.iterHistory else localIterHistory
-        val displaySleepHistory = if (ProfilerState.backgroundEnabled) ProfilerState.sleepHistory else localSleepHistory
+            NetprofHeatBars(data)
 
-        Column(modifier = modifier.fillMaxSize()) {
-            NetprofHeader()
+            NetprofHeatLegend()
 
-            val data = displayData
-            if (data == null) {
-                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-                    Text("Loading network statistics...", style = MaterialTheme.typography.titleLarge)
-                }
-            } else {
-                NetprofSummaryRow(data)
+            val scrollState = rememberScrollState()
 
-                NetprofHeatBars(data)
-
-                NetprofHeatLegend()
-
-                val scrollState = rememberScrollState()
-
-                // Scroll container now includes BOTH the FlowRow boxes AND the Chart
-                Box(modifier = Modifier.fillMaxSize()) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .verticalScroll(scrollState)
-                            .padding(end = 12.dp, bottom = 16.dp)
+            // HINT: the packet boxes and the charts scroll together
+            Box(modifier = Modifier.fillMaxSize()) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(scrollState)
+                        .padding(end = NETPROF_SCROLL_END_PADDING, bottom = NETPROF_SCROLL_BOTTOM_PADDING)
+                ) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(NETPROF_PACKET_BOX_GAP),
+                        verticalArrangement = Arrangement.spacedBy(NETPROF_PACKET_BOX_GAP)
                     ) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(4.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
-                        ) {
-                            val itemModifier = Modifier.width(118.dp).height(64.dp)
+                        val itemModifier = Modifier.width(NETPROF_PACKET_BOX_WIDTH).height(NETPROF_PACKET_BOX_HEIGHT)
 
-                            MiddlewarePacketBox(data, itemModifier)
+                        MiddlewarePacketBox(data, itemModifier)
 
-                            data.packets.forEach { stat ->
-                                PacketStatBox(stat, itemModifier)
-                            }
+                        for (stat in data.packets)
+                        {
+                            PacketStatBox(stat, itemModifier)
                         }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Chart is now inside the scrollable area, below the boxes
-                        NetworkChart(
-                            sentHistory = displaySentHistory,
-                            recvHistory = displayRecvHistory,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-                        IterationChart(
-                            iterHistory = displayIterHistory,
-                            sleepHistory = displaySleepHistory,
-                            modifier = Modifier.fillMaxWidth()
-                        )
                     }
 
-                    CustomVerticalScrollbar(
-                        scrollState = scrollState,
-                        modifier = Modifier.align(Alignment.CenterEnd)
+                    Spacer(modifier = Modifier.height(NETPROF_SECTION_GAP))
+
+                    NetworkChart(
+                        sentHistory = history.sent,
+                        recvHistory = history.received,
+                        modifier = Modifier.fillMaxWidth()
+                    )
+                    Spacer(modifier = Modifier.height(NETPROF_SECTION_GAP))
+                    IterationChart(
+                        iterHistory = history.iteration,
+                        sleepHistory = history.sleep,
+                        modifier = Modifier.fillMaxWidth()
                     )
                 }
+
+                CustomVerticalScrollbar(
+                    scrollState = scrollState,
+                    modifier = Modifier.align(Alignment.CenterEnd)
+                )
             }
         }
-    } else {
-        ExplainerToxNotRunning()
     }
 }
 
@@ -1032,7 +1099,7 @@ private fun NetprofSummaryRow(data: NetprofData)
 }
 
 @Composable
-private fun NetprofHeader()
+private fun NetprofHeader(background_enabled: Boolean, onBackgroundEnabledChange: (Boolean) -> Unit)
 {
     Row(
         modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
@@ -1047,7 +1114,7 @@ private fun NetprofHeader()
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Run in background", fontSize = AppTheme.text.body)
             Spacer(modifier = Modifier.width(8.dp))
-            AppSwitch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
+            AppSwitch(checked = background_enabled, onCheckedChange = onBackgroundEnabledChange)
         }
     }
 }
