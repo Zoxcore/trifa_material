@@ -14,13 +14,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.DropdownMenu
 import androidx.compose.material.DropdownMenuItem
@@ -38,12 +34,8 @@ import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.rememberScaffoldState
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -87,7 +79,6 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowPlacement
@@ -278,117 +269,7 @@ fun App()
     }
 
     if (start_state.showUnlockDialog) {
-        AlertDialog(
-            onDismissRequest = { /* Block UI; prevent clicking outside */ },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier
-                .padding(24.dp)
-                .wrapContentHeight()
-                .widthIn(max = 500.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                tonalElevation = 6.dp,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp)
-                ) {
-                    // Modern Two-Tier Header Layout
-                    Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                        Text(
-                            text = "Unlock Database",
-                            style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = "Your database is encrypted. Please enter your password to continue.",
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Password Field
-                    OutlinedTextField(
-                        value = start_state.passwordInput,
-                        onValueChange = { start_state.passwordInput = it; start_state.passwordError = "" },
-                        label = { Text("Password") },
-                        singleLine = true,
-                        visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                        isError = start_state.passwordError.isNotEmpty(),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
-                            errorBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            errorCursorColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            focusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                            unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    )
-
-                    // Error Message
-                    if (start_state.passwordError.isNotEmpty()) {
-                        Spacer(modifier = Modifier.height(12.dp))
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(
-                                Icons.Filled.Error,
-                                contentDescription = null,
-                                tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(Modifier.width(8.dp))
-                            Text(
-                                start_state.passwordError,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.Medium
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // Modern Action Buttons Layer
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Button(
-                            enabled = start_state.passwordInput.isNotEmpty(),
-                            shape = RoundedCornerShape(100.dp),
-                            onClick = {
-                                if (start_state.passwordInput.isEmpty()) {
-                                    start_state.passwordError = "Password cannot be empty"
-                                } else {
-                                    val isPasswordCorrect = testDatabasePassword(start_state.passwordInput)
-                                    if (isPasswordCorrect) {
-                                        start_state.showUnlockDialog = false
-                                        start_state.passwordError = ""
-                                        start_tox(start_state, start_state.passwordInput, start_state.passwordInput)
-                                    } else {
-                                        start_state.passwordError = "Wrong password or database could not be opened. Please try again."
-                                        start_state.passwordInput = ""
-                                    }
-                                }
-                            }
-                        ) {
-                            Text(
-                                text = "Unlock",
-                                style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
-            }
-        }
+            UnlockDatabaseDialog(start_state = start_state)
     }
 } // End of App()
 

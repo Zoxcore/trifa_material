@@ -319,3 +319,120 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun UnlockDatabaseDialog(start_state: ToxStartState)
+{
+    AlertDialog(
+        onDismissRequest = { /* Block UI; prevent clicking outside */ },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier
+            .padding(24.dp)
+            .wrapContentHeight()
+            .widthIn(max = 500.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 6.dp,
+            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+                // Modern Two-Tier Header Layout
+                Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                    Text(
+                        text = "Unlock Database",
+                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = "Your database is encrypted. Please enter your password to continue.",
+                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(16.dp))
+
+                // Password Field
+                OutlinedTextField(
+                    value = start_state.passwordInput,
+                    onValueChange = { start_state.passwordInput = it; start_state.passwordError = "" },
+                    label = { Text("Password") },
+                    singleLine = true,
+                    visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                    isError = start_state.passwordError.isNotEmpty(),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
+                        errorBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        errorCursorColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        focusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                )
+
+                // Error Message
+                if (start_state.passwordError.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                            Icons.Filled.Error,
+                            contentDescription = null,
+                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                            modifier = Modifier.size(20.dp)
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            start_state.passwordError,
+                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Modern Action Buttons Layer
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Button(
+                        enabled = start_state.passwordInput.isNotEmpty(),
+                        shape = RoundedCornerShape(100.dp),
+                        onClick = {
+                            if (start_state.passwordInput.isEmpty()) {
+                                start_state.passwordError = "Password cannot be empty"
+                            } else {
+                                val isPasswordCorrect = testDatabasePassword(start_state.passwordInput)
+                                if (isPasswordCorrect) {
+                                    start_state.showUnlockDialog = false
+                                    start_state.passwordError = ""
+                                    start_tox(start_state, start_state.passwordInput, start_state.passwordInput)
+                                } else {
+                                    start_state.passwordError = "Wrong password or database could not be opened. Please try again."
+                                    start_state.passwordInput = ""
+                                }
+                            }
+                        }
+                    ) {
+                        Text(
+                            text = "Unlock",
+                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
