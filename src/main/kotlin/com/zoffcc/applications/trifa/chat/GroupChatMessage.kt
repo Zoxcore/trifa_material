@@ -1,246 +1,101 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
-import com.zoffcc.applications.trifa.ui.show_open_link_dialog
-import com.zoffcc.applications.trifa.design.components.AppIconButton
-import com.zoffcc.applications.trifa.design.AppTheme
-import com.zoffcc.applications.trifa.IgnoredErrors
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vanniktech.emoji.emojiInformation
-import com.zoffcc.applications.trifa.HelperFiletransfer
-import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.app.timeToString
-import kotlinx.coroutines.DelicateCoroutinesApi
-import com.zoffcc.applications.trifa.ui.Tooltip
-import java.io.File
+import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 
 /*
- * One chat bubble in a group: sender line with role and private marker,
- * text, picture, file, time.
+ * One chat bubble in a group. The frame of the bubble and the parts that
+ * a friend bubble has too are in ChatBubbleLayout.kt. Here is what only a
+ * group has: the sender line with role and private marker, the colored
+ * border of founders and moderators, and the "Synced" mark.
  */
 
-@Composable
-fun GroupTriangle(risingToTheRight: Boolean, peer_role: Int, padding_bottom: Dp = 10.dp) {
-    var border_size = 5.dp
-    var border_color = AppTheme.colors.roles.founder_border
-    if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
-    {
-        border_color = AppTheme.colors.roles.moderator_border
-        border_size = 3.dp
-    }
-    else if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
-    {
-    }
-    else
-    {
-        return
-    }
-    Box(
-        Modifier
-            .padding(bottom = padding_bottom, start = 0.dp)
-            .clip(TriangleEdgeShape(risingToTheRight))
-            .background(border_color)
-            .size(border_size)
-    )
-}
+private val SENDER_LINE_GAP = 6.dp
+private val SYNCED_ICON_BOX_SIZE = 15.dp
+private val SYNCED_ICON_SIZE = 13.dp
+private val SYNCED_ICON_TEXT_GAP = 2.dp
 
-@OptIn(ExperimentalFoundationApi::class, DelicateCoroutinesApi::class, ExperimentalComposeUiApi::class)
 @Composable
-inline fun GroupChatMessage(isMyMessage: Boolean,
+fun GroupChatMessage(isMyMessage: Boolean,
                             groupmessage: UIGroupMessage,
                             ui_scale: Float,
                             modifier: Modifier = Modifier,
                             isFirstInCluster: Boolean = true,
                             isLastInCluster: Boolean = true,
-                            crossinline onReplySelected: (UIGroupMessage) -> Unit,
-                            crossinline onDeleteSelected: (UIGroupMessage) -> Unit,
-                            crossinline onEmojiSelected: (UIGroupMessage, String) -> Unit
+                            onReplySelected: (UIGroupMessage) -> Unit,
+                            onDeleteSelected: (UIGroupMessage) -> Unit,
+                            onEmojiSelected: (UIGroupMessage, String) -> Unit
 ) {
-
-    var isHovered by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    val clipboardManager = LocalClipboardManager.current
-
-        // HINT: right-click on the floating action bar hides it until the next hover
-        var isForceHidden by remember { mutableStateOf(false) }
-        LaunchedEffect(isHovered) {
-            if (!isHovered) {
-                isForceHidden = false
-            }
-        }
-
-    Box(
-        modifier = modifier.fillMaxWidth()
-            .onPointerEvent(PointerEventType.Enter) { isHovered = true }
-            .onPointerEvent(PointerEventType.Exit) { isHovered = false },
-        contentAlignment = if (isMyMessage) Alignment.CenterEnd else Alignment.CenterStart
-    ) {
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (!isMyMessage) {
-                Column {
-                    PeerPic(groupmessage.user, ui_scale)
-                }
-                Spacer(Modifier.size(AppTheme.sizes.bubble_avatar_gap))
-            }
-            Column {
-                var image_save_ui_space = false
-                if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-                {
-                    if (groupmessage.filename_fullpath != null)
-                    {
-                        if (HelperFiletransfer.check_filename_is_image(groupmessage.filename_fullpath))
-                        {
-                            image_save_ui_space = true
-                        }
-                    }
-                }
-
-                // HINT: private messages have the same background, sent or received
-                var col_msg_bubble = AppTheme.colors.chat.others_message
-                if (groupmessage.is_private_msg == 1)
-                {
-                    col_msg_bubble = AppTheme.colors.chat.others_private_message
-                }
-                else if (isMyMessage)
-                {
-                    col_msg_bubble = AppTheme.colors.chat.my_message
-                }
-                var start_padding = 10.dp
-                var start_top = 5.dp
-                var start_end = 10.dp
-                var start_bottom = 5.dp
-                Box(
-                    FounderBorder(groupmessage, isMyMessage, isFirstInCluster, isLastInCluster).clip(
-                        chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-                        .background(color = col_msg_bubble)
-                        .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
-                ) {
-                    // -------- GroupMessage Content Box --------
-                    // -------- GroupMessage Content Box --------
-                    // -------- GroupMessage Content Box --------
-                    Column(Modifier.randomDebugBorder().padding(all = 0.dp),
-                        verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        group_sender_line(groupmessage, isMyMessage, ui_scale, isFirstInCluster)
-                        var show_link_click by remember { mutableStateOf(false) }
-                        var link_str by remember { mutableStateOf("") }
-                        // HINT: file messages show the file name in their own view
-                        val is_file_message = (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-
-                        if (!image_save_ui_space && !is_file_message)
-                        {
-                            group_message_text_block(groupmessage, ui_scale) { show_link_click_, link_str_ ->
-                                show_link_click = show_link_click_
-                                link_str = link_str_
-                            }
-                            show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
-                                show_link_click = show_link_click_
-                                link_str = link_str_
-                            }
-                        }
-
-                        // ---------------- Filetransfer ----------------
-                        // ---------------- Filetransfer ----------------
-                        Box {
-                            if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-                            {
-                                if (!isMyMessage)
-                                {
-                                    group_incoming_filetransfer(groupmessage, ui_scale)
-                                }
-                                else
-                                {
-                                    group_outgoing_filetransfer(groupmessage, ui_scale)
-                                }
-                            }
-                        }
-                        // ---------------- Filetransfer ----------------
-                        // ---------------- Filetransfer ----------------
-
-                        // HINT: the time line is always below the content, also for pictures
-                        Row(
-                            horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
-                            modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            message_checkmarks(groupmessage, isMyMessage)
-                            message_timestamp_and_info(groupmessage, isMyMessage)
-                        }
-                        // -------- GroupMessage Content Box --------
-                        // -------- GroupMessage Content Box --------
-                        // -------- GroupMessage Content Box --------
-                    }
-                }
-                Box(Modifier.size(AppTheme.sizes.message_box_bottom_padding))
-            }
-        }
-
-        // HINT: the floating hover action bar is a child of the full-width message row Box,
-        //       NOT of the message bubble, so it is never clipped by a short bubble
-        HoverMessageActionBar(
-            visible = isHovered && !isForceHidden,
-            ui_scale = ui_scale,
-            isMyMessage = isMyMessage,
-            onEmojiSelected = { emoji -> onEmojiSelected(groupmessage, emoji) },
-            onCopySelected = { clipboardManager.setText(AnnotatedString(groupmessage.text)) },
-            onReplySelected = { onReplySelected(groupmessage) },
-            onDeleteSelected = { showDeleteDialog = true },
-            onDismiss = { isForceHidden = true }
-        )
-
-    }
-
-    if (showDeleteDialog)
+    // HINT: private messages have the same background, sent or received
+    var bubble_color = AppTheme.colors.chat.others_message
+    if (groupmessage.is_private_msg == 1)
     {
-        DeleteMessageDialog(
-            message_text = groupmessage.text,
-            onConfirm = {
-                showDeleteDialog = false
-                onDeleteSelected(groupmessage)
-            },
-            onDismiss = {
-                showDeleteDialog = false
+        bubble_color = AppTheme.colors.chat.others_private_message
+    }
+    else if (isMyMessage)
+    {
+        bubble_color = AppTheme.colors.chat.my_message
+    }
+    val is_file_message = (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
+
+    ChatBubbleLayout(
+        isMyMessage = isMyMessage,
+        bubble_color = bubble_color,
+        bubble_shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster),
+        border_color = group_role_border_color(groupmessage.peer_role),
+        message_text = groupmessage.text,
+        ui_scale = ui_scale,
+        modifier = modifier,
+        avatar = { PeerPic(groupmessage.user, ui_scale) },
+        onReply = { onReplySelected(groupmessage) },
+        onDelete = { onDeleteSelected(groupmessage) },
+        onEmoji = { emoji -> onEmojiSelected(groupmessage, emoji) },
+        time_line = {
+            if (groupmessage.was_synced)
+            {
+                SyncedMark()
             }
-        )
+            MessageTimeText(
+                time_text = timeToString(groupmessage.timeMs),
+                tooltip = group_message_time_tooltip(groupmessage, isMyMessage)
+            )
+        }
+    ) {
+        group_sender_line(groupmessage, isMyMessage, ui_scale, isFirstInCluster)
+
+        if (is_file_message)
+        {
+            // HINT: file messages show the file name in their own view
+            Box {
+                FinishedFileView(groupmessage.filename_fullpath, groupmessage.text, ui_scale, small_icons = false)
+            }
+        }
+        else
+        {
+            MessageTextWithLinks(groupmessage.text, ui_scale)
+        }
     }
 }
 
@@ -257,18 +112,8 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         // HINT: the name and the role are only shown on the first bubble of a cluster
         if (!isMyMessage && isFirstInCluster)
         {
-            Text(
-                text = groupmessage.user.name,
-                fontFamily = DefaultFont,
-                style = MaterialTheme.typography.bodyLarge.copy(
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = TextUnit.Unspecified,
-                    letterSpacing = 0.sp,
-                    fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / 1.285f).toDouble()).sp
-                ),
-                color = groupmessage.user.color
-            )
-            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            SenderNameText(groupmessage.user.name, groupmessage.user.color, ui_scale)
+            Spacer(modifier = Modifier.width(SENDER_LINE_GAP * ui_scale))
         }
         if (isFirstInCluster)
         {
@@ -277,10 +122,10 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         // HINT: own private messages also get marked with the "orange circle"
         if (groupmessage.is_private_msg == 1)
         {
-            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            Spacer(modifier = Modifier.width(SENDER_LINE_GAP * ui_scale))
             PrivateMarker(ui_scale)
             // HINT: every private message shows its recipient, on every bubble of a cluster
-            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            Spacer(modifier = Modifier.width(SENDER_LINE_GAP * ui_scale))
             PrivateRecipient(groupmessage, isMyMessage, ui_scale)
         }
     }
@@ -308,260 +153,78 @@ fun ActionTooltip(text: String, ui_scale: Float) {
     }
 }
 
-fun FounderBorder(groupmessage: UIGroupMessage,
-                  isMyMessage: Boolean,
-                  isFirstInCluster: Boolean,
-                  isLastInCluster: Boolean): Modifier =
-    if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
-    {
-        Modifier.border(width = AppTheme.sizes.bubble_role_border_width,
-            color = AppTheme.colors.roles.founder_border,
-            shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-    }
-    else if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
-    {
-        Modifier.border(width = AppTheme.sizes.bubble_role_border_width,
-            color = AppTheme.colors.roles.moderator_border,
-            shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-    }
-    else
-    {
-        Modifier
-    }
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
+/**
+ * The color of the border around the bubbles of a founder or a
+ * moderator, null for everybody else (no border).
+ */
+fun group_role_border_color(peer_role: Int): Color?
 {
-    if (groupmessage.filename_fullpath != null)
+    if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
-        if (HelperFiletransfer.check_filename_is_image(groupmessage.filename_fullpath))
-        {
-            var file_name_without_path = ""
-            try
-            {
-                file_name_without_path = File(groupmessage.filename_fullpath).name
-            }
-            catch(e: Exception)
-            {
-                IgnoredErrors.log("GroupChatMessage.kt:group_outgoing_filetransfer", e)
-            }
-            var file_size_in_bytes = "???"
-            var file_size_human = file_size_in_bytes
-            try
-            {
-                file_size_human = byteCountToDisplaySize(File(groupmessage.filename_fullpath).length())
-                file_size_in_bytes = File(groupmessage.filename_fullpath).length().toString()
-            }
-            catch(e: Exception)
-            {
-                IgnoredErrors.log("GroupChatMessage.kt:group_outgoing_filetransfer#2", e)
-            }
-            Tooltip(text = "Filename: " + file_name_without_path + "\n"
-                    + "Filesize: " + file_size_human + "\n"
-                    + "Filesize: " + file_size_in_bytes + " Bytes",
-                textcolor = AppTheme.colors.base.tooltip_text) {
-                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                    fullpath = groupmessage.filename_fullpath, description = "Image")
-            }
-        }
-        else
-        {
-            val audio_path = groupmessage.filename_fullpath
-            if ((audio_path != null) && HelperFiletransfer.check_filename_is_audio(audio_path))
-            {
-                AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
-            }
-            else
-            {
-                FinishedFileCard(groupmessage.filename_fullpath, groupmessage.text, ui_scale)
-            }
-        }
+        return AppTheme.colors.roles.founder_border
     }
-    else
+    if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
-        FinishedFileCard(null, groupmessage.text, ui_scale)
+        return AppTheme.colors.roles.moderator_border
     }
+    return null
 }
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
+/**
+ * The tooltip of the time of a group message.
+ */
+fun group_message_time_tooltip(groupmessage: UIGroupMessage, isMyMessage: Boolean): String
 {
-    if (groupmessage.filename_fullpath != null)
-    {
-        if (HelperFiletransfer.check_filename_is_image(groupmessage.filename_fullpath))
-        {
-            var file_name_without_path = ""
-            try
-            {
-                file_name_without_path = File(groupmessage.filename_fullpath).name
-            }
-            catch(e: Exception)
-            {
-                IgnoredErrors.log("GroupChatMessage.kt:group_incoming_filetransfer", e)
-            }
-            var file_size_in_bytes = "???"
-            var file_size_human = file_size_in_bytes
-            try
-            {
-                file_size_human = byteCountToDisplaySize(File(groupmessage.filename_fullpath).length())
-                file_size_in_bytes = File(groupmessage.filename_fullpath).length().toString()
-            }
-            catch(e: Exception)
-            {
-                IgnoredErrors.log("GroupChatMessage.kt:group_incoming_filetransfer#2", e)
-            }
-            Tooltip(text = "Filename: " + file_name_without_path + "\n"
-                    + "Filesize: " + file_size_human + "\n"
-                    + "Filesize: " + file_size_in_bytes + " Bytes",
-                textcolor = AppTheme.colors.base.tooltip_text) {
-                show_filetransfer_image(ui_scale = ui_scale, clickable = true,
-                    fullpath = groupmessage.filename_fullpath, description = "Image")
-            }
-        }
-        else
-        {
-            val audio_path = groupmessage.filename_fullpath
-            if ((audio_path != null) && HelperFiletransfer.check_filename_is_audio(audio_path))
-            {
-                AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
-            }
-            else
-            {
-                FinishedFileCard(groupmessage.filename_fullpath, groupmessage.text, ui_scale)
-            }
-        }
-    }
-    else
-    {
-        FinishedFileCard(null, groupmessage.text, ui_scale)
-    }
-}
-
-@Composable
-fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setLinkVars: (Boolean, String) -> Unit)
-{
-    var show_link_click1 = false
-    var link_str1 = ""
-    var text_is_only_emoji = false
-    SelectionContainer(modifier = Modifier.padding(all = 0.dp))
-    {
-        var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
-        try
-        {
-            val emojiInformation = groupmessage.text.emojiInformation()
-            if (emojiInformation.isOnlyEmojis)
-            {
-                msg_fontsize = AppTheme.sizes.msg_text_font_size_emoji_only
-                text_is_only_emoji = true
-            }
-        }
-        catch(e: Exception)
-        {
-            IgnoredErrors.log("GroupChatMessage.kt:group_message_text_block", e)
-        }
-        var text_str = groupmessage.text
-        UrlHighlightTextView(
-            text = text_str,
-            modifier = Modifier.randomDebugBorder(),
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
-                fontFamily = if (text_is_only_emoji) NotoEmojiFont else DefaultFont,
-                lineHeight = TextUnit.Unspecified,
-                letterSpacing = 0.sp
-            )
-        ) {
-            show_link_click1 = true
-            link_str1 = it
-            setLinkVars(show_link_click1, link_str1)
-        }
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolean, text_color: Color = AppTheme.colors.chat.time_text)
-{
-    var message_size_in_bytes = 0
-    try
-    {
-        message_size_in_bytes = groupmessage.text.toByteArray().size
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("GroupChatMessage.kt:message_timestamp_and_info", e)
-    }
     var file_info_lines = ""
     if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
     {
-        if (groupmessage.filename_fullpath.isNullOrEmpty())
+        file_info_lines = file_message_tooltip_lines(groupmessage.filename_fullpath)
+    }
+    var is_private_text = "no"
+    var private_peer_text = ""
+    if (groupmessage.is_private_msg == 1)
+    {
+        is_private_text = "yes"
+        if (isMyMessage)
         {
-            file_info_lines = "File fullpath: " + "???" + "\n"
+            private_peer_text = "Sent to Peer Pubkey: " + groupmessage.sent_privately_to_tox_group_peer_pubkey + "\n"
         }
         else
         {
-            file_info_lines = "File fullpath: " + groupmessage.filename_fullpath + "\n"
-        }
-        try
-        {
-            file_info_lines = file_info_lines + "File size in bytes: " + File(groupmessage.filename_fullpath!!).length() + "\n"
-        }
-        catch(_: Exception)
-        {
-            file_info_lines = file_info_lines + "File size: " + "???" + "\n"
+            private_peer_text = "Sender Peer Pubkey: " + groupmessage.toxpk + "\n"
         }
     }
-    val is_prv_msg = if (groupmessage.is_private_msg == 1) "yes" else "no"
-    var private_peer_txt = ""
-    if (groupmessage.is_private_msg == 1)
-    {
-        if (isMyMessage)
-        {
-            private_peer_txt = "Sent to Peer Pubkey: " + groupmessage.sent_privately_to_tox_group_peer_pubkey + "\n"
-        } else
-        {
-            private_peer_txt = "Sender Peer Pubkey: " + groupmessage.toxpk + "\n"
-        }
-    }
-    Tooltip("Message sent at: " + timeToString(groupmessage.timeMs) + "\n" +
+    return "Message sent at: " + timeToString(groupmessage.timeMs) + "\n" +
             "Message ID: " + groupmessage.message_id_tox + "\n" +
-            "is private Message: " + is_prv_msg + "\n" +
-            private_peer_txt +
-            "Message size in bytes: " + (if (message_size_in_bytes == 0) "unknown" else message_size_in_bytes) + "\n" +
+            "is private Message: " + is_private_text + "\n" +
+            private_peer_text +
+            "Message size in bytes: " + message_size_tooltip_text(groupmessage.text) + "\n" +
             file_info_lines +
-            "was synced: " + groupmessage.was_synced.toString()) {
-        Text(
-            modifier = Modifier.padding(all = 0.dp),
-            text = timeToString(groupmessage.timeMs),
-            textAlign = TextAlign.End,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
-            color = text_color
-        )
-    }
+            "was synced: " + groupmessage.was_synced.toString()
 }
 
+/**
+ * Shown before the time of a message that came from the history sync of
+ * other peers: an info icon, the word Synced and a dot.
+ */
 @Composable
-fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
+fun SyncedMark()
 {
-    if (groupmessage.was_synced)
-    {
-        // HINT: shown before the time: info icon, the word Synced and a dot
-        AppIconButton(
-            modifier = Modifier.size(15.dp),
-            icon = Icons.Filled.Info,
-            iconTint = AppTheme.colors.chat.synced_icon,
-            enabled = false,
-            iconSize = 13.dp,
-            contentDescription = "Message synced via History sync by other Peers" + "\n" +
-                    "Message contents can not be fully verified",
-            onClick = {}
-        )
-        Spacer(modifier = Modifier.width(2.dp))
-        Text(
-            text = "Synced \u00B7 ",
-            fontFamily = DefaultFont,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
-            color = AppTheme.colors.chat.synced_text
-        )
-    }
+    AppIconButton(
+        modifier = Modifier.size(SYNCED_ICON_BOX_SIZE),
+        icon = Icons.Filled.Info,
+        iconTint = AppTheme.colors.chat.synced_icon,
+        enabled = false,
+        iconSize = SYNCED_ICON_SIZE,
+        contentDescription = "Message synced via History sync by other Peers" + "\n" +
+                "Message contents can not be fully verified",
+        onClick = {}
+    )
+    Spacer(modifier = Modifier.width(SYNCED_ICON_TEXT_GAP))
+    Text(
+        text = "Synced \u00B7 ",
+        fontFamily = DefaultFont,
+        style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+        color = AppTheme.colors.chat.synced_text
+    )
 }
