@@ -93,15 +93,17 @@ All paths are below `src/main/`.
 | Part | File |
 |---|---|
 | start/stop button, online and health buttons | `mainwindow/TopBarToxControls.kt`, logic in `actions/ToxStartStop.kt` |
-| password dialogs | `mainwindow/PasswordDialogs.kt` |
+| password dialogs | `mainwindow/PasswordDialogs.kt` (start), `settings/ChangePasswordDialog.kt`; shared parts in `ui/PasswordDialogParts.kt` |
 | data path, Tox ID, QR code | `mainwindow/TopBarIdentity.kt` |
 | incoming call box, video boxes, call option icons | `mainwindow/CallPanel.kt` |
 | audio/video device selectors and their dialog | `mainwindow/AvDeviceSelectors.kt` |
 | which screen is shown | `mainwindow/MainContent.kt` |
-| friend chat / group chat | `chat/ChatApp.kt`; the list is `MessageList.kt` (used by `Messages.kt` and `GroupMessages.kt`); one bubble is `ChatMessage.kt` / `GroupChatMessage.kt` with shared parts in `ChatBubbleParts.kt` |
+| friend chat / group chat | `chat/ChatApp.kt`; the list is `MessageList.kt` (used by `Messages.kt` and `GroupMessages.kt`); one bubble is `ChatMessage.kt` / `GroupChatMessage.kt`; both fill the frame in `ChatBubbleLayout.kt` and use the parts in `ChatBubbleParts.kt` |
 | input field | `chat/MessageInputField.kt` (used by `SendMessage.kt` and `GroupSendMessage.kt`) |
 | private chat lock in a group | `chat/GroupPrivateLock.kt` (state), `chat/GroupPrivateLockUi.kt` (banner, peer picker) |
 | "are you sure?" dialogs | `ui/ConfirmDialog.kt` |
+| "Open this URL ?" dialog | `ui/OpenLinkDialog.kt` |
+| settings pages | `settings/SettingDetails.kt`, `GroupSettingDetails.kt`, `FriendSettingDetails.kt`; all are built from `settings/SettingParts.kt` |
 
 ## The look of the app
 
@@ -111,12 +113,15 @@ redesign should start there.
 | File | What is in it |
 |---|---|
 | `AppTheme.kt` | `AppTheme`, the one object the UI reads the look from. `AppLook` is one complete look; `AppTheme.use_look()` switches the whole app to another one. |
-| `AppLooks.kt` | The looks the user can choose in the settings (`ALL_LOOKS`): the light look and `DARK_LOOK`, a first draft of a dark look. The choice is saved as `main.look_name`. |
+| `AppLooks.kt` | The looks the user can choose in the settings (`ALL_LOOKS`): the light look and `DARK_LOOK`. The choice is saved as `main.look_name`. |
 | `AppColors.kt` | Every color, by name and in groups (`base`, `status`, `lists`, `peers`, `chat`, `roles`, `private_lock`, `file`, `audio`, `call`, `netprof`). No other file has a color value. |
-| `AppText.kt`, `AppShapes.kt`, `AppSizes.kt` | Text sizes, corner shapes, and the sizes of the main UI parts. |
+| `AppTextStyles.kt` | The 9 named text styles (`AppTheme.type.page_title`, `dialog_title`, `body` ...). Material 3 components use the same styles. |
+| `AppText.kt` | Text sizes alone (`AppTheme.text.small`), for a text that changes only the size of its style. |
+| `AppSpacing.kt` | The steps of free space for paddings, gaps and spacers (`AppTheme.spacing.small`). |
+| `AppShapes.kt`, `AppSizes.kt` | Corner shapes, the sizes of the main UI parts, and sizes that many parts share (icons, borders, elevations). |
 | `AppThemeRoot.kt` | Gives Material 3 the colors and the font of the current look. Every window content is inside `AppThemeRoot { }`. |
 | `ColorContrast.kt` | `contrast_ratio()` to check if a text color can be read on a background. |
-| `components/` | `AppButton`, `AppTextButton`, `AppIconButton`, `AppTextField`, `AppOutlinedTextField`, `AppSwitch`, `AppSlider`, `AppDropdownSelector`, `AppDialog`, `AppTitleBar`, `AppChatBackground`, `AppLazyImage`. |
+| `components/` | `AppButton`, `AppTextButton`, `AppIconButton`, `AppTextField`, `AppOutlinedTextField`, `AppSwitch`, `AppSlider`, `AppDropdownSelector`, `AppDialog`, `AppTitleBar`, `AppText`, `AppChatBackground`, `AppLazyImage`. |
 
 Rules:
 
@@ -126,6 +131,17 @@ Rules:
 - Screens use the components from `design/components/`, not the Material
   ones directly. So the look of all buttons (or text fields, dialogs ...)
   can be changed in one file. The app only uses Material 3.
+- Every text is drawn with `AppText`. A text picks a named style
+  (`style = AppTheme.type.dialog_title`) or keeps the style of the place
+  it is in.
+- A layout has no plain `12.dp`. Free space comes from
+  `AppTheme.spacing`, a size that many parts share from `AppTheme.sizes`,
+  and a size that only one part needs is a named constant at the top of
+  its file (`private val CONTACT_ROW_AVATAR_SIZE = 45.dp`). "No space" is
+  written as `0.dp`.
+- The name color of a sender is chosen when a message is drawn
+  (`friend_name_color()`, `peer_name_color()`), so it follows a look
+  that is switched while a chat is open.
 - The peer name colors of group chats must stay readable for everybody.
   The rules are written above `PeerNameColors` in `AppColors.kt`.
 - Pictures (avatars, pictures in a chat) are shown with `AppLazyImage`:
@@ -164,9 +180,27 @@ AddFriendLayout(...) only draws what it is given and reports clicks through call
 ```
 
 A redesign can rewrite the `...Layout` function without touching any Tox
-or database code. Split like this today: `ToxControlRow`, `Sidebar`
-(`SidebarLayout`), `AddFriend`, `AddGroup`, and the top of a chat
-(`ChatHeaderLayout`). The other screens still mix both (see "Open points").
+or database code. Where the texts of a part need some work, a plain
+function makes them first (no Compose in it, easy to test):
+
+```
+contact_row_state(contact, unread)   makes a ContactRowState (name, tooltip ...)
+ContactRowLayout(state)              only draws it
+```
+
+| Part | Reads and acts | Only draws |
+|---|---|---|
+| top bar | `ToxControlRow`, `ToxIDQRCode`, `ToxIDTextField`, `SaveDataPath` | `ToxControlRowLayout`, `ToxIDQRCodeLayout`, `TopBarTextFieldLayout` |
+| call panel | `CallPanel` and its private parts | `IncomingCallLayout`, `IncomingVideoBoxLayout`, `CallOptionIconsLayout`, `OwnVideoBoxLayout` |
+| sidebar, status bar | `Sidebar`, `MainStatusBar` | `SidebarLayout`, `MainStatusBarLayout` |
+| lists | `ContactItemView`, `GroupItemView`, `GrouppeerItemView` (+ `..._row_state()`) | `ContactRowLayout`, `GroupRowLayout`, `PeerRowLayout` |
+| chat | `ChatAppWithScaffold`, `GroupAppWithScaffold`, `ChatMessage`, `GroupChatMessage` | `ChatHeaderLayout`, `ChatBubbleLayout` and the parts in `ChatBubbleParts.kt` |
+| add friend / group | `AddFriend`, `AddGroup` | `AddFriendLayout`, `AddGroupLayout` |
+| settings | `SettingDetails`, `GroupSettingDetails`, `FriendSettingDetails` | the parts in `settings/SettingParts.kt` |
+| password dialogs | `SetPasswordDialog`, `SkipPasswordWarningDialog`, `UnlockDatabaseDialog`, `ChangePasswordDialog` | the same names with `Layout` at the end, parts in `ui/PasswordDialogParts.kt` |
+| about, Tox profiler | `AboutScreen` (+ `about_entries()`), `NetprofScreen` | `AboutScreenLayout`, `NetprofScreenLayout` |
+
+What still mixes both is listed in "Open points".
 
 ## Threads
 
@@ -198,7 +232,7 @@ created once, at the top of `ChatApp.kt`.
 | `globalstore` | window state, UI scale, unread counters, loaded libraries | many |
 | `avstatestore` and the three `avstatestore...state` stores | call state, devices, video statistics | `AVState.kt`, `MainActivity` AV callbacks |
 | `savepathstore`, `toxdatastore` | data folder, own Tox ID | start up code |
-| `globalfrndstoreunreadmsgs`, `globalgrpstoreunreadmsgs` | unread counter per friend / per group | `MainActivity` callbacks, list UI |
+| `globalfrndstoreunreadmsgs`, `globalgrpstoreunreadmsgs` | unread counter per friend / per group (both are an `UnreadCounterStore`) | `MainActivity` callbacks, list UI |
 
 Some simple values are plain global variables instead of a store:
 `ToxStatus.kt` (start button text, online state, health). The Tox thread
@@ -374,21 +408,15 @@ These are known places that could still be simpler:
 
 - `MainActivity.kt` and `TrifaToxService.kt` are large on purpose and are
   not split.
-- `ChatMessage()` and `GroupChatMessage()` are still long and partly the
-  same. They share the file picture, the delete dialog and the hover bar.
-- The two unread counter stores (`unread_messages_state.kt`,
-  `group_unread_messages_state.kt`) are two copies.
-- `SetPasswordDialog()` and `ChangePasswordDialog()` each have their own
-  password fields.
 - Dropping a file onto a chat has no automated test.
-- Not yet split into state and layout: the friend, group and peer lists,
-  the settings pages, the about page, the status bar, the Tox ID row, the
-  call panel, the password dialogs, the Tox profiler and the chat bubbles.
-- The paddings and small sizes inside the layouts are still plain numbers.
-- The color of a peer name is fixed when its message is loaded
-  (`User.color`), so the names in an open chat do not follow a look that
-  is switched while the chat is open.
-- `DARK_LOOK` is a first draft: call panel, Tox profiler, role badges and
-  some dialogs still have their light colors.
-- The two "Open this URL ?" dialogs (chat and about page) are two copies.
+- Still one function for state and layout: the containers of the three
+  lists (`ContactList`, `GroupList`, `GroupPeerList` with their menus and
+  dialogs), the message input with the emoji popup
+  (`MessageInputField.kt`), the private chat lock bar
+  (`GroupPrivateLockUi.kt`), the voice message player (`AudioBubble.kt`)
+  and the device selectors (`AvDeviceSelectors.kt`).
+- `AppTheme.spacing` has 9 "steps in between" (1, 3, 5, 6, 10, 14, 15,
+  20, 30 dp) because the UI uses them today. A redesign should merge
+  them into the 7 main steps.
+- A chat bubble still scales its texts with `ui_scale` by hand.
 - `build.gradle.kts` still lists `compose.material`; only its icons are used.
