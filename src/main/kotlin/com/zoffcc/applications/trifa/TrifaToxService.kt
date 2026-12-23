@@ -1818,7 +1818,7 @@ class TrifaToxService
             }
 
             try {
-                globalfrndstoreunreadmsgs.try_clear_unread_per_friend_message_count(tox_friend_get_public_key(it)!!)
+                globalfrndstoreunreadmsgs.try_clear(tox_friend_get_public_key(it)!!)
             } catch(_: Exception) {
             }
         }
@@ -1867,7 +1867,7 @@ class TrifaToxService
                 }
 
                 try {
-                    globalgrpstoreunreadmsgs.try_clear_unread_per_group_message_count(group_identifier)
+                    globalgrpstoreunreadmsgs.try_clear(group_identifier)
                 } catch(_: Exception) {
                 }
             }

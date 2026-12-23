@@ -99,9 +99,9 @@ fun GroupItemView(
                 )
             }
             val current_groupstorerunreadmessagesstore by globalgrpstoreunreadmsgs.stateFlow.collectAsState()
-            val num_unread = current_groupstorerunreadmessagesstore.unread_per_group_message_count.get(groupItem.groupId)
+            val num_unread = current_groupstorerunreadmessagesstore.count_of(groupItem.groupId)
             NumberBadge(
-                num = if (num_unread == null) 0 else num_unread,
+                num = num_unread,
                 modifier = Modifier.align(TopStart).offset(6.dp, (-3).dp)
             )
         }

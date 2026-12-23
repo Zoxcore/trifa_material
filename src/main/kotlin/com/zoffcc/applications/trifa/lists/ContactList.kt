@@ -153,7 +153,7 @@ fun ContactList(
                     onSelect = {
                         friendsettingsstore.visible(false)
                         ListItemViewScope.launch { globalstore.try_clear_unread_message_count() }
-                        globalfrndstoreunreadmsgs.hard_clear_unread_per_friend_message_count(item.pubkey)
+                        globalfrndstoreunreadmsgs.hard_clear(item.pubkey)
                         contactstore.select(item.pubkey)
                         contactstore.fullHistoryActive(false)
                     },
