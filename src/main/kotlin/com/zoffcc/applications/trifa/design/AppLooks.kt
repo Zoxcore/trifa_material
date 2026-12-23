@@ -48,6 +48,8 @@ val DARK_LOOK = AppLook(
             danger_dark = Color(0xFFEF5350),
             outline = Color.LightGray,
             divider = Color(0xFF5F6368),
+            scrollbar = Color.White.copy(alpha = 0.30f),
+            scrollbar_hover = Color.White.copy(alpha = 0.65f),
             drop_area_background = Color(0xFF3C4043)
         ),
         status = StatusColors(
