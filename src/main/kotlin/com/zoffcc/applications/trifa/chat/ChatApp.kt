@@ -1,9 +1,6 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
-import com.zoffcc.applications.trifa.design.components.AppTextField
-import com.zoffcc.applications.trifa.design.components.AppTitleBar
-import androidx.compose.material3.Button
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -17,21 +14,13 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Screenshot
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,8 +33,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
@@ -74,7 +61,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
-import com.zoffcc.applications.trifa.ui.Tooltip
 import com.zoffcc.applications.trifa.utils.FilePicker.pickFileUsingDialog
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -105,153 +91,84 @@ val avstatestorecallstate = CoroutineScope(SupervisorJob()).createAVStateStoreCa
 val avstatestorevcapfpsstate = CoroutineScope(SupervisorJob()).createAVStateStoreVideoCaptureFpsState()
 val avstatestorevplayfpsstate = CoroutineScope(SupervisorJob()).createAVStateStoreVideoPlayFpsState()
 
-@OptIn(DelicateCoroutinesApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolean = true, contactList: StateContacts, ui_scale: Float)
 {
-    AppThemeRoot {
-        Column(modifier = Modifier.fillMaxWidth())
-        {
-            val focusRequester2 = remember { FocusRequester() }
-            if (contactList.messageFilterActive)
-            {
-                var message_filter_str by remember { mutableStateOf(contactList.messageFilterString) }
-                AppTextField(enabled = true, singleLine = true,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
-                    textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrect = false,
-                    ),
-                    placeholder = {
-                        Text("type search text ...", fontSize = AppTheme.text.body_large)
-                    },
-                    value = message_filter_str,
-                    onValueChange = {
-                        message_filter_str = it
-                        contactstore.messagefilterString(message_filter_str)
-                    })
-                LaunchedEffect(contactList.messageFilterActive) {
-                    // HINT: focus on the search input field when search input field is opened
-                    focusRequester2.requestFocus()
-                }
+    val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
+    var chat_title = ""
+    val selected_contact = contactList.selectedContact
+    if (selected_contact != null)
+    {
+        chat_title = selected_contact.name
+    }
+    Column(modifier = Modifier.fillMaxWidth())
+    {
+        ChatHeaderLayout(
+            state = ChatHeaderState(
+                title = chat_title,
+                filter_active = contactList.messageFilterActive,
+                filter_text = contactList.messageFilterString,
+                settings_tooltip = "Friend Settings and Info",
+                show_call_buttons = true,
+                call_active = (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
+            ),
+            message_input_focus = focusRequester,
+            onFilterTextChange = {
+                contactstore.messagefilterString(it)
+            },
+            onToggleFilter = {
+                contactstore.messagefilterString("")
+                contactstore.messagefilterActive(!contactstore.state.messageFilterActive)
+            },
+            onOpenSettings = {
+                friendsettingsstore.visible(true)
+            },
+            onCall = ui_test_clickable("friend_video_call") {
+                CallActions.start_or_end_call(contactList.selectedContactPubkey)
             }
-            else
-            {
-                LaunchedEffect(contactList.messageFilterActive) {
-                    // HINT: focus on the message input field, when search input field is closed
-                    focusRequester.requestFocus()
-                }
-            }
-            var chat_title = ""
-            val selected_chat = contactList.selectedContact
-            if (selected_chat != null)
-            {
-                chat_title = selected_chat.name
-            }
-            AppTitleBar(title = chat_title) {
-                Tooltip(text = "Filter Messages") {
-                    IconButton(onClick = {
-                        contactstore.messagefilterString("")
-                        contactstore.messagefilterActive(!contactstore.state.messageFilterActive) }) {
-                        Icon(Icons.Filled.Search, null)
-                    }
-                }
-                Tooltip(text = "Friend Settings and Info") {
-                    IconButton(onClick = { friendsettingsstore.visible(true) }) {
-                        Icon(Icons.Filled.Settings, null)
-                    }
-                }
-                Tooltip(text = "use the Video Call Button") {
-                    IconButton(onClick = {/* TODO: */ }) {
-                        Icon(Icons.Filled.Call, null)
-                    }
-                }
-                val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
-                Tooltip(text = "start an Audio or Video Call") {
-                    IconButton(onClick = ui_test_clickable("friend_video_call") {
-                        // video call button pressed
-                        CallActions.start_or_end_call(contactList.selectedContactPubkey)
-                    }) {
-                        if (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
-                        {
-                            Icon(imageVector = Icons.Filled.Videocam, contentDescription = "",
-                                tint = AppTheme.colors.chat.call_button_active)
-                        } else
-                        {
-                            Icon(imageVector = Icons.Filled.Videocam, contentDescription = null)
-                        }
-                    }
-                }
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                ChatApp(focusRequester = focusRequester, displayTextField = displayTextField, contactList.selectedContactPubkey, ui_scale)
-            }
+        )
+        Box(modifier = Modifier.weight(1f)) {
+            ChatApp(focusRequester = focusRequester, displayTextField = displayTextField, contactList.selectedContactPubkey, ui_scale)
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolean = true, groupList: StateGroups, ui_scale: Float)
 {
-    AppThemeRoot {
-        Column(modifier = Modifier.fillMaxWidth())
-        {
-            val focusRequester2 = remember { FocusRequester() }
-            if (groupList.groupmessageFilterActive)
-            {
-                var message_filter_str by remember { mutableStateOf(groupList.groupmessageFilterString) }
-                AppTextField(enabled = true, singleLine = true,
-                    modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
-                    textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrect = false,
-                    ),
-                    placeholder = {
-                        Text("type search text ...", fontSize = AppTheme.text.body_large)
-                    },
-                    value = message_filter_str,
-                    onValueChange = {
-                        message_filter_str = it
-                        groupstore.groupmessagefilterString(message_filter_str)
-                    })
-                LaunchedEffect(groupList.groupmessageFilterActive) {
-                    // HINT: focus on the search input field when search input field is opened
-                    focusRequester2.requestFocus()
-                }
+    var chat_title = ""
+    val selected_group = groupList.selectedGroup
+    if (selected_group != null)
+    {
+        chat_title = selected_group.name
+    }
+    Column(modifier = Modifier.fillMaxWidth())
+    {
+        ChatHeaderLayout(
+            state = ChatHeaderState(
+                title = chat_title,
+                filter_active = groupList.groupmessageFilterActive,
+                filter_text = groupList.groupmessageFilterString,
+                settings_tooltip = "Group Settings and Info",
+                show_call_buttons = false,
+                call_active = false
+            ),
+            message_input_focus = focusRequester,
+            onFilterTextChange = {
+                groupstore.groupmessagefilterString(it)
+            },
+            onToggleFilter = {
+                groupstore.groupmessagefilterString("")
+                groupstore.groupmessagefilterActive(!groupstore.state.groupmessageFilterActive)
+            },
+            onOpenSettings = {
+                groupsettingsstore.visible(true)
+            },
+            onCall = {
             }
-            else
-            {
-                LaunchedEffect(groupList.groupmessageFilterActive) {
-                    // HINT: focus on the message input field, when search input field is closed
-                    focusRequester.requestFocus()
-                }
-            }
-            var chat_title = ""
-            val selected_chat = groupList.selectedGroup
-            if (selected_chat != null)
-            {
-                chat_title = selected_chat.name
-            }
-            AppTitleBar(title = chat_title) {
-                Tooltip(text = "Filter Messages") {
-                    IconButton(onClick = {
-                        groupstore.groupmessagefilterString("")
-                        groupstore.groupmessagefilterActive(!groupstore.state.groupmessageFilterActive) }) {
-                        Icon(Icons.Filled.Search, null)
-                    }
-                }
-                Tooltip(text = "Group Settings and Info") {
-                    IconButton(onClick = { groupsettingsstore.visible(true) }) {
-                        Icon(Icons.Filled.Settings, null)
-                    }
-                }
-            }
-            Box(modifier = Modifier.weight(1f)) {
-                GroupApp(focusRequester = focusRequester, displayTextField = displayTextField, groupList.selectedGroupId, ui_scale)
-            }
+        )
+        Box(modifier = Modifier.weight(1f)) {
+            GroupApp(focusRequester = focusRequester, displayTextField = displayTextField, groupList.selectedGroupId, ui_scale)
         }
     }
 }
