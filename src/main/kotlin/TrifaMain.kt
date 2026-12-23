@@ -2,21 +2,15 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
 import androidx.compose.desktop.ui.tooling.preview.Preview
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -24,7 +18,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.AlertDialog
@@ -68,7 +61,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
@@ -115,7 +107,6 @@ import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
 import com.zoffcc.applications.trifa.HelperNotification.init_system_tray
 import com.zoffcc.applications.trifa.HelperNotification.set_resouces_dir
 import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
@@ -136,12 +127,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
-import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.briarproject.briar.desktop.navigation.BriarSidebar
 import org.briarproject.briar.desktop.ui.HorizontalDivider
-import org.briarproject.briar.desktop.ui.Tooltip
 import org.briarproject.briar.desktop.ui.UiMode
 import org.briarproject.briar.desktop.ui.VerticalDivider
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
@@ -162,7 +151,6 @@ fun App()
 {
     // HINT: everything the start button and the password dialogs remember
     val start_state = remember { ToxStartState() }
-
 
     println("User data dir: " + APPDIRS.getUserDataDir())
     println("User data dir (roaming): " + APPDIRS.getUserDataDir(roaming = true))
@@ -221,145 +209,7 @@ fun App()
                         Row(modifier = Modifier.randomDebugBorder().fillMaxWidth()
                             .height(if (uiMode != UiMode.NETPROFILER) main_top_tab_height else MAIN_TOP_TAB_MAPMODE_HEIGHT)) {
                             Column(modifier = Modifier.randomDebugBorder()) {
-                                Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(5.dp)) {
-                                    if (globalstore.getApp_startup())
-                                    {
-                                        Log.i(TAG, "XXXXXXXXX:00:" + globalstore.getApp_startup())
-                                        globalstore.setApp_startup(false)
-                                        Log.i(TAG, "XXXXXXXXX:11:" + globalstore.getApp_startup())
-
-                                        if (start_state.tox_running_state == "stopped")
-                                        {
-                                            if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
-                                            {
-                                                start_tox_core(start_state)
-                                            }
-                                        }
-                                    }
-
-                                    Button(modifier = Modifier.width(140.dp), onClick = { // start/stop tox button
-                                        if (start_state.tox_running_state == "running")
-                                        {
-                                            stop_tox(start_state)
-                                        }
-                                        else if (start_state.tox_running_state == "stopped")
-                                        {
-                                            start_tox_or_ask_for_password(start_state)
-                                        }
-                                    }) {
-                                        Text(start_state.start_button_text)
-                                    }
-                                    var online_button_text by remember { mutableStateOf("offline") }
-                                    LaunchedEffect(online_button_text_wrapper) {
-                                        while (isActive)
-                                        {
-                                            if (online_button_text != online_button_text_wrapper)
-                                            {
-                                                online_button_text = online_button_text_wrapper
-                                            }
-                                            delay(200) // Non-blocking delay
-                                        }
-                                    }
-                                    var tox_network_health_text by remember { mutableStateOf("UNKNOWN") }
-                                    LaunchedEffect(tox_network_health_text_wrapper) {
-                                        while (isActive)
-                                        {
-                                            if (tox_network_health_text != tox_network_health_text_wrapper)
-                                            {
-                                                tox_network_health_text = tox_network_health_text_wrapper
-                                            }
-                                            delay(200) // Non-blocking delay
-                                        }
-                                    }
-                                    var tox_gc_health_text by remember { mutableStateOf("UNKNOWN") }
-                                    LaunchedEffect(tox_group_health_text_wrapper) {
-                                        while (isActive)
-                                        {
-                                            if (tox_gc_health_text != tox_group_health_text_wrapper)
-                                            {
-                                                tox_gc_health_text = tox_group_health_text_wrapper
-                                            }
-                                            delay(200) // Non-blocking delay
-                                        }
-                                    }
-
-                                    Tooltip(text = getOnlineButtonText(online_button_text)) {
-                                        Button( // self connection state button
-                                            modifier = Modifier.width(85.dp),
-                                            onClick = {},
-                                            border = BorderStroke(
-                                                if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                                                    3.dp
-                                                else
-                                                    0.dp,
-                                                if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                                                    Color.Red
-                                                else
-                                                    Color.Transparent
-                                            ),
-                                            colors = ButtonDefaults.buttonColors(),
-                                            enabled = false) {
-                                            Box(modifier = Modifier.size(16.dp).border(1.dp,
-                                                Color.Black,
-                                                CircleShape).background(Color(online_button_color_wrapper), CircleShape))
-                                            // HINT: if you remove the next 2 lines, the button wont update!!
-                                            val dummy = getOnlineButtonText(online_button_text)
-                                            Text(text = dummy.take(0),
-                                                fontSize = 8.sp)
-                                        }
-                                    }
-
-                                    Tooltip(text = "Tox Health: Net=$tox_network_health_text | Group=$tox_gc_health_text") {
-                                        Button(
-                                            modifier = Modifier.width(35.dp), // No explicit height, just like the original
-                                            onClick = {},
-                                            // Transparent so our inner Row handles the colors edge-to-edge
-                                            colors = ButtonDefaults.buttonColors(backgroundColor = Color.Transparent),
-                                            // Remove default padding so the colors touch the edges of the button
-                                            contentPadding = PaddingValues(0.dp),
-                                            enabled = true
-                                        ) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    // Ensure it respects the standard Material button minimum height
-                                                    .heightIn(min = 36.dp)
-                                                    // Clip to the button's rounded corners so colors don't poke out
-                                                    .clip(MaterialTheme.shapes.small)
-                                            ) {
-                                                // 1. The split colors: matches the exact size of the content Box below
-                                                Row(modifier = Modifier.matchParentSize()) {
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                            .fillMaxHeight()
-                                                            .background(Color(tox_network_health_color_wrapper))
-                                                    )
-                                                    Box(
-                                                        modifier = Modifier
-                                                            .weight(1f)
-                                                            .fillMaxHeight()
-                                                            .background(Color(tox_group_health_color_wrapper))
-                                                    )
-                                                }
-                                                // 2. The invisible content: defines the natural height exactly like your original code
-                                                Row(
-                                                    modifier = Modifier.fillMaxWidth(),
-                                                    verticalAlignment = Alignment.CenterVertically
-                                                ) {
-                                                    Box(modifier = Modifier.weight(1f)) {
-                                                        val dummyNet = tox_network_health_text
-                                                        Text(text = dummyNet.take(0), fontSize = 8.sp, color = Color.Transparent)
-                                                    }
-                                                    Box(modifier = Modifier.weight(1f)) {
-                                                        val dummyGc = tox_gc_health_text
-                                                        Text(text = dummyGc.take(0), fontSize = 8.sp, color = Color.Transparent)
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                ToxControlRow(start_state = start_state)
                                 if (uiMode != UiMode.NETPROFILER)
                                 {
                                     Row(verticalAlignment = Alignment.Bottom) {
