@@ -13,6 +13,31 @@ import androidx.compose.ui.unit.dp
  * Sizes that only one small part needs are constants in the file of that part.
  */
 class AppSizes(
+    // sizes that many parts share
+    // icons, from smallest to largest
+    val icon_tiny: Dp = 12.dp,
+    val icon_small: Dp = 14.dp,
+    val icon_medium: Dp = 16.dp,
+    val icon_medium_plus: Dp = 18.dp,
+    val icon_large: Dp = 20.dp,
+    // the icon of a button next to the message input
+    val icon_button: Dp = 25.dp,
+    // the icon of a sidebar button
+    val icon_sidebar: Dp = 30.dp,
+    // the thin line around circles, cards and boxes
+    val border_thin: Dp = 1.dp,
+    // how far a part is lifted from what is behind it (its shadow), from lowest to highest
+    val elevation_low: Dp = 2.dp,
+    val elevation_medium: Dp = 4.dp,
+    val elevation_high: Dp = 6.dp,
+    val elevation_popup: Dp = 8.dp,
+    // the scrollbar of the message list and of other long lists
+    val scrollbar_width: Dp = 10.dp,
+    // a text field of a form (add friend, add group, the welcome window)
+    val form_field_width: Dp = 400.dp,
+    // a square button next to the message input (emoji, attach file)
+    val input_button_size: Dp = 40.dp,
+
     // the three lists on the left
     val contact_column_width: Dp = 230.dp,
     val contactitem_height: Dp = 50.dp,
