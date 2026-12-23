@@ -13,17 +13,13 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.AlertDialog
@@ -35,11 +31,9 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Attachment
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Warning
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -50,11 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -64,9 +54,7 @@ import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,11 +62,8 @@ import com.vanniktech.emoji.emojiInformation
 import com.zoffcc.applications.trifa.HelperFiletransfer
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.HelperGeneric
-import com.zoffcc.applications.trifa.HelperOSFile.open_webpage
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
-import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa2.timeToString
@@ -105,7 +90,7 @@ fun GroupTriangle(risingToTheRight: Boolean, peer_role: Int, padding_bottom: Dp 
     Box(
         Modifier
             .padding(bottom = padding_bottom, start = 0.dp)
-            .clip(GroupTriangleEdgeShape(risingToTheRight))
+            .clip(TriangleEdgeShape(risingToTheRight))
             .background(border_color)
             .size(border_size)
     )
@@ -199,7 +184,7 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                                 show_link_click = show_link_click_
                                 link_str = link_str_
                             }
-                            group_show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
+                            show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
                                 show_link_click = show_link_click_
                                 link_str = link_str_
                             }
@@ -273,7 +258,6 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 onDismiss = { isForceHidden = true }
             )
         }
-
 
     }
 
@@ -590,130 +574,6 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
 }
 
 @Composable
-fun group_show_open_link_dialog(show_link_click: Boolean, link_str: String, setLinkVars: (Boolean, String) -> Unit)
-{
-    var show_link_click1 = show_link_click
-    var link_str1 = link_str
-
-    val clipboardManager = LocalClipboardManager.current
-
-    if (show_link_click1)
-    {
-        val closeDialog = {
-            link_str1 = ""
-            show_link_click1 = false
-            setLinkVars(show_link_click1, link_str1)
-        }
-
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = closeDialog,
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-
-            title = {
-                androidx.compose.material3.Text(
-                    text = "Open this URL ?",
-                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
-                )
-            },
-
-            text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(16.dp)) {
-
-                    // Highly Visual Warning Banner
-                    androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.foundation.layout.Row(
-                            modifier = Modifier.padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(8.dp)
-                        ) {
-                            androidx.compose.material3.Icon(
-                                imageVector = androidx.compose.material.icons.Icons.Filled.Warning,
-                                contentDescription = "Warning",
-                                tint = androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer
-                            )
-                            androidx.compose.material3.Text(
-                                text = "This could be potentially dangerous!",
-                                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
-                                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer
-                            )
-                        }
-                    }
-
-                    // Stylish Link Item Box
-                    androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.foundation.layout.Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
-                        ) {
-                            androidx.compose.foundation.text.selection.SelectionContainer {
-                                androidx.compose.material3.Text(
-                                    text = link_str1,
-                                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold
-                                )
-                            }
-                        }
-                    }
-                }
-            },
-
-            confirmButton = {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        open_webpage(link_str1)
-                        closeDialog()
-                    },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
-                    ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    androidx.compose.material3.Text("Yes", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-            },
-
-            dismissButton = {
-                androidx.compose.foundation.layout.Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)) {
-                    androidx.compose.material3.TextButton(
-                        onClick = closeDialog,
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                    ) {
-                        androidx.compose.material3.Text("No", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
-                    androidx.compose.material3.TextButton(
-                        onClick = {
-                            clipboardManager.setText(androidx.compose.ui.text.AnnotatedString(link_str1))
-                            closeDialog()
-                        },
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                    ) {
-                        androidx.compose.material3.Text("copy URL", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                    }
-                }
-            }
-        )
-    }
-}
-
-@Composable
 fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setLinkVars: (Boolean, String) -> Unit)
 {
     var show_link_click1 = false
@@ -835,30 +695,5 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
             style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
             color = ChatColorsConfig.NGC_SYNCED_TEXT
         )
-    }
-}
-
-// Adapted from https://stackoverflow.com/questions/65965852/jetpack-compose-create-chat-bubble-with-arrow-and-border-elevation
-class GroupTriangleEdgeShape(val risingToTheRight: Boolean) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density
-    ): Outline {
-        val trianglePath = if(risingToTheRight) {
-            Path().apply {
-                moveTo(x = 0f, y = size.height)
-                lineTo(x = size.width, y = 0f)
-                lineTo(x = size.width, y = size.height)
-            }
-        } else {
-            Path().apply {
-                moveTo(x = 0f, y = 0f)
-                lineTo(x = size.width, y = size.height)
-                lineTo(x = 0f, y = size.height)
-            }
-        }
-
-        return Outline.Generic(path = trianglePath)
     }
 }
