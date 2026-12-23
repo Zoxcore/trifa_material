@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
@@ -60,7 +61,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -69,6 +69,7 @@ import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import com.kdroid.composetray.utils.SingleInstanceManager
@@ -364,6 +365,171 @@ private fun MainAppStart()
 {
     globalstore.setDefaultDensity(LocalDensity.current.density)
 
+    load_app_fonts()
+
+    var display_status_info_for_av_calls = false
+    try
+    {
+        val tmp = global_prefs.getBoolean("main.display_status_info_for_av_calls", false)
+        if (tmp == true)
+        {
+            display_status_info_for_av_calls = true
+        }
+    } catch (_: Exception)
+    {
+    }
+    avstatestorecallstate.display_av_stats(display_status_info_for_av_calls)
+
+    var showIntroScreen by remember { mutableStateOf(true) }
+    var firstRun by remember { mutableStateOf(true) }
+    var inputTextToxSelfName by remember { mutableStateOf(RandomNameGenerator.getFullName(Random())) }
+    try
+    {
+        val tmp = global_prefs.getBoolean("main.show_intro_screen", true)
+        if (tmp == false)
+        {
+            showIntroScreen = false
+            firstRun = false
+        }
+    } catch (_: Exception)
+    {
+    }
+    println("globalstore.updateFirstRun:" + firstRun)
+    if (firstRun)
+    {
+        globalstore.updateFirstRun(firstRun)
+    }
+    // ************* DEBUG ONLY *************
+    // ************* DEBUG ONLY *************
+    // ************* DEBUG ONLY *************
+    // showIntroScreen = true
+    // ************* DEBUG ONLY *************
+    // ************* DEBUG ONLY *************
+    // ************* DEBUG ONLY *************
+
+    globalstore.loadUiDensity()
+    val appIcon = painterResource("icon-linux.png")
+
+    if (showIntroScreen)
+    {
+        // ----------- intro screen -----------
+        // ----------- intro screen -----------
+        // ----------- intro screen -----------
+        IntroWindow(
+            appIcon = appIcon,
+            self_name = inputTextToxSelfName,
+            onSelfNameChange = {
+                inputTextToxSelfName = it
+            },
+            onStart = {
+                showIntroScreen = false
+            }
+        )
+        // ----------- intro screen -----------
+        // ----------- intro screen -----------
+        // ----------- intro screen -----------
+    } else
+    {
+        // ----------- main app screen -----------
+        // ----------- main app screen -----------
+        // ----------- main app screen -----------
+        globalstore.updateStartupSelfname(inputTextToxSelfName)
+        var isOpen by remember { mutableStateOf(true) }
+        var isAskingToClose by remember { mutableStateOf(false) }
+        var state = rememberWindowState()
+        val saved_placement = saved_window_placement()
+        if (saved_placement != null)
+        {
+            state = rememberWindowState(position = saved_placement.position, size = saved_placement.size)
+        }
+
+        if (isOpen)
+        {
+            var win_title_addon = "Unknown Version"
+            try
+            {
+                win_title_addon = BuildConfig.APP_VERSION + " (Build: " + get_trifa_build_str() + ")"
+            } catch (_: java.lang.Exception)
+            {
+            }
+            Window(onCloseRequest = { isAskingToClose = true },
+                title = "TRIfA - " + win_title_addon,
+                icon = appIcon, state = state,
+                focusable = true,
+                onKeyEvent = { fullscreen_key_pressed(it, state) }
+            ) {
+                @OptIn(ExperimentalComposeUiApi::class)
+                window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
+                if (isAskingToClose)
+                {
+                    CloseAppDialog(
+                        onDismiss = {
+                            isAskingToClose = false
+                        },
+                        onCloseApp = {
+                            isOpen = false
+                        }
+                    )
+                }
+                WindowStateWatchers(state)
+
+                // var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
+                // val manual_recompose = remember { mutableStateOf(globalstore.state.ui_density) }
+                CompositionLocalProvider(
+                    LocalDensity provides Density(globalstore.state.ui_density)
+                )
+                {
+                    val globalstore__ by globalstore.stateFlow.collectAsState()
+                    if (!globalstore__.mainwindow_minimized)
+                    {
+                        // un-minimize main window when someone tried to open another instance of this app
+                        state.isMinimized = false
+                        globalstore.updateMinimized(false)
+                    }
+                    App()
+                }
+            }
+
+            // ------------ incoming video popup window ------------
+            // ------------ incoming video popup window ------------
+            IncomingVideoPopoutWindow(appIcon)
+            // ------------ incoming video popup window ------------
+            // ------------ incoming video popup window ------------
+        }
+        // ----------- main app screen -----------
+        // ----------- main app screen -----------
+        // ----------- main app screen -----------
+    }
+}
+
+private fun onWindowFocused(focused: Boolean)
+{
+    // println("onWindowFocused $focused")
+    globalstore.updateFocused(focused)
+}
+
+private fun onWindowMinimised(minimised: Boolean)
+{
+    // println("onWindowMinimised $minimised")
+    globalstore.updateMinimized(minimised)
+}
+
+private fun onWindowResize(size: DpSize)
+{
+    // println("size: onWindowResize $size " + size.width.value.toString() + " " + size.height.value.toString())
+    global_prefs.put("main.window.size.width", size.width.value.toString())
+    global_prefs.put("main.window.size.height", size.height.value.toString())
+}
+
+private fun onWindowRelocate(position: WindowPosition)
+{
+    // println("pos : onWindowRelocate $position " + position.x.value.toString() + " " + position.y.value.toString())
+    global_prefs.put("main.window.position.x", position.x.value.toString())
+    global_prefs.put("main.window.position.y", position.y.value.toString())
+}
+
+private fun load_app_fonts()
+{
     var use_custom_font_with_color_emoji = true
     try
     {
@@ -435,352 +601,233 @@ private fun MainAppStart()
     {
         e.printStackTrace()
     }
+}
 
-    var display_status_info_for_av_calls = false
-    try
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun IncomingVideoPopoutWindow(appIcon: Painter)
+{
+    val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
+    if (current_callstate.video_in_popout)
     {
-        val tmp = global_prefs.getBoolean("main.display_status_info_for_av_calls", false)
-        if (tmp == true)
-        {
-            display_status_info_for_av_calls = true
-        }
-    } catch (_: Exception)
-    {
-    }
-    avstatestorecallstate.display_av_stats(display_status_info_for_av_calls)
-
-    var showIntroScreen by remember { mutableStateOf(true) }
-    var firstRun by remember { mutableStateOf(true) }
-    var inputTextToxSelfName by remember { mutableStateOf(RandomNameGenerator.getFullName(Random())) }
-    try
-    {
-        val tmp = global_prefs.getBoolean("main.show_intro_screen", true)
-        if (tmp == false)
-        {
-            showIntroScreen = false
-            firstRun = false
-        }
-    } catch (_: Exception)
-    {
-    }
-    println("globalstore.updateFirstRun:" + firstRun)
-    if (firstRun)
-    {
-        globalstore.updateFirstRun(firstRun)
-    }
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // showIntroScreen = true
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-
-    globalstore.loadUiDensity()
-    val appIcon = painterResource("icon-linux.png")
-
-    if (showIntroScreen)
-    {
-        // ----------- intro screen -----------
-        // ----------- intro screen -----------
-        // ----------- intro screen -----------
-        var isOpen by remember { mutableStateOf(true) }
-        var isAskingToClose by remember { mutableStateOf(false) }
-
-        if (isOpen)
-        {
-            Window(onCloseRequest = { isAskingToClose = true }, title = "TRIfA Material - Welcome", icon = appIcon) {
-                @OptIn(ExperimentalComposeUiApi::class)
-                window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
-                Column(Modifier.fillMaxSize()) {
-                    Button(onClick = ui_test_clickable("intro_start") {
-                        global_prefs.putBoolean("main.show_intro_screen", false)
-                        showIntroScreen = false
-                        isOpen = false
-                    }) {
-                        Text("Start TRIfA")
-                    }
-                    Text(
-                        text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
-                        style = MaterialTheme.typography.body1.copy(
-                            fontSize = 22.sp,
-                        ),
+        val video_in_popout_window_state = rememberWindowState()
+        Window(onCloseRequest = { avstatestorecallstate.video_in_popout_update(false) },
+            focusable = true,
+            state = video_in_popout_window_state,
+            onKeyEvent = { fullscreen_key_pressed(it, video_in_popout_window_state) },
+            title = "incoming Video",
+            icon = appIcon) {
+            Column(Modifier.randomDebugBorder().fillMaxSize()) {
+                VideoManager.incomingProcessor?.let {
+                    VideoBox(
+                        processor = it,
+                        backgroundColor = Color(VIDEO_BOX_BG_COLOR.red, VIDEO_BOX_BG_COLOR.green, VIDEO_BOX_BG_COLOR.blue),
+                        modifier = Modifier.randomDebugBorder().fillMaxSize()
                     )
-                    Text(
-                        modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
-                        text = "Choose a Name:",
-                        style = MaterialTheme.typography.body1.copy(
-                            fontSize = 15.sp,
-                        ),
-                    )
-                    TextField(enabled = true,
-                        modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = Color.Gray),
-                        readOnly = false,
-                        singleLine = true,
-                        textStyle = TextStyle(fontSize = 18.sp),
-                        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
-                        value = inputTextToxSelfName,
-                        placeholder = { Text("") },
-                        onValueChange = { inputTextToxSelfName = it })
-
-                    if (isAskingToClose)
-                    {
-                        isOpen = false
-                    }
                 }
             }
         }
-        // ----------- intro screen -----------
-        // ----------- intro screen -----------
-        // ----------- intro screen -----------
-    } else
-    {
-        // ----------- main app screen -----------
-        // ----------- main app screen -----------
-        // ----------- main app screen -----------
-        globalstore.updateStartupSelfname(inputTextToxSelfName)
-        var isOpen by remember { mutableStateOf(true) }
-        var isAskingToClose by remember { mutableStateOf(false) }
-        var state = rememberWindowState()
-        var x_ = Dp(0.0f)
-        var y_ = Dp(0.0f)
-        var w_ = Dp(0.0f)
-        var h_ = Dp(0.0f)
-        var error = 0
-        try
-        {
-            x_ = global_prefs.get("main.window.position.x", "").toFloat().dp
-            y_ = global_prefs.get("main.window.position.y", "").toFloat().dp
-            w_ = global_prefs.get("main.window.size.width", "").toFloat().dp
-            h_ = global_prefs.get("main.window.size.height", "").toFloat().dp
-            println("init:onWindowReload " + x_ + " " + y_ + " " + w_ + " " + h_)
-        } catch (_: Exception)
-        {
-            error = 1
-        }
+    }
+}
 
-        if (error == 0)
-        {
-            val wpos = WindowPosition(x = x_, y = y_)
-            val wsize = DpSize(w_, h_)
-            state = rememberWindowState(position = wpos, size = wsize)
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun WindowStateWatchers(state: WindowState)
+{
+    val windowInfo = LocalWindowInfo.current
+    LaunchedEffect(windowInfo) {
+        snapshotFlow { windowInfo.isWindowFocused }.collect { onWindowFocused ->
+            onWindowFocused(onWindowFocused)
         }
+    }
 
-        if (isOpen)
-        {
-            var win_title_addon = "Unknown Version"
-            try
-            {
-                win_title_addon = BuildConfig.APP_VERSION + " (Build: " + get_trifa_build_str() + ")"
-            } catch (_: java.lang.Exception)
-            {
+    LaunchedEffect(state) {
+        // 1. Log whenever the minimized state changes
+        snapshotFlow { state.isMinimized }.onEach { minimized ->
+            //DEBUG_WINDOW_SIZE_LOG//println("[LOG MINIMIZE] isMinimized: $minimized | Current Placement: ${state.placement}")
+            onWindowMinimised(minimized)
+        }.launchIn(this)
+
+        // 2. Log every single size change across all modes
+        snapshotFlow { state.size }.onEach { size ->
+            val modeStr = when(state.placement) {
+                WindowPlacement.Fullscreen -> "FULLSCREEN"
+                WindowPlacement.Maximized -> "MAXIMIZED"
+                WindowPlacement.Floating -> "NORMAL WINDOW"
             }
-            Window(onCloseRequest = { isAskingToClose = true },
-                title = "TRIfA - " + win_title_addon,
-                icon = appIcon, state = state,
-                focusable = true,
-                onKeyEvent = {
-                    if (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.F11 && it.type == KeyEventType.KeyDown)
-                    {
-                        if (state.placement == WindowPlacement.Fullscreen)
-                        {
-                            state.placement = WindowPlacement.Floating
-                        }
-                        else
-                        {
-                            state.placement = WindowPlacement.Fullscreen
-                        }
-                        true
-                    }
-                    else if (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.Escape && it.type == KeyEventType.KeyDown)
-                    {
-                        if (state.placement == WindowPlacement.Fullscreen)
-                        {
-                            state.placement = WindowPlacement.Floating
-                            true
-                        }
-                        else
-                        {
-                            false
-                        }
-                    } else
-                    {
-                        false
-                    }
+            //DEBUG_WINDOW_SIZE_LOG//println("[LOG SIZE] Mode: $modeStr | Size: ${size.width.value}x${size.height.value}")
+            onWindowResize(size)
+        }.launchIn(this)
+
+        // 3. Log every single position change across all modes
+        snapshotFlow { state.position }.filter { it.isSpecified }.onEach { position ->
+            val modeStr = when(state.placement) {
+                WindowPlacement.Fullscreen -> "FULLSCREEN"
+                WindowPlacement.Maximized -> "MAXIMIZED"
+                WindowPlacement.Floating -> "NORMAL WINDOW"
+            }
+            //DEBUG_WINDOW_SIZE_LOG//println("[LOG POS] Mode: $modeStr | Position: X=${position.x.value}, Y=${position.y.value}")
+            onWindowRelocate(position)
+        }.launchIn(this)
+    }
+}
+
+/**
+ * The keys that every window of the app handles: F11 switches fullscreen
+ * on and off, Escape leaves fullscreen. Returns true if the key was used.
+ */
+private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState): Boolean
+{
+    val no_modifier_key = !event.isMetaPressed && !event.isAltPressed && !event.isCtrlPressed && !event.isShiftPressed
+    if ((!no_modifier_key) || (event.type != KeyEventType.KeyDown))
+    {
+        return false
+    }
+    val is_fullscreen = (window_state.placement == WindowPlacement.Fullscreen)
+    if (event.key == Key.F11)
+    {
+        if (is_fullscreen)
+        {
+            window_state.placement = WindowPlacement.Floating
+        }
+        else
+        {
+            window_state.placement = WindowPlacement.Fullscreen
+        }
+        return true
+    }
+    if ((event.key == Key.Escape) && is_fullscreen)
+    {
+        window_state.placement = WindowPlacement.Floating
+        return true
+    }
+    return false
+}
+
+/**
+ * Where the main window was and how large it was when the app was last closed.
+ */
+private class SavedWindowPlacement(val position: WindowPosition, val size: DpSize)
+
+/**
+ * Reads the saved window position and size from the preferences.
+ * Returns null if nothing (or nothing usable) was saved.
+ */
+private fun saved_window_placement(): SavedWindowPlacement?
+{
+    try
+    {
+        val x_ = global_prefs.get("main.window.position.x", "").toFloat().dp
+        val y_ = global_prefs.get("main.window.position.y", "").toFloat().dp
+        val w_ = global_prefs.get("main.window.size.width", "").toFloat().dp
+        val h_ = global_prefs.get("main.window.size.height", "").toFloat().dp
+        println("init:onWindowReload " + x_ + " " + y_ + " " + w_ + " " + h_)
+        return SavedWindowPlacement(WindowPosition(x = x_, y = y_), DpSize(w_, h_))
+    }
+    catch (_: Exception)
+    {
+        return null
+    }
+}
+
+/**
+ * The window of the first start: a welcome text, the field for the own
+ * name and the "Start TRIfA" button. [onStart] is called when the button
+ * is pressed.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (String) -> Unit, onStart: () -> Unit)
+{
+    var isOpen by remember { mutableStateOf(true) }
+    var isAskingToClose by remember { mutableStateOf(false) }
+
+    if (isOpen)
+    {
+        Window(onCloseRequest = { isAskingToClose = true }, title = "TRIfA Material - Welcome", icon = appIcon) {
+            @OptIn(ExperimentalComposeUiApi::class)
+            window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
+            Column(Modifier.fillMaxSize()) {
+                Button(onClick = ui_test_clickable("intro_start") {
+                    global_prefs.putBoolean("main.show_intro_screen", false)
+                    isOpen = false
+                    onStart()
+                }) {
+                    Text("Start TRIfA")
                 }
-            ) {
-                @OptIn(ExperimentalComposeUiApi::class)
-                window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
+                Text(
+                    text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
+                    style = MaterialTheme.typography.body1.copy(
+                        fontSize = 22.sp,
+                    ),
+                )
+                Text(
+                    modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
+                    text = "Choose a Name:",
+                    style = MaterialTheme.typography.body1.copy(
+                        fontSize = 15.sp,
+                    ),
+                )
+                TextField(enabled = true,
+                    modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = Color.Gray),
+                    readOnly = false,
+                    singleLine = true,
+                    textStyle = TextStyle(fontSize = 18.sp),
+                    colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
+                    value = self_name,
+                    placeholder = { Text("") },
+                    onValueChange = onSelfNameChange)
+
                 if (isAskingToClose)
                 {
-                    Dialog(
-                        onCloseRequest = { isAskingToClose = false },
-                        title = i18n("ui.close_trifa"),
-                    ) {
-                        Button(onClick = {
-                            if (tox_running_state_wrapper == "running")
-                            {
-                                set_tox_running_state("stopping ...")
-                                TrifaToxService.stop_me = true
-                                runBlocking(Dispatchers.Default) {
-                                    Log.i(TAG, "waiting to shutdown ...")
-                                    while (tox_running_state_wrapper != "stopped")
-                                    {
-                                        delay(100)
-                                        Log.i(TAG, "waiting ...")
-                                    }
-                                    Log.i(TAG, "closing application")
-                                    closing_application = true
-                                    isOpen = false
-                                }
-                            } else
-                            {
-                                Log.i(TAG, "closing application")
-                                isOpen = false
-                                closing_application = true
-                            }
-                        }) {
-                            Text(i18n("ui.yes"))
-                        }
-                    }
-                }
-                val windowInfo = LocalWindowInfo.current
-                LaunchedEffect(windowInfo) {
-                    snapshotFlow { windowInfo.isWindowFocused }.collect { onWindowFocused ->
-                        onWindowFocused(onWindowFocused)
-                    }
-                }
-
-                LaunchedEffect(state) {
-                    // 1. Log whenever the minimized state changes
-                    snapshotFlow { state.isMinimized }.onEach { minimized ->
-                        //DEBUG_WINDOW_SIZE_LOG//println("[LOG MINIMIZE] isMinimized: $minimized | Current Placement: ${state.placement}")
-                        onWindowMinimised(minimized)
-                    }.launchIn(this)
-
-                    // 2. Log every single size change across all modes
-                    snapshotFlow { state.size }.onEach { size ->
-                        val modeStr = when(state.placement) {
-                            WindowPlacement.Fullscreen -> "FULLSCREEN"
-                            WindowPlacement.Maximized -> "MAXIMIZED"
-                            WindowPlacement.Floating -> "NORMAL WINDOW"
-                        }
-                        //DEBUG_WINDOW_SIZE_LOG//println("[LOG SIZE] Mode: $modeStr | Size: ${size.width.value}x${size.height.value}")
-                        onWindowResize(size)
-                    }.launchIn(this)
-
-                    // 3. Log every single position change across all modes
-                    snapshotFlow { state.position }.filter { it.isSpecified }.onEach { position ->
-                        val modeStr = when(state.placement) {
-                            WindowPlacement.Fullscreen -> "FULLSCREEN"
-                            WindowPlacement.Maximized -> "MAXIMIZED"
-                            WindowPlacement.Floating -> "NORMAL WINDOW"
-                        }
-                        //DEBUG_WINDOW_SIZE_LOG//println("[LOG POS] Mode: $modeStr | Position: X=${position.x.value}, Y=${position.y.value}")
-                        onWindowRelocate(position)
-                    }.launchIn(this)
-                }
-
-                // var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
-                // val manual_recompose = remember { mutableStateOf(globalstore.state.ui_density) }
-                CompositionLocalProvider(
-                    LocalDensity provides Density(globalstore.state.ui_density)
-                )
-                {
-                    val globalstore__ by globalstore.stateFlow.collectAsState()
-                    if (!globalstore__.mainwindow_minimized)
-                    {
-                        // un-minimize main window when someone tried to open another instance of this app
-                        state.isMinimized = false
-                        globalstore.updateMinimized(false)
-                    }
-                    App()
+                    isOpen = false
                 }
             }
-
-            // ------------ incoming video popup window ------------
-            // ------------ incoming video popup window ------------
-            val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
-            if (current_callstate.video_in_popout)
-            {
-                val video_in_popout_window_state = rememberWindowState()
-                Window(onCloseRequest = { avstatestorecallstate.video_in_popout_update(false) },
-                    focusable = true,
-                    state = video_in_popout_window_state,
-                    onKeyEvent = {
-                        if (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.F11 && it.type == KeyEventType.KeyDown)
-                        {
-                            if (video_in_popout_window_state.placement == WindowPlacement.Fullscreen)
-                            {
-                                video_in_popout_window_state.placement = WindowPlacement.Floating
-                            }
-                            else
-                            {
-                                video_in_popout_window_state.placement = WindowPlacement.Fullscreen
-                            }
-                            true
-                        }
-                        else if (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.Escape && it.type == KeyEventType.KeyDown)
-                        {
-                            if (video_in_popout_window_state.placement == WindowPlacement.Fullscreen)
-                            {
-                                video_in_popout_window_state.placement = WindowPlacement.Floating
-                                true
-                            }
-                            else
-                            {
-                                false
-                            }
-                        } else
-                        {
-                            false
-                        }
-                    },
-                    title = "incoming Video",
-                    icon = appIcon) {
-                    Column(Modifier.randomDebugBorder().fillMaxSize()) {
-                        VideoManager.incomingProcessor?.let {
-                            VideoBox(
-                                processor = it,
-                                backgroundColor = Color(VIDEO_BOX_BG_COLOR.red, VIDEO_BOX_BG_COLOR.green, VIDEO_BOX_BG_COLOR.blue),
-                                modifier = Modifier.randomDebugBorder().fillMaxSize()
-                            )
-                        }
-                    }
-                }
-            }
-            // ------------ incoming video popup window ------------
-            // ------------ incoming video popup window ------------
         }
-        // ----------- main app screen -----------
-        // ----------- main app screen -----------
-        // ----------- main app screen -----------
     }
 }
 
-private fun onWindowFocused(focused: Boolean)
+private const val SHUTDOWN_POLL_DELAY_MS = 100L
+
+/**
+ * Stops Tox if it is running and waits until it has stopped. This blocks
+ * the caller. Afterwards the app is marked as closing.
+ */
+private fun stop_tox_and_wait_for_shutdown()
 {
-    // println("onWindowFocused $focused")
-    globalstore.updateFocused(focused)
+    if (tox_running_state_wrapper == "running")
+    {
+        set_tox_running_state("stopping ...")
+        TrifaToxService.stop_me = true
+        runBlocking(Dispatchers.Default) {
+            Log.i(TAG, "waiting to shutdown ...")
+            while (tox_running_state_wrapper != "stopped")
+            {
+                delay(SHUTDOWN_POLL_DELAY_MS)
+                Log.i(TAG, "waiting ...")
+            }
+        }
+    }
+    Log.i(TAG, "closing application")
+    closing_application = true
 }
 
-private fun onWindowMinimised(minimised: Boolean)
+/**
+ * The "close TRIfA?" dialog. "Yes" stops Tox, waits for it, and then calls [onCloseApp].
+ */
+@Composable
+private fun CloseAppDialog(onDismiss: () -> Unit, onCloseApp: () -> Unit)
 {
-    // println("onWindowMinimised $minimised")
-    globalstore.updateMinimized(minimised)
-}
-
-private fun onWindowResize(size: DpSize)
-{
-    // println("size: onWindowResize $size " + size.width.value.toString() + " " + size.height.value.toString())
-    global_prefs.put("main.window.size.width", size.width.value.toString())
-    global_prefs.put("main.window.size.height", size.height.value.toString())
-}
-
-private fun onWindowRelocate(position: WindowPosition)
-{
-    // println("pos : onWindowRelocate $position " + position.x.value.toString() + " " + position.y.value.toString())
-    global_prefs.put("main.window.position.x", position.x.value.toString())
-    global_prefs.put("main.window.position.y", position.y.value.toString())
+    Dialog(
+        onCloseRequest = onDismiss,
+        title = i18n("ui.close_trifa"),
+    ) {
+        Button(onClick = {
+            stop_tox_and_wait_for_shutdown()
+            onCloseApp()
+        }) {
+            Text(i18n("ui.yes"))
+        }
+    }
 }
