@@ -15,8 +15,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Text
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -31,6 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import groupstore
+import org.briarproject.briar.desktop.ui.ConfirmDialog
 
 /*
  * The dialogs of the friend list (ContactList.kt).
@@ -40,16 +39,11 @@ import groupstore
  * InviteToGroupDialog lets the user pick the group for an invite.
  */
 
-private val DIALOG_MAX_WIDTH = 420.dp
-private val DIALOG_CORNER_RADIUS = 28.dp
-private val DIALOG_BUTTON_CORNER_RADIUS = 12.dp
-
 /**
  * A question with a Cancel button and a confirm button, and a card that
  * shows [contact]. [destructive] makes the confirm button red.
  * [extra_content] is shown below the contact card.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ConfirmContactDialog(title: String,
                          question: String,
@@ -60,99 +54,53 @@ fun ConfirmContactDialog(title: String,
                          onDismiss: () -> Unit,
                          extra_content: @Composable () -> Unit = {})
 {
-    var confirm_button_colors = ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.primary
-    )
-    if (destructive)
-    {
-        confirm_button_colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error,
-            contentColor = MaterialTheme.colorScheme.onError
-        )
-    }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier
-            .padding(24.dp)
-            .widthIn(max = DIALOG_MAX_WIDTH),
-        shape = RoundedCornerShape(DIALOG_CORNER_RADIUS),
-        containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = 6.dp,
-        title = {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-        },
-        text = {
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(
-                    text = question,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-
-                // Modern Contact Card
-                Surface(
-                    shape = RoundedCornerShape(20.dp),
-                    color = MaterialTheme.colorScheme.secondaryContainer,
-                    modifier = Modifier.fillMaxWidth()
+    ConfirmDialog(
+        title = title,
+        question = question,
+        confirm_label = confirm_label,
+        destructive = destructive,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss
+    ) {
+        // Modern Contact Card
+        Surface(
+            shape = RoundedCornerShape(20.dp),
+            color = MaterialTheme.colorScheme.secondaryContainer,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                modifier = Modifier.padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Avatar Circle
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .background(
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
                 ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Avatar Circle
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .background(
-                                    color = MaterialTheme.colorScheme.primaryContainer,
-                                    shape = CircleShape
-                                ),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            ProfileCircle(40.dp, contact)
-                        }
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                // First 6 of pubkey, then username
-                                text = "${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20).ifEmpty { "Unknown" }}",
-                                style = MaterialTheme.typography.titleMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                    }
+                    ProfileCircle(40.dp, contact)
                 }
 
-                extra_content()
-            }
-        },
-        confirmButton = {
-            Button(
-                onClick = onConfirm,
-                colors = confirm_button_colors,
-                shape = RoundedCornerShape(DIALOG_BUTTON_CORNER_RADIUS)
-            ) {
-                Text(confirm_label, fontWeight = FontWeight.SemiBold)
-            }
-        },
-        dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(DIALOG_BUTTON_CORNER_RADIUS)
-            ) {
-                Text("Cancel", fontWeight = FontWeight.SemiBold)
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        // First 6 of pubkey, then username
+                        text = "${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20).ifEmpty { "Unknown" }}",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
-    )
+        extra_content()
+    }
 }
 
 /**
