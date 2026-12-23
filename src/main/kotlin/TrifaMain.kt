@@ -248,18 +248,6 @@ var emojis_cat_all_cat_names: ArrayList<String> = ArrayList()
 var emojis_cat_all_cat_emoji: ArrayList<String> = ArrayList()
 const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 
-object VideoManager {
-    var incomingProcessor: VideoStreamProcessor? = null
-    var outgoingProcessor: VideoStreamProcessor? = null
-
-    // Keep track of the direct ByteBuffers for JNI
-    var video_buffer_in: java.nio.ByteBuffer? = null
-    var video_buffer_out: java.nio.ByteBuffer? = null
-
-    var currentInWidth = 0
-    var currentInHeight = 0
-}
-
 @OptIn(DelicateCoroutinesApi::class, ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
 @Composable
 @Preview
