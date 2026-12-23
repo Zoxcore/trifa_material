@@ -19,13 +19,13 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppSlider
 import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -54,7 +54,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -84,7 +83,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import avstatestorecallstate
 import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend.get_g_opts
@@ -903,131 +901,118 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
     val isCurrentlyUnencrypted = (
             password_hash == password_hash_unencrypted_default && db_password == db_password_unencrypted_default)
 
-    AlertDialog(
-        onDismissRequest = { if (!isLoading) onDismiss() },
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier
-            .padding(24.dp)
-            .wrapContentHeight()
-            .widthIn(max = 500.dp)
-    ) {
-        Surface(
-            shape = AppTheme.shapes.dialog,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface
-        ) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                ChangePasswordHeader(isCurrentlyUnencrypted)
+    AppDialog(onDismiss = { if (!isLoading) onDismiss() }) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            ChangePasswordHeader(isCurrentlyUnencrypted)
 
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // ---------- New Password Field ----------
+            AppOutlinedTextField(
+                value = newPasswordInput,
+                onValueChange = { newPasswordInput = it; passwordError = "" },
+                label = { Text("New Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // ---------- Confirm Password Field ----------
+            val passwordsMatch = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput
+            val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
+                MaterialTheme.colorScheme.outlineVariant
+            } else if (passwordsMatch) {
+                AppTheme.colors.base.ok
+            } else {
+                MaterialTheme.colorScheme.error
+            }
+
+            AppOutlinedTextField(
+                value = confirmPasswordInput,
+                onValueChange = { confirmPasswordInput = it; passwordError = "" },
+                label = { Text("Confirm Password") },
+                singleLine = true,
+                visualTransformation = PasswordVisualTransformation(),
+                modifier = Modifier.fillMaxWidth(),
+                isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = confirmBorderColor,
+                    unfocusedBorderColor = confirmBorderColor,
+                    focusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
+                        MaterialTheme.colorScheme.error
+                    else
+                        MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
+                        MaterialTheme.colorScheme.error
+                    else
+                        MaterialTheme.colorScheme.onSurface
+                )
+            )
+
+            // ---------- Mismatch Indicator ----------
+            if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
                 Spacer(modifier = Modifier.height(8.dp))
+                PasswordDialogErrorLine("Passwords do not match")
+            }
 
-                // ---------- New Password Field ----------
-                AppOutlinedTextField(
-                    value = newPasswordInput,
-                    onValueChange = { newPasswordInput = it; passwordError = "" },
-                    label = { Text("New Password") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth()
-                )
+            // ---------- General Error ----------
+            if (passwordError.isNotEmpty()) {
+                Spacer(modifier = Modifier.height(12.dp))
+                PasswordDialogErrorLine(passwordError)
+            }
 
-                Spacer(modifier = Modifier.height(16.dp))
+            Spacer(modifier = Modifier.height(24.dp))
 
-                // ---------- Confirm Password Field ----------
-                val passwordsMatch = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput
-                val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
-                    MaterialTheme.colorScheme.outlineVariant
-                } else if (passwordsMatch) {
-                    AppTheme.colors.base.ok
-                } else {
-                    MaterialTheme.colorScheme.error
-                }
-
-                AppOutlinedTextField(
-                    value = confirmPasswordInput,
-                    onValueChange = { confirmPasswordInput = it; passwordError = "" },
-                    label = { Text("Confirm Password") },
-                    singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    modifier = Modifier.fillMaxWidth(),
-                    isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = confirmBorderColor,
-                        unfocusedBorderColor = confirmBorderColor,
-                        focusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                            MaterialTheme.colorScheme.error
-                        else
-                            MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                            MaterialTheme.colorScheme.error
-                        else
-                            MaterialTheme.colorScheme.onSurface
-                    )
-                )
-
-                // ---------- Mismatch Indicator ----------
-                if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
-                    Spacer(modifier = Modifier.height(8.dp))
-                    PasswordDialogErrorLine("Passwords do not match")
-                }
-
-                // ---------- General Error ----------
-                if (passwordError.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(12.dp))
-                    PasswordDialogErrorLine(passwordError)
-                }
-
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // ---------- Action Buttons ----------
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
+            // ---------- Action Buttons ----------
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppTextButton(
+                    onClick = onDismiss,
+                    enabled = !isLoading
                 ) {
-                    AppTextButton(
-                        onClick = onDismiss,
-                        enabled = !isLoading
-                    ) {
+                    Text(
+                        text = "Cancel",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+
+                Spacer(modifier = Modifier.width(8.dp))
+
+                AppButton(
+                    enabled = newPasswordInput.isNotEmpty()
+                            && newPasswordInput == confirmPasswordInput
+                            && !isLoading,
+                    onClick = {
+                        isLoading = true
+                        passwordError = ""
+
+                        passwordError = set_or_change_password(newPasswordInput, isCurrentlyUnencrypted)
+                        if (passwordError.isEmpty())
+                        {
+                            onDismiss()
+                        }
+
+                        isLoading = false
+                    }
+                ) {
+                    if (isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = MaterialTheme.colorScheme.onPrimary,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
                         Text(
-                            text = "Cancel",
+                            text = if (isCurrentlyUnencrypted) "Set Password" else "Change Password",
                             style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    AppButton(
-                        enabled = newPasswordInput.isNotEmpty()
-                                && newPasswordInput == confirmPasswordInput
-                                && !isLoading,
-                        onClick = {
-                            isLoading = true
-                            passwordError = ""
-
-                            passwordError = set_or_change_password(newPasswordInput, isCurrentlyUnencrypted)
-                            if (passwordError.isEmpty())
-                            {
-                                onDismiss()
-                            }
-
-                            isLoading = false
-                        }
-                    ) {
-                        if (isLoading) {
-                            CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                color = MaterialTheme.colorScheme.onPrimary,
-                                strokeWidth = 2.dp
-                            )
-                        } else {
-                            Text(
-                                text = if (isCurrentlyUnencrypted) "Set Password" else "Change Password",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
                     }
                 }
             }

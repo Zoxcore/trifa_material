@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -17,11 +18,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +34,6 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,7 +48,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.DialogProperties
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.ffmpegav.AVActivity.JAVA_AUDIO_IN_DEVICE_NAME
 import com.zoffcc.applications.trifa.AVState
@@ -423,33 +419,27 @@ fun AvDeviceSelectors()
 @Composable
 private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelectionOption>, onDismiss: () -> Unit)
 {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier.padding(24.dp).wrapContentHeight().widthIn(max = AV_SELECTION_DIALOG_MAX_WIDTH),
-    ) {
-        Surface(shape = AppTheme.shapes.sheet, tonalElevation = 6.dp, color = MaterialTheme.colorScheme.surface) {
-            Column(modifier = Modifier.padding(24.dp)) {
-                Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                Text(text = hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
-                val scroll_state = rememberScrollState()
-                Row(modifier = Modifier.heightIn(max = AV_SELECTION_DIALOG_MAX_LIST_HEIGHT).padding(vertical = 4.dp)) {
-                    Column(
-                        modifier = Modifier.weight(1f).verticalScroll(scroll_state),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        for (option in options)
-                        {
-                            AvSelectionDialogLine(option = option, onDismiss = onDismiss)
-                        }
+    AppDialog(onDismiss = onDismiss, max_width = AV_SELECTION_DIALOG_MAX_WIDTH) {
+        Column(modifier = Modifier.padding(24.dp)) {
+            Text(text = title, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+            Text(text = hint, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+            val scroll_state = rememberScrollState()
+            Row(modifier = Modifier.heightIn(max = AV_SELECTION_DIALOG_MAX_LIST_HEIGHT).padding(vertical = 4.dp)) {
+                Column(
+                    modifier = Modifier.weight(1f).verticalScroll(scroll_state),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    for (option in options)
+                    {
+                        AvSelectionDialogLine(option = option, onDismiss = onDismiss)
                     }
-                    CustomVerticalScrollbar(scrollState = scroll_state, modifier = Modifier.padding(start = 4.dp))
                 }
-                Spacer(modifier = Modifier.height(20.dp))
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    AppTextButton(onClick = onDismiss) {
-                        Text(text = "Cancel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                    }
+                CustomVerticalScrollbar(scrollState = scroll_state, modifier = Modifier.padding(start = 4.dp))
+            }
+            Spacer(modifier = Modifier.height(20.dp))
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+                AppTextButton(onClick = onDismiss) {
+                    Text(text = "Cancel", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 }
             }
         }

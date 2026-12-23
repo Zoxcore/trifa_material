@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -16,7 +17,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -36,7 +36,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
@@ -51,7 +50,6 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import privateLockLine
 import randomDebugBorder
 import send_private_group_message
-import kotlin.math.max
 import kotlin.math.min
 
 /*
@@ -280,87 +278,74 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
     }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false),
-        modifier = Modifier
-            .padding(24.dp)
-            .wrapContentHeight()
-            .widthIn(max = 1200.dp)
-    ) {
-        Surface(
-            shape = AppTheme.shapes.dialog,
-            tonalElevation = 6.dp,
-            color = MaterialTheme.colorScheme.surface
+    AppDialog(onDismiss = onDismiss, max_width = 1200.dp) {
+        Column(
+            modifier = Modifier.padding(24.dp)
         ) {
-            Column(
-                modifier = Modifier.padding(24.dp)
+            // Modern Two-Tier Header Layout
+            Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                Text(
+                    text = "Private Message",
+                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+
+            // Beautifully Styled Text Field Container
+            AppOutlinedTextField(
+                value = pmTextMessage,
+                onValueChange = { pmTextMessage = it },
+                textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
+                label = { Text("Your Message") },
+                singleLine = false,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(130.dp)
+                    .focusRequester(focusRequester)
+            )
+
+            Spacer(modifier = Modifier.height(24.dp))
+
+            // Modern Action Buttons Layer
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                // Modern Two-Tier Header Layout
-                Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                AppTextButton(
+                    onClick = onDismiss
+                ) {
                     Text(
-                        text = "Private Message",
-                        style = MaterialTheme.typography.headlineSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
-                        style = MaterialTheme.typography.bodyLarge,
-                        fontWeight = FontWeight.SemiBold,
-                        color = MaterialTheme.colorScheme.onSurface
+                        text = "Cancel",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
                     )
                 }
 
-                // Beautifully Styled Text Field Container
-                AppOutlinedTextField(
-                    value = pmTextMessage,
-                    onValueChange = { pmTextMessage = it },
-                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
-                    label = { Text("Your Message") },
-                    singleLine = false,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(130.dp)
-                        .focusRequester(focusRequester)
-                )
+                Spacer(modifier = Modifier.width(8.dp))
 
-                Spacer(modifier = Modifier.height(24.dp))
-
-                // Modern Action Buttons Layer
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    AppTextButton(
-                        onClick = onDismiss
-                    ) {
-                        Text(
-                            text = "Cancel",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-
-                    AppButton(
-                        enabled = pmTextMessage.isNotBlank(),
-                        onClick = {
-                            if (pmTextMessage.isNotBlank())
-                            {
-                                onSend(pmTextMessage)
-                            }
+                AppButton(
+                    enabled = pmTextMessage.isNotBlank(),
+                    onClick = {
+                        if (pmTextMessage.isNotBlank())
+                        {
+                            onSend(pmTextMessage)
                         }
-                    ) {
-                        Text(
-                            text = "Send",
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.SemiBold
-                        )
                     }
+                ) {
+                    Text(
+                        text = "Send",
+                        style = MaterialTheme.typography.labelLarge,
+                        fontWeight = FontWeight.SemiBold
+                    )
                 }
             }
         }
