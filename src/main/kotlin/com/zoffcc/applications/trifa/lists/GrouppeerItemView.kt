@@ -46,58 +46,204 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+/*
+ * One row of the peer list of a group.
+ *
+ *     GrouppeerItemView  the entry point, it has nothing to read
+ *     peer_row_state()   makes the texts of the row. No Compose in it
+ *     PeerRowLayout      only draws what is in PeerRowState
+ *
+ * "collapsed" is the narrow form of the list: only two letters of the name.
+ */
+
+private val PEER_ROW_INDICATOR_GAP = 8.dp
+private val PEER_ROW_INDICATOR_SIZE = 16.dp
+private val PEER_ROW_INDICATOR_END_PADDING = 5.dp
+private val PEER_ROW_ROLE_CIRCLE_SIZE = 15.dp
+private val PEER_ROW_ROLE_CIRCLE_SIZE_COLLAPSED = 8.dp
+private val PEER_ROW_ROLE_CIRCLE_PADDING = 8.dp
+private val PEER_ROW_ROLE_NAME_GAP = 2.dp
+private val PEER_ROLE_CIRCLE_BORDER_WIDTH = 1.dp
+private const val PEER_ROW_COLLAPSED_NAME_LENGTH = 2
+// HINT: with an IP address in the second line the text is this much smaller
+private const val PEER_ROW_TEXT_SHRINK_WITH_IP_SP = 4
+
+/**
+ * Everything the row of one peer shows.
+ */
+class PeerRowState(
+    // HINT: the name, and in the wide form the IP address in a second line
+    val text: String,
+    val max_lines: Int,
+    // HINT: a long name is drawn in a smaller text size
+    val name_is_long: Boolean,
+    val has_ip_line: Boolean,
+    val tooltip: String,
+    val role: Int,
+    val connection_status: Int,
+    val collapsed: Boolean
+)
+
+/**
+ * Makes the texts of the row of one peer. [private_switch_hint] is true
+ * in a locked group: a click on the row then moves the private chat lock
+ * to this peer, and the tooltip says so.
+ */
+fun peer_row_state(grouppeerItem: GroupPeerItem, private_switch_hint: Boolean, collapsed: Boolean): PeerRowState
+{
+    var show_peer_name = grouppeerItem.name
+    if (show_peer_name.isEmpty())
+    {
+        show_peer_name = PeerPubkeyShort(grouppeerItem.pubkey)
+    }
+    var switch_hint_text = ""
+    if (private_switch_hint)
+    {
+        switch_hint_text = "Switch private chat to " + show_peer_name + "\n\n"
+    }
+    var text = show_peer_name
+    var max_lines = 2
+    var has_ip_line = false
+    if (collapsed)
+    {
+        text = show_peer_name.take(PEER_ROW_COLLAPSED_NAME_LENGTH)
+        max_lines = 1
+    }
+    else if (grouppeerItem.ip_addr.isNotEmpty())
+    {
+        text = show_peer_name + "\n" + grouppeerItem.ip_addr
+        has_ip_line = true
+    }
+    return PeerRowState(
+        text = text,
+        max_lines = max_lines,
+        name_is_long = ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!collapsed)),
+        has_ip_line = has_ip_line,
+        tooltip = switch_hint_text + "Peer Name: " + grouppeerItem.name + "\n" +
+                "Peer Role: " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n" +
+                "Pubkey: " + grouppeerItem.pubkey + "\n" +
+                "IP: " + grouppeerItem.ip_addr,
+        role = grouppeerItem.peerRole,
+        connection_status = grouppeerItem.connectionStatus,
+        collapsed = collapsed
+    )
+}
+
 @Composable
 fun GrouppeerItemView(
     grouppeerItem: GroupPeerItem,
     modifier: Modifier = Modifier,
     peercollapsed: Boolean,
     privateSwitchHint: Boolean = false,
-) = Row(
-    horizontalArrangement = spacedBy(if(peercollapsed) 0.dp else 8.dp),
-    verticalAlignment = CenterVertically,
-    modifier = modifier
-        // allows content to be bottom-aligned
-        .height(IntrinsicSize.Min)
-) {
-    Row(
-        verticalAlignment = CenterVertically,
-        horizontalArrangement = spacedBy(0.dp),
-        modifier = Modifier.weight(1f, fill = true),
-    ) {
-        Box(Modifier.align(Top).padding(vertical = 8.dp)) {
-            GroupPeerItemRoleCircle(peercollapsed, grouppeerItem, Modifier.size(if(peercollapsed) 8.dp else 15.dp))
-        }
-        if (!peercollapsed) { Spacer(Modifier.width(2.dp)) }
-        GrouppeerItemViewInfo(
-            grouppeerItem = grouppeerItem,
-            privateSwitchHint = privateSwitchHint,
-            peercollapsed = peercollapsed
-        )
-    }
-    if (!peercollapsed)
+)
+{
+    PeerRowLayout(
+        state = peer_row_state(grouppeerItem, privateSwitchHint, peercollapsed),
+        modifier = modifier
+    )
+}
+
+/**
+ * Draws the row of one peer: role circle, name (and IP address) and the
+ * connection dot. It only uses its parameters.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun PeerRowLayout(state: PeerRowState, modifier: Modifier = Modifier)
+{
+    var text_style = MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
+    if (state.name_is_long)
     {
-        ConnectionIndicator(
-            modifier = Modifier.padding(end = 5.dp).requiredSize(16.dp),
-            isConnected = grouppeerItem.connectionStatus
+        text_style = text_style.copy(fontSize = AppTheme.text.caption)
+    }
+    if (state.has_ip_line)
+    {
+        text_style = text_style.copy(fontSize = (text_style.fontSize.value - PEER_ROW_TEXT_SHRINK_WITH_IP_SP).sp)
+    }
+    var indicator_gap = PEER_ROW_INDICATOR_GAP
+    var role_circle_size = PEER_ROW_ROLE_CIRCLE_SIZE
+    if (state.collapsed)
+    {
+        indicator_gap = 0.dp
+        role_circle_size = PEER_ROW_ROLE_CIRCLE_SIZE_COLLAPSED
+    }
+    Row(
+        horizontalArrangement = spacedBy(indicator_gap),
+        verticalAlignment = CenterVertically,
+        modifier = modifier
+            // allows content to be bottom-aligned
+            .height(IntrinsicSize.Min)
+    ) {
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier.weight(1f, fill = true),
+        ) {
+            Box(Modifier.align(Top).padding(vertical = PEER_ROW_ROLE_CIRCLE_PADDING)) {
+                PeerRoleCircle(state.role, state.collapsed, Modifier.size(role_circle_size))
+            }
+            if (!state.collapsed)
+            {
+                Spacer(Modifier.width(PEER_ROW_ROLE_NAME_GAP))
+            }
+            Column(horizontalAlignment = Start) {
+                Tooltip(text = state.tooltip) {
+                    Text(
+                        text = state.text,
+                        fontFamily = DefaultFont,
+                        style = text_style,
+                        maxLines = state.max_lines,
+                        overflow = Ellipsis,
+                    )
+                }
+            }
+        }
+        if (!state.collapsed)
+        {
+            ConnectionIndicator(
+                modifier = Modifier.padding(end = PEER_ROW_INDICATOR_END_PADDING).requiredSize(PEER_ROW_INDICATOR_SIZE),
+                isConnected = state.connection_status
+            )
+        }
+    }
+}
+
+/**
+ * The round mark with the role of a peer: "*" founder, "@" moderator,
+ * "~" observer, empty for a normal user.
+ */
+@Composable
+fun PeerRoleCircle(peer_role: Int, collapsed: Boolean, modifier: Modifier = Modifier)
+{
+    var border_width = PEER_ROLE_CIRCLE_BORDER_WIDTH
+    var text_size = AppTheme.text.very_small
+    if (collapsed)
+    {
+        border_width = 0.dp
+        text_size = PEER_ROLE_TEXT_SIZE_COLLAPSED
+    }
+    Box(
+        modifier = modifier
+            .border(border_width, AppTheme.colors.base.outline, CircleShape)
+            .background(GroupPeerRoleAsBgColor(peer_role), CircleShape)
+    )
+    {
+        Text(text = GroupPeerRoleAsStringShort(peer_role),
+            modifier = Modifier.align(Alignment.Center),
+            style = TextStyle(fontSize = text_size)
         )
     }
 }
+
+private val PEER_ROLE_TEXT_SIZE_COLLAPSED = 5.sp
 
 @Composable
 fun GroupPeerItemRoleCircle(
     peercollapsed: Boolean,
     grouppeerItem: GroupPeerItem,
-    modifier: Modifier = Modifier.size(if (peercollapsed) 3.dp else 10.dp),
-) = Box(
-    modifier = modifier
-        .border(if (peercollapsed) 0.dp else 1.dp, AppTheme.colors.base.outline, CircleShape)
-        .background(GroupPeerRoleAsBgColor(grouppeerItem.peerRole), CircleShape)
+    modifier: Modifier = Modifier,
 )
 {
-    Text(text = "" + GroupPeerRoleAsStringShort(grouppeerItem.peerRole),
-        modifier = Modifier.align(Alignment.Center),
-        style = TextStyle(fontSize = if (peercollapsed) 5.sp else 10.sp)
-    )
+    PeerRoleCircle(grouppeerItem.peerRole, peercollapsed, modifier)
 }
 
 fun GroupPeerRoleAsStringLong(peerRole: Int) : String
@@ -157,49 +303,5 @@ fun GroupPeerRoleAsBgColor(peerRole: Int) : Color
     else // Observer (muted)
     {
         return AppTheme.colors.lists.peer_role_observer
-    }
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHint: Boolean, peercollapsed: Boolean) = Column(
-    horizontalAlignment = Start,
-    modifier = Modifier.padding(start = 0.dp)
-) {
-    var show_peer_name = if (grouppeerItem.name.isEmpty()) PeerPubkeyShort(grouppeerItem.pubkey) else grouppeerItem.name
-    val tooltip_name = if (grouppeerItem.name.isEmpty()) "" else grouppeerItem.name
-    var name_style = if ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!peercollapsed))
-        MaterialTheme.typography.bodyLarge.copy(
-            fontSize = AppTheme.text.caption,
-            lineHeight = TextUnit.Unspecified
-        ) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
-    val ip_addr_str =  grouppeerItem.ip_addr
-    if (peercollapsed) {
-        show_peer_name = show_peer_name.take(2)
-    } else
-    {
-        if (ip_addr_str.length > 0)
-        {
-            show_peer_name = show_peer_name + "\n" + ip_addr_str
-            name_style = name_style.copy(fontSize = (name_style.fontSize.value - 4).sp)
-        }
-    }
-    // HINT: in a locked group a click on this peer moves the private chat lock to it
-    var switch_hint_text = ""
-    if (privateSwitchHint)
-    {
-        switch_hint_text = "Switch private chat to " + grouppeerItem.name.ifEmpty { PeerPubkeyShort(grouppeerItem.pubkey) } + "\n\n"
-    }
-    Tooltip(text = switch_hint_text + "Peer Name: " + tooltip_name + "\n"
-            + "Peer Role: " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n"
-            + "Pubkey: " + grouppeerItem.pubkey  + "\n" +
-            "IP: " + ip_addr_str) {
-        Text(
-            text = show_peer_name,
-            fontFamily = DefaultFont,
-            style = name_style,
-            maxLines = if (peercollapsed) 1 else 2,
-            overflow = Ellipsis,
-        )
     }
 }
