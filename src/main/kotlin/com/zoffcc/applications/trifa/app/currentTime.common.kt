@@ -1,4 +1,4 @@
-package com.zoffcc.applications.trifa2
+package com.zoffcc.applications.trifa.app
 
 import java.text.SimpleDateFormat
 import java.util.*

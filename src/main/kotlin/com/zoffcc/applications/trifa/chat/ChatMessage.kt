@@ -76,7 +76,7 @@ import com.zoffcc.applications.trifa.HelperOSFile.open_webpage
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE
 import com.zoffcc.applications.trifa.ToxVars
-import com.zoffcc.applications.trifa2.timeToString
+import com.zoffcc.applications.trifa.app.timeToString
 import com.zoffcc.applications.trifa.ui.Tooltip
 import org.nibor.autolink.LinkExtractor
 import org.nibor.autolink.LinkType

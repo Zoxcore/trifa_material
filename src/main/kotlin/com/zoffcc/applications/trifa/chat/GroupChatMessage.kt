@@ -50,7 +50,7 @@ import com.zoffcc.applications.trifa.HelperFiletransfer
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
-import com.zoffcc.applications.trifa2.timeToString
+import com.zoffcc.applications.trifa.app.timeToString
 import kotlinx.coroutines.DelicateCoroutinesApi
 import com.zoffcc.applications.trifa.ui.Tooltip
 import java.io.File
