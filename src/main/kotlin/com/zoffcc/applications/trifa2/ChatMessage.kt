@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.ClickableText
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
@@ -37,7 +36,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -864,110 +862,6 @@ fun UrlHighlightTextView(
         text = annotatedString,
         modifier = modifier,
         style = style
-    )
-}
-
-@Composable
-fun UrlHighlightTextView__UNUSED_PREVIOUS_IMPL(text: String, modifier: Modifier = Modifier, style: TextStyle, onClick: (String) -> Unit) {
-
-    val colorScheme = MaterialTheme.colors
-    val textStyle = SpanStyle(color = colorScheme.onBackground)
-    val urlStyle = SpanStyle(color = Color(URL_TEXTVIEW_URL_COLOR))
-
-    // -----------------------------------------------------
-    // works ok
-    // val hashtags = Regex("((?=[^\\w!])[#@][\\u4e00-\\u9fa5\\w]+)")
-    // -----------------------------------------------------
-    // does not really work good
-    // val urls = Regex("""(https://www\.|http://www\.|https://|http://)?[a-zA-Z]{2,}(\.[a-zA-Z]{2,})(\.[a-zA-Z]{2,})?/[a-zA-Z0-9]{2,}|((https://www\.|http://www\.|https://|http://)?[a-zA-Z]{2,}(\.[a-zA-Z]{2,})(\.[a-zA-Z]{2,})?)|(https://www\.|http://www\.|https://|http://)?[a-zA-Z0-9]{2,}\.[a-zA-Z0-9]{2,}\.[a-zA-Z0-9]{2,}(\.[a-zA-Z0-9]{2,})?""")
-    // -----------------------------------------------------
-    // works ok
-    // val urls = Regex("^https?:\\/\\/(?:www\\.)?[-a-zA-Z0-9@:%._\\+~#=]{1,256}\\.[a-zA-Z0-9()]{1,6}\\b(?:[-a-zA-Z0-9()@:%_\\+.~#?&\\/=]*)$")
-    // -----------------------------------------------------
-    //val urls = Regex("(^|[\\s.:;?\\-\\]<\\(])" +
-    //        "((https?://|www\\.|pic\\.)[-\\w;/?:@&=+$\\|\\_.!~*\\|'()\\[\\]%#,☺]+[\\w/#](\\(\\))?)" +
-    //        "(?=$|[\\s',\\|\\(\\).:;?\\-\\[\\]>\\)])")
-    // -----------------------------------------------------
-    // val urls = Regex("""\b(?:https?://)?(?:(?i:[a-z]+\.)+)[^\s,]+\b""")
-    // -----------------------------------------------------
-    // works best for now
-    val urls = Regex("(((((http|ftp|https|gopher|telnet|file|localhost):\\/\\/)|(www\\.)|(xn--)){1}([\\w_-]+(?:(?:\\.[\\w_-]+)+))([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-])?)|(([\\w_-]{2,200}(?:(?:\\.[\\w_-]+)*))((\\.[\\w_-]+\\/([\\w.,@?^=%&:\\/~+#-]*[\\w@?^=%&\\/~+#-])?)|(\\.((org|com|net|edu|gov|mil|int|arpa|biz|info|unknown|one|ninja|network|host|coop|tech)|(jp|br|it|cn|mx|ar|nl|pl|ru|tr|tw|za|be|uk|eg|es|fi|pt|th|nz|cz|hu|gr|dk|il|sg|uy|lt|ua|ie|ir|ve|kz|ec|rs|sk|py|bg|hk|eu|ee|md|is|my|lv|gt|pk|ni|by|ae|kr|su|vn|cy|am|ke))))))(?!(((ttp|tp|ttps):\\/\\/)|(ww\\.)|(n--)))")
-    // -----------------------------------------------------
-
-    val annotatedStringList = remember {
-
-        var lastIndex = 0
-        val annotatedStringList = mutableStateListOf<AnnotatedString.Range<String>>()
-
-        // Add a text range for urls
-        for (match in urls.findAll(text)) {
-
-            val start = match.range.first
-            val end = match.range.last + 1
-            val string = text.substring(start, end)
-
-            if (start > lastIndex) {
-                annotatedStringList.add(
-                    AnnotatedString.Range(
-                        text.substring(lastIndex, start),
-                        lastIndex,
-                        start,
-                        "text"
-                    )
-                )
-            }
-            annotatedStringList.add(
-                AnnotatedString.Range(string, start, end, "link")
-            )
-            lastIndex = end
-        }
-
-        // Add remaining text
-        if (lastIndex < text.length) {
-            annotatedStringList.add(
-                AnnotatedString.Range(
-                    text.substring(lastIndex, text.length),
-                    lastIndex,
-                    text.length,
-                    "text"
-                )
-            )
-        }
-        annotatedStringList
-    }
-
-    // Build an annotated string
-    val annotatedString = buildAnnotatedString {
-        annotatedStringList.forEach {
-            if (it.tag == "link") {
-                pushStringAnnotation(tag = it.tag, annotation = it.item)
-                withStyle(style = urlStyle) { append(it.item) }
-                pop()
-            } else {
-                withStyle(style = textStyle) { append(it.item) }
-            }
-        }
-    }
-
-    ClickableText(
-        text = annotatedString,
-        style = style,
-        modifier = modifier,
-        onClick = { position ->
-            try
-            {
-                val annotatedStringRange =
-                    annotatedStringList.first { it.start < position && position < it.end }
-                if (annotatedStringRange.tag == "link")
-                {
-                    onClick(annotatedStringRange.item)
-                }
-            }
-            catch(e: Exception)
-            {
-                IgnoredErrors.log("ChatMessage.kt:UrlHighlightTextView__UNUSED_PREVIOUS_IMPL", e)
-            }
-        }
     )
 }
 
