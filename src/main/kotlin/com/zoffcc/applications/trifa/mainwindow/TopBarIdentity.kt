@@ -26,6 +26,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -40,48 +42,53 @@ import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 /*
  * Parts of the top bar that show who we are: the data folder, our Tox ID,
  * the QR code of the Tox ID, and the frame around the text scale slider.
+ *
+ * Each part is split in two: the function with the short name reads the
+ * store, the ...Layout function only draws.
  */
 
-@OptIn(ExperimentalFoundationApi::class)
+private val QRCODE_BOX_SIZE_LARGE = 150.dp
+private val QRCODE_BOX_START_PADDING = 5.dp
+
 @Composable
 fun ToxIDQRCode()
 {
     val toxdata by toxdatastore.stateFlow.collectAsState()
-    val qrcodePainter = rememberQrCodePainter(toxdata.mytoxid, toxdata.mytoxid) {
+    var show_large by remember { mutableStateOf(false) }
+    ToxIDQRCodeLayout(
+        tox_id = toxdata.mytoxid,
+        show_large = show_large,
+        onClick = { show_large = !show_large }
+    )
+}
+
+/**
+ * Draws a small QR code icon, or the large QR code of [tox_id] when
+ * [show_large] is true. A click calls [onClick].
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun ToxIDQRCodeLayout(tox_id: String, show_large: Boolean, onClick: () -> Unit)
+{
+    val qrcode_painter = rememberQrCodePainter(tox_id, tox_id) {
         colors {
             dark = QrBrush.solid(AppTheme.colors.base.qr_code_dark)
             light = QrBrush.solid(AppTheme.colors.base.qr_code_light)
             frame = QrBrush.solid(AppTheme.colors.base.qr_code_frame)
         }
     }
-
-    val QRCODE_BOX_WIDTH_SMALL = AppTheme.sizes.mytoxid_height
-    val QRCODE_BOX_HEIGHT_SMALL = AppTheme.sizes.mytoxid_height
-    val QRCODE_BOX_WIDTH_LARGE = 150.dp
-    val QRCODE_BOX_HEIGHT_LARGE = 150.dp
-    var qrcode_box_width by remember { mutableStateOf(QRCODE_BOX_WIDTH_SMALL) }
-    var qrcode_box_height by remember { mutableStateOf(QRCODE_BOX_HEIGHT_SMALL) }
-    var qrcode_box_small by remember { mutableStateOf(true)}
-    val image_qrcode_icon = rememberVectorPainter(Icons.Filled.QrCode2)
-    Image(if (qrcode_box_small) image_qrcode_icon else qrcodePainter,
-        modifier = Modifier.width(qrcode_box_width).
-        height(qrcode_box_height).
-        padding(start = 5.dp).
-        combinedClickable(onClick = {
-                if (qrcode_box_small)
-                {
-                    qrcode_box_width = QRCODE_BOX_WIDTH_LARGE
-                    qrcode_box_height = QRCODE_BOX_HEIGHT_LARGE
-                    qrcode_box_small = false
-                }
-                else
-                {
-                    qrcode_box_width = QRCODE_BOX_WIDTH_SMALL
-                    qrcode_box_height = QRCODE_BOX_HEIGHT_SMALL
-                    qrcode_box_small = true
-                }
-            })
-        ,
+    val qrcode_icon_painter = rememberVectorPainter(Icons.Filled.QrCode2)
+    var painter: Painter = qrcode_icon_painter
+    var box_size = AppTheme.sizes.mytoxid_height
+    if (show_large)
+    {
+        painter = qrcode_painter
+        box_size = QRCODE_BOX_SIZE_LARGE
+    }
+    Image(painter,
+        modifier = Modifier.width(box_size).height(box_size)
+            .padding(start = QRCODE_BOX_START_PADDING)
+            .combinedClickable(onClick = onClick),
         contentDescription = "my ToxID QR-Code",
         contentScale = ContentScale.Fit)
 }
@@ -90,32 +97,57 @@ fun ToxIDQRCode()
 fun ToxIDTextField()
 {
     val toxdata by toxdatastore.stateFlow.collectAsState()
-    AppTextField(enabled = true, readOnly = true, singleLine = true,
-        textStyle = TextStyle(fontSize = AppTheme.text.body_small),
-        modifier = Modifier.width(AppTheme.sizes.mytoxid_width).height(AppTheme.sizes.mytoxid_height).padding(0.dp),
-        keyboardOptions = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None,
-        autoCorrect = false,
-    ), value = toxdata.mytoxid, placeholder = {
-        Text("my ToxID ...", fontSize = AppTheme.text.body_small)
-    }, onValueChange = {})
+    TopBarTextFieldLayout(
+        value = toxdata.mytoxid,
+        placeholder = "my ToxID ...",
+        enabled = true,
+        read_only = true,
+        width = AppTheme.sizes.mytoxid_width,
+        height = AppTheme.sizes.mytoxid_height,
+        onValueChange = {}
+    )
 }
 
 @Composable
 fun SaveDataPath()
 {
     val savepathdata by savepathstore.stateFlow.collectAsState()
-    AppTextField(enabled = savepathdata.savePathEnabled, singleLine = true,
+    TopBarTextFieldLayout(
+        value = savepathdata.savePath,
+        placeholder = "save file path ...",
+        enabled = savepathdata.savePathEnabled,
+        read_only = false,
+        width = AppTheme.sizes.savedata_path_width,
+        height = AppTheme.sizes.savedata_path_height,
+        onValueChange = { savepathstore.updatePath(it) }
+    )
+}
+
+/**
+ * Draws one of the two small text fields of the top bar (data folder,
+ * Tox ID). It only uses its parameters.
+ */
+@Composable
+fun TopBarTextFieldLayout(value: String,
+                          placeholder: String,
+                          enabled: Boolean,
+                          read_only: Boolean,
+                          width: Dp,
+                          height: Dp,
+                          onValueChange: (String) -> Unit)
+{
+    AppTextField(enabled = enabled, readOnly = read_only, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
-        modifier = Modifier.width(AppTheme.sizes.savedata_path_width).height(AppTheme.sizes.savedata_path_height).padding(0.dp),
+        modifier = Modifier.width(width).height(height),
         keyboardOptions = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None,
-        autoCorrect = false,
-    ), value = savepathdata.savePath, placeholder = {
-        Text("save file path ...", fontSize = AppTheme.text.body_small)
-    }, onValueChange = {
-        savepathstore.updatePath(it)
-    })
+            capitalization = KeyboardCapitalization.None,
+            autoCorrect = false,
+        ),
+        value = value,
+        placeholder = {
+            Text(placeholder, fontSize = AppTheme.text.body_small)
+        },
+        onValueChange = onValueChange)
 }
 
 @Composable

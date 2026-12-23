@@ -113,6 +113,8 @@ class StatusColors(
  * Friend list, group list, peer list and the sidebar.
  */
 class ListColors(
+    // the row of the friend or group whose chat is open
+    val selected_row_background: Color = Color(0x33CC00FF),
     val relay_row_background: Color = Color(0x448ABEB9),
     val own_relay_row_background: Color = Color(0x44FFFFB9),
     val self_peer_row_background: Color = Color(0x12FF00FF),
