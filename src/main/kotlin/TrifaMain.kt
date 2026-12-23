@@ -1,7 +1,6 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
-import androidx.compose.animation.animateContentSize
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -96,7 +95,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -150,8 +148,6 @@ import com.zoffcc.applications.trifa.AudioBar
 import com.zoffcc.applications.trifa.AudioBar.audio_in_bar
 import com.zoffcc.applications.trifa.AudioBar.audio_out_bar
 import com.zoffcc.applications.trifa.EmojiStrAndName
-import com.zoffcc.applications.trifa.FriendSettingDetails
-import com.zoffcc.applications.trifa.GroupSettingDetails
 import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
 import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
 import com.zoffcc.applications.trifa.HelperNotification.init_system_tray
@@ -161,7 +157,6 @@ import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__audio_input_filter
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__do_not_sync_av
-import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__ngc_mid_active
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__v4l2_capture_force_mjpeg
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__video_bitrate_mode
 import com.zoffcc.applications.trifa.MainActivity.Companion.accept_incoming_av_call
@@ -181,9 +176,6 @@ import com.zoffcc.applications.trifa.SingleComponentAspectRatioKeeperLayout
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.TrifaToxService
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.clear_grouppeers
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.load_grouppeers
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
 import com.zoffcc.applications.trifa.VideoBox
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -196,23 +188,10 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import org.briarproject.briar.desktop.SettingDetails
-import org.briarproject.briar.desktop.contact.ContactList
-import org.briarproject.briar.desktop.contact.GroupList
-import org.briarproject.briar.desktop.contact.GroupPeerList
 import org.briarproject.briar.desktop.navigation.BriarSidebar
-import org.briarproject.briar.desktop.ui.AboutScreen
-import org.briarproject.briar.desktop.ui.AddFriend
-import org.briarproject.briar.desktop.ui.AddGroup
-import org.briarproject.briar.desktop.ui.ExplainerChat
-import org.briarproject.briar.desktop.ui.ExplainerGroup
-import org.briarproject.briar.desktop.ui.ExplainerInfoIsRelay
-import org.briarproject.briar.desktop.ui.ExplainerToxNotRunning
 import org.briarproject.briar.desktop.ui.HorizontalDivider
-import org.briarproject.briar.desktop.ui.NetprofScreen
 import org.briarproject.briar.desktop.ui.Tooltip
 import org.briarproject.briar.desktop.ui.UiMode
-import org.briarproject.briar.desktop.ui.UiPlaceholder
 import org.briarproject.briar.desktop.ui.VerticalDivider
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import java.awt.Toolkit
@@ -1568,168 +1547,7 @@ fun App()
                             }
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
-                        when (uiMode)
-                        {
-                            UiMode.CONTACTS ->
-                            {
-                                groupsettingsstore.visible(false)
-                                contactstore.visible(true)
-                                groupstore.visible(false)
-                                val focusRequester = remember { FocusRequester() }
-                                Row(modifier = Modifier.randomDebugBorder()) {
-                                    val contacts by contactstore.stateFlow.collectAsState()
-                                    val ContactListScope = rememberCoroutineScope()
-                                    ContactList(contactList = contacts)
-                                    VerticalDivider()
-                                    val friendsettings by friendsettingsstore.stateFlow.collectAsState()
-                                    if ((friendsettings.visible) && (contacts.selectedContactPubkey != null)) // show friend settings
-                                    {
-                                        FriendSettingDetails(contacts.selectedContactPubkey)
-                                    }
-                                    else // -- show friend messages
-                                    {
-                                        if (contacts.selectedContactPubkey == null)
-                                        {
-                                            ExplainerChat()
-                                        }
-                                        else
-                                        {
-                                            if ((contacts.selectedContact != null) && (contacts.selectedContact!!.is_relay))
-                                            {
-                                                ExplainerInfoIsRelay(contacts.selectedContact)
-                                            }
-                                            else
-                                            {
-                                                // Log.i(TAG, "CONTACTS -> draw")
-                                                load_messages_for_friend(contacts.selectedContactPubkey, contacts.fullHistoryActive)
-                                                ContactListScope.launch {
-                                                    globalstore.try_clear_unread_message_count()
-                                                    globalfrndstoreunreadmsgs.try_clear_unread_per_friend_message_count(contacts.selectedContactPubkey)
-                                                }
-                                                ChatAppWithScaffold(focusRequester = focusRequester, contactList = contacts, ui_scale = ui_scale)
-                                                LaunchedEffect(contacts.selectedContactPubkey) {
-                                                    // HINT: focus on the message input field
-                                                    focusRequester.requestFocus()
-                                                    // Log.i(TAG, "FFFFFF1111111111111: focus on the message input field")
-                                                    contactstore.messageresetFilter()
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            UiMode.GROUPS ->
-                            {
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(true)
-                                val groupfocusRequester = remember { FocusRequester() }
-                                val groups by groupstore.stateFlow.collectAsState()
-                                val grouppeers by grouppeerstore.stateFlow.collectAsState()
-                                val globalstore__ by globalstore.stateFlow.collectAsState()
-                                Row(modifier = Modifier.randomDebugBorder()) {
-                                    Box(modifier = Modifier.animateContentSize()) {
-                                        GroupList(groupList = groups, peercollapsed = globalstore__.peerListCollapse)
-                                    }
-                                    VerticalDivider()
-                                    val groupsettings by groupsettingsstore.stateFlow.collectAsState()
-                                    if (groups.selectedGroupId == null)
-                                    {
-                                        ExplainerGroup()
-                                    }
-                                    else
-                                    {
-                                        if ((groupsettings.visible) && (groups.selectedGroupId != null)) // show group settings
-                                        {
-                                            GroupSettingDetails(groups.selectedGroupId)
-                                        }
-                                        else // -- show group messages and peer
-                                        {
-                                            clear_grouppeers()
-                                            if (groups.selectedGroupId != null)
-                                            {
-                                                if (!PREF__ngc_mid_active)
-                                                {
-                                                    load_grouppeers(groups.selectedGroupId!!)
-                                                }
-                                                else
-                                                {
-                                                    update_group_peers_ui_from_middleware(groups.selectedGroupId!!)
-                                                }
-                                            }
-                                            val GroupPeerListScope = rememberCoroutineScope()
-                                            Box(modifier = Modifier.animateContentSize()) {
-                                                GroupPeerList(grouppeerList = grouppeers, peercollapsed = globalstore__.peerListCollapse)
-                                            }
-                                            VerticalDivider()
-                                            // Log.i(TAG, "GROUPS -> draw")
-                                            load_groupmessages(groups.selectedGroupId, groups.fullHistoryActive)
-                                            GroupPeerListScope.launch {
-                                                globalstore.try_clear_unread_group_message_count()
-                                                globalgrpstoreunreadmsgs.try_clear_unread_per_group_message_count(groups.selectedGroupId)
-                                            }
-                                            GroupAppWithScaffold(focusRequester = groupfocusRequester, groupList = groups, ui_scale = ui_scale)
-                                            LaunchedEffect(groups.selectedGroupId) {
-                                                // HINT: focus on the group message input field
-                                                groupfocusRequester.requestFocus()
-                                                // Log.i(TAG, "FFFFgg1111111111111: focus on the group message input field")
-                                                groupstore.groupmessageresetFilter()
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                            UiMode.ADDFRIEND ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                if (tox_running_state == "running") AddFriend()
-                                else ExplainerToxNotRunning()
-                            }
-                            UiMode.ADDGROUP ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                if (tox_running_state == "running") AddGroup()
-                                else ExplainerToxNotRunning()
-                            }
-                            UiMode.SETTINGS ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                SettingDetails()
-                            }
-                            UiMode.NETPROFILER ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                NetprofScreen()
-                            }
-                            UiMode.ABOUT ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                AboutScreen()
-                            }
-                            else ->
-                            {
-                                groupsettingsstore.visible(false)
-                                friendsettingsstore.visible(false)
-                                contactstore.visible(false)
-                                groupstore.visible(false)
-                                UiPlaceholder()
-                            }
-                        }
+                        MainContent(uiMode = uiMode, tox_running_state = tox_running_state, ui_scale = ui_scale)
                     }
                 }
                 HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(0.dp))
