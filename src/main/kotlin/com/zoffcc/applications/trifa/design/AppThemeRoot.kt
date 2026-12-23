@@ -11,7 +11,6 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.sp
 
 /*
@@ -56,34 +55,37 @@ fun AppThemeRoot(content: @Composable () -> Unit)
 }
 
 /**
- * The Material 3 text styles with the font of the app. The letters are
- * not spread out, and the body text has no fixed line height.
+ * The text styles that the Material 3 components use by themselves (for
+ * example the text of a button). The styles that the app has a name for
+ * come from AppTheme.type, the others are the Material 3 standard with
+ * the font of the app.
  */
 private fun app_typography(): Typography
 {
     // HINT: DefaultFont is null when the font files could not be loaded (macOS)
     val font: FontFamily? = DefaultFont
     val standard = Typography()
+    val type = AppTheme.type
     return Typography(
-        displayLarge = app_text_style(standard.displayLarge, font, standard.displayLarge.lineHeight),
-        displayMedium = app_text_style(standard.displayMedium, font, standard.displayMedium.lineHeight),
-        displaySmall = app_text_style(standard.displaySmall, font, standard.displaySmall.lineHeight),
-        headlineLarge = app_text_style(standard.headlineLarge, font, standard.headlineLarge.lineHeight),
-        headlineMedium = app_text_style(standard.headlineMedium, font, standard.headlineMedium.lineHeight),
-        headlineSmall = app_text_style(standard.headlineSmall, font, standard.headlineSmall.lineHeight),
-        titleLarge = app_text_style(standard.titleLarge, font, standard.titleLarge.lineHeight),
-        titleMedium = app_text_style(standard.titleMedium, font, standard.titleMedium.lineHeight),
-        titleSmall = app_text_style(standard.titleSmall, font, standard.titleSmall.lineHeight),
-        bodyLarge = app_text_style(standard.bodyLarge, font, TextUnit.Unspecified),
-        bodyMedium = app_text_style(standard.bodyMedium, font, TextUnit.Unspecified),
-        bodySmall = app_text_style(standard.bodySmall, font, TextUnit.Unspecified),
-        labelLarge = app_text_style(standard.labelLarge, font, standard.labelLarge.lineHeight),
-        labelMedium = app_text_style(standard.labelMedium, font, standard.labelMedium.lineHeight),
-        labelSmall = app_text_style(standard.labelSmall, font, standard.labelSmall.lineHeight)
+        displayLarge = standard_text_style(standard.displayLarge, font),
+        displayMedium = standard_text_style(standard.displayMedium, font),
+        displaySmall = standard_text_style(standard.displaySmall, font),
+        headlineLarge = standard_text_style(standard.headlineLarge, font),
+        headlineMedium = type.page_title,
+        headlineSmall = type.dialog_title,
+        titleLarge = type.section_title,
+        titleMedium = type.subtitle,
+        titleSmall = standard_text_style(standard.titleSmall, font),
+        bodyLarge = type.body_large,
+        bodyMedium = type.body,
+        bodySmall = type.body_small,
+        labelLarge = type.button,
+        labelMedium = standard_text_style(standard.labelMedium, font),
+        labelSmall = type.badge
     )
 }
 
-private fun app_text_style(standard: TextStyle, font: FontFamily?, line_height: TextUnit): TextStyle
+private fun standard_text_style(standard: TextStyle, font: FontFamily?): TextStyle
 {
-    return standard.copy(fontFamily = font, letterSpacing = 0.sp, lineHeight = line_height)
+    return standard.copy(fontFamily = font, letterSpacing = 0.sp)
 }

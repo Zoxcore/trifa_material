@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.design
 
+import DefaultFont
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.Color
@@ -12,6 +13,7 @@ import androidx.compose.runtime.setValue
  * The look of the app in one place.
  *
  *     AppTheme.colors.chat.my_message      a color      (AppColors.kt)
+ *     AppTheme.type.page_title             a text style (AppTextStyles.kt)
  *     AppTheme.text.small                  a text size  (AppText.kt)
  *     AppTheme.shapes.large                a shape      (AppShapes.kt)
  *     AppTheme.sizes.contact_column_width  a size       (AppSizes.kt)
@@ -39,6 +41,7 @@ class AppLook(
     val is_light: Boolean = true,
     val colors: AppColors = AppColors(),
     val text: AppTextSizes = AppTextSizes(),
+    val type: AppTextStyles = AppTextStyles(),
     val shapes: AppShapes = AppShapes(),
     val sizes: AppSizes = AppSizes(),
     val material3_colors: ColorScheme = material3_colors_from(colors, is_light),
@@ -71,6 +74,11 @@ object AppTheme
 
     val text: AppTextSizes
         get() = current_look.text
+
+    // HINT: the text styles with the font of the app (DefaultFont is
+    //       loaded at the start, it is null when the font files are missing)
+    val type: AppTextStyles
+        get() = current_look.type.with_font(DefaultFont)
 
     val shapes: AppShapes
         get() = current_look.shapes
