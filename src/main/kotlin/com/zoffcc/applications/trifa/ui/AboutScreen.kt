@@ -7,13 +7,11 @@ import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.IgnoredErrors
 import MessageRepository
 import SelfActions
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -64,14 +62,40 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.x264_version
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_GITHUB_NEW_ISSUE_URL
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
-import kotlinx.coroutines.DelicateCoroutinesApi
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import org.sqlite.SQLiteJDBCLoader
 import java.net.URLEncoder
 
 /*
- * The "about" screen: versions of the app and its libraries, counters, and the bug report dialog.
+ * The "about" screen: versions of the app and its libraries, counters,
+ * and the button to report a bug.
+ *
+ *     AboutScreen         collects the entries and opens the bug report link
+ *     about_entries()     makes the list of entries. No Compose in it
+ *     bug_report_url()    makes the link for a new bug report
+ *     AboutScreenLayout   only draws
  */
+
+private val ABOUT_SCREEN_PADDING = 16.dp
+private val ABOUT_HEADER_BOTTOM_PADDING = 16.dp
+private val ABOUT_LOGO_HEIGHT = 48.dp
+private val ABOUT_TITLE_START_PADDING = 16.dp
+private val ABOUT_BUTTON_START_PADDING = 15.dp
+private val ABOUT_BUTTON_WIDTH = 200.dp
+private val ABOUT_CELL_PADDING = 8.dp
+// HINT: how the width is shared between the label column and the value column
+private const val ABOUT_LABEL_COLUMN_WEIGHT = 0.3f
+private const val ABOUT_VALUE_COLUMN_WEIGHT = 0.7f
+
+/**
+ * One line of the about screen. With [showCopy] the line gets a button
+ * that copies [value].
+ */
+data class AboutEntryData(
+    val label: String,
+    val value: String,
+    val showCopy: Boolean = false,
+)
 
 @Composable
 fun AboutScreen(
@@ -87,120 +111,107 @@ fun AboutScreen(
     )
 }
 
-@OptIn(ExperimentalFoundationApi::class, DelicateCoroutinesApi::class)
 @Composable
-fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
-    Column(modifier) {
-        Row(
-            modifier = Modifier.padding(bottom = 16.dp).fillMaxWidth(),
-            verticalAlignment = CenterVertically,
-            horizontalArrangement = Arrangement.Center
-        ) {
-            TrifaLogo(modifier = Modifier.height(48.dp))
-            Text(
-                "TRIfA Material",
-                style = MaterialTheme.typography.headlineMedium,
-                modifier = Modifier.padding(start = 16.dp),
-                maxLines = 1,
-            )
-        }
+fun AboutScreen(modifier: Modifier = Modifier.padding(ABOUT_SCREEN_PADDING))
+{
+    var show_link_click by remember { mutableStateOf(false) }
+    var link_str by remember { mutableStateOf("") }
+    show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
+        show_link_click = show_link_click_
+        link_str = link_str_
+    }
 
-        var show_link_click by remember { mutableStateOf(false) }
-        var link_str by remember { mutableStateOf("") }
-        show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
-            show_link_click = show_link_click_
-            link_str = link_str_
-        }
-
-        Row(Modifier.wrapContentHeight().padding(start = 15.dp)) {
-            AppButton(modifier = Modifier.width(200.dp),
-                enabled = true,
-                onClick = {
-                    try
-                    {
-                        var url: String = TRIFA_GITHUB_NEW_ISSUE_URL
-                        url = "$url?labels=bug"
-                        url = "$url&title=Bug:%20"
-                        url = "$url&template=bug.yaml"
-                        url = try
-                        {
-                            url + "&trifa_material_version=" + URLEncoder.encode(BuildConfig.APP_VERSION, "UTF-8")
-                        } catch (e: java.lang.Exception)
-                        {
-                            "$url" + "&trifa_material_version=unknown"
-                        }
-
-                        url = try
-                        {
-                            url + "&os_detail=" + URLEncoder.encode(get_java_os_name() + " " + get_java_os_version(), "UTF-8")
-                        } catch (e: java.lang.Exception)
-                        {
-                            "$url" + "&os_detail=unknown"
-                        }
-
-                        url = try
-                        {
-                            url + "&build=" + URLEncoder.encode(get_trifa_build_str(), "UTF-8")
-                        } catch (e: java.lang.Exception)
-                        {
-                            "$url" + "&build=unknown"
-                        }
-                        link_str = url
-                        show_link_click = true
-                    }
-                    catch(e: Exception)
-                    {
-                        IgnoredErrors.log("AboutScreen.kt:AboutScreen", e)
-                    }
-                })
+    val global_store by globalstore.stateFlow.collectAsState()
+    val clipboardManager = LocalClipboardManager.current
+    AboutScreenLayout(
+        entries = about_entries(orma_running = global_store.ormaRunning, tox_running = global_store.toxRunning),
+        onReportBug = {
+            try
             {
-                Text(i18n("ui.about.report_bug"))
+                link_str = bug_report_url()
+                show_link_click = true
             }
-        }
+            catch (e: Exception)
+            {
+                IgnoredErrors.log("AboutScreen.kt:AboutScreen", e)
+            }
+        },
+        onCopy = { text ->
+            clipboardManager.setText(AnnotatedString(text))
+        },
+        modifier = modifier
+    )
+}
 
-        var state by remember { mutableStateOf(0) }
-        val titles = listOf(i18n("ui.about.category_general"), i18n("ui.about.category_dependencies"))
-        GeneralInfo()
+/**
+ * The text that [text_source] gives, made safe for a link. [fallback]
+ * when that does not work.
+ */
+private fun url_encoded_or(text_source: () -> String, fallback: String): String
+{
+    try
+    {
+        return URLEncoder.encode(text_source(), "UTF-8")
+    }
+    catch (e: java.lang.Exception)
+    {
+        return fallback
     }
 }
 
-@Composable
-private fun GeneralInfo() {
-    // format date
+/**
+ * The link that opens a new bug report on GitHub, with the app version,
+ * the operating system and the build already filled in.
+ */
+fun bug_report_url(): String
+{
+    var url: String = TRIFA_GITHUB_NEW_ISSUE_URL
+    url = "$url?labels=bug"
+    url = "$url&title=Bug:%20"
+    url = "$url&template=bug.yaml"
+    url = url + "&trifa_material_version=" + url_encoded_or({ BuildConfig.APP_VERSION }, "unknown")
+    url = url + "&os_detail=" + url_encoded_or({ get_java_os_name() + " " + get_java_os_version() }, "unknown")
+    url = url + "&build=" + url_encoded_or({ get_trifa_build_str() }, "unknown")
+    return url
+}
 
-    val global_store by globalstore.stateFlow.collectAsState()
-    // rows displayed in table
-    val lines = buildList {
-        add(Entry(i18n("about.trifa_material_version"), BuildConfig.APP_VERSION))
-        add(Entry(i18n("about.git_commit_branch"), BuildConfig.GIT_BRANCH))
-        add(Entry(i18n("about.git_commit_hash"), BuildConfig.GIT_COMMIT_HASH))
-        add(Entry(i18n("about.git_commit_date"), BuildConfig.GIT_COMMIT_DATE))
-        add(Entry(i18n("about.git_commit_msg"), BuildConfig.GIT_COMMIT_MSG))
-        add(Entry(i18n("about.website"), "https://github.com/Zoxcore/trifa_material", true))
-        if (global_store.ormaRunning)
+/**
+ * The lines of the about screen. The message and friend counters need the
+ * database ([orma_running]), the group counter needs Tox ([tox_running]).
+ */
+fun about_entries(orma_running: Boolean, tox_running: Boolean): List<AboutEntryData>
+{
+    return buildList {
+        add(AboutEntryData(i18n("about.trifa_material_version"), BuildConfig.APP_VERSION))
+        add(AboutEntryData(i18n("about.git_commit_branch"), BuildConfig.GIT_BRANCH))
+        add(AboutEntryData(i18n("about.git_commit_hash"), BuildConfig.GIT_COMMIT_HASH))
+        add(AboutEntryData(i18n("about.git_commit_date"), BuildConfig.GIT_COMMIT_DATE))
+        add(AboutEntryData(i18n("about.git_commit_msg"), BuildConfig.GIT_COMMIT_MSG))
+        add(AboutEntryData(i18n("about.website"), "https://github.com/Zoxcore/trifa_material", true))
+        if (orma_running)
         {
             val friend_message_count = MessageRepository.count_all_friend_messages()
             if (friend_message_count != null)
             {
-                add(Entry(i18n("about.number_of_friend_messages"), friend_message_count.toString()))
+                add(AboutEntryData(i18n("about.number_of_friend_messages"), friend_message_count.toString()))
             }
             val group_message_count = MessageRepository.count_all_group_messages()
             if (group_message_count != null)
             {
-                add(Entry(i18n("about.number_of_group_messages"), group_message_count.toString()))
+                add(AboutEntryData(i18n("about.number_of_group_messages"), group_message_count.toString()))
             }
             val friend_count = MessageRepository.count_friends()
             if (friend_count != null)
             {
-                add(Entry(i18n("about.number_of_friends"), friend_count.toString()))
+                add(AboutEntryData(i18n("about.number_of_friends"), friend_count.toString()))
             }
         }
 
         try
         {
-            if (global_store.toxRunning)
+            if (tox_running)
             {
-                add(Entry(i18n("about.number_of_groups"), SelfActions.number_of_groups().toString()))
+                add(AboutEntryData(i18n("about.number_of_groups"), SelfActions.number_of_groups().toString()))
             }
         } catch (e: Exception)
         {
@@ -209,34 +220,34 @@ private fun GeneralInfo() {
 
         try
         {
-            add(Entry(i18n("about.compose_version"), BuildConfig.COMPOSE_VERSION))
+            add(AboutEntryData(i18n("about.compose_version"), BuildConfig.COMPOSE_VERSION))
         } catch(e: Exception) {
             IgnoredErrors.log("AboutScreen.kt:GeneralInfo#2", e)
         }
         try
         {
-            add(Entry(i18n("about.kotlin_compiler_used_version"), BuildConfig.KOTLIN_VERSION))
+            add(AboutEntryData(i18n("about.kotlin_compiler_used_version"), BuildConfig.KOTLIN_VERSION))
         } catch(e: Exception) {
             IgnoredErrors.log("AboutScreen.kt:GeneralInfo#3", e)
         }
         try
         {
-            add(Entry(i18n("about.kotlin_runtime_version"), kotlin.KotlinVersion.CURRENT.toString()))
+            add(AboutEntryData(i18n("about.kotlin_runtime_version"), kotlin.KotlinVersion.CURRENT.toString()))
         } catch(e: Exception) {
             IgnoredErrors.log("AboutScreen.kt:GeneralInfo#4", e)
         }
         try
         {
-            add(Entry(i18n("about.java_runtime_version"), Runtime.version().toString()))
+            add(AboutEntryData(i18n("about.java_runtime_version"), Runtime.version().toString()))
         } catch(e: Exception) {
             IgnoredErrors.log("AboutScreen.kt:GeneralInfo#5", e)
         }
 
-        add(Entry(i18n("about.toxcore_version"), SelfActions.toxcore_version()))
-        add(Entry(i18n("about.toxcore_commit_hash"), "" + getNativeLibTOXGITHASH()))
+        add(AboutEntryData(i18n("about.toxcore_version"), SelfActions.toxcore_version()))
+        add(AboutEntryData(i18n("about.toxcore_commit_hash"), "" + getNativeLibTOXGITHASH()))
 
-        add(Entry(i18n("about.jnictoxcore_version"), "" + jnictoxcore_version()))
-        add(Entry(i18n("about.jnictoxcore_commit_hash"), "" + getNativeLibGITHASH()))
+        add(AboutEntryData(i18n("about.jnictoxcore_version"), "" + jnictoxcore_version()))
+        add(AboutEntryData(i18n("about.jnictoxcore_commit_hash"), "" + getNativeLibGITHASH()))
         var libavutil_version = "???"
         var libopus_version = "???"
         var libvpx_version = "???"
@@ -254,11 +265,11 @@ private fun GeneralInfo() {
         {
             IgnoredErrors.log("AboutScreen.kt:GeneralInfo#6", e)
         }
-        add(Entry(i18n("about.libavutil_version"), libavutil_version))
-        add(Entry(i18n("about.libopus_version"), libopus_version))
-        add(Entry(i18n("about.libvpx_version"), libvpx_version))
-        add(Entry(i18n("about.x264_version"), x264_version))
-        add(Entry(i18n("about.libsodium_version"), libsodium_version))
+        add(AboutEntryData(i18n("about.libavutil_version"), libavutil_version))
+        add(AboutEntryData(i18n("about.libopus_version"), libopus_version))
+        add(AboutEntryData(i18n("about.libvpx_version"), libvpx_version))
+        add(AboutEntryData(i18n("about.x264_version"), x264_version))
+        add(AboutEntryData(i18n("about.libsodium_version"), libsodium_version))
         var ffmpegav_libavutil_version = "???"
         var ffmpegav_version = "???"
         var ffmpegav_git_hash = "???"
@@ -280,9 +291,9 @@ private fun GeneralInfo() {
             ffmpegav_version = "JNI lib not loaded"
             ffmpegav_git_hash = "JNI lib not loaded"
         }
-        add(Entry(i18n("about.ffmpegav_libavutil_version"), ffmpegav_libavutil_version))
-        add(Entry(i18n("about.ffmpegav_version"), ffmpegav_version))
-        add(Entry(i18n("about.ffmpegav_commit_hash"), ffmpegav_git_hash))
+        add(AboutEntryData(i18n("about.ffmpegav_libavutil_version"), ffmpegav_libavutil_version))
+        add(AboutEntryData(i18n("about.ffmpegav_version"), ffmpegav_version))
+        add(AboutEntryData(i18n("about.ffmpegav_commit_hash"), ffmpegav_git_hash))
         var jninotifications_version = "???"
 
         if (MainActivity.native_notification_lib_loaded_error == 0)
@@ -299,8 +310,8 @@ private fun GeneralInfo() {
         {
             jninotifications_version = "JNI lib not loaded"
         }
-        add(Entry(i18n("about.jninotifications_version"), jninotifications_version))
-        add(Entry(i18n("about.sqlitejdbc"), get_current_sqlite_version())) //SQLiteJDBCLoader.getVersion()))
+        add(AboutEntryData(i18n("about.jninotifications_version"), jninotifications_version))
+        add(AboutEntryData(i18n("about.sqlitejdbc"), get_current_sqlite_version())) //SQLiteJDBCLoader.getVersion()))
 
         var debug__cipher_version: String? = "unknown"
         try
@@ -312,39 +323,68 @@ private fun GeneralInfo() {
         }
         if (!debug__cipher_version.isNullOrEmpty())
         {
-            add(Entry(i18n("about.sqlcipher"), debug__cipher_version))
+            add(AboutEntryData(i18n("about.sqlcipher"), debug__cipher_version))
         }
     }
 
-    VerticallyScrollableArea { scrollState ->
-        LazyColumn(
-            modifier = Modifier.semantics {
-                contentDescription = i18n("ui.about.list_general")
-            },
-            state = scrollState
+}
+
+/**
+ * Draws the about screen: logo and name, the "report a bug" button and
+ * the table of [entries]. It only uses its parameters.
+ */
+@Composable
+fun AboutScreenLayout(entries: List<AboutEntryData>,
+                      onReportBug: () -> Unit,
+                      onCopy: (String) -> Unit,
+                      modifier: Modifier = Modifier)
+{
+    Column(modifier) {
+        Row(
+            modifier = Modifier.padding(bottom = ABOUT_HEADER_BOTTOM_PADDING).fillMaxWidth(),
+            verticalAlignment = CenterVertically,
+            horizontalArrangement = Arrangement.Center
         ) {
-            item {
-                HorizontalDivider()
+            TrifaLogo(modifier = Modifier.height(ABOUT_LOGO_HEIGHT))
+            Text(
+                "TRIfA Material",
+                style = MaterialTheme.typography.headlineMedium,
+                modifier = Modifier.padding(start = ABOUT_TITLE_START_PADDING),
+                maxLines = 1,
+            )
+        }
+
+        Row(Modifier.wrapContentHeight().padding(start = ABOUT_BUTTON_START_PADDING)) {
+            AppButton(modifier = Modifier.width(ABOUT_BUTTON_WIDTH),
+                enabled = true,
+                onClick = onReportBug)
+            {
+                Text(i18n("ui.about.report_bug"))
             }
-            items(lines) {
-                AboutEntry(it)
-                HorizontalDivider()
+        }
+
+        VerticallyScrollableArea { scrollState ->
+            LazyColumn(
+                modifier = Modifier.semantics {
+                    contentDescription = i18n("ui.about.list_general")
+                },
+                state = scrollState
+            ) {
+                item {
+                    HorizontalDivider()
+                }
+                items(entries) {
+                    AboutEntry(it, onCopy)
+                    HorizontalDivider()
+                }
             }
         }
     }
 }
 
-private data class Entry(
-    val label: String,
-    val value: String,
-    val showCopy: Boolean = false,
-)
-
-// sizes of the two columns in the general tab
-private val colSizesGeneral = listOf(0.3f, 0.7f)
-
 @Composable
-private fun AboutEntry(entry: Entry) =
+private fun AboutEntry(entry: AboutEntryData, onCopy: (String) -> Unit)
+{
     Row(
         Modifier
             .fillMaxWidth()
@@ -356,9 +396,14 @@ private fun AboutEntry(entry: Entry) =
                 text = buildAnnotatedString { append("${entry.label}: ${entry.value}") }
             }
     ) {
-        Cell(colSizesGeneral[0], entry.label)
+        Box(modifier = Modifier.weight(ABOUT_LABEL_COLUMN_WEIGHT).fillMaxHeight()) {
+            Text(
+                text = entry.label,
+                modifier = Modifier.fillMaxWidth().padding(ABOUT_CELL_PADDING).align(CenterStart)
+            )
+        }
         VerticalDivider()
-        Box(modifier = Modifier.weight(colSizesGeneral[1]).fillMaxHeight()) {
+        Box(modifier = Modifier.weight(ABOUT_VALUE_COLUMN_WEIGHT).fillMaxHeight()) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -367,47 +412,18 @@ private fun AboutEntry(entry: Entry) =
                 SelectionContainer {
                     Text(
                         text = entry.value,
-                        modifier = Modifier.padding(8.dp)
+                        modifier = Modifier.padding(ABOUT_CELL_PADDING)
                     )
                 }
-                if (entry.showCopy) {
-                    val clipboardManager = LocalClipboardManager.current
+                if (entry.showCopy)
+                {
                     AppIconButton(
                         icon = Icons.Filled.ContentCopy,
                         contentDescription = i18n("ui.copy"),
-                        onClick = {
-                            clipboardManager.setText(AnnotatedString(entry.value))
-                        }
+                        onClick = { onCopy(entry.value) }
                     )
                 }
-            }
-        }
-    }
-
-@Composable
-private fun Libraries() {
-    VerticallyScrollableArea { scrollState ->
-        LazyColumn(
-            modifier = Modifier.semantics {
-                contentDescription = i18n("ui.about.list_dependencies")
-            },
-            state = scrollState
-        ) {
-            item {
-                HorizontalDivider()
             }
         }
     }
 }
-
-// sizes of the four columns in the dependencies tab
-val colSizesLibraries = listOf(0.3f, 0.3f, 0.15f, 0.25f)
-
-@Composable
-private fun RowScope.Cell(size: Float, text: String) =
-    Box(modifier = Modifier.weight(size).fillMaxHeight()) {
-        Text(
-            text = text,
-            modifier = Modifier.fillMaxWidth().padding(8.dp).align(CenterStart)
-        )
-    }
