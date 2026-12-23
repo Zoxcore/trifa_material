@@ -42,7 +42,7 @@ fun ConnectionIndicator(
             .background(getConnectionColor(isConnected), CircleShape)
          else
              modifier
-            .border(1.dp, AppTheme.colors.base.outline, CircleShape)
+            .border(AppTheme.sizes.border_thin, AppTheme.colors.base.outline, CircleShape)
             .background(getConnectionColor(isConnected), CircleShape)
 )
 

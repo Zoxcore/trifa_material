@@ -34,17 +34,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
+// HINT: sizes that only this file uses
+private val NUMBER_BADGE_SIZE = 20.dp
+
 @Composable
 fun NumberBadge(num: Int, modifier: Modifier = Modifier) {
     val outlineColor = AppTheme.colors.lists.unread_badge_outline
     if (num > 0) {
         Box(
             modifier = modifier
-                .height(20.dp)
-                .widthIn(min = 20.dp, max = Dp.Infinity)
-                .border(1.dp, outlineColor, CircleShape)
+                .height(NUMBER_BADGE_SIZE)
+                .widthIn(min = NUMBER_BADGE_SIZE, max = Dp.Infinity)
+                .border(AppTheme.sizes.border_thin, outlineColor, CircleShape)
                 .background(AppTheme.colors.lists.unread_badge_background, CircleShape)
-                .padding(horizontal = 6.dp)
+                .padding(horizontal = AppTheme.spacing.small_minus)
         ) {
             AppText(
                 modifier = Modifier.align(Center),

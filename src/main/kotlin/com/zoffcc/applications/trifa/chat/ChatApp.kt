@@ -63,6 +63,9 @@ import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.utils.FilePicker.pickFileUsingDialog
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
+// HINT: sizes that only this file uses
+private val FRIEND_CHAT_BUTTONS_WIDTH = 80.dp
+
 /*
  * The chat area for a friend (ChatApp...) and for a group (GroupApp...):
  * title bar with search, settings and call buttons, the message list, the
@@ -233,14 +236,14 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 }
                             }
                         }
-                        Box(Modifier.width(80.dp).height(AppTheme.sizes.message_input_line_height).
+                        Box(Modifier.width(FRIEND_CHAT_BUTTONS_WIDTH).height(AppTheme.sizes.message_input_line_height).
                         background(MaterialTheme.colorScheme.background)) {
-                            Row(modifier = Modifier.width(80.dp)){
+                            Row(modifier = Modifier.width(FRIEND_CHAT_BUTTONS_WIDTH)){
                                 AppIconButton(
                                     icon = Icons.Filled.AttachFile,
                                     iconTint = AppTheme.colors.chat.input_icon,
-                                    iconSize = 25.dp,
-                                    modifier = Modifier.width(40.dp),
+                                    iconSize = AppTheme.sizes.icon_button,
+                                    modifier = Modifier.width(AppTheme.sizes.input_button_size),
                                     contentDescription = "send File",
                                     onClick = {
                                         pickFileUsingDialog(onCloseRequest = { dir, file ->
@@ -251,8 +254,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 AppIconButton(
                                     icon = Icons.Filled.Screenshot,
                                     iconTint = AppTheme.colors.chat.input_icon,
-                                    iconSize = 25.dp,
-                                    modifier = Modifier.width(40.dp),
+                                    iconSize = AppTheme.sizes.icon_button,
+                                    modifier = Modifier.width(AppTheme.sizes.input_button_size),
                                     contentDescription = "take Screenshot",
                                     onClick = {
                                         take_screen_shot_with_selection(selectedContactPubkey)
@@ -307,14 +310,14 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                         )
                     }
                     val attach_file_button: @Composable () -> Unit = {
-                        Box(Modifier.width(40.dp).height(AppTheme.sizes.message_input_line_height).
+                        Box(Modifier.width(AppTheme.sizes.input_button_size).height(AppTheme.sizes.message_input_line_height).
                         background(MaterialTheme.colorScheme.background)) {
-                            Row(modifier = Modifier.width(40.dp)){
+                            Row(modifier = Modifier.width(AppTheme.sizes.input_button_size)){
                                 AppIconButton(
                                     icon = Icons.Filled.AttachFile,
                                     iconTint = AppTheme.colors.chat.input_icon,
-                                    iconSize = 25.dp,
-                                    modifier = Modifier.width(40.dp),
+                                    iconSize = AppTheme.sizes.icon_button,
+                                    modifier = Modifier.width(AppTheme.sizes.input_button_size),
                                     contentDescription = "send File",
                                     onClick = {
                                         if (group_files_allowed(selectedGroupId))

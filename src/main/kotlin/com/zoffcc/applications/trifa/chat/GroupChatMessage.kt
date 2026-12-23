@@ -134,10 +134,10 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
 @Composable
 fun ActionTooltip(text: String, ui_scale: Float) {
     Surface(
-        shadowElevation = 4.dp,
+        shadowElevation = AppTheme.sizes.elevation_medium,
         shape = AppTheme.shapes.small,
         color = AppTheme.colors.chat.quote_background,
-        modifier = Modifier.padding(top = 4.dp)
+        modifier = Modifier.padding(top = AppTheme.spacing.extra_small)
     ) {
         AppText(
             text = text,
@@ -147,7 +147,7 @@ fun ActionTooltip(text: String, ui_scale: Float) {
                 fontWeight = FontWeight.Medium,
                 fontSize = (11 * ui_scale).sp
             ),
-            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.small, vertical = AppTheme.spacing.extra_small)
         )
     }
 }

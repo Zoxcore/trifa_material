@@ -69,6 +69,13 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+// HINT: sizes that only this file uses
+private val FILE_CANCEL_BUTTON_SIZE = 22.dp
+private val FILE_PROGRESS_BAR_HEIGHT = 4.dp
+private val FILE_TILE_CORNER_RADIUS = 10.dp
+private val PRIVATE_MARKER_DOT_SIZE = 12.dp
+private val PRIVATE_RECIPIENT_NAME_MAX_WIDTH = 220.dp
+
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.
 // ---------------------------------------------------------------------------
@@ -107,16 +114,16 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
     Row(
         modifier = Modifier
             .background(back_color, CircleShape)
-            .padding(horizontal = 8.dp * ui_scale, vertical = 1.dp * ui_scale),
+            .padding(horizontal = AppTheme.spacing.small * ui_scale, vertical = AppTheme.spacing.hairline * ui_scale),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Icon(
             imageVector = icon,
             contentDescription = label,
             tint = text_color,
-            modifier = Modifier.size(12.dp * ui_scale)
+            modifier = Modifier.size(AppTheme.sizes.icon_tiny * ui_scale)
         )
-        Spacer(modifier = Modifier.width(4.dp * ui_scale))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small * ui_scale))
         AppText(
             text = label,
             color = text_color,
@@ -139,11 +146,11 @@ fun PrivateMarker(ui_scale: Float)
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
-                    .size(12.dp * ui_scale)
-                    .border(1.dp, AppTheme.colors.base.outline, CircleShape)
+                    .size(PRIVATE_MARKER_DOT_SIZE * ui_scale)
+                    .border(AppTheme.sizes.border_thin, AppTheme.colors.base.outline, CircleShape)
                     .background(AppTheme.colors.chat.private_marker, CircleShape)
             )
-            Spacer(modifier = Modifier.width(5.dp * ui_scale))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small_plus * ui_scale))
             AppText(
                 text = "Private",
                 color = AppTheme.colors.chat.private_marker_text,
@@ -235,16 +242,16 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
         }
     }
     val name_color = private_recipient_color(isMyMessage, recipient_pubkey)
-    val name_modifier = Modifier.widthIn(max = 220.dp * ui_scale)
+    val name_modifier = Modifier.widthIn(max = PRIVATE_RECIPIENT_NAME_MAX_WIDTH * ui_scale)
     Row(verticalAlignment = Alignment.CenterVertically)
     {
         Icon(
             imageVector = Icons.Filled.ArrowForward,
             contentDescription = "sent privately to",
             tint = AppTheme.colors.chat.private_marker_text,
-            modifier = Modifier.size(12.dp * ui_scale)
+            modifier = Modifier.size(AppTheme.sizes.icon_tiny * ui_scale)
         )
-        Spacer(modifier = Modifier.width(4.dp * ui_scale))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small * ui_scale))
         AppText(
             text = private_recipient_text(isMyMessage, recipient_pubkey, peer_name),
             color = name_color,
@@ -332,7 +339,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
     Box(
         modifier = Modifier
             .size(AppTheme.sizes.file_card_tile_size * ui_scale)
-            .background(tile_color, RoundedCornerShape(10.dp * ui_scale)),
+            .background(tile_color, RoundedCornerShape(FILE_TILE_CORNER_RADIUS * ui_scale)),
         contentAlignment = Alignment.Center
     ) {
         if (is_missing)
@@ -341,7 +348,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
                 imageVector = Icons.Filled.BrokenImage,
                 contentDescription = "File not available",
                 tint = AppTheme.colors.file.error_text,
-                modifier = Modifier.size(18.dp * ui_scale)
+                modifier = Modifier.size(AppTheme.sizes.icon_medium_plus * ui_scale)
             )
         }
         else
@@ -401,7 +408,7 @@ fun FileCard(file_name: String,
         verticalAlignment = Alignment.CenterVertically
     ) {
         FileExtensionTile(file_card_extension(file_name), is_missing, ui_scale)
-        Spacer(modifier = Modifier.width(10.dp * ui_scale))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.small_plus * ui_scale))
         Column(modifier = Modifier.weight(1f)) {
             AppText(
                 text = file_name,
@@ -421,7 +428,7 @@ fun FileCard(file_name: String,
             )
             if (progress >= 0f)
             {
-                Spacer(modifier = Modifier.height(4.dp * ui_scale))
+                Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small * ui_scale))
                 LinearProgressIndicator(
                     progress = {
                         progress
@@ -430,19 +437,19 @@ fun FileCard(file_name: String,
                     trackColor = AppTheme.colors.file.progress_track,
                     strokeCap = StrokeCap.Round,
                     drawStopIndicator = {},
-                    modifier = Modifier.fillMaxWidth().height(4.dp * ui_scale)
+                    modifier = Modifier.fillMaxWidth().height(FILE_PROGRESS_BAR_HEIGHT * ui_scale)
                 )
             }
         }
         if (on_cancel != null)
         {
-            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small * ui_scale))
             Surface(
                 shape = CircleShape,
                 color = AppTheme.colors.file.card_background,
-                border = BorderStroke(1.dp, AppTheme.colors.file.card_border),
+                border = BorderStroke(AppTheme.sizes.border_thin, AppTheme.colors.file.card_border),
                 modifier = Modifier
-                    .size(22.dp * ui_scale)
+                    .size(FILE_CANCEL_BUTTON_SIZE * ui_scale)
                     .clickable {
                         on_cancel()
                     }
@@ -451,18 +458,18 @@ fun FileCard(file_name: String,
                     imageVector = Icons.Filled.Close,
                     contentDescription = "cancel",
                     tint = AppTheme.colors.file.error_text,
-                    modifier = Modifier.padding(5.dp * ui_scale)
+                    modifier = Modifier.padding(AppTheme.spacing.extra_small_plus * ui_scale)
                 )
             }
         }
         else if ((on_click != null) && !is_missing)
         {
-            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small * ui_scale))
             Icon(
                 imageVector = Icons.Filled.OpenInNew,
                 contentDescription = "open",
                 tint = AppTheme.colors.chat.time_text,
-                modifier = Modifier.size(16.dp * ui_scale)
+                modifier = Modifier.size(AppTheme.sizes.icon_medium * ui_scale)
             )
         }
     }
@@ -521,7 +528,7 @@ fun FileActionButton(label: String,
 {
     var content_color = color
     var back_color = Color.Transparent
-    var border: BorderStroke? = BorderStroke(1.dp, color)
+    var border: BorderStroke? = BorderStroke(AppTheme.sizes.border_thin, color)
     if (filled)
     {
         content_color = AppTheme.colors.file.button_text
@@ -537,16 +544,16 @@ fun FileActionButton(label: String,
         }
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 14.dp * ui_scale, vertical = 6.dp * ui_scale),
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.medium_plus * ui_scale, vertical = AppTheme.spacing.small_minus * ui_scale),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = content_color,
-                modifier = Modifier.size(14.dp * ui_scale)
+                modifier = Modifier.size(AppTheme.sizes.icon_small * ui_scale)
             )
-            Spacer(modifier = Modifier.width(6.dp * ui_scale))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small_minus * ui_scale))
             AppText(
                 text = label,
                 color = content_color,
@@ -581,10 +588,10 @@ fun WaitingFileCard(fullpath: String,
             sub_text = sub_text,
             ui_scale = ui_scale
         )
-        Spacer(modifier = Modifier.height(8.dp * ui_scale))
+        Spacer(modifier = Modifier.height(AppTheme.spacing.small * ui_scale))
         Row {
             FileActionButton("Send file", Icons.Filled.Check, AppTheme.colors.file.send_button, true, ui_scale, on_start)
-            Spacer(modifier = Modifier.width(8.dp * ui_scale))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small * ui_scale))
             FileActionButton("Cancel", Icons.Filled.Close, AppTheme.colors.file.cancel_button, false, ui_scale, on_cancel)
         }
     }
@@ -743,7 +750,7 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
                 text = message_text.ifBlank { "(Empty message or file)" },
                 style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = androidx.compose.ui.Modifier.padding(12.dp),
+                modifier = androidx.compose.ui.Modifier.padding(AppTheme.spacing.medium),
                 maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )

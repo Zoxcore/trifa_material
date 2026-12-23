@@ -41,6 +41,11 @@ import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explore
 import com.zoffcc.applications.trifa.HelperOSFile.show_file_in_explorer_or_open
 import java.io.File
 
+// HINT: sizes that only this file uses
+private val WAVEFORM_BAR_CORNER_RADIUS = 1.5.dp
+private val WAVEFORM_HANDLE_RADIUS = 5.dp
+private val WAVEFORM_VERTICAL_MARGIN = 6.dp
+
 // ---------------------------------------------------------------------------
 // Inline player for audio files that arrived as a file transfer.
 //
@@ -205,7 +210,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             )
         }
 
-        Spacer(Modifier.height(6.dp * ui_scale))
+        Spacer(Modifier.height(AppTheme.spacing.small_minus * ui_scale))
 
         // ---- row 2: time on the left, status or speed on the right ----
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -235,7 +240,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             }
         }
 
-        Spacer(Modifier.height(2.dp * ui_scale))
+        Spacer(Modifier.height(AppTheme.spacing.tiny * ui_scale))
 
         // ---- row 3: file name and size ----
         AppText(
@@ -329,7 +334,7 @@ fun AudioPlayButton(is_playing: Boolean,
                 "play"
             },
             tint = AppTheme.colors.audio.play_icon,
-            modifier = Modifier.padding(6.dp * ui_scale)
+            modifier = Modifier.padding(AppTheme.spacing.small_minus * ui_scale)
         )
     }
 }
@@ -350,10 +355,10 @@ fun AudioChip(text: String, ui_scale: Float, on_click: (() -> Unit)? = null)
             on_click()
         }
     }
-    modifier = modifier.padding(start = 8.dp * ui_scale,
-        end = 8.dp * ui_scale,
-        top = 2.dp * ui_scale,
-        bottom = 2.dp * ui_scale)
+    modifier = modifier.padding(start = AppTheme.spacing.small * ui_scale,
+        end = AppTheme.spacing.small * ui_scale,
+        top = AppTheme.spacing.tiny * ui_scale,
+        bottom = AppTheme.spacing.tiny * ui_scale)
 
     Surface(
         shape = CircleShape,
@@ -509,7 +514,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
         }
         val played_x = start_x + (fraction * total)
         val middle = height / 2f
-        val max_bar_height = height - (6.dp.toPx())
+        val max_bar_height = height - (WAVEFORM_VERTICAL_MARGIN.toPx())
         val min_bar_height = AUDIO_WAVEFORM_MIN_BAR_HEIGHT.toPx()
 
         for (i in 0 until AUDIO_WAVEFORM_BAR_COUNT)
@@ -544,7 +549,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
                 unplayed_color
             }
 
-            var radius = 1.5.dp.toPx()
+            var radius = WAVEFORM_BAR_CORNER_RADIUS.toPx()
             if (radius > (bar_width / 2f))
             {
                 radius = bar_width / 2f
@@ -564,7 +569,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
         {
             drawCircle(
                 color = played_color,
-                radius = 5.dp.toPx(),
+                radius = WAVEFORM_HANDLE_RADIUS.toPx(),
                 center = Offset(played_x, middle)
             )
         }

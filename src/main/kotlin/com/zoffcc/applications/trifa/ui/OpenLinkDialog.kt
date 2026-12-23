@@ -28,6 +28,9 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 
+// HINT: sizes that only this file uses
+private val OPEN_LINK_DIALOG_MAX_WIDTH = 420.dp
+
 /*
  * The "Open this URL ?" dialog. It is shown before the app opens a link
  * from a chat message or from the about page in the web browser, because
@@ -55,11 +58,11 @@ fun show_open_link_dialog(
         AlertDialog(
             onDismissRequest = closeDialog,
             modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
+                .padding(AppTheme.spacing.extra_large)
+                .widthIn(max = OPEN_LINK_DIALOG_MAX_WIDTH),
             shape = AppTheme.shapes.dialog,
             containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
+            tonalElevation = AppTheme.sizes.elevation_high,
 
             title = {
                 AppText(
@@ -71,7 +74,7 @@ fun show_open_link_dialog(
             },
 
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)) {
 
                     // Highly Visual Warning Banner
                     Surface(
@@ -80,9 +83,9 @@ fun show_open_link_dialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            modifier = Modifier.padding(12.dp),
+                            modifier = Modifier.padding(AppTheme.spacing.medium),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)
                         ) {
                             Icon(
                                 imageVector = Icons.Filled.Warning,
@@ -105,8 +108,8 @@ fun show_open_link_dialog(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
-                            modifier = Modifier.padding(16.dp),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            modifier = Modifier.padding(AppTheme.spacing.large),
+                            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
                         ) {
                             SelectionContainer {
                                 AppText(
@@ -134,7 +137,7 @@ fun show_open_link_dialog(
             },
 
             dismissButton = {
-                Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)) {
                     AppTextButton(
                         onClick = closeDialog
                     ) {

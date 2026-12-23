@@ -63,17 +63,17 @@ fun AddFriendLayout(toxid: String,
                     onToxidChange: (String) -> Unit,
                     onAdd: () -> Unit) = Box {
     Row(modifier = Modifier.fillMaxWidth()) {
-        Spacer(modifier = Modifier.width(30.dp))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))
         AppTextField(singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body),
-            modifier = Modifier.padding(0.dp).width(400.dp),
+            modifier = Modifier.padding(0.dp).width(AppTheme.sizes.form_field_width),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
             ), value = toxid, placeholder = {
                 AppText(i18n("ui.addfriend.add_friend_toxid"), fontSize = AppTheme.text.body_small)
             }, onValueChange = onToxidChange)
-        Spacer(modifier = Modifier.width(30.dp))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))
         AppButton(
             onClick = onAdd, enabled = add_enabled) {
             AppText(i18n("ui.addfriend.invite_friend"))

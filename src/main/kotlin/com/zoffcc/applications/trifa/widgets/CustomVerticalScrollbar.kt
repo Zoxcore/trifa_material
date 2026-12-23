@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -21,6 +22,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 
+// HINT: sizes that only this file uses
+private val CUSTOM_SCROLLBAR_CORNER_RADIUS = 3.dp
+private val CUSTOM_SCROLLBAR_WIDTH = 6.dp
+
 /*
  * A thin scrollbar for a Column that uses verticalScroll(scrollState).
  */
@@ -36,8 +41,8 @@ fun CustomVerticalScrollbar(
         androidx.compose.foundation.layout.BoxWithConstraints(
             modifier = modifier
                 .fillMaxHeight()
-                .width(6.dp)
-                .padding(vertical = 4.dp)
+                .width(CUSTOM_SCROLLBAR_WIDTH)
+                .padding(vertical = AppTheme.spacing.extra_small)
         ) {
             val totalContent = scrollState.maxValue + scrollState.viewportSize
             if (totalContent > 0 && scrollState.viewportSize > 0)
@@ -56,7 +61,7 @@ fun CustomVerticalScrollbar(
                         .offset(y = thumbOffset.dp)
                         .height(thumbHeight.dp)
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(3.dp))
+                        .clip(RoundedCornerShape(CUSTOM_SCROLLBAR_CORNER_RADIUS))
                         .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
                         .pointerInput(scrollState.maxValue, trackHeightPx, scrollRatio) {
                             detectDragGestures { change, dragAmount ->

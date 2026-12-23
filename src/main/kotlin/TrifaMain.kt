@@ -102,6 +102,9 @@ import java.awt.Toolkit
 import java.io.File
 import java.util.*
 
+// HINT: sizes that only this file uses
+private val INTRO_NAME_LABEL_TOP_PADDING = 90.dp
+
 private const val TAG = "trifa.Main.kt"
 const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 
@@ -182,7 +185,7 @@ fun App()
                             }
                             if (show_full_top_bar)
                             {
-                                Spacer(modifier = Modifier.width(5.dp))
+                                Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small_plus))
                                 CallPanel(videoInProcessor = videoInProcessor)
                                 AvDeviceSelectors()
                             }
@@ -270,14 +273,14 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                 }
                 @OptIn(ExperimentalComposeUiApi::class)
                 Column {
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
                     AppText(
                         text = "TRIfA is already running",
                         style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.title,
                         ),
                     )
-                    Spacer(modifier = Modifier.height(5.dp))
+                    Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
                     AppButton(onClick = {
                         jump_single_instance = true
                         isOpenSingleInstance = false
@@ -749,14 +752,14 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         ),
                     )
                     AppText(
-                        modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
+                        modifier = Modifier.padding(top = INTRO_NAME_LABEL_TOP_PADDING).align(Alignment.CenterHorizontally).width(AppTheme.sizes.form_field_width),
                         text = "Choose a Name:",
                         style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.body_plus,
                         ),
                     )
                     AppTextField(enabled = true,
-                        modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
+                        modifier = Modifier.padding(top = AppTheme.spacing.tiny_plus).align(Alignment.CenterHorizontally).width(AppTheme.sizes.form_field_width).border(width = AppTheme.sizes.border_thin, color = AppTheme.colors.base.outline_soft),
                         readOnly = false,
                         singleLine = true,
                         textStyle = TextStyle(fontSize = AppTheme.text.subtitle),

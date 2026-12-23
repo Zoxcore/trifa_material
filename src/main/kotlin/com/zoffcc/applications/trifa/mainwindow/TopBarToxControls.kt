@@ -42,6 +42,10 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+// HINT: sizes that only this file uses
+private val HEALTH_BUTTON_MIN_HEIGHT = 36.dp
+private val HEALTH_BUTTON_WIDTH = 35.dp
+
 /*
  * The first row of the top bar: the start/stop button, the online state
  * button and the health button.
@@ -130,7 +134,7 @@ private val NOISE_BORDER_WIDTH = 3.dp
 @Composable
 fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
 {
-    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(5.dp)) {
+    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(AppTheme.spacing.extra_small_plus)) {
         AppButton(modifier = Modifier.width(START_BUTTON_WIDTH), onClick = onStartStop) {
             AppText(state.start_button_text)
         }
@@ -153,7 +157,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
                     disabledContainerColor = AppTheme.colors.status.state_button_background
                 ),
                 enabled = false) {
-                Box(modifier = Modifier.size(SELF_ONLINE_DOT_SIZE).border(1.dp,
+                Box(modifier = Modifier.size(SELF_ONLINE_DOT_SIZE).border(AppTheme.sizes.border_thin,
                     AppTheme.colors.base.outline,
                     CircleShape).background(self_online_color(state.self_online), CircleShape))
             }
@@ -161,7 +165,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
 
         Tooltip(text = "Tox Health: Net=" + state.network_health_text + " | Group=" + state.group_health_text) {
         Button(
-            modifier = Modifier.width(35.dp), // No explicit height, just like the original
+            modifier = Modifier.width(HEALTH_BUTTON_WIDTH), // No explicit height, just like the original
             shape = AppTheme.shapes.button,
             onClick = {},
             // Transparent so our inner Row handles the colors edge-to-edge
@@ -174,7 +178,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
                 modifier = Modifier
                     .fillMaxWidth()
                     // Ensure it respects the standard Material button minimum height
-                    .heightIn(min = 36.dp)
+                    .heightIn(min = HEALTH_BUTTON_MIN_HEIGHT)
                     // Clip to the button's rounded corners so colors don't poke out
                     .clip(MaterialTheme.shapes.small)
             ) {

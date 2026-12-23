@@ -67,6 +67,22 @@ import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import com.zoffcc.applications.trifa.lists.GroupPeerItemRoleCircle
 import com.zoffcc.applications.trifa.lists.GroupPeerRoleAsStringLong
 
+// HINT: sizes that only this file uses
+private val PEER_PICKER_CONNECTION_DOT_SIZE = 12.dp
+private val PEER_PICKER_LIST_MAX_HEIGHT = 280.dp
+private val PEER_PICKER_ROLE_CIRCLE_SIZE = 22.dp
+private val PEER_PICKER_ROW_HEIGHT = 56.dp
+private val PEER_PICKER_TONAL_ELEVATION = 3.dp
+private val PEER_PICKER_WIDTH = 340.dp
+private val PRIVATE_LOCK_BANNER_BORDER_HEIGHT = 1.dp
+private val PRIVATE_LOCK_BAR_MIN_HEIGHT = 44.dp
+private val PRIVATE_LOCK_CHIP_CORNER_RADIUS = 14.dp
+private val PRIVATE_LOCK_CHIP_HEIGHT = 28.dp
+private val PRIVATE_LOCK_NOTICE_HEIGHT = 32.dp
+private val PRIVATE_LOCK_SIDE_LINE_WIDTH = 3.dp
+private val PRIVATE_LOCK_TOP_LINE_HEIGHT = 2.dp
+private val PRIVATE_LOCK_UNLOCK_BAR_HEIGHT = 40.dp
+
 // ---------------------------------------------------------------------------
 // The pieces of the private chat lock that are drawn above the input bar.
 // ---------------------------------------------------------------------------
@@ -111,7 +127,7 @@ fun Modifier.privateLockLine(is_locked: Boolean): Modifier
         return this
     }
     return this.drawBehind {
-        drawRect(color = AppTheme.colors.private_lock.line, size = Size(3.dp.toPx(), size.height))
+        drawRect(color = AppTheme.colors.private_lock.line, size = Size(PRIVATE_LOCK_SIDE_LINE_WIDTH.toPx(), size.height))
     }
 }
 
@@ -123,22 +139,22 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
                       text_color: Color, border_color: Color, onClick: () -> Unit)
 {
     Surface(
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(PRIVATE_LOCK_CHIP_CORNER_RADIUS),
         color = background_color,
-        border = BorderStroke(1.dp, border_color),
-        modifier = Modifier.height(28.dp).clickable { onClick() }
+        border = BorderStroke(AppTheme.sizes.border_thin, border_color),
+        modifier = Modifier.height(PRIVATE_LOCK_CHIP_HEIGHT).clickable { onClick() }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(horizontal = 10.dp)
+            modifier = Modifier.padding(horizontal = AppTheme.spacing.small_plus)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = label,
                 tint = text_color,
-                modifier = Modifier.size(14.dp)
+                modifier = Modifier.size(AppTheme.sizes.icon_small)
             )
-            Spacer(modifier = Modifier.width(5.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small_plus))
             AppText(
                 text = label,
                 color = text_color,
@@ -191,22 +207,22 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
 
     Column(modifier = Modifier.fillMaxWidth())
     {
-        Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(AppTheme.colors.private_lock.line))
+        Box(modifier = Modifier.fillMaxWidth().height(PRIVATE_LOCK_TOP_LINE_HEIGHT).background(AppTheme.colors.private_lock.line))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
                 .fillMaxWidth()
-                .heightIn(min = 44.dp)
+                .heightIn(min = PRIVATE_LOCK_BAR_MIN_HEIGHT)
                 .background(banner_color)
-                .padding(horizontal = 12.dp, vertical = 6.dp)
+                .padding(horizontal = AppTheme.spacing.medium, vertical = AppTheme.spacing.small_minus)
         ) {
             Icon(
                 imageVector = Icons.Filled.Lock,
                 contentDescription = "private chat is locked",
                 tint = AppTheme.colors.chat.private_marker_text,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(AppTheme.sizes.icon_medium)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             AppText(
                 text = label_text,
                 color = AppTheme.colors.chat.private_marker_text,
@@ -216,7 +232,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             PrivateLockButton(
                 label = "Change",
                 icon = Icons.Filled.SwapHoriz,
@@ -225,7 +241,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
                 border_color = AppTheme.colors.private_lock.banner_border,
                 onClick = onChange
             )
-            Spacer(modifier = Modifier.width(6.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small_minus))
             PrivateLockButton(
                 label = "Unlock",
                 icon = Icons.Filled.LockOpen,
@@ -235,7 +251,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
                 onClick = onUnlock
             )
         }
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(AppTheme.colors.private_lock.banner_border))
+        Box(modifier = Modifier.fillMaxWidth().height(PRIVATE_LOCK_BANNER_BORDER_HEIGHT).background(AppTheme.colors.private_lock.banner_border))
     }
 }
 
@@ -301,7 +317,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     {
         row_color = MaterialTheme.colorScheme.secondaryContainer
     }
-    var row_modifier = Modifier.fillMaxWidth().height(56.dp).clip(AppTheme.shapes.dialog).background(row_color)
+    var row_modifier = Modifier.fillMaxWidth().height(PEER_PICKER_ROW_HEIGHT).clip(AppTheme.shapes.dialog).background(row_color)
     if (is_online)
     {
         row_modifier = row_modifier.clickable { onPick() }
@@ -315,7 +331,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
             row_modifier = row_modifier.background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f))
         }
     }
-    row_modifier = row_modifier.padding(horizontal = 12.dp)
+    row_modifier = row_modifier.padding(horizontal = AppTheme.spacing.medium)
 
     var status_text = "Online"
     var status_color = AppTheme.colors.private_lock.notice_text
@@ -332,8 +348,8 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     Row(verticalAlignment = Alignment.CenterVertically, modifier = row_modifier)
     {
         // HINT: the same role circle as in the peer list (founder, moderator, ...)
-        GroupPeerItemRoleCircle(false, peer, Modifier.size(22.dp))
-        Spacer(modifier = Modifier.width(12.dp))
+        GroupPeerItemRoleCircle(false, peer, Modifier.size(PEER_PICKER_ROLE_CIRCLE_SIZE))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.medium))
         Column(modifier = Modifier.weight(1f))
         {
             AppText(
@@ -363,16 +379,16 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
             }
         }
         // HINT: the same green (TCP) or yellow (UDP) dot as in the peer list
-        Spacer(modifier = Modifier.width(8.dp))
-        ConnectionIndicator(modifier = Modifier.size(12.dp), isConnected = peer.connectionStatus)
+        Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+        ConnectionIndicator(modifier = Modifier.size(PEER_PICKER_CONNECTION_DOT_SIZE), isConnected = peer.connectionStatus)
         if (is_current)
         {
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             Icon(
                 imageVector = Icons.Filled.Check,
                 contentDescription = "current private chat peer",
                 tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(AppTheme.sizes.icon_large)
             )
         }
     }
@@ -397,16 +413,16 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
         Surface(
             shape = AppTheme.shapes.sheet,
             color = MaterialTheme.colorScheme.surface,
-            tonalElevation = 3.dp,
-            shadowElevation = 8.dp
+            tonalElevation = PEER_PICKER_TONAL_ELEVATION,
+            shadowElevation = AppTheme.sizes.elevation_popup
         ) {
-            Column(modifier = Modifier.width(340.dp).padding(16.dp))
+            Column(modifier = Modifier.width(PEER_PICKER_WIDTH).padding(AppTheme.spacing.large))
             {
                 AppText(
                     text = "Private chat with",
                     color = MaterialTheme.colorScheme.onSurface,
                     style = AppTheme.type.subtitle,
-                    modifier = Modifier.padding(start = 4.dp, bottom = 12.dp)
+                    modifier = Modifier.padding(start = AppTheme.spacing.extra_small, bottom = AppTheme.spacing.medium)
                 )
                 AppOutlinedTextField(
                     value = search_text,
@@ -422,20 +438,20 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                     },
                     modifier = Modifier.fillMaxWidth()
                 )
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.height(AppTheme.spacing.small))
                 if (shown_peers.isEmpty())
                 {
                     AppText(
                         text = "No other peers",
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = AppTheme.type.body,
-                        modifier = Modifier.padding(12.dp)
+                        modifier = Modifier.padding(AppTheme.spacing.medium)
                     )
                 }
                 val picker_list_state = rememberLazyListState()
-                Box(modifier = Modifier.heightIn(max = 280.dp))
+                Box(modifier = Modifier.heightIn(max = PEER_PICKER_LIST_MAX_HEIGHT))
                 {
-                    LazyColumn(state = picker_list_state, modifier = Modifier.fillMaxWidth().padding(end = 12.dp))
+                    LazyColumn(state = picker_list_state, modifier = Modifier.fillMaxWidth().padding(end = AppTheme.spacing.medium))
                     {
                         items(items = shown_peers, key = { peer -> peer.pubkey })
                         { peer ->
@@ -448,7 +464,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                     }
                     VerticalScrollbar(
                         adapter = rememberScrollbarAdapter(picker_list_state),
-                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(10.dp)
+                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().width(AppTheme.sizes.scrollbar_width)
                     )
                 }
             }
@@ -475,17 +491,17 @@ fun PrivateLockNoticeStrip(notice: PrivateLockNotice)
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(32.dp)
+            .height(PRIVATE_LOCK_NOTICE_HEIGHT)
             .background(strip_color)
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = AppTheme.spacing.medium)
     ) {
         Icon(
             imageVector = Icons.Filled.LockOpen,
             contentDescription = "private chat is unlocked",
             tint = text_color,
-            modifier = Modifier.size(14.dp)
+            modifier = Modifier.size(AppTheme.sizes.icon_small)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.small))
         AppText(
             text = notice.text,
             color = text_color,
@@ -510,17 +526,17 @@ fun PrivateSwitchStrip(text: String)
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
             .fillMaxWidth()
-            .height(40.dp)
+            .height(PRIVATE_LOCK_UNLOCK_BAR_HEIGHT)
             .background(AppTheme.colors.private_lock.unlock_button)
-            .padding(horizontal = 12.dp)
+            .padding(horizontal = AppTheme.spacing.medium)
     ) {
         Icon(
             imageVector = Icons.Filled.SwapHoriz,
             contentDescription = "private chat peer switched",
             tint = AppTheme.colors.private_lock.unlock_button_text,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(AppTheme.sizes.icon_large)
         )
-        Spacer(modifier = Modifier.width(8.dp))
+        Spacer(modifier = Modifier.width(AppTheme.spacing.small))
         AppText(
             text = text,
             color = AppTheme.colors.private_lock.unlock_button_text,

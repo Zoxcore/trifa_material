@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -17,6 +18,9 @@ import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_COMPOSE_UI_UPDATES
 import java.util.*
 
+// HINT: sizes that only this file uses
+private val DEBUG_BORDER_WIDTH = 4.dp
+
 /*
  * Small additions to Modifier that are used in many UI files.
  *
@@ -26,7 +30,7 @@ import java.util.*
 fun Modifier.randomDebugBorder(): Modifier =
     if (DEBUG_COMPOSE_UI_UPDATES)
     {
-        Modifier.padding(3.dp).border(width = 4.dp,
+        Modifier.padding(AppTheme.spacing.tiny_plus).border(width = DEBUG_BORDER_WIDTH,
             color = Color(
                 Random().nextInt(0, 255),
                 Random().nextInt(0, 255),
@@ -40,7 +44,7 @@ fun Modifier.randomDebugBorder(): Modifier =
 
 @Suppress("unused")
 fun Modifier.randomDebugBorder2(): Modifier =
-    Modifier.padding(3.dp).border(width = 4.dp,
+    Modifier.padding(AppTheme.spacing.tiny_plus).border(width = DEBUG_BORDER_WIDTH,
         color = Color(
             Random().nextInt(0, 255),
             Random().nextInt(0, 255),

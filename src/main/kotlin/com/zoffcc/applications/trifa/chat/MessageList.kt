@@ -39,6 +39,9 @@ import com.zoffcc.applications.trifa.chat.rememberChatScrollManager
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+// HINT: sizes that only this file uses
+private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
+
 /*
  * The scrolling list of messages of a chat. The friend chat (Messages) and
  * the group chat (GroupMessages) both use it.
@@ -193,7 +196,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = 4.dp, end = 10.dp),
+                .padding(start = AppTheme.spacing.extra_small, end = AppTheme.spacing.small_plus),
             verticalArrangement = Arrangement.spacedBy(0.dp),
             state = listState
         ) {
@@ -206,7 +209,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                     Box(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 8.dp),
+                            .padding(vertical = AppTheme.spacing.small),
                         contentAlignment = Alignment.Center
                     ) {
                         AppButton(
@@ -247,7 +250,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
             modifier = Modifier
                 .fillMaxHeight()
                 .align(CenterEnd)
-                .width(10.dp),
+                .width(AppTheme.sizes.scrollbar_width),
             // NEW: allow detection of real user scrollbar dragging
             interactionSource = scrollbarInteractionSource
         )
@@ -256,7 +259,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
             visible = !isAtBottom, // Show FAB 100% reliably when the list is scrolled away from the bottom
             modifier = Modifier
                 .align(Alignment.BottomEnd)
-                .padding(bottom = 8.dp, end = 0.dp),
+                .padding(bottom = AppTheme.spacing.small, end = 0.dp),
             onClick = {
                 coroutineScope.launch {
                     scrollManager.jumpToBottom(currentMessagesSize)
@@ -284,14 +287,14 @@ fun JumpToBottomFab(
                 // Added padding to increase the layout bounds of the composable.
                 // This gives the shadow space to render so it doesn't get
                 // chopped into a square by the AnimatedVisibility layer.
-                .padding(16.dp)
-                .size(40.dp),
+                .padding(AppTheme.spacing.large)
+                .size(JUMP_TO_BOTTOM_BUTTON_SIZE),
             onClick = onClick
         ) {
             Icon(
                 imageVector = Icons.Filled.ArrowDownward,
                 contentDescription = "Jump to bottom",
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(AppTheme.sizes.icon_large)
             )
         }
     }

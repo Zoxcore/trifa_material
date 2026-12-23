@@ -62,6 +62,9 @@ import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 
+// HINT: sizes that only this file uses
+private val SIDEBAR_BADGE_OFFSET_X = (-12).dp
+
 val SIDEBAR_WIDTH = 56.dp
 
 /**
@@ -147,11 +150,11 @@ fun SidebarLayout(state: SidebarState,
 
     Column(
         modifier = Modifier.randomDebugBorder().width(SIDEBAR_WIDTH)
-            .fillMaxHeight().padding(vertical = 4.dp).selectableGroup(),
-        verticalArrangement = spacedBy(4.dp),
+            .fillMaxHeight().padding(vertical = AppTheme.spacing.extra_small).selectableGroup(),
+        verticalArrangement = spacedBy(AppTheme.spacing.extra_small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Spacer(Modifier.height(4.dp))
+        Spacer(Modifier.height(AppTheme.spacing.extra_small))
         ModeButton(UiMode.CONTACTS, messageCount = state.unread_friend_messages)
         ModeButton(UiMode.GROUPS, messageCount = state.unread_group_messages)
         Tooltip(text = "Settings") {
@@ -209,7 +212,7 @@ fun SidebarButton(
         if (sideBarButtonState is UnreadMessages && sideBarButtonState.messageCount > 0)
         {
             Badge(
-                modifier = Modifier.offset((-12).dp, 12.dp),
+                modifier = Modifier.offset(SIDEBAR_BADGE_OFFSET_X, AppTheme.spacing.medium),
                 containerColor = AppTheme.colors.lists.unread_badge_background,
             )
             {
@@ -224,7 +227,7 @@ fun SidebarButton(
             }
         } else if (sideBarButtonState is Warning)
         {
-            Icon(Icons.Default.Error, i18n("ui.generic_error"), modifier = Modifier.offset((-12).dp, 12.dp).size(16.dp), tint = MaterialTheme.colorScheme.error)
+            Icon(Icons.Default.Error, i18n("ui.generic_error"), modifier = Modifier.offset(SIDEBAR_BADGE_OFFSET_X, AppTheme.spacing.medium).size(AppTheme.sizes.icon_medium), tint = MaterialTheme.colorScheme.error)
         }
     },
 ) {
@@ -233,7 +236,7 @@ fun SidebarButton(
     {
         AppIconButton(
             icon = icon,
-            iconSize = 30.dp,
+            iconSize = AppTheme.sizes.icon_sidebar,
             iconTint = tint,
             contentDescription = contentDescription,
             onClick = onClick,
@@ -244,7 +247,7 @@ fun SidebarButton(
         Tooltip(text = tooltip, textcolor = AppTheme.colors.base.tooltip_text) {
             AppIconButton(
                 icon = icon,
-                iconSize = 30.dp,
+                iconSize = AppTheme.sizes.icon_sidebar,
                 iconTint = tint,
                 contentDescription = contentDescription,
                 onClick = onClick,

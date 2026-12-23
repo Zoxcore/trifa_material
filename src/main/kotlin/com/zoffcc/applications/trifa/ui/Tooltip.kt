@@ -33,6 +33,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 
+// HINT: sizes that only this file uses
+private val TOOLTIP_OFFSET_Y = 16.dp
+
 @Composable
 @OptIn(ExperimentalFoundationApi::class)
 fun Tooltip(
@@ -41,7 +44,7 @@ fun Tooltip(
     modifier: Modifier = Modifier,
     delayMillis: Int = 500,
     tooltipPlacement: TooltipPlacement = TooltipPlacement.CursorPoint(
-        offset = DpOffset(0.dp, 16.dp)
+        offset = DpOffset(0.dp, TOOLTIP_OFFSET_Y)
     ),
     content: @Composable () -> Unit,
 ) {
@@ -53,7 +56,7 @@ fun Tooltip(
         TooltipArea(
             tooltip = {
                 Surface(
-                    modifier = Modifier.shadow(4.dp),
+                    modifier = Modifier.shadow(AppTheme.sizes.elevation_medium),
                     shape = AppTheme.shapes.small,
                 ) {
                     if (textcolor != null)
@@ -61,14 +64,14 @@ fun Tooltip(
                         AppText(
                             color = textcolor,
                             text = text,
-                            modifier = Modifier.padding(4.dp),
+                            modifier = Modifier.padding(AppTheme.spacing.extra_small),
                         )
                     }
                     else
                     {
                         AppText(
                             text = text,
-                            modifier = Modifier.padding(4.dp),
+                            modifier = Modifier.padding(AppTheme.spacing.extra_small),
                         )
                     }
                 }

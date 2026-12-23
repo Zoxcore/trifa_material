@@ -55,6 +55,9 @@ import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+// HINT: sizes that only this file uses
+private val AV_SELECTOR_CONTROL_SIZE = 36.dp
+
 /*
  * The six selectors at the top right: audio device and source, video device
  * and source, resolution and capture frames per second.
@@ -224,9 +227,9 @@ fun AvDeviceSelectors()
 
     Column(modifier = Modifier.randomDebugBorder()) {
         // 2-Column Grid Layout
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
             // LEFT COLUMN
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
                 CompactSelectorRow(icon = Icons.Filled.Mic, title = "Audio Device", value = avstatestore.state.audio_in_device_get()) {
                     avstatestore.state.ffmpeg_init_do()
                     val audio_in_devices_get = AVActivity.ffmpegav_get_audio_in_devices_wrapper()
@@ -248,7 +251,7 @@ fun AvDeviceSelectors()
                 }
             }
             // RIGHT COLUMN
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
                 CompactSelectorRow(icon = Icons.Filled.MusicNote, title = "Audio Source", value = audio_source_display) {
                     val audio_device = avstatestore.state.audio_in_device_get()
                     if ((audio_device != null) && (audio_device != ""))
@@ -420,23 +423,23 @@ fun AvDeviceSelectors()
 private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelectionOption>, onDismiss: () -> Unit)
 {
     AppDialog(onDismiss = onDismiss, max_width = AV_SELECTION_DIALOG_MAX_WIDTH) {
-        Column(modifier = Modifier.padding(24.dp)) {
+        Column(modifier = Modifier.padding(AppTheme.spacing.extra_large)) {
             AppText(text = title, style = AppTheme.type.dialog_title, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-            AppText(text = hint, style = AppTheme.type.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp, bottom = 16.dp))
+            AppText(text = hint, style = AppTheme.type.body, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = AppTheme.spacing.small, bottom = AppTheme.spacing.large))
             val scroll_state = rememberScrollState()
-            Row(modifier = Modifier.heightIn(max = AV_SELECTION_DIALOG_MAX_LIST_HEIGHT).padding(vertical = 4.dp)) {
+            Row(modifier = Modifier.heightIn(max = AV_SELECTION_DIALOG_MAX_LIST_HEIGHT).padding(vertical = AppTheme.spacing.extra_small)) {
                 Column(
                     modifier = Modifier.weight(1f).verticalScroll(scroll_state),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
                 ) {
                     for (option in options)
                     {
                         AvSelectionDialogLine(option = option, onDismiss = onDismiss)
                     }
                 }
-                CustomVerticalScrollbar(scrollState = scroll_state, modifier = Modifier.padding(start = 4.dp))
+                CustomVerticalScrollbar(scrollState = scroll_state, modifier = Modifier.padding(start = AppTheme.spacing.extra_small))
             }
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.large_plus))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 AppTextButton(onClick = onDismiss) {
                     AppText(text = "Cancel", style = AppTheme.type.button, fontWeight = FontWeight.SemiBold)
@@ -456,7 +459,7 @@ private fun AvSelectionDialogLine(option: AvSelectionOption, onDismiss: () -> Un
         modifier = Modifier.fillMaxWidth().clip(AppTheme.shapes.large).clickable {
             option.onPick()
             onDismiss()
-        }.padding(horizontal = 16.dp, vertical = 14.dp),
+        }.padding(horizontal = AppTheme.spacing.large, vertical = AppTheme.spacing.medium_plus),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Column(modifier = Modifier.weight(1f)) {
@@ -490,19 +493,19 @@ private fun CompactSelectorRow(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .height(36.dp)
+                .height(AV_SELECTOR_CONTROL_SIZE)
                 .clip(AppTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
-                .padding(start = 10.dp),
+                .padding(start = AppTheme.spacing.small_plus),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.size(16.dp)
+                modifier = Modifier.size(AppTheme.sizes.icon_medium)
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             Column(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.Center
@@ -528,13 +531,13 @@ private fun CompactSelectorRow(
             }
             IconButton(
                 onClick = onClick,
-                modifier = Modifier.size(36.dp)
+                modifier = Modifier.size(AV_SELECTOR_CONTROL_SIZE)
             ) {
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
                     contentDescription = "Select",
                     tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(AppTheme.sizes.icon_large)
                 )
             }
         }

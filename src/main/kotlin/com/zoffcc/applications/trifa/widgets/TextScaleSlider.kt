@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppSlider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
@@ -39,7 +40,7 @@ fun TextScaleSlider(ui_scale: Float, onUiScaleChange: (Float) -> Unit)
         label = i18n("ui.ui_textscale"),
         description = "${i18n("ui.current_value")}: "
                 + " " + ui_scale + ", " + i18n("ui.drag_slider_to_change")) {
-        Row(horizontalArrangement = Arrangement.spacedBy(2.dp),
+        Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.tiny),
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.width(TEXT_SCALE_ROW_WIDTH)) {
             Icon(Icons.Default.FormatSize, null, Modifier.scale(TEXT_SCALE_SMALL_ICON_SCALE))

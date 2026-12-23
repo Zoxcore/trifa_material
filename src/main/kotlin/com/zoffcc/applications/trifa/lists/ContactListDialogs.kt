@@ -30,6 +30,12 @@ import androidx.compose.ui.unit.dp
 import groupstore
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 
+// HINT: sizes that only this file uses
+private val CONTACT_CARD_AVATAR_SIZE = 40.dp
+private val CONTACT_CARD_CORNER_RADIUS = 20.dp
+private val INVITE_DIALOG_LIST_MAX_HEIGHT = 300.dp
+private val INVITE_DIALOG_MAX_WIDTH = 360.dp
+
 /*
  * The dialogs of the friend list (ContactList.kt).
  *
@@ -63,26 +69,26 @@ fun ConfirmContactDialog(title: String,
     ) {
         // Modern Contact Card
         Surface(
-            shape = RoundedCornerShape(20.dp),
+            shape = RoundedCornerShape(CONTACT_CARD_CORNER_RADIUS),
             color = MaterialTheme.colorScheme.secondaryContainer,
             modifier = Modifier.fillMaxWidth()
         ) {
             Row(
-                modifier = Modifier.padding(16.dp),
+                modifier = Modifier.padding(AppTheme.spacing.large),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
             ) {
                 // Avatar Circle
                 Box(
                     modifier = Modifier
-                        .size(40.dp)
+                        .size(CONTACT_CARD_AVATAR_SIZE)
                         .background(
                             color = MaterialTheme.colorScheme.primaryContainer,
                             shape = CircleShape
                         ),
                     contentAlignment = Alignment.Center
                 ) {
-                    ProfileCircle(40.dp, contact)
+                    ProfileCircle(CONTACT_CARD_AVATAR_SIZE, contact)
                 }
 
                 Column(modifier = Modifier.weight(1f)) {
@@ -115,8 +121,8 @@ fun InviteTargetGroupCard(group_id: String, group_name: String)
         modifier = Modifier.fillMaxWidth()
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp)
+            modifier = Modifier.padding(AppTheme.spacing.large),
+            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
         ) {
             AppText(
                 text = "To the group",
@@ -146,9 +152,9 @@ fun InviteToGroupDialog(contact: ContactItem,
                         onGroupChosen: (String, String) -> Unit,
                         onDismiss: () -> Unit)
 {
-    AppDialog(onDismiss = onDismiss, max_width = 360.dp) {
+    AppDialog(onDismiss = onDismiss, max_width = INVITE_DIALOG_MAX_WIDTH) {
         Column(
-            modifier = Modifier.padding(24.dp)
+            modifier = Modifier.padding(AppTheme.spacing.extra_large)
         ) {
             // Header Title
             AppText(
@@ -162,7 +168,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                 text = "Select a group to invite ${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20)} to:",
                 style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+                modifier = Modifier.padding(top = AppTheme.spacing.small, bottom = AppTheme.spacing.large)
             )
 
             val scrollState = rememberScrollState()
@@ -171,11 +177,11 @@ fun InviteToGroupDialog(contact: ContactItem,
             Box(
                 modifier = Modifier
                     .weight(weight = 1f, fill = false)
-                    .heightIn(max = 300.dp)
+                    .heightIn(max = INVITE_DIALOG_LIST_MAX_HEIGHT)
             ) {
                 if (groupstore.state.groups.isEmpty()) {
                     Box(
-                        modifier = Modifier.fillMaxSize().padding(vertical = 32.dp),
+                        modifier = Modifier.fillMaxSize().padding(vertical = AppTheme.spacing.huge),
                         contentAlignment = Alignment.Center
                     ) {
                         AppText(
@@ -190,10 +196,10 @@ fun InviteToGroupDialog(contact: ContactItem,
                             modifier = Modifier
                                 .weight(1f)
                                 .verticalScroll(scrollState),
-                            verticalArrangement = Arrangement.spacedBy(4.dp)
+                            verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
                         ) {
                             // Top padding equivalent to LazyColumn's contentPadding
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small))
 
                             groupstore.state.groups.forEach { group ->
                                 Row(
@@ -203,7 +209,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                                         .clickable {
                                             onGroupChosen(group.groupId, group.name)
                                         }
-                                        .padding(horizontal = 16.dp, vertical = 14.dp),
+                                        .padding(horizontal = AppTheme.spacing.large, vertical = AppTheme.spacing.medium_plus),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
@@ -216,7 +222,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                                             fontWeight = FontWeight.SemiBold
                                         )
 
-                                        Spacer(modifier = Modifier.height(4.dp))
+                                        Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small))
 
                                         AppText(
                                             text = "ID: ${GroupIdShort(group.groupId)}...",
@@ -231,7 +237,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                             }
 
                             // Bottom padding equivalent to LazyColumn's contentPadding
-                            Spacer(modifier = Modifier.height(4.dp))
+                            Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small))
                         }
 
                         // The custom scrollbar placed next to the scrollable column
@@ -243,7 +249,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                 }
             }
 
-            Spacer(modifier = Modifier.height(20.dp))
+            Spacer(modifier = Modifier.height(AppTheme.spacing.large_plus))
 
             // Bottom Action Layout
             Row(
