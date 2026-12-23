@@ -100,7 +100,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
 import com.zoffcc.applications.trifa.MainActivity.Companion.main_init
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
 import com.zoffcc.applications.trifa.OperatingSystem
-import com.zoffcc.applications.trifa.PrefsSettings
 import com.zoffcc.applications.trifa.RandomNameGenerator
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.TrifaToxService
@@ -138,30 +137,7 @@ fun App()
     // HINT: everything the start button and the password dialogs remember
     val start_state = remember { ToxStartState() }
 
-    println("User data dir: " + APPDIRS.getUserDataDir())
-    println("User data dir (roaming): " + APPDIRS.getUserDataDir(roaming = true))
-    savepathstore.updatePath(APPDIRS.getUserDataDir(roaming = true))
-    println("User config dir: " + APPDIRS.getUserConfigDir())
-    println("User config dir (roaming): " + APPDIRS.getUserConfigDir(roaming = true))
-    println("User cache dir: " + APPDIRS.getUserCacheDir())
-    println("User log dir: " + APPDIRS.getUserLogDir())
-    println("Site data dir: " + APPDIRS.getSiteDataDir())
-    println("Site data dir (multi path): " + APPDIRS.getSiteDataDir(multiPath = true))
-    println("Site config dir: " + APPDIRS.getSiteConfigDir())
-    println("Site config dir (multi path): " + APPDIRS.getSiteConfigDir(multiPath = true))
-    println("Shared dir: " + APPDIRS.getSharedDir())
-    try
-    {
-        println("Prefs dir (estimation for linux): " + "~/.java/.userPrefs/" + global_prefs.absolutePath())
-    }
-    catch(_: Exception)
-    {
-    }
-
-    Log.i(TAG, "resources dir: " + RESOURCESDIR)
-    Log.i(TAG, "resources dir canonical: " + RESOURCESDIR.canonicalPath + File.separator)
-
-    Log.i(TAG, "CCCC:" + PrefsSettings::class.java)
+    set_and_log_app_directories()
 
     globalstore.loadUiScale()
     var ui_scale by remember { mutableStateOf(globalstore.getUiScale()) }
