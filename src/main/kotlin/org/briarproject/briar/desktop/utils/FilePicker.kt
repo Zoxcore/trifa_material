@@ -18,6 +18,7 @@
 
 package org.briarproject.briar.desktop.utils
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.Log
 import java.awt.FileDialog
 import java.awt.Frame
@@ -72,6 +73,7 @@ object FilePicker {
             }
             catch (e: Exception)
             {
+                IgnoredErrors.log("FilePicker.kt:pickFileUsingDialog", e)
             }
         }
     }

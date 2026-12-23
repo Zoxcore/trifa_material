@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.layout.size
 import com.vanniktech.emoji.Emoji
 import com.vanniktech.emoji.EmojiManager
@@ -47,8 +48,9 @@ fun load_emoji_categories()
                 try
                 {
                     em.name = emojis_cat_[pos + j].shortcodes[0]
-                } catch (_: java.lang.Exception)
+                } catch (e: java.lang.Exception)
                 {
+                    IgnoredErrors.log("EmojiData.kt:load_emoji_categories", e)
                 }
                 e.add(em)
             }
@@ -66,8 +68,9 @@ fun load_emoji_categories()
                 try
                 {
                     em.name = emojis_cat_[pos + j].shortcodes.get(0)
-                } catch (_: java.lang.Exception)
+                } catch (e: java.lang.Exception)
                 {
+                    IgnoredErrors.log("EmojiData.kt:load_emoji_categories#2", e)
                 }
                 e.add(em)
             }

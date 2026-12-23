@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.HelperGeneric.delete_friend_wrapper
 import com.zoffcc.applications.trifa.HelperGeneric.delete_only_msgs_and_files_friend_wrapper
 import com.zoffcc.applications.trifa.HelperRelay.delete_relay
@@ -55,8 +56,9 @@ object FriendActions
                 {
                     HelperFriend.add_friend_real(friend_pubkey)
                 }
-                catch (_: Exception)
+                catch (e: Exception)
                 {
+                    IgnoredErrors.log("FriendActions.kt:add_friend", e)
                 }
                 contactstore.add(item = ContactItem(name = list_name_prefix + " #" + friendnum,
                     isConnected = 0,
@@ -64,8 +66,9 @@ object FriendActions
                     push_url = "",
                     is_relay = false))
             }
-            catch (_: Exception)
+            catch (e: Exception)
             {
+                IgnoredErrors.log("FriendActions.kt:add_friend#2", e)
             }
             return true
         }

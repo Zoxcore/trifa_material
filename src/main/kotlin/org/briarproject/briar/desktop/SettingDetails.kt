@@ -19,6 +19,7 @@
 
 package org.briarproject.briar.desktop
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
 import SETTINGS_HEADER_SIZE
 import SnackBarToast
@@ -179,8 +180,9 @@ private fun ngc_middleware_settings()
         {
             persistent_peerlist = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:ngc_middleware_settings", e)
     }
 
     var showWarningDialog by remember { mutableStateOf(false) }
@@ -395,8 +397,9 @@ private fun button_settings()
                         try
                         {
                             update_bootstrap_nodes_from_internet()
-                        } catch (_: Exception)
+                        } catch (e: Exception)
                         {
+                            IgnoredErrors.log("SettingDetails.kt:button_settings", e)
                         }
                         loading_nodes = false
                         SnackBarToast(i18n("ui.setting.nodes_updated"))
@@ -576,8 +579,9 @@ private fun general_settings()
         {
             use_custom_font_with_color_emoji = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:general_settings", e)
     }
     DetailItem(label = i18n("use custom font with color emojis for text. this needs an app restart !!"),
         description = (if (use_custom_font_with_color_emoji) i18n("enabled") else i18n("disabled"))) {
@@ -599,8 +603,9 @@ private fun general_settings()
         {
             display_status_info_for_av_calls = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:general_settings#2", e)
     }
     DetailItem(label = i18n("display status info for AV calls. WARNING: this will make the UI slow down"),
         description = (if (display_status_info_for_av_calls) i18n("enabled") else i18n("disabled"))) {
@@ -623,8 +628,9 @@ private fun general_settings()
         {
             auto_connect_tox_with_default_profile = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:general_settings#3", e)
     }
     DetailItem(label = i18n("ui.setting.auto_connect_tox_with_default_profile"),
         description = (if (auto_connect_tox_with_default_profile) i18n("enabled") else i18n("disabled"))) {
@@ -677,8 +683,9 @@ private fun tox_settings()
         {
             tox_udp_mode = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:tox_settings", e)
     }
 
     DetailItem(label = i18n("ui.setting.udp_mode"),
@@ -700,8 +707,9 @@ private fun tox_settings()
         {
             tox_landiscovery_mode = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:tox_settings#2", e)
     }
     DetailItem(label = i18n("ui.setting.lan_discovery"),
         description =
@@ -723,8 +731,9 @@ private fun tox_settings()
         {
             tox_ipv6_mode = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:tox_settings#3", e)
     }
     DetailItem(label = i18n("IPv6"),
         description = (if (tox_ipv6_mode) i18n("IPv6 enabled") else i18n("IPv6 disabled"))) {
@@ -745,8 +754,9 @@ private fun tox_settings()
         {
             tox_tor_proxy = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:tox_settings#4", e)
     }
     DetailItem(label = i18n("ui.setting.tor_proxy"),
         description = (if (tox_tor_proxy) i18n("enabled") else i18n("disabled"))) {
@@ -768,8 +778,9 @@ private fun tox_settings()
         {
             tox_noise = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("SettingDetails.kt:tox_settings#5", e)
     }
     DetailItem(label = i18n("enable the experimental toxcore with NOISE handshake.\n!! this is experimental and also needs an app restart !!"),
         description = (if (tox_noise) i18n("enabled") else i18n("disabled"))) {
@@ -875,8 +886,9 @@ private fun set_own_nospam()
                             SnackBarToast(i18n("ui.setting.new_nospam_set"))
                         }
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("SettingDetails.kt:set_own_nospam", e)
                     }
                 })
             {
@@ -893,8 +905,9 @@ private fun set_own_nospam()
                         update_toxid_while_running()
                         SnackBarToast(i18n("ui.setting.new_nospam_set"))
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("SettingDetails.kt:set_own_nospam#2", e)
                     }
                 })
             {

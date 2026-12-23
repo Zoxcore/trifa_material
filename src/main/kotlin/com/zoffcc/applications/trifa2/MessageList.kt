@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -176,8 +177,9 @@ internal fun <T> MessageList(selectedRoomId: String?,
                         {
                             listState.scrollToItem(last_index, LAST_MSG_SCROLL_TO_SCROLL_OFFSET)
                         }
-                    } catch (_: Exception)
+                    } catch (e: Exception)
                     {
+                        IgnoredErrors.log("MessageList.kt:MessageList", e)
                     }
                 }
                 last_height = height

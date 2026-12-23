@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.clickable
@@ -258,8 +259,9 @@ fun audio_file_label(fullpath: String): String
     {
         name = File(fullpath).name
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("AudioBubble.kt:audio_file_label", e)
     }
 
     var size_text = ""
@@ -267,8 +269,9 @@ fun audio_file_label(fullpath: String): String
     {
         size_text = byteCountToDisplaySize(File(fullpath).length())
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("AudioBubble.kt:audio_file_label#2", e)
     }
 
     if (size_text.isEmpty())

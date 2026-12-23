@@ -1,5 +1,6 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import ChatColorsConfig.NGC_FOUNDER_MESSAGE_COLOR
 import ChatColorsConfig.NGC_MODERATOR_MESSAGE_COLOR
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -348,8 +349,9 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
             {
                 file_name_without_path = File(groupmessage.filename_fullpath).name
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("GroupChatMessage.kt:group_outgoing_filetransfer", e)
             }
             var file_size_in_bytes = "???"
             var file_size_human = file_size_in_bytes
@@ -358,8 +360,9 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
                 file_size_human = byteCountToDisplaySize(File(groupmessage.filename_fullpath).length())
                 file_size_in_bytes = File(groupmessage.filename_fullpath).length().toString()
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("GroupChatMessage.kt:group_outgoing_filetransfer#2", e)
             }
             Tooltip(text = "Filename: " + file_name_without_path + "\n"
                     + "Filesize: " + file_size_human + "\n"
@@ -401,8 +404,9 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
             {
                 file_name_without_path = File(groupmessage.filename_fullpath).name
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("GroupChatMessage.kt:group_incoming_filetransfer", e)
             }
             var file_size_in_bytes = "???"
             var file_size_human = file_size_in_bytes
@@ -411,8 +415,9 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
                 file_size_human = byteCountToDisplaySize(File(groupmessage.filename_fullpath).length())
                 file_size_in_bytes = File(groupmessage.filename_fullpath).length().toString()
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("GroupChatMessage.kt:group_incoming_filetransfer#2", e)
             }
             Tooltip(text = "Filename: " + file_name_without_path + "\n"
                     + "Filesize: " + file_size_human + "\n"
@@ -459,8 +464,9 @@ fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setL
                 text_is_only_emoji = true
             }
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("GroupChatMessage.kt:group_message_text_block", e)
         }
         var text_str = groupmessage.text
         UrlHighlightTextView(
@@ -488,8 +494,9 @@ fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolea
     try
     {
         message_size_in_bytes = groupmessage.text.toByteArray().size
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("GroupChatMessage.kt:message_timestamp_and_info", e)
     }
     var file_info_lines = ""
     if (groupmessage.trifaMsgType == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)

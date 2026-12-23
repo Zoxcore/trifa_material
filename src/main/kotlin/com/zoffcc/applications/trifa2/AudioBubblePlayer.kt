@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -141,8 +142,9 @@ object AudioBubblePlayer
                 {
                     old_line?.stop()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("AudioBubblePlayer.kt:cancel", e)
                 }
                 try
                 {
@@ -150,15 +152,17 @@ object AudioBubblePlayer
                     // can still hold a fraction of a second of sound.
                     old_line?.flush()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("AudioBubblePlayer.kt:cancel#2", e)
                 }
                 try
                 {
                     old_line?.close()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("AudioBubblePlayer.kt:cancel#3", e)
                 }
             }
 
@@ -168,8 +172,9 @@ object AudioBubblePlayer
                 {
                     thread.interrupt()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("AudioBubblePlayer.kt:cancel#4", e)
                 }
             }
         }
@@ -327,8 +332,9 @@ object AudioBubblePlayer
                 start_worker(path, known_ms, target_ms)
             }
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:seek", e)
         }
     }
 
@@ -538,8 +544,9 @@ object AudioBubblePlayer
                     {
                         line.flush()
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("AudioBubblePlayer.kt:run_worker", e)
                     }
 
                     if_current(playback) {
@@ -581,8 +588,9 @@ object AudioBubblePlayer
                     {
                         line.stop()
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("AudioBubblePlayer.kt:run_worker#2", e)
                     }
                     Thread.sleep(20L)
                     continue
@@ -605,8 +613,9 @@ object AudioBubblePlayer
                     {
                         line.drain()
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("AudioBubblePlayer.kt:run_worker#3", e)
                     }
                     break
                 }
@@ -705,8 +714,9 @@ object AudioBubblePlayer
             {
                 line.start()
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("AudioBubblePlayer.kt:start_line_if_running", e)
             }
             return true
         }
@@ -823,11 +833,13 @@ object AudioBubblePlayer
                 return loaded.duration_ms
             }
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:find_duration_ms", e)
         }
-        catch(_: Throwable)
+        catch(e: Throwable)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:find_duration_ms#2", e)
         }
         // Unknown. Playback still works, only seeking is unavailable.
         return 0L
@@ -936,15 +948,17 @@ object AudioBubblePlayer
         {
             line?.stop()
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:close_line", e)
         }
         try
         {
             line?.close()
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:close_line#2", e)
         }
     }
 
@@ -967,8 +981,9 @@ object AudioBubblePlayer
         {
             stream?.close()
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioBubblePlayer.kt:close_stream", e)
         }
     }
 

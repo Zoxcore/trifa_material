@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -193,8 +194,10 @@ fun MessageInputField(focusRequester: FocusRequester,
                 var li = -1
                 try {
                     li = inputTextV.text.lastIndexOf(string = ":", ignoreCase = true)
-                } catch(_: Exception)
-                {}
+                } catch(e: Exception)
+                {
+                    IgnoredErrors.log("MessageInputField.kt:MessageInputField", e)
+                }
                 if (li != -1)
                 {
                     var emoji_search_str = ""
@@ -203,8 +206,10 @@ fun MessageInputField(focusRequester: FocusRequester,
                         {
                             emoji_search_str = inputTextV.text.takeLast(inputTextV.text.length - li - 1)
                         }
-                    } catch(_: Exception)
-                    {}
+                    } catch(e: Exception)
+                    {
+                        IgnoredErrors.log("MessageInputField.kt:MessageInputField#2", e)
+                    }
                     SearchEmojiManager().search(query = emoji_search_str).take(MAX_EMOJI_POP_RESULT)
                         .forEach {
                             Row(modifier = Modifier.fillMaxWidth().height(40.dp).randomDebugBorder()) {
@@ -220,8 +225,9 @@ fun MessageInputField(focusRequester: FocusRequester,
                                             try
                                             {
                                                 li2 = inputTextV.text.lastIndexOf(string = ":", ignoreCase = true)
-                                            } catch (_: Exception)
+                                            } catch (e: Exception)
                                             {
+                                                IgnoredErrors.log("MessageInputField.kt:MessageInputField#3", e)
                                             }
                                             if (li2 != -1)
                                             {
@@ -233,8 +239,9 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                         val new_selection = TextRange(new_input_text.length)
                                                         inputTextV = TextFieldValue(text = new_input_text, selection = new_selection)
                                                     }
-                                                } catch (_: Exception)
+                                                } catch (e: Exception)
                                                 {
+                                                    IgnoredErrors.log("MessageInputField.kt:MessageInputField#4", e)
                                                 }
                                             }
                                         }) {

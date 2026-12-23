@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import org.briarproject.briar.desktop.ui.ConfirmDialog
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.scaleOut
@@ -277,8 +278,9 @@ fun file_card_name(fullpath: String?, fallback: String): String
                 return name
             }
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("ChatBubbleParts.kt:file_card_name", e)
         }
     }
     return fallback
@@ -312,8 +314,9 @@ fun file_card_size_text(fullpath: String?): String
     {
         return byteCountToDisplaySize(File(fullpath).length())
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("ChatBubbleParts.kt:file_card_size_text", e)
     }
     return ""
 }
@@ -622,8 +625,9 @@ fun TransferFileCard(file_name: String,
     {
         sub_text = sub_text + " \u00B7 " + byteCountToDisplaySize(filesize)
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("ChatBubbleParts.kt:TransferFileCard", e)
     }
     FileCard(
         file_name = file_name,

@@ -102,8 +102,9 @@ fun GroupSettingDetails(selectedGroupId: String?)
             {
                 is_admin = is_self_group_role_founder(get_self_group_role(selectedGroupId!!.lowercase()))
             }
-            catch (_: Exception)
+            catch (e: Exception)
             {
+                IgnoredErrors.log("GroupSettingDetails.kt:GroupSettingDetails", e)
             }
             ExposedDropdownMenuBox(
                 expanded = expanded,
@@ -140,8 +141,9 @@ fun GroupSettingDetails(selectedGroupId: String?)
                                         }
                                         GroupActions.set_voice_state(selectedGroupId!!, new_value)
                                     }
-                                } catch (_: Exception)
+                                } catch (e: Exception)
                                 {
+                                    IgnoredErrors.log("GroupSettingDetails.kt:GroupSettingDetails#2", e)
                                 }
                             }
                         )

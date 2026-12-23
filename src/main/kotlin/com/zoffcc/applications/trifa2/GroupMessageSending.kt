@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_public_key
@@ -124,8 +125,9 @@ private fun send_group_text(groupId: String, private_to_pubkey: String?, text: S
                 peer_role = self_peer_role
             }
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("GroupMessageSending.kt:send_group_text", e)
         }
 
         // ---------- 2. save in the database ----------

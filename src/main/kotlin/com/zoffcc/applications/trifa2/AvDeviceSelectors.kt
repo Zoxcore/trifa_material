@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -402,8 +403,9 @@ fun AvDeviceSelectors()
                         {
                             avstatestore.state.video_capture_fps_set(fps)
                         }
-                        catch (_: Exception)
+                        catch (e: Exception)
                         {
+                            IgnoredErrors.log("AvDeviceSelectors.kt:AvDeviceSelectors", e)
                         }
                     }))
                 }

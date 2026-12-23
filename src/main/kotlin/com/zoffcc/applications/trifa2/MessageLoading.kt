@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.sorm.GroupMessage
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.trifa.FriendAlias
@@ -40,7 +41,8 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
             val toxpk = selectedContactPubkey.uppercase()
             try {
                 orma!!.updateMessage().tox_friendpubkeyEq(toxpk).is_new(false).execute()
-            } catch(_: Exception) {
+            } catch(e: Exception) {
+                IgnoredErrors.log("MessageLoading.kt:load_messages_for_friend", e)
             }
             val uimessages = ArrayList<UIMessage>()
             var messages: MutableList<Message>? = null
@@ -128,7 +130,8 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
             try {
                 orma!!.updateGroupMessage().group_identifierEq(selectedGroupId)
                     .is_new(false).execute()
-            } catch(_: Exception) {
+            } catch(e: Exception) {
+                IgnoredErrors.log("MessageLoading.kt:load_groupmessages", e)
             }
             val uigroupmessages = ArrayList<UIGroupMessage>()
             var messages: MutableList<GroupMessage>? = null
@@ -182,8 +185,9 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                                         .execute()
                                 }
                             }
-                            catch (_: Exception)
+                            catch (e: Exception)
                             {
+                                IgnoredErrors.log("MessageLoading.kt:load_groupmessages#2", e)
                             }
                         }
 
@@ -266,8 +270,9 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
             }
             // Thread.sleep(4000)
             groupmessagestore.send(GroupMessageAction.ReceiveMessagesBulkWithClear(uigroupmessages, groupid))
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("MessageLoading.kt:load_groupmessages#3", e)
         }
     }
 }

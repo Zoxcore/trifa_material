@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa2
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -262,7 +263,8 @@ class ChatScrollManager(
                         if (retryIndex >= 0) {
                             try {
                                 listState.scrollToItem(retryIndex, scrollToBottomOffset)
-                            } catch (_: IndexOutOfBoundsException) {
+                            } catch (e: IndexOutOfBoundsException) {
+                                IgnoredErrors.log("ChatScrollManager.kt:smoothScrollToBottom", e)
                             }
                         }
                     }
@@ -609,7 +611,8 @@ class ChatScrollManager(
                     if (retryIndex >= 0) {
                         try {
                             listState.scrollToItem(retryIndex, scrollToBottomOffset)
-                        } catch (_: Exception) {
+                        } catch (e: Exception) {
+                            IgnoredErrors.log("ChatScrollManager.kt:handleSafetyValve", e)
                         }
                     }
                 }
@@ -679,7 +682,8 @@ class ChatScrollManager(
                             if (retryIndex >= 0) {
                                 try {
                                     listState.scrollToItem(retryIndex, scrollToBottomOffset)
-                                } catch (_: Exception) {
+                                } catch (e: Exception) {
+                                    IgnoredErrors.log("ChatScrollManager.kt:handleInitialSnap", e)
                                 }
                             }
                         }

@@ -226,8 +226,9 @@ object HelperGeneric {
             try
             {
                 orma!!.deleteFromGroupDB().group_identifierEq(group_id.lowercase()).execute()
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("HelperGeneric.kt:delete_group_wrapper", e)
             }
         }
         SnackBarToast("Group removed")
@@ -568,6 +569,7 @@ object HelperGeneric {
                         Log.i(TAG, "shrink_image_file:temp file deleted:002")
                     } catch (ignored: java.lang.Exception)
                     {
+                        IgnoredErrors.log("HelperGeneric.kt:shrink_image_file", ignored)
                     }
                 }
             }
@@ -729,8 +731,9 @@ object HelperGeneric {
             try
             {
                 row_id = orma!!.insertIntoMessage(m)
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("HelperGeneric.kt:send_message_onclick", e)
             }
             m.id = row_id
             messagestore.send(MessageAction.SendMessage(UIMessage(
@@ -1263,8 +1266,9 @@ object HelperGeneric {
             }
 
             build_str = build_str + tox_jni_asan_append
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("HelperGeneric.kt:get_trifa_build_str", e)
         }
 
         return build_str
@@ -1280,8 +1284,9 @@ object HelperGeneric {
             {
                 peer_role = self_peer_role
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("HelperGeneric.kt:get_self_group_role", e)
         }
 
         return peer_role
@@ -1323,8 +1328,9 @@ object HelperGeneric {
             val self_group_pubkey = tox_group_self_get_public_key(tox_group_by_groupid__wrapper(group_id))
             return (self_group_pubkey == peer_pubkey)
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("HelperGeneric.kt:is_peer_self", e)
         }
         return false
     }
@@ -1335,8 +1341,9 @@ object HelperGeneric {
         {
             // HINT: this is not pretty but it does the job for now :-(
             grouppeerstore.update(GroupPeerItem(ip_addr = "127.0.0.1", groupID = group_id, name = "x", connectionStatus = 0, pubkey = "x", peerRole = 0))
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("HelperGeneric.kt:force_update_group_peerlist_ui", e)
         }
     }
 }

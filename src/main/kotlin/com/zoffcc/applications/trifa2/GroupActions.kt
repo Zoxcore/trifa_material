@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.sorm.GroupDB
 import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.Log
@@ -147,8 +148,9 @@ object GroupActions
                     group_new.notification_silent = false
                     orma!!.insertIntoGroupDB(group_new)
                 }
-                catch (_: Exception)
+                catch (e: Exception)
                 {
+                    IgnoredErrors.log("GroupActions.kt:join_group", e)
                 }
 
                 groupstore.add(item = GroupItem(numPeers = group_num_peers.toInt(),
@@ -156,8 +158,9 @@ object GroupActions
                     groupId = group_id_hex.lowercase(),
                     privacyState = new_privacy_state))
             }
-            catch (_: Exception)
+            catch (e: Exception)
             {
+                IgnoredErrors.log("GroupActions.kt:join_group#2", e)
             }
             return true
         }
@@ -203,8 +206,9 @@ object GroupActions
                 tox_group_self_set_name(new_group_num, my_peername)
                 update_savedata_file_wrapper()
             }
-            catch (_: Exception)
+            catch (e: Exception)
             {
+                IgnoredErrors.log("GroupActions.kt:create_public_group", e)
             }
 
             try
@@ -216,8 +220,9 @@ object GroupActions
                     groupId = group_identifier.lowercase(),
                     privacyState = new_privacy_state))
             }
-            catch (_: Exception)
+            catch (e: Exception)
             {
+                IgnoredErrors.log("GroupActions.kt:create_public_group#2", e)
             }
             return true
         }

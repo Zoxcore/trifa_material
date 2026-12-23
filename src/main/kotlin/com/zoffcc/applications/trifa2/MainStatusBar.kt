@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -143,8 +144,9 @@ fun MainStatusBar()
         {
             os_name_ver = "" + get_java_os_name() + " " + get_java_os_version()
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("MainStatusBar.kt:MainStatusBar", e)
         }
         Spacer(modifier = Modifier.width(15.dp))
         Text(os_name_ver,

@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.PrefsSettings
 import com.zoffcc.applications.trifa.TAG
@@ -30,8 +31,9 @@ fun set_and_log_app_directories()
     {
         println("Prefs dir (estimation for linux): " + "~/.java/.userPrefs/" + global_prefs.absolutePath())
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("AppDirectories.kt:set_and_log_app_directories", e)
     }
 
     Log.i(TAG, "resources dir: " + RESOURCESDIR)

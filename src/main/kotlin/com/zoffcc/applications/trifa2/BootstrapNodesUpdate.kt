@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.layout.size
 import com.google.gson.Gson
 import com.zoffcc.applications.sorm.BootstrapNodeEntryDB
@@ -193,7 +194,8 @@ fun update_bootstrap_nodes_from_internet()
     {
         response.body.close()
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("BootstrapNodesUpdate.kt:update_bootstrap_nodes_from_internet", e)
     }
 }

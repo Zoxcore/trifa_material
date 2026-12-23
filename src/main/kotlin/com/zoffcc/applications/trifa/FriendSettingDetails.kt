@@ -56,8 +56,9 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         {
             f = HelperFriend.main_get_friend(selectedContactPubkey)
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("FriendSettingDetails.kt:FriendSettingDetails", e)
         }
 
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
@@ -174,8 +175,9 @@ fun save_friend_alias(friend_pubkey: String?, alias_text: String)
             }
         }
     }
-    catch (_: Exception)
+    catch (e: Exception)
     {
+        IgnoredErrors.log("FriendSettingDetails.kt:save_friend_alias", e)
     }
     if (contact != null)
     {

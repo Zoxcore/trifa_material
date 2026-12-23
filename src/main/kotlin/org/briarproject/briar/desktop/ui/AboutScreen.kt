@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.ui
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import MessageRepository
 import SelfActions
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -155,6 +156,7 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                     }
                     catch(e: Exception)
                     {
+                        IgnoredErrors.log("AboutScreen.kt:AboutScreen", e)
                     }
                 })
             {
@@ -232,26 +234,35 @@ private fun GeneralInfo() {
             {
                 add(Entry(i18n("about.number_of_groups"), SelfActions.number_of_groups().toString()))
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo", e)
         }
 
         try
         {
             add(Entry(i18n("about.compose_version"), BuildConfig.COMPOSE_VERSION))
-        } catch(_: Exception) {}
+        } catch(e: Exception) {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo#2", e)
+        }
         try
         {
             add(Entry(i18n("about.kotlin_compiler_used_version"), BuildConfig.KOTLIN_VERSION))
-        } catch(_: Exception) {}
+        } catch(e: Exception) {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo#3", e)
+        }
         try
         {
             add(Entry(i18n("about.kotlin_runtime_version"), kotlin.KotlinVersion.CURRENT.toString()))
-        } catch(_: Exception) {}
+        } catch(e: Exception) {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo#4", e)
+        }
         try
         {
             add(Entry(i18n("about.java_runtime_version"), Runtime.version().toString()))
-        } catch(_: Exception) {}
+        } catch(e: Exception) {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo#5", e)
+        }
 
         add(Entry(i18n("about.toxcore_version"), SelfActions.toxcore_version()))
         add(Entry(i18n("about.toxcore_commit_hash"), "" + getNativeLibTOXGITHASH()))
@@ -271,8 +282,9 @@ private fun GeneralInfo() {
             x264_version = x264_version()!!
             libsodium_version = libsodium_version()!!
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("AboutScreen.kt:GeneralInfo#6", e)
         }
         add(Entry(i18n("about.libavutil_version"), libavutil_version))
         add(Entry(i18n("about.libopus_version"), libopus_version))
@@ -289,8 +301,9 @@ private fun GeneralInfo() {
                 ffmpegav_libavutil_version = AVActivity.ffmpegav_libavutil_version()
                 ffmpegav_version = AVActivity.ffmpegav_version()
                 ffmpegav_git_hash = AVActivity.ffmpegav_GITHASH()
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("AboutScreen.kt:GeneralInfo#7", e)
             }
         }
         else
@@ -309,8 +322,9 @@ private fun GeneralInfo() {
             try
             {
                 jninotifications_version = NTFYActivity.jninotifications_version()
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("AboutScreen.kt:GeneralInfo#8", e)
             }
         }
         else

@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -138,8 +139,9 @@ object AudioWaveformExtractor
                 }
             }
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioWaveformExtractor.kt:is_supported", e)
         }
         return false
     }
@@ -236,8 +238,9 @@ object AudioWaveformExtractor
             size = file.length()
             modified = file.lastModified()
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioWaveformExtractor.kt:cache_key", e)
         }
         return fullpath + "|" + size + "|" + modified
     }
@@ -548,8 +551,9 @@ object AudioWaveformExtractor
         {
             stream?.close()
         }
-        catch(_: Exception)
+        catch(e: Exception)
         {
+            IgnoredErrors.log("AudioWaveformExtractor.kt:close_quietly", e)
         }
     }
 }

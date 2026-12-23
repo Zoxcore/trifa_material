@@ -79,8 +79,9 @@ object JniCallSlotCompat
             MainActivity.set_call_slot(friend_number, SLOT)
             MainActivity.set_call_audio_play_gain(SLOT, 100)
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("JniCallSlotCompat.kt:callStarted", e)
         }
     }
 
@@ -105,8 +106,9 @@ object JniCallSlotCompat
             }
             MainActivity.set_JNI_video_buffer_slot(null, 0, 0, SLOT)
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("JniCallSlotCompat.kt:callEnded", e)
         }
     }
 
@@ -126,8 +128,9 @@ object JniCallSlotCompat
         {
             MainActivity.set_call_audio_play_gain(SLOT, percent)
         }
-        catch (_: Exception)
+        catch (e: Exception)
         {
+            IgnoredErrors.log("JniCallSlotCompat.kt:setCallGain", e)
         }
     }
 }

@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
@@ -328,8 +329,9 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
         try
         {
             set_resouces_dir(RESOURCESDIR.canonicalPath)
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("TrifaMain.kt:main", e)
         }
 
         try
@@ -375,8 +377,9 @@ private fun MainAppStart()
         {
             display_status_info_for_av_calls = true
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("TrifaMain.kt:MainAppStart", e)
     }
     avstatestorecallstate.display_av_stats(display_status_info_for_av_calls)
 
@@ -391,8 +394,9 @@ private fun MainAppStart()
             showIntroScreen = false
             firstRun = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("TrifaMain.kt:MainAppStart#2", e)
     }
     println("globalstore.updateFirstRun:" + firstRun)
     if (firstRun)
@@ -449,8 +453,9 @@ private fun MainAppStart()
             try
             {
                 win_title_addon = BuildConfig.APP_VERSION + " (Build: " + get_trifa_build_str() + ")"
-            } catch (_: java.lang.Exception)
+            } catch (e: java.lang.Exception)
             {
+                IgnoredErrors.log("TrifaMain.kt:MainAppStart#3", e)
             }
             Window(onCloseRequest = { isAskingToClose = true },
                 title = "TRIfA - " + win_title_addon,
@@ -538,8 +543,9 @@ private fun load_app_fonts()
         {
             use_custom_font_with_color_emoji = false
         }
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("TrifaMain.kt:load_app_fonts", e)
     }
 
     try
@@ -552,8 +558,9 @@ private fun load_app_fonts()
             )
         }
     }
-    catch(_: Exception)
+    catch(e: Exception)
     {
+        IgnoredErrors.log("TrifaMain.kt:load_app_fonts#2", e)
     }
 
     try

@@ -235,7 +235,8 @@ data class AVState(val a: Int)
             {
                 video_in_resolution_width = value.split("x", limit = 2)[0].toInt()
                 video_in_resolution_height = value.split("x", limit = 2)[1].toInt()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                IgnoredErrors.log("AVState.kt:video_in_resolution_set", e)
             }
         }
     }
@@ -253,7 +254,8 @@ data class AVState(val a: Int)
             {
                 video_in_source_resolution_width = value.split("x", limit = 2)[0].toInt()
                 video_in_source_resolution_height = value.split("x", limit = 2)[1].toInt()
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                IgnoredErrors.log("AVState.kt:video_in_source_resolution_set", e)
             }
         }
     }
@@ -404,8 +406,9 @@ data class AVState(val a: Int)
             {
                 audio_in_device = tmp
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:load_device_information", e)
         }
 
         try
@@ -415,8 +418,9 @@ data class AVState(val a: Int)
             {
                 audio_in_source = tmp
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:load_device_information#2", e)
         }
 
         try
@@ -426,8 +430,9 @@ data class AVState(val a: Int)
             {
                 video_in_device = tmp
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:load_device_information#3", e)
         }
 
         try
@@ -437,8 +442,9 @@ data class AVState(val a: Int)
             {
                 video_in_source = tmp
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:load_device_information#4", e)
         }
 
         try
@@ -448,8 +454,9 @@ data class AVState(val a: Int)
             {
                 video_capture_fps = tmp.toInt()
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:load_device_information#5", e)
         }
     }
 
@@ -458,32 +465,37 @@ data class AVState(val a: Int)
         try
         {
             global_prefs.put("main.av.audio_in_device", audio_in_device)
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:save_device_information", e)
         }
         try
         {
             global_prefs.put("main.av.audio_in_source", audio_in_source)
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:save_device_information#2", e)
         }
         try
         {
             global_prefs.put("main.av.video_in_device", video_in_device)
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:save_device_information#3", e)
         }
         try
         {
             global_prefs.put("main.av.video_in_source", video_in_source)
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:save_device_information#4", e)
         }
         try
         {
             global_prefs.put("main.av.video_capture_fps", video_capture_fps.toString())
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("AVState.kt:save_device_information#5", e)
         }
     }
 

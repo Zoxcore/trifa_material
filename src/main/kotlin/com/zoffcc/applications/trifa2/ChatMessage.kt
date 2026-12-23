@@ -1,5 +1,6 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -387,8 +388,9 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                 {
                     file_name_without_path = File(message.filename_fullpath).name
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("ChatMessage.kt:outgoing_filetransfer", e)
                 }
                 var file_size_in_bytes = "???"
                 var file_size_human = file_size_in_bytes
@@ -397,8 +399,9 @@ fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
                     file_size_human = byteCountToDisplaySize(File(message.filename_fullpath).length())
                     file_size_in_bytes = File(message.filename_fullpath).length().toString()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("ChatMessage.kt:outgoing_filetransfer#2", e)
                 }
                 Tooltip(text = "Filename: " + file_name_without_path + "\n"
                         + "Filesize: " + file_size_human + "\n"
@@ -488,8 +491,9 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                 {
                     file_name_without_path = File(message.filename_fullpath).name
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("ChatMessage.kt:incoming_filetransfer", e)
                 }
                 var file_size_in_bytes = "???"
                 var file_size_human = file_size_in_bytes
@@ -498,8 +502,9 @@ fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
                     file_size_human = byteCountToDisplaySize(File(message.filename_fullpath).length())
                     file_size_in_bytes = File(message.filename_fullpath).length().toString()
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("ChatMessage.kt:incoming_filetransfer#2", e)
                 }
                 Tooltip(text = "Filename: " + file_name_without_path + "\n"
                         + "Filesize: " + file_size_human + "\n"
@@ -563,8 +568,9 @@ fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_co
     try
     {
         message_size_in_bytes = message.text.toByteArray().size
-    } catch (_: Exception)
+    } catch (e: Exception)
     {
+        IgnoredErrors.log("ChatMessage.kt:message_timestamp_and_info", e)
     }
     val msg_v2_hash_str = if (message.msg_id_hash.isNullOrEmpty()) "" else message.msg_id_hash
     val msg_v3_hash_str = if (message.msg_idv3_hash.isNullOrEmpty()) "" else message.msg_idv3_hash
@@ -750,8 +756,9 @@ fun message_text_block(message: UIMessage, ui_scale: Float, setLinkVars: (Boolea
                 msg_fontsize = MSG_TEXT_FONT_SIZE_EMOJI_ONLY
                 text_is_only_emoji = true
             }
-        } catch (_: Exception)
+        } catch (e: Exception)
         {
+            IgnoredErrors.log("ChatMessage.kt:message_text_block", e)
         }
 
         if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value && !text_is_only_emoji) {
@@ -956,8 +963,9 @@ fun UrlHighlightTextView__UNUSED_PREVIOUS_IMPL(text: String, modifier: Modifier 
                     onClick(annotatedStringRange.item)
                 }
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("ChatMessage.kt:UrlHighlightTextView__UNUSED_PREVIOUS_IMPL", e)
             }
         }
     )

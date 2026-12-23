@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import GroupActions
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
 import FriendActions
@@ -169,8 +170,9 @@ fun ContactList(
                             bgcolor = Color(BG_COLOR_OWN_RELAY_CONTACT_ITEM)
                         }
                     }
-                    catch(_: Exception)
+                    catch(e: Exception)
                     {
+                        IgnoredErrors.log("ContactList.kt:ContactList", e)
                     }
                     val modifier = Modifier
                         .heightIn(min = CONTACTITEM_HEIGHT)

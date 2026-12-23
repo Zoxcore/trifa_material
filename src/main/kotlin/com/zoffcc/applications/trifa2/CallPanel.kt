@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.material.LocalContentAlpha
 import androidx.compose.material.LocalContentColor
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -344,8 +345,9 @@ private fun CallOptionIcons()
                             set_toxav_video_sending_quality(PREF__video_bitrate_mode)
                         }
                     }
-                    catch (_: java.lang.Exception)
+                    catch (e: java.lang.Exception)
                     {
+                        IgnoredErrors.log("CallPanel.kt:CallOptionIcons", e)
                     }
                 })
             val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()

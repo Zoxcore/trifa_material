@@ -134,8 +134,9 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
                 {
                     global_prefs.putFloat("main.ui_scale_factor", value)
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("savepathenabled_state.kt:updateUiScale", e)
                 }
             }
             mutableStateFlow.value = state.copy(ui_scale = value)
@@ -153,8 +154,9 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
                 {
                     global_prefs.putFloat("main.ui_density_factor", value)
                 }
-                catch(_: Exception)
+                catch(e: Exception)
                 {
+                    IgnoredErrors.log("savepathenabled_state.kt:updateUiDensity", e)
                 }
             }
             mutableStateFlow.value = state.copy(ui_density = value)
@@ -269,8 +271,9 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
                     value = tmp.toFloat()
                     Log.i(TAG, "loadUiScale:density: $value")
                 }
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("savepathenabled_state.kt:loadUiScale", e)
             }
             mutableStateFlow.value = state.copy(ui_scale = value)
         }
@@ -283,8 +286,9 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
                 value = state.default_density
                 Log.i(TAG, "current default density = " + value)
             }
-            catch(_: Exception)
+            catch(e: Exception)
             {
+                IgnoredErrors.log("savepathenabled_state.kt:loadUiDensity", e)
             }
             try
             {
@@ -294,8 +298,9 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
                     value = tmp.toFloat()
                     Log.i(TAG, "loadUiDensity:density: $value")
                 }
-            } catch (_: Exception)
+            } catch (e: Exception)
             {
+                IgnoredErrors.log("savepathenabled_state.kt:loadUiDensity#2", e)
             }
             Log.i(TAG, "loading density = " + value)
             mutableStateFlow.value = state.copy(ui_density = value)
