@@ -23,9 +23,7 @@ import com.zoffcc.applications.trifa.design.ALL_LOOKS
 import com.zoffcc.applications.trifa.design.chosen_look
 import com.zoffcc.applications.trifa.design.choose_look
 import com.zoffcc.applications.trifa.design.components.AppDropdownSelector
-import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppSlider
-import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -42,20 +40,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -72,12 +63,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import avstatestorecallstate
 import com.zoffcc.applications.trifa.DatabasePassword
@@ -105,7 +91,6 @@ import global_prefs
 import globalstore
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 import com.zoffcc.applications.trifa.utils.FilePicker.saveFileUsingDialog
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import savepathstore
@@ -128,30 +113,30 @@ fun SettingDetails()
         {
             set_own_name()
             set_own_nospam()
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         }
         if ((global_store.toxRunning) && (global_store.ormaRunning))
         {
             own_relay_settings()
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         }
         general_settings()
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         tox_settings()
         ngc_middleware_settings()
-        Spacer(modifier = Modifier.height(60.dp))
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
+        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         if (global_store.ormaRunning)
         {
             database_settings()
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         }
         button_settings()
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         if ((global_store.toxRunning) && (global_store.ormaRunning))
         {
             change_tox_and_db_pass()
-            Spacer(modifier = Modifier.height(60.dp))
+            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
         }
         //
         // --------------------------------------
@@ -166,36 +151,29 @@ fun SettingDetails()
 @Composable
 private fun ngc_middleware_settings()
 {
-    var persistent_peerlist by remember { mutableStateOf(false) }
-    try
-    {
-        if (global_prefs.getBoolean("tox.settings.persistent_peerlist", false))
-        {
-            persistent_peerlist = true
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:ngc_middleware_settings", e)
-    }
+    var persistent_peerlist by remember { mutableStateOf(read_boolean_pref("tox.settings.persistent_peerlist", false)) }
 
     var showWarningDialog by remember { mutableStateOf(false) }
 
-    DetailItem(label = "Persistent Peerlist (NGC Middleware). this needs an app restart !!",
-        description = "Shows group members even when they are offline. In exchange, the group receives verifiable notices of when you are online.") {
-        AppSwitch(
-            checked = persistent_peerlist,
-            onCheckedChange = { isChecked ->
-                if (isChecked) {
-                    showWarningDialog = true
-                } else {
-                    global_prefs.putBoolean("tox.settings.persistent_peerlist", false)
-                    PREF__ngc_mid_active = false
-                    persistent_peerlist = false
-                    ngcmidenable(0)
-                }
-            },
-        )
-    }
+    SwitchSettingRow(
+        label = "Persistent Peerlist (NGC Middleware). this needs an app restart !!",
+        description = "Shows group members even when they are offline. In exchange, the group receives verifiable notices of when you are online.",
+        checked = persistent_peerlist,
+        onCheckedChange = { isChecked ->
+            if (isChecked)
+            {
+                // HINT: switching it on needs a yes in the warning dialog first
+                showWarningDialog = true
+            }
+            else
+            {
+                global_prefs.putBoolean("tox.settings.persistent_peerlist", false)
+                PREF__ngc_mid_active = false
+                persistent_peerlist = false
+                ngcmidenable(0)
+            }
+        }
+    )
 
     if (showWarningDialog) {
         PersistentPeerlistWarningDialog(
@@ -329,79 +307,56 @@ private fun button_settings()
     val savepathdata by savepathstore.stateFlow.collectAsState()
     if (!savepathdata.savePathEnabled)
     {
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            AppButton(modifier = Modifier.width(400.dp),
-                enabled = true,
-                onClick = {
-                    show_containing_dir_in_explorer(MainActivity.PREF__tox_savefile_dir + File.separator + ".")
-                })
-            {
-                Text(i18n("ui.setting.open_data"))
-            }
-        }
+        SettingsButton(text = i18n("ui.setting.open_data"), onClick = {
+            show_containing_dir_in_explorer(MainActivity.PREF__tox_savefile_dir + File.separator + ".")
+        })
 
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            AppButton(modifier = Modifier.width(400.dp),
-                enabled = true,
-                onClick = {
-                    saveFileUsingDialog(onCloseRequest = { dir, file ->
-                        if (dir != null && file != null) {
-                            val exportPath = dir + File.separator + file
-                            GlobalScope.launch {
-                                try {
-                                    MainActivity.export_savedata_file_unsecure(password_hash ?: "", exportPath)
-                                    SnackBarToast("Tox save exported successfully")
-                                } catch (e: Exception) {
-                                    SnackBarToast("Error exporting Tox save: ${e.message}")
-                                }
-                            }
+        SettingsButton(text = "Export Tox Save", onClick = {
+            saveFileUsingDialog(onCloseRequest = { dir, file ->
+                if (dir != null && file != null)
+                {
+                    val exportPath = dir + File.separator + file
+                    GlobalScope.launch {
+                        try
+                        {
+                            MainActivity.export_savedata_file_unsecure(password_hash ?: "", exportPath)
+                            SnackBarToast("Tox save exported successfully")
                         }
-                    })
-                })
-            {
-                Text("Export Tox Save")
-            }
-        }
-    }
-
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        AppButton(modifier = Modifier.width(400.dp),
-            enabled = true,
-            onClick = {
-                GlobalScope.launch {
-                    HelperNotification.displayNotification_with_force_option("test notification öäüß{}?°^!_;:,.-_|<>'1234567890", true)
-                    SnackBarToast("Notification triggered")
+                        catch (e: Exception)
+                        {
+                            SnackBarToast("Error exporting Tox save: ${e.message}")
+                        }
+                    }
                 }
             })
-        {
-            Text(i18n("ui.setting.test_notification"))
-        }
+        })
     }
+
+    SettingsButton(text = i18n("ui.setting.test_notification"), onClick = {
+        GlobalScope.launch {
+            HelperNotification.displayNotification_with_force_option("test notification öäüß{}?°^!_;:,.-_|<>'1234567890", true)
+            SnackBarToast("Notification triggered")
+        }
+    })
 
     if (!savepathdata.savePathEnabled)
     {
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            var loading_nodes by remember { mutableStateOf(false) }
-            AppButton(modifier = Modifier.width(400.dp),
-                enabled = if (loading_nodes) false else true,
-                onClick = {
-                    GlobalScope.launch {
-                        loading_nodes = true
-                        try
-                        {
-                            update_bootstrap_nodes_from_internet()
-                        } catch (e: Exception)
-                        {
-                            IgnoredErrors.log("SettingDetails.kt:button_settings", e)
-                        }
-                        loading_nodes = false
-                        SnackBarToast(i18n("ui.setting.nodes_updated"))
-                    }
-                })
-            {
-                Text(i18n("ui.setting.update_bootstrap"))
+        var loading_nodes by remember { mutableStateOf(false) }
+        SettingsButton(text = i18n("ui.setting.update_bootstrap"), enabled = !loading_nodes, onClick = {
+            GlobalScope.launch {
+                loading_nodes = true
+                try
+                {
+                    update_bootstrap_nodes_from_internet()
+                }
+                catch (e: Exception)
+                {
+                    IgnoredErrors.log("SettingDetails.kt:button_settings", e)
+                }
+                loading_nodes = false
+                SnackBarToast(i18n("ui.setting.nodes_updated"))
             }
-        }
+        })
     }
 }
 
@@ -410,179 +365,34 @@ private fun database_settings()
 {
     if (DatabasePassword.is_database_open())
     {
-        // ---- open files directly ----
-        var open_files_directly by remember { mutableStateOf(false) }
-        try
-        {
-            if (get_g_opts("DB_PREF__open_files_directly") != null)
-            {
-                if (get_g_opts("DB_PREF__open_files_directly").equals("true"))
-                {
-                    open_files_directly = true
-                }
-            }
-        } catch (e: java.lang.Exception)
-        {
-            e.printStackTrace()
-        }
-        DetailItem(label = i18n("ui.setting.open_files"),
-            description = (if (open_files_directly) i18n("enabled") else i18n("disabled"))) {
-            AppSwitch(
-                checked = open_files_directly,
-                onCheckedChange = {
-                    set_g_opts("DB_PREF__open_files_directly", it.toString().lowercase())
-                    println("DB_PREF__open_files_directly=" + it.toString().lowercase())
-                    DB_PREF__open_files_directly = it
-                    open_files_directly = it
-                },
-            )
-        }
-        // ---- open files directly ----
-        // ---- notifications active ----
-        var notifications_active by remember { mutableStateOf(true) }
-        try
-        {
-            if (get_g_opts("DB_PREF__notifications_active") != null)
-            {
-                if (get_g_opts("DB_PREF__notifications_active").equals("false"))
-                {
-                    notifications_active = false
-                }
-            }
-        } catch (e: java.lang.Exception)
-        {
-            e.printStackTrace()
-        }
+        DbSwitchSetting(label = i18n("ui.setting.open_files"),
+            option_key = "DB_PREF__open_files_directly", default_value = false,
+            onChanged = { DB_PREF__open_files_directly = it })
 
-        DetailItem(label = i18n("ui.setting.enable_notifications"),
-            description = (if (notifications_active) i18n("enabled") else i18n("disabled"))) {
-            AppSwitch(
-                checked = notifications_active,
-                onCheckedChange = {
-                    set_g_opts("DB_PREF__notifications_active", it.toString().lowercase())
-                    println("DB_PREF__notifications_active=" + it.toString().lowercase())
-                    DB_PREF__notifications_active = it
-                    notifications_active = it
-                },
-            )
-        }
-        // ---- notifications active ----
-        // ---- send push notifications active ----
-        var push_notifications_active by remember { mutableStateOf(false) }
-        try
-        {
-            if (get_g_opts("DB_PREF__send_push_notifications") != null)
-            {
-                if (get_g_opts("DB_PREF__send_push_notifications").equals("true"))
-                {
-                    push_notifications_active = true
-                }
-            }
-        } catch (e: java.lang.Exception)
-        {
-            e.printStackTrace()
-        }
+        DbSwitchSetting(label = i18n("ui.setting.enable_notifications"),
+            option_key = "DB_PREF__notifications_active", default_value = true,
+            onChanged = { DB_PREF__notifications_active = it })
 
-        DetailItem(label = i18n("ui.setting.push_notifications"),
-            description = (if (push_notifications_active) i18n("enabled") else i18n("disabled"))) {
-            AppSwitch(
-                checked = push_notifications_active,
-                onCheckedChange = {
-                    set_g_opts("DB_PREF__send_push_notifications", it.toString().lowercase())
-                    println("DB_PREF__send_push_notifications=" + it.toString().lowercase())
-                    DB_PREF__send_push_notifications = it
-                    push_notifications_active = it
-                },
-            )
-        }
-        // ---- send push notifications active ----
-        // ---- send push notifications active ----
-        var use_other_toxproxies_active by remember { mutableStateOf(false) }
-        try
-        {
-            if (get_g_opts("DB_PREF__use_other_toxproxies") != null)
-            {
-                if (get_g_opts("DB_PREF__use_other_toxproxies").equals("true"))
-                {
-                    use_other_toxproxies_active = true
-                }
-            }
-        } catch (e: java.lang.Exception)
-        {
-            e.printStackTrace()
-        }
+        DbSwitchSetting(label = i18n("ui.setting.push_notifications"),
+            option_key = "DB_PREF__send_push_notifications", default_value = false,
+            onChanged = { DB_PREF__send_push_notifications = it })
 
-        DetailItem(label = i18n("ui.setting.toxproxies"),
-            description = (if (use_other_toxproxies_active) i18n("enabled") else i18n("disabled"))) {
-            AppSwitch(
-                checked = use_other_toxproxies_active,
-                onCheckedChange = {
-                    set_g_opts("DB_PREF__use_other_toxproxies", it.toString().lowercase())
-                    println("DB_PREF__use_other_toxproxies=" + it.toString().lowercase())
-                    DB_PREF__use_other_toxproxies = it
-                    use_other_toxproxies_active = it
-                },
-            )
-        }
-        // ---- send push notifications active ----
-
-        // ---- windows dshow audio in source name ----
-        // ---- windows dshow audio in source name ----
-
+        DbSwitchSetting(label = i18n("ui.setting.toxproxies"),
+            option_key = "DB_PREF__use_other_toxproxies", default_value = false,
+            onChanged = { DB_PREF__use_other_toxproxies = it })
     }
 }
 
 @Composable
 private fun general_settings()
 {
-    // ---- use custom font that has color emoji AND normal text ----
-    var use_custom_font_with_color_emoji by remember { mutableStateOf(true) }
-    try
-    {
-        if (!global_prefs.getBoolean("main.use_custom_font_with_color_emoji", true))
-        {
-            use_custom_font_with_color_emoji = false
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:general_settings", e)
-    }
-    DetailItem(label = i18n("use custom font with color emojis for text. this needs an app restart !!"),
-        description = (if (use_custom_font_with_color_emoji) i18n("enabled") else i18n("disabled"))) {
-        AppSwitch(
-            checked = use_custom_font_with_color_emoji,
-            onCheckedChange = {
-                global_prefs.putBoolean("main.use_custom_font_with_color_emoji", it)
-                use_custom_font_with_color_emoji = it
-            },
-        )
-    }
-    // ---- use custom font that has color emoji AND normal text ----
+    // HINT: the custom font has color emoji AND normal text
+    PrefSwitchSetting(label = i18n("use custom font with color emojis for text. this needs an app restart !!"),
+        pref_key = "main.use_custom_font_with_color_emoji", default_value = true)
 
-    // ---- display status info for AV calls ----
-    var display_status_info_for_av_calls by remember { mutableStateOf(false) }
-    try
-    {
-        if (global_prefs.getBoolean("main.display_status_info_for_av_calls", false))
-        {
-            display_status_info_for_av_calls = true
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:general_settings#2", e)
-    }
-    DetailItem(label = i18n("display status info for AV calls. WARNING: this will make the UI slow down"),
-        description = (if (display_status_info_for_av_calls) i18n("enabled") else i18n("disabled"))) {
-        AppSwitch(
-            checked = display_status_info_for_av_calls,
-            onCheckedChange = {
-                global_prefs.putBoolean("main.display_status_info_for_av_calls", it)
-                display_status_info_for_av_calls = it
-                avstatestorecallstate.display_av_stats(display_status_info_for_av_calls)
-            },
-        )
-    }
-    // ---- display status info for AV calls ----
+    PrefSwitchSetting(label = i18n("display status info for AV calls. WARNING: this will make the UI slow down"),
+        pref_key = "main.display_status_info_for_av_calls", default_value = false,
+        onChanged = { avstatestorecallstate.display_av_stats(it) })
 
     // ---- look (theme) ----
     var look_index by remember { mutableStateOf(ALL_LOOKS.indexOf(chosen_look())) }
@@ -599,29 +409,8 @@ private fun general_settings()
     }
     // ---- look (theme) ----
 
-    // ---- auto connect tox with default profile ----
-    var auto_connect_tox_with_default_profile by remember { mutableStateOf(false) }
-    try
-    {
-        if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
-        {
-            auto_connect_tox_with_default_profile = true
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:general_settings#3", e)
-    }
-    DetailItem(label = i18n("ui.setting.auto_connect_tox_with_default_profile"),
-        description = (if (auto_connect_tox_with_default_profile) i18n("enabled") else i18n("disabled"))) {
-        AppSwitch(
-            checked = auto_connect_tox_with_default_profile,
-            onCheckedChange = {
-                global_prefs.putBoolean("main.auto_connect_tox_with_default_profile", it)
-                auto_connect_tox_with_default_profile = it
-            },
-        )
-    }
-    // ---- auto connect tox with default profile ----
+    PrefSwitchSetting(label = i18n("ui.setting.auto_connect_tox_with_default_profile"),
+        pref_key = "main.auto_connect_tox_with_default_profile", default_value = false)
 
     // ---- set global density to scale the whole UI ----
     var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
@@ -652,102 +441,115 @@ private fun general_settings()
 @Composable
 private fun tox_settings()
 {
-    // ---- UDP ----
-    var tox_udp_mode by remember { mutableStateOf(true) }
-    try
-    {
-        if (!global_prefs.getBoolean("tox.settings.udp", true))
-        {
-            tox_udp_mode = false
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:tox_settings", e)
-    }
+    PrefSwitchSetting(label = i18n("ui.setting.udp_mode"),
+        pref_key = "tox.settings.udp", default_value = true,
+        text_on = i18n("UDP mode enabled"), text_off = i18n("UDP mode disabled"))
 
-    DetailItem(label = i18n("ui.setting.udp_mode"),
-        description = (if (tox_udp_mode) i18n("UDP mode enabled") else i18n("UDP mode disabled"))) {
-        AppSwitch(
-            checked = tox_udp_mode,
-            onCheckedChange = {
-                global_prefs.putBoolean("tox.settings.udp", it)
-                tox_udp_mode = it
-            },
-        )
-    }
-    // ---- UDP ----
-    // ---- LAN discovery ----
-    var tox_landiscovery_mode by remember { mutableStateOf(true) }
+    PrefSwitchSetting(label = i18n("ui.setting.lan_discovery"),
+        pref_key = "tox.settings.local_lan_discovery", default_value = true,
+        text_on = i18n("Local LAN discovery enabled"), text_off = i18n("Local LAN discovery disabled"))
+
+    PrefSwitchSetting(label = i18n("IPv6"),
+        pref_key = "tox.settings.ipv6", default_value = true,
+        text_on = i18n("IPv6 enabled"), text_off = i18n("IPv6 disabled"))
+
+    PrefSwitchSetting(label = i18n("ui.setting.tor_proxy"),
+        pref_key = "tox.settings.tor_proxy", default_value = false)
+}
+
+/**
+ * Reads a yes/no setting from the settings file. Never throws: when the
+ * setting can not be read the result is [default_value].
+ */
+private fun read_boolean_pref(pref_key: String, default_value: Boolean): Boolean
+{
     try
     {
-        if (!global_prefs.getBoolean("tox.settings.local_lan_discovery", true))
-        {
-            tox_landiscovery_mode = false
-        }
-    } catch (e: Exception)
+        return global_prefs.getBoolean(pref_key, default_value)
+    }
+    catch (e: Exception)
     {
-        IgnoredErrors.log("SettingDetails.kt:tox_settings#2", e)
+        IgnoredErrors.log("SettingDetails.kt:read_boolean_pref", e)
     }
-    DetailItem(label = i18n("ui.setting.lan_discovery"),
-        description =
-        (if (tox_landiscovery_mode) i18n("Local LAN discovery enabled") else i18n("Local LAN discovery disabled"))) {
-        AppSwitch(
-            checked = tox_landiscovery_mode,
-            onCheckedChange = {
-                global_prefs.putBoolean("tox.settings.local_lan_discovery", it)
-                tox_landiscovery_mode = it
-            },
-        )
+    return default_value
+}
+
+/**
+ * A switch for a yes/no setting that is kept in the settings file under
+ * [pref_key]. [onChanged] is called after the new value was saved.
+ * [text_on] and [text_off] are read by screen readers.
+ */
+@Composable
+private fun PrefSwitchSetting(label: String,
+                              pref_key: String,
+                              default_value: Boolean,
+                              text_on: String = i18n("enabled"),
+                              text_off: String = i18n("disabled"),
+                              onChanged: (Boolean) -> Unit = {})
+{
+    var checked by remember { mutableStateOf(read_boolean_pref(pref_key, default_value)) }
+    var description = text_off
+    if (checked)
+    {
+        description = text_on
     }
-    // ---- LAN discovery ----
-    // ---- IPv6 ----
-    var tox_ipv6_mode by remember { mutableStateOf(true) }
+    SwitchSettingRow(label = label, description = description, checked = checked, onCheckedChange = {
+        global_prefs.putBoolean(pref_key, it)
+        checked = it
+        onChanged(it)
+    })
+}
+
+/**
+ * Reads a yes/no option from the database ("true" or "false" as text).
+ * Never throws: when there is no such option the result is [default_value].
+ */
+private fun read_boolean_db_option(option_key: String, default_value: Boolean): Boolean
+{
     try
     {
-        if (!global_prefs.getBoolean("tox.settings.ipv6", true))
+        val value = get_g_opts(option_key)
+        if (value != null)
         {
-            tox_ipv6_mode = false
+            if (value.equals("true"))
+            {
+                return true
+            }
+            if (value.equals("false"))
+            {
+                return false
+            }
         }
-    } catch (e: Exception)
+    }
+    catch (e: java.lang.Exception)
     {
-        IgnoredErrors.log("SettingDetails.kt:tox_settings#3", e)
+        e.printStackTrace()
     }
-    DetailItem(label = i18n("IPv6"),
-        description = (if (tox_ipv6_mode) i18n("IPv6 enabled") else i18n("IPv6 disabled"))) {
-        AppSwitch(
-            checked = tox_ipv6_mode,
-            onCheckedChange = {
-                global_prefs.putBoolean("tox.settings.ipv6", it)
-                tox_ipv6_mode = it
-            },
-        )
-    }
-    // ---- IPv6 ----
-    // ---- tor proxy ----
-    var tox_tor_proxy by remember { mutableStateOf(false) }
-    try
+    return default_value
+}
+
+/**
+ * A switch for a yes/no option that is kept in the database under
+ * [option_key]. [onChanged] is called after the new value was saved.
+ */
+@Composable
+private fun DbSwitchSetting(label: String,
+                            option_key: String,
+                            default_value: Boolean,
+                            onChanged: (Boolean) -> Unit)
+{
+    var checked by remember { mutableStateOf(read_boolean_db_option(option_key, default_value)) }
+    var description = i18n("disabled")
+    if (checked)
     {
-        if (global_prefs.getBoolean("tox.settings.tor_proxy", false))
-        {
-            tox_tor_proxy = true
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:tox_settings#4", e)
+        description = i18n("enabled")
     }
-    DetailItem(label = i18n("ui.setting.tor_proxy"),
-        description = (if (tox_tor_proxy) i18n("enabled") else i18n("disabled"))) {
-        AppSwitch(
-            checked = tox_tor_proxy,
-            onCheckedChange = {
-                global_prefs.putBoolean("tox.settings.tor_proxy", it)
-                tox_tor_proxy = it
-            },
-        )
-    }
-    // ---- tor proxy ----
-    // ---- enable noise ----
-    // ---- enable noise ----
+    SwitchSettingRow(label = label, description = description, checked = checked, onCheckedChange = {
+        set_g_opts(option_key, it.toString().lowercase())
+        println(option_key + "=" + it.toString().lowercase())
+        checked = it
+        onChanged(it)
+    })
 }
 
 @Composable
@@ -757,34 +559,27 @@ private fun set_own_name()
     val tox_self_name = SelfActions.own_name()
     var tox_own_name by remember { mutableStateOf(tox_self_name) }
 
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        AppTextField(enabled = true, singleLine = true,
-            textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-            modifier = Modifier.padding(0.dp).weight(1.0f),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
-            ), value = tox_own_name,
-            onValueChange = {
-                tox_own_name = it
-            })
-
-        AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
-            enabled = true,
-            onClick = {
-                if (SelfActions.set_own_name(tox_own_name))
-                {
-                    SnackBarToast(i18n("ui.setting.changed_name"))
-                } else
-                {
-                    SnackBarToast(i18n("ui.setting.error_while_trying"))
-                }
-            })
-        {
-            Text(i18n("ui.setting.update_name"))
-        }
+    SettingsTextFieldRow(value = tox_own_name, onValueChange = { tox_own_name = it }) {
+        SettingsRowButton(text = i18n("ui.setting.update_name"), is_first = true, onClick = {
+            if (SelfActions.set_own_name(tox_own_name))
+            {
+                SnackBarToast(i18n("ui.setting.changed_name"))
+            }
+            else
+            {
+                SnackBarToast(i18n("ui.setting.error_while_trying"))
+            }
+        })
     }
-    // ---- change own name for one-on-one chats ----
+}
+
+// HINT: a Tox nospam value is 8 hex characters
+private const val TOX_NOSPAM_HEX_LENGTH = 8
+private val TOX_NOSPAM_HEX_PATTERN = "[A-F0-9]*".toRegex()
+
+private fun is_valid_nospam_text(text: String): Boolean
+{
+    return (text.length == TOX_NOSPAM_HEX_LENGTH) && text.uppercase().matches(TOX_NOSPAM_HEX_PATTERN)
 }
 
 @Composable
@@ -797,185 +592,87 @@ private fun set_own_nospam()
     {
         tox_self_nospam = long_to_hex(tmp_nospam_long)
     }
-    val tox_nospam_hex_len = 8
-    val hex_Pattern = "[A-F0-9]*"
-    var errorMessage by remember { mutableStateOf<String?>(null) }
+    var errorMessage by remember { mutableStateOf("") }
     var tox_own_nospam by remember { mutableStateOf(tox_self_nospam) }
 
-    Column(modifier = Modifier.height(90.dp)) {
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            AppTextField(enabled = true, singleLine = true,
-                textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                modifier = Modifier.padding(0.dp).weight(1.0f),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrect = false,
-                ), value = tox_own_nospam,
-                isError = errorMessage != null,
-                placeholder = {
-                    Text("no spam must be " + tox_nospam_hex_len + " chars")
-                },
-                onValueChange = {
-                    tox_own_nospam = it.uppercase()
-                    errorMessage = if ((it.length == tox_nospam_hex_len) && (it.uppercase().matches(hex_Pattern.toRegex())))
+    Column(modifier = Modifier.height(SETTINGS_NOSPAM_BLOCK_HEIGHT)) {
+        SettingsTextFieldRow(
+            value = tox_own_nospam,
+            is_error = errorMessage.isNotEmpty(),
+            placeholder = "no spam must be " + TOX_NOSPAM_HEX_LENGTH + " chars",
+            onValueChange = {
+                tox_own_nospam = it.uppercase()
+                errorMessage = ""
+                if (!is_valid_nospam_text(it))
+                {
+                    errorMessage = "Please enter a valid 8 char hex string."
+                }
+            }) {
+            SettingsRowButton(text = i18n("ui.setting.update_tox_nospam"), is_first = true, onClick = {
+                try
+                {
+                    if (is_valid_nospam_text(tox_own_nospam))
                     {
-                        null
-                    } else
-                    {
-                        "Please enter a valid 8 char hex string."
-                    }
-                })
-            AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
-                enabled = true,
-                onClick = {
-                    try
-                    {
-                        if ((tox_own_nospam.length == tox_nospam_hex_len) && (tox_own_nospam.uppercase().matches(hex_Pattern.toRegex())))
-                        {
-                            val new_value = tox_own_nospam.toLong(radix = 16)
-                            SelfActions.set_nospam(new_value)
-                            update_toxid_while_running()
-                            SnackBarToast(i18n("ui.setting.new_nospam_set"))
-                        }
-                    }
-                    catch(e: Exception)
-                    {
-                        IgnoredErrors.log("SettingDetails.kt:set_own_nospam", e)
-                    }
-                })
-            {
-                Text(i18n("ui.setting.update_tox_nospam"))
-            }
-            AppButton(modifier = Modifier.width(300.dp).padding(start = 0.dp, end = 20.dp),
-                enabled = true,
-                onClick = {
-                    try
-                    {
-                        val rnd_value = Random.nextUInt()
-                        tox_own_nospam = long_to_hex(rnd_value.toLong()).uppercase()
-                        SelfActions.set_nospam(rnd_value.toLong())
+                        val new_value = tox_own_nospam.toLong(radix = 16)
+                        SelfActions.set_nospam(new_value)
                         update_toxid_while_running()
                         SnackBarToast(i18n("ui.setting.new_nospam_set"))
                     }
-                    catch(e: Exception)
-                    {
-                        IgnoredErrors.log("SettingDetails.kt:set_own_nospam#2", e)
-                    }
-                })
-            {
-                Text(i18n("ui.setting.update_random_nospam"))
-            }
+                }
+                catch (e: Exception)
+                {
+                    IgnoredErrors.log("SettingDetails.kt:set_own_nospam", e)
+                }
+            })
+            SettingsRowButton(text = i18n("ui.setting.update_random_nospam"), is_first = false, onClick = {
+                try
+                {
+                    val rnd_value = Random.nextUInt()
+                    tox_own_nospam = long_to_hex(rnd_value.toLong()).uppercase()
+                    SelfActions.set_nospam(rnd_value.toLong())
+                    update_toxid_while_running()
+                    SnackBarToast(i18n("ui.setting.new_nospam_set"))
+                }
+                catch (e: Exception)
+                {
+                    IgnoredErrors.log("SettingDetails.kt:set_own_nospam#2", e)
+                }
+            })
         }
-        if (errorMessage != null)
-        {
-            Text(
-                text = errorMessage ?: "",
-                color = AppTheme.colors.base.error_text,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.padding(top = 3.dp, start = 20.dp).align(Alignment.Start)
-            )
-        }
+        SettingsErrorText(errorMessage)
     }
-    // ---- change own nospam value ----
 }
 
 @Composable
 private fun change_tox_and_db_pass()
 {
     var showChangePasswordDialog by remember { mutableStateOf(false) }
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        AppButton(modifier = Modifier.width(400.dp),
-            enabled = true,
-            onClick = { showChangePasswordDialog = true }
-        )
-        {
-            Text(i18n("ui.setting.change_tox_and_db_pass"))
-        }
-    }
+    SettingsButton(text = i18n("ui.setting.change_tox_and_db_pass"), onClick = { showChangePasswordDialog = true })
 
-    if (showChangePasswordDialog) {
-        ChangePasswordDialog(onDismiss = { HALT_TOX_THREAD = false ; showChangePasswordDialog = false })
+    if (showChangePasswordDialog)
+    {
+        ChangePasswordDialog(onDismiss = {
+            HALT_TOX_THREAD = false
+            showChangePasswordDialog = false
+        })
     }
 }
 
 @Composable
 private fun own_relay_settings()
 {
-    // ---- change own name for one-on-one chats ----
-    var own_relay_toxid by remember { mutableStateOf(get_own_relay_pubkey()) }
+    var own_relay_toxid by remember { mutableStateOf(get_own_relay_pubkey() ?: "") }
 
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        AppTextField(enabled = true, singleLine = true,
-            textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-            modifier = Modifier.padding(0.dp).weight(1.0f),
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
-            ), value = if (own_relay_toxid.isNullOrEmpty()) "" else own_relay_toxid,
-            onValueChange = {
-                own_relay_toxid = if (it.isNullOrEmpty()) "" else it
-            })
-
-        AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
-            enabled = true,
-            onClick = {
-                if (own_relay_toxid.isNullOrEmpty())
-                {
-                    remove_own_relay_in_db()
-                }
-                else
-                {
-                    add_or_update_own_relay(own_relay_toxid.uppercase())
-                }
-            })
-        {
-            Text(i18n("ui.setting.add_toxproxy"))
-        }
-    }
-    // ---- change own name for one-on-one chats ----
-}
-
-@Composable
-fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit)) =
-    Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
-        {
-            Text(header, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
-        }
-        VerticallyScrollableArea { scrollState ->
-            LazyColumn(state = scrollState) {
-                item {
-                    content()
-                }
+    SettingsTextFieldRow(value = own_relay_toxid, onValueChange = { own_relay_toxid = it }) {
+        SettingsRowButton(text = i18n("ui.setting.add_toxproxy"), is_first = true, onClick = {
+            if (own_relay_toxid.isEmpty())
+            {
+                remove_own_relay_in_db()
             }
-        }
-
-}
-
-@Composable
-fun DetailItem(
-    label: String,
-    description: String,
-    setting: @Composable (RowScope.() -> Unit),
-) = Box(modifier = Modifier.padding(start = 15.dp, end = 22.dp, top = 5.dp, bottom = 2.dp)) {
-    Box(
-        modifier = Modifier
-            .shadow(
-                elevation = 4.dp,
-                shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-            )
-            .background(AppTheme.colors.base.panel_background),
-        contentAlignment = Alignment.Center
-    ) {
-        Row(Modifier.fillMaxWidth()
-            .height(AppTheme.sizes.settings_header_size)
-            .padding(horizontal = 16.dp)
-            .semantics(mergeDescendants = true) {
-                contentDescription = description
-            }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label)
-            setting()
-        }
+            else
+            {
+                add_or_update_own_relay(own_relay_toxid.uppercase())
+            }
+        })
     }
 }

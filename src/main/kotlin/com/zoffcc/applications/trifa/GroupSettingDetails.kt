@@ -3,26 +3,12 @@
 package com.zoffcc.applications.trifa
 
 import com.zoffcc.applications.trifa.design.components.AppTextField
-import com.zoffcc.applications.trifa.design.components.AppSwitch
-import com.zoffcc.applications.trifa.design.components.AppButton
-import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import MessageRepository
 import com.zoffcc.applications.trifa.settings.SettingDetail
 import SnackBarToast
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -33,119 +19,125 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
 import com.zoffcc.applications.trifa.HelperGroup.dump_saved_offline_peers_to_log
 import com.zoffcc.applications.trifa.settings.DetailItem
+import com.zoffcc.applications.trifa.settings.InfoSettingRow
+import com.zoffcc.applications.trifa.settings.SETTINGS_ITEM_GAP
+import com.zoffcc.applications.trifa.settings.SettingsButton
+import com.zoffcc.applications.trifa.settings.SettingsRowButton
+import com.zoffcc.applications.trifa.settings.SettingsTextFieldRow
+import com.zoffcc.applications.trifa.settings.SwitchSettingRow
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
-@OptIn(ExperimentalMaterial3Api::class)
+/*
+ * The settings page of one group.
+ *
+ *     GroupSettingDetails         reads and changes the settings of the group
+ *     GroupVoiceStateSelector     only draws the "who may write" selector
+ *
+ * The other parts of the page come from settings/SettingParts.kt
+ */
+
+private val GROUP_VOICE_STATE_OPTIONS = listOf("All", "Moderator", "Founder")
+
+/**
+ * The Tox value for one of the texts in GROUP_VOICE_STATE_OPTIONS.
+ */
+private fun group_voice_state_value(option: String): Int
+{
+    if (option == "Founder")
+    {
+        return ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_FOUNDER.value
+    }
+    if (option == "Moderator")
+    {
+        return ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_MODERATOR.value
+    }
+    return ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value
+}
+
+/**
+ * True when we are the founder of the group. Never throws.
+ */
+private fun is_self_founder_of_group(group_id: String?): Boolean
+{
+    try
+    {
+        return is_self_group_role_founder(get_self_group_role(group_id!!.lowercase()))
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("GroupSettingDetails.kt:is_self_founder_of_group", e)
+    }
+    return false
+}
+
 @Composable
 fun GroupSettingDetails(selectedGroupId: String?)
 {
     SettingDetail(i18n("ui.group_settings_headline")) {
-
-        // ---- change own name for group chats ----
         val self_name_in_group = GroupActions.own_name(selectedGroupId)
         var tox_own_name_in_group by remember { mutableStateOf(self_name_in_group) }
 
         if (!selectedGroupId.isNullOrEmpty())
         {
-            GroupDetailItem(selectable_text = true,
+            InfoSettingRow(selectable_text = true,
                 label = "Group ID: " + selectedGroupId.lowercase(), description = "ID of this group")
-            Spacer(modifier = Modifier.height(5.dp))
+            Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
         }
 
         // ---- notifications of this group ----
         var group_notification_silent by remember { mutableStateOf(MessageRepository.is_group_notification_silent(selectedGroupId)) }
-        DetailItem(label = i18n("ui.group_settings.notification_silent"),
-            description = (if (group_notification_silent) i18n("enabled") else i18n("disabled"))) {
-            AppSwitch(
-                checked = group_notification_silent,
-                onCheckedChange = {
-                    group_notification_silent = it
-                    MessageRepository.set_group_notification_silent(selectedGroupId, group_notification_silent)
-                },
-            )
+        var silent_description = i18n("disabled")
+        if (group_notification_silent)
+        {
+            silent_description = i18n("enabled")
         }
-        // ---- notifications of this group ----
+        SwitchSettingRow(label = i18n("ui.group_settings.notification_silent"),
+            description = silent_description,
+            checked = group_notification_silent,
+            onCheckedChange = {
+                group_notification_silent = it
+                MessageRepository.set_group_notification_silent(selectedGroupId, group_notification_silent)
+            })
 
-        var group_voice_state by remember { mutableStateOf(ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value) }
+        // ---- who may write in this group ----
+        var group_voice_state = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value
         val group_voice_state_tmp = GroupActions.voice_state(selectedGroupId)
         if (group_voice_state_tmp != null)
         {
             group_voice_state = group_voice_state_tmp
         }
-
-        var expanded by remember { mutableStateOf(false) }
-        val options = listOf("All", "Moderator", "Founder")
-        var selectedVoicestate by remember { mutableStateOf(options[group_voice_state]) }
-
+        var selected_voice_state by remember {
+            mutableStateOf(GROUP_VOICE_STATE_OPTIONS[group_voice_state.coerceIn(0, GROUP_VOICE_STATE_OPTIONS.size - 1)])
+        }
         DetailItem(
             label = i18n("ui.group_settings.voice_state"),
-            description = selectedVoicestate
+            description = selected_voice_state
         ) {
-            var is_admin = false
-            try
-            {
-                is_admin = is_self_group_role_founder(get_self_group_role(selectedGroupId!!.lowercase()))
-            }
-            catch (e: Exception)
-            {
-                IgnoredErrors.log("GroupSettingDetails.kt:GroupSettingDetails", e)
-            }
-            ExposedDropdownMenuBox(
-                expanded = expanded,
-                onExpandedChange = { if (is_admin) expanded = !expanded }
-            ) {
-                AppTextField(
-                    readOnly = true,
-                    value = selectedVoicestate,
-                    onValueChange = {},
-                    colors = ExposedDropdownMenuDefaults.textFieldColors()
-                )
-                ExposedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false }
-                ) {
-                    options.forEach { selectionOption ->
-                        DropdownMenuItem(
-                            text = { Text(selectionOption) },
-                            onClick = {
-                                try
-                                {
-                                    val is_admin = is_self_group_role_founder(get_self_group_role(selectedGroupId!!.lowercase()))
-                                    if (is_admin)
-                                    {
-                                        selectedVoicestate = selectionOption
-                                        expanded = false
-                                        var new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value
-                                        if (selectedVoicestate == "Founder")
-                                        {
-                                            new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_FOUNDER.value
-                                        } else if (selectedVoicestate == "Moderator")
-                                        {
-                                            new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_MODERATOR.value
-                                        }
-                                        GroupActions.set_voice_state(selectedGroupId!!, new_value)
-                                    }
-                                } catch (e: Exception)
-                                {
-                                    IgnoredErrors.log("GroupSettingDetails.kt:GroupSettingDetails#2", e)
-                                }
-                            }
-                        )
+            GroupVoiceStateSelector(
+                options = GROUP_VOICE_STATE_OPTIONS,
+                selected_option = selected_voice_state,
+                can_change = is_self_founder_of_group(selectedGroupId),
+                onSelect = { option ->
+                    try
+                    {
+                        // HINT: ask again, the role can have changed while the menu was open
+                        if (is_self_founder_of_group(selectedGroupId))
+                        {
+                            selected_voice_state = option
+                            GroupActions.set_voice_state(selectedGroupId!!, group_voice_state_value(option))
+                        }
+                    }
+                    catch (e: Exception)
+                    {
+                        IgnoredErrors.log("GroupSettingDetails.kt:GroupSettingDetails#2", e)
                     }
                 }
-            }
+            )
         }
 
         var num_messages = "?"
@@ -154,80 +146,70 @@ fun GroupSettingDetails(selectedGroupId: String?)
         {
             num_messages = "" + saved_message_count
         }
-        GroupDetailItem(label = "Number of Messages: " + num_messages, description = "Number of Messages in this group")
-        Spacer(modifier = Modifier.height(5.dp))
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            AppTextField(enabled = true, singleLine = true,
-                textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                modifier = Modifier.padding(0.dp).weight(1.0f),
-                keyboardOptions = KeyboardOptions(
-                    capitalization = KeyboardCapitalization.None,
-                    autoCorrect = false,
-                ), value = tox_own_name_in_group,
-                onValueChange = {
-                    tox_own_name_in_group = it
-                })
+        InfoSettingRow(label = "Number of Messages: " + num_messages, description = "Number of Messages in this group")
+        Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
 
-            AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
-                enabled = true,
-                onClick = {
-                    if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
-                    {
-                        SnackBarToast("You have changed your own peer name")
-                    }
-                    else
-                    {
-                        SnackBarToast("Error while trying to set your own peer name")
-                    }
-                })
-            {
-                Text("Update your Peer Name")
-            }
+        // ---- change own name for this group ----
+        SettingsTextFieldRow(value = tox_own_name_in_group, onValueChange = { tox_own_name_in_group = it }) {
+            SettingsRowButton(text = "Update your Peer Name", is_first = true, onClick = {
+                if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
+                {
+                    SnackBarToast("You have changed your own peer name")
+                }
+                else
+                {
+                    SnackBarToast("Error while trying to set your own peer name")
+                }
+            })
         }
-        Spacer(modifier = Modifier.height(5.dp))
-        Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            AppButton(modifier = Modifier.width(400.dp),
-                enabled = true,
-                onClick = {
-                    dump_saved_offline_peers_to_log(selectedGroupId)
-                })
-            {
-                Text("DEBUG: Dump saved offline peers to logfile")
-            }
-        }
+        Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
+        SettingsButton(text = "DEBUG: Dump saved offline peers to logfile", onClick = {
+            dump_saved_offline_peers_to_log(selectedGroupId)
+        })
     }
 }
 
+/**
+ * Draws a field that shows [selected_option]. With [can_change] a click
+ * opens a menu with [options], and a click on one of them calls [onSelect].
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun GroupDetailItem(
-    label: String,
-    description: String,
-    selectable_text: Boolean = false,
-) = Box(modifier = Modifier.padding(start = 15.dp, end = 22.dp, top = 5.dp, bottom = 2.dp)) {
-        Box(
-            modifier = Modifier
-                .shadow(
-                    elevation = 4.dp,
-                    shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
-                )
-                .background(AppTheme.colors.base.panel_background),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(Modifier.fillMaxWidth()
-                .height(AppTheme.sizes.settings_header_size)
-                .padding(horizontal = 16.dp)
-                .semantics(mergeDescendants = true) {
-                    contentDescription = description
-                }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                if (selectable_text)
-                {
-                    SelectionContainer(modifier = Modifier.padding(all = 0.dp))
-                    {
-                        Text(label)
-                    }
-                } else {
-                    Text(label)
-                }
+fun GroupVoiceStateSelector(options: List<String>,
+                            selected_option: String,
+                            can_change: Boolean,
+                            onSelect: (String) -> Unit)
+{
+    var expanded by remember { mutableStateOf(false) }
+    ExposedDropdownMenuBox(
+        expanded = expanded,
+        onExpandedChange = {
+            if (can_change)
+            {
+                expanded = !expanded
             }
         }
+    ) {
+        AppTextField(
+            readOnly = true,
+            value = selected_option,
+            onValueChange = {},
+            colors = ExposedDropdownMenuDefaults.textFieldColors()
+        )
+        ExposedDropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            for (option in options)
+            {
+                DropdownMenuItem(
+                    text = { Text(option) },
+                    onClick = {
+                        expanded = false
+                        onSelect(option)
+                    }
+                )
+            }
+        }
+    }
 }
