@@ -18,6 +18,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import GroupActions
 import GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -47,8 +48,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.zoffcc.applications.trifa.HelperGroup.tox_group_by_groupid__wrapper
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_offline_peer_count
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.ToxVars.TOX_GROUP_PRIVACY_STATE
 import globalgrpstoreunreadmsgs
@@ -148,8 +147,7 @@ private fun GroupItemViewInfo(groupItem: GroupItem, peercollapsed: Boolean) = Co
     if (groupItem.privacyState == ToxVars.TOX_GROUP_PRIVACY_STATE.TOX_GROUP_PRIVACY_STATE_PUBLIC.value) {
         p_state = "public"
     }
-    val group_num_ = tox_group_by_groupid__wrapper(groupItem.groupId)
-    val offline_num_peers = tox_group_offline_peer_count(group_num_)
+    val offline_num_peers = GroupActions.offline_peer_count(groupItem.groupId)
     Tooltip(text = "Group Name: " + groupItem.name + "\n"
             + "Group ID: " + groupItem.groupId + "\n"
             + "Group Privacy State: " + p_state + "\n"

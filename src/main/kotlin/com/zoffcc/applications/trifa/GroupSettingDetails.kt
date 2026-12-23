@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa
 
+import GroupActions
+import MessageRepository
 import org.briarproject.briar.desktop.SettingDetail
 import SETTINGS_HEADER_SIZE
 import SnackBarToast
@@ -45,13 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
-import com.zoffcc.applications.trifa.HelperGeneric.update_savedata_file_wrapper
 import com.zoffcc.applications.trifa.HelperGroup.dump_saved_offline_peers_to_log
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_founder_set_voice_state
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_get_voice_state
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_peer_id
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_set_name
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import org.briarproject.briar.desktop.DetailItem
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
@@ -62,16 +58,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
     SettingDetail(i18n("ui.group_settings_headline")) {
 
         // ---- change own name for group chats ----
-        var self_name_in_group = ""
-        try
-        {
-            val group_num = HelperGroup.tox_group_by_groupid__wrapper(selectedGroupId)
-            val self_peernum = tox_group_self_get_peer_id(group_num)
-            self_name_in_group = MainActivity.tox_group_peer_get_name(group_num, self_peernum)!!
-        } catch (e: Exception)
-        {
-            e.printStackTrace()
-        }
+        val self_name_in_group = GroupActions.own_name(selectedGroupId)
         var tox_own_name_in_group by remember { mutableStateOf(self_name_in_group) }
 
         if (!selectedGroupId.isNullOrEmpty())
@@ -82,46 +69,24 @@ fun GroupSettingDetails(selectedGroupId: String?)
         }
 
         // ---- notifications of this group ----
-        var group_notification_silent by remember { mutableStateOf(false) }
-        try
-        {
-            if (orma!!.selectFromGroupDB().group_identifierEq(selectedGroupId).get(0).notification_silent)
-            {
-                group_notification_silent = true
-            }
-        } catch (_: Exception)
-        {
-        }
+        var group_notification_silent by remember { mutableStateOf(MessageRepository.is_group_notification_silent(selectedGroupId)) }
         DetailItem(label = i18n("ui.group_settings.notification_silent"),
             description = (if (group_notification_silent) i18n("enabled") else i18n("disabled"))) {
             Switch(
                 checked = group_notification_silent,
                 onCheckedChange = {
                     group_notification_silent = it
-                    try
-                    {
-                        orma!!.updateGroupDB().group_identifierEq(selectedGroupId).notification_silent(group_notification_silent).execute()
-                    }
-                    catch(_: Exception)
-                    {
-                    }
+                    MessageRepository.set_group_notification_silent(selectedGroupId, group_notification_silent)
                 },
             )
         }
         // ---- notifications of this group ----
 
         var group_voice_state by remember { mutableStateOf(ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value) }
-        try
+        val group_voice_state_tmp = GroupActions.voice_state(selectedGroupId)
+        if (group_voice_state_tmp != null)
         {
-            val group_num = HelperGroup.tox_group_by_groupid__wrapper(selectedGroupId!!.lowercase())
-            val group_voice_state_tmp = tox_group_get_voice_state(group_num)
-            if ((group_voice_state_tmp >= ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value)
-                && (group_voice_state_tmp <= ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_FOUNDER.value))
-            {
-                group_voice_state = group_voice_state_tmp
-            }
-        } catch (_: Exception)
-        {
+            group_voice_state = group_voice_state_tmp
         }
 
         var expanded by remember { mutableStateOf(false) }
@@ -166,7 +131,6 @@ fun GroupSettingDetails(selectedGroupId: String?)
                                         selectedVoicestate = selectionOption
                                         expanded = false
                                         var new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value
-                                        val group_num = HelperGroup.tox_group_by_groupid__wrapper(selectedGroupId!!.lowercase())
                                         if (selectedVoicestate == "Founder")
                                         {
                                             new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_FOUNDER.value
@@ -174,8 +138,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
                                         {
                                             new_value = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_MODERATOR.value
                                         }
-                                        tox_group_founder_set_voice_state(group_num, new_value)
-                                        update_savedata_file_wrapper()
+                                        GroupActions.set_voice_state(selectedGroupId!!, new_value)
                                     }
                                 } catch (_: Exception)
                                 {
@@ -188,12 +151,10 @@ fun GroupSettingDetails(selectedGroupId: String?)
         }
 
         var num_messages = "?"
-        try
+        val saved_message_count = MessageRepository.count_group_messages(selectedGroupId)
+        if (saved_message_count != null)
         {
-            num_messages = "" + TrifaToxService.orma!!.selectFromGroupMessage().group_identifierEq(selectedGroupId!!.lowercase()).count()
-        }
-        catch(_: Exception)
-        {
+            num_messages = "" + saved_message_count
         }
         GroupDetailItem(label = "Number of Messages: " + num_messages, description = "Number of Messages in this group")
         Spacer(modifier = Modifier.height(5.dp))
@@ -213,17 +174,9 @@ fun GroupSettingDetails(selectedGroupId: String?)
             Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
                 enabled = true,
                 onClick = {
-                    val group_num = HelperGroup.tox_group_by_groupid__wrapper(selectedGroupId)
-                    if (group_num != -1L)
+                    if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
                     {
-                        if (tox_group_self_set_name(group_num, tox_own_name_in_group) == 1)
-                        {
-                            HelperGeneric.update_savedata_file_wrapper()
-                            SnackBarToast("You have changed your own peer name")
-                        } else
-                        {
-                            SnackBarToast("Error while trying to set your own peer name")
-                        }
+                        SnackBarToast("You have changed your own peer name")
                     }
                     else
                     {
