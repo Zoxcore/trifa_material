@@ -30,6 +30,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.Alignment.Companion.CenterVertically
 import androidx.compose.ui.Alignment.Companion.Start
 import androidx.compose.ui.Alignment.Companion.Top
@@ -39,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.HelperFriend.get_friend_name_from_pubkey
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.HelperRelay.get_friend_of_relay
 import com.zoffcc.applications.trifa.HelperRelay.get_relay_for_friend
 import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
@@ -46,95 +48,183 @@ import globalfrndstoreunreadmsgs
 import com.zoffcc.applications.trifa.ui.NumberBadge
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+/*
+ * One row of the friend list.
+ *
+ *     ContactItemView      reads the unread counter and the relay names
+ *     contact_row_state()  makes the texts of the row. No Compose in it
+ *     ContactRowLayout     only draws what is in ContactRowState
+ */
+
+private val CONTACT_ROW_AVATAR_SIZE = 45.dp
+private val CONTACT_ROW_AVATAR_TEXT_GAP = 6.dp
+private val CONTACT_ROW_INDICATOR_GAP = 8.dp
+private val CONTACT_ROW_INDICATOR_SIZE = 16.dp
+private val CONTACT_ROW_INDICATOR_END_PADDING = 5.dp
+private val CONTACT_ROW_BADGE_OFFSET_X = 6.dp
+private val CONTACT_ROW_BADGE_OFFSET_Y = (-6).dp
+
+/**
+ * Everything the row of one friend shows.
+ */
+class ContactRowState(
+    // HINT: the avatar is loaded from this
+    val contact: ContactItem,
+    val name: String,
+    // HINT: a long name is drawn in a smaller text size
+    val name_is_long: Boolean,
+    // HINT: "" when the IP address is not known
+    val ip_address: String,
+    val ip_address_is_long: Boolean,
+    val tooltip: String,
+    val unread_count: Int,
+    val connection_status: Int
+)
+
+/**
+ * Makes the texts of the row of one friend. Never throws.
+ */
+fun contact_row_state(contactItem: ContactItem, unread_count: Int): ContactRowState
+{
+    var show_name = contactItem.name
+    if (show_name.isEmpty())
+    {
+        show_name = FriendPubkeyShort(contactItem.pubkey)
+    }
+    var relay_text = ""
+    var pushurl_text = ""
+    try
+    {
+        // HINT: a relay shows the name of the friend that it belongs to
+        if (is_any_relay(contactItem.pubkey.uppercase()))
+        {
+            val friendpubkey_for_relay = get_friend_of_relay(contactItem.pubkey.uppercase())
+            if (!friendpubkey_for_relay.isNullOrEmpty())
+            {
+                val friend_name_for_relay = get_friend_name_from_pubkey(friendpubkey_for_relay)
+                if (!friend_name_for_relay.isNullOrEmpty())
+                {
+                    show_name = show_name + " (" + friend_name_for_relay + ")"
+                }
+            }
+        }
+        val friend_relay = get_relay_for_friend(contactItem.pubkey.uppercase())
+        if (!friend_relay.isNullOrEmpty())
+        {
+            relay_text = "\n" + "Relay (ToxProxy): " + friend_relay
+        }
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("ContactItemView.kt:contact_row_state", e)
+    }
+    if (!contactItem.push_url.isNullOrEmpty())
+    {
+        pushurl_text = "\n" + "Push URL: " + contactItem.push_url
+    }
+    if (pushurl_text.length > PUSHURL_SHOW_LEN_THRESHOLD)
+    {
+        pushurl_text = pushurl_text.take(PUSHURL_SHOW_LEN_THRESHOLD) + "..."
+    }
+    var shown_unread_count = unread_count
+    if (contactItem.is_relay)
+    {
+        shown_unread_count = 0
+    }
+    return ContactRowState(
+        contact = contactItem,
+        name = show_name,
+        name_is_long = (show_name.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD),
+        ip_address = contactItem.ip_addr,
+        ip_address_is_long = (contactItem.ip_addr.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD),
+        tooltip = "Name: " + show_name + "\n" +
+                "Pubkey: " + contactItem.pubkey + relay_text + pushurl_text + "\n" +
+                "IP: " + contactItem.ip_addr,
+        unread_count = shown_unread_count,
+        connection_status = contactItem.isConnected
+    )
+}
+
 @Composable
 fun ContactItemView(
     contactItem: ContactItem,
     modifier: Modifier = Modifier,
-) = Row(
-    horizontalArrangement = spacedBy(8.dp),
-    verticalAlignment = CenterVertically,
-    modifier = modifier
-        // allows content to be bottom-aligned
-        .height(IntrinsicSize.Min)
-) {
-    Row(
-        verticalAlignment = CenterVertically,
-        horizontalArrangement = spacedBy(0.dp),
-        modifier = Modifier.weight(1f, fill = true),
-    ) {
-
-        Box(Modifier.align(Top).padding(vertical = 0.dp)) {
-            ProfileCircle(45.dp, contactItem)
-            val current_friendtorerunreadmessagesstore by globalfrndstoreunreadmsgs.stateFlow.collectAsState()
-            var num_unread = current_friendtorerunreadmessagesstore.count_of(contactItem.pubkey)
-            if (contactItem.is_relay)
-            {
-                num_unread = 0
-            }
-            NumberBadge(
-                num = num_unread,
-                modifier = Modifier.align(TopEnd).offset(6.dp, (-6).dp)
-            )
-        }
-        ContactItemViewInfo(
-            contactItem = contactItem,
-        )
-    }
-    ConnectionIndicator(
-        modifier = Modifier.padding(end = 5.dp).requiredSize(16.dp),
-        isConnected = contactItem.isConnected
+)
+{
+    val unread_counts by globalfrndstoreunreadmsgs.stateFlow.collectAsState()
+    ContactRowLayout(
+        state = contact_row_state(contactItem, unread_counts.count_of(contactItem.pubkey)),
+        modifier = modifier
     )
 }
 
+/**
+ * Draws the row of one friend: avatar with the unread badge, name, IP
+ * address and the connection dot. It only uses its parameters.
+ */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ContactItemViewInfo(contactItem: ContactItem) = Column(
-    horizontalAlignment = Start,
-    modifier = Modifier.padding(start = 6.dp)
-) {
-    var show_name = if (contactItem.name.isEmpty()) FriendPubkeyShort(contactItem.pubkey) else contactItem.name
-    var friend_name_for_relay: String? = null
-    if (is_any_relay(contactItem.pubkey.uppercase())) {
-        val friendpubkey_for_relay = get_friend_of_relay(contactItem.pubkey.uppercase())
-        if (!friendpubkey_for_relay.isNullOrEmpty()) {
-            friend_name_for_relay = get_friend_name_from_pubkey(friendpubkey_for_relay)
-            if (!friend_name_for_relay.isNullOrEmpty())
-            {
-                show_name = show_name + " (" + friend_name_for_relay + ")"
+fun ContactRowLayout(state: ContactRowState, modifier: Modifier = Modifier)
+{
+    val normal_style: TextStyle = MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
+    var name_style = normal_style
+    if (state.name_is_long)
+    {
+        name_style = normal_style.copy(fontSize = AppTheme.text.body_small)
+    }
+    // HINT: an empty second line keeps the small size, so that the row height stays the same
+    var ip_style = normal_style.copy(fontSize = AppTheme.text.body_small)
+    if (state.ip_address.isNotEmpty())
+    {
+        ip_style = normal_style
+        if (state.ip_address_is_long)
+        {
+            ip_style = normal_style.copy(fontSize = AppTheme.text.caption)
+        }
+    }
+    Row(
+        horizontalArrangement = spacedBy(CONTACT_ROW_INDICATOR_GAP),
+        verticalAlignment = CenterVertically,
+        modifier = modifier
+            // allows content to be bottom-aligned
+            .height(IntrinsicSize.Min)
+    ) {
+        Row(
+            verticalAlignment = CenterVertically,
+            modifier = Modifier.weight(1f, fill = true),
+        ) {
+            Box(Modifier.align(Top)) {
+                ProfileCircle(CONTACT_ROW_AVATAR_SIZE, state.contact)
+                NumberBadge(
+                    num = state.unread_count,
+                    modifier = Modifier.align(TopEnd).offset(CONTACT_ROW_BADGE_OFFSET_X, CONTACT_ROW_BADGE_OFFSET_Y)
+                )
+            }
+            Column(
+                horizontalAlignment = Start,
+                modifier = Modifier.padding(start = CONTACT_ROW_AVATAR_TEXT_GAP)
+            ) {
+                Tooltip(text = state.tooltip) {
+                    Column {
+                        Text(
+                            text = state.name,
+                            style = name_style,
+                            maxLines = 1,
+                            overflow = Ellipsis,
+                        )
+                        Text(
+                            text = state.ip_address,
+                            style = ip_style,
+                            maxLines = 1,
+                            overflow = Ellipsis,
+                        )
+                    }
+                }
             }
         }
-    }
-    val tooltip_name = show_name
-    var name_style = if (show_name.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-        MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
-    val friend_relay = get_relay_for_friend(contactItem.pubkey.uppercase())
-    var pushurl_str = if (contactItem.push_url.isNullOrEmpty()) "" else ("\n" + "Push URL: " + contactItem.push_url)
-    pushurl_str = if (pushurl_str.length > PUSHURL_SHOW_LEN_THRESHOLD) (pushurl_str.take(PUSHURL_SHOW_LEN_THRESHOLD) + "...") else pushurl_str
-    val relay_str = if (friend_relay.isNullOrEmpty()) "" else ("\n" + "Relay (ToxProxy): " + friend_relay)
-    val ip_addr_str =  contactItem.ip_addr
-    var show_ip = ""
-    var ip_style = MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified)
-    if (ip_addr_str.length > 0) {
-        show_ip = ip_addr_str
-        ip_style = if (show_ip.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-            MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.caption, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
-    }
-    Tooltip(text = "Name: " + tooltip_name + "\n" +
-            "Pubkey: " + contactItem.pubkey + relay_str + pushurl_str + "\n" +
-            "IP: " + ip_addr_str) {
-        Column() {
-            Text(
-                text = show_name,
-                style = name_style,
-                maxLines = 1,
-                overflow = Ellipsis,
-            )
-            Text(
-                text = show_ip,
-                style = ip_style,
-                maxLines = 1,
-                overflow = Ellipsis,
-            )
-        }
+        ConnectionIndicator(
+            modifier = Modifier.padding(end = CONTACT_ROW_INDICATOR_END_PADDING).requiredSize(CONTACT_ROW_INDICATOR_SIZE),
+            isConnected = state.connection_status
+        )
     }
 }
