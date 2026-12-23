@@ -4,6 +4,7 @@ package com.zoffcc.applications.trifa.design
 
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
@@ -15,8 +16,8 @@ import androidx.compose.runtime.setValue
  *     AppTheme.shapes.large                a shape      (AppShapes.kt)
  *     AppTheme.sizes.contact_column_width  a size       (AppSizes.kt)
  *
- * An AppLook is one complete look. The app has one look, DEFAULT_LOOK. To add a
- * second one (for example a dark look), make another AppLook and call
+ * An AppLook is one complete look. The looks of the app are DEFAULT_LOOK
+ * and DARK_LOOK (AppLooks.kt). To add another one, make an AppLook and call
  *
  *     AppTheme.use_look(my_dark_look)
  *
@@ -30,17 +31,33 @@ import androidx.compose.runtime.setValue
  * One complete look of the app.
  */
 class AppLook(
+    // HINT: the name is saved in the settings, do not change it later
     val name: String,
+    // HINT: what the user sees in the list of looks
+    val display_name: String,
     // HINT: false for a dark look. Some charts pick other colors then
     val is_light: Boolean = true,
     val colors: AppColors = AppColors(),
     val text: AppTextSizes = AppTextSizes(),
     val shapes: AppShapes = AppShapes(),
     val sizes: AppSizes = AppSizes(),
-    val material3_colors: ColorScheme = material3_colors_from(colors, is_light)
+    val material3_colors: ColorScheme = material3_colors_from(colors, is_light),
+    val chat_background: ChatBackgroundLook = ChatBackgroundLook()
 )
 
-val DEFAULT_LOOK = AppLook(name = "light")
+/**
+ * What is behind the messages of a chat.
+ * Either [picture] (a picture from the resources that fills the area), or,
+ * if [picture] is null, [color] with [pattern_tile] repeated all over it.
+ * The pattern pictures are made by tools/recreate_chat_wallpaper.sh
+ */
+class ChatBackgroundLook(
+    val picture: String? = "background.jpg",
+    val color: Color = Color.Transparent,
+    val pattern_tile: String? = null
+)
+
+val DEFAULT_LOOK = AppLook(name = "light", display_name = "Light")
 
 object AppTheme
 {

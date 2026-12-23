@@ -1,11 +1,11 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.design.components.AppChatBackground
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,8 +31,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
@@ -180,7 +178,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
     AppThemeRoot {
         Surface {
             Box(modifier = Modifier.fillMaxSize().randomDebugBorder()) {
-                Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(), contentDescription = null, contentScale = ContentScale.Crop)
+                AppChatBackground(modifier = Modifier.fillMaxSize())
                 Column(modifier = Modifier.fillMaxSize()) {
                     var activeReplyTarget by remember { mutableStateOf<UIMessage?>(null) }
                     var activeEmojiTarget by remember { mutableStateOf<UIMessage?>(null) }
@@ -275,8 +273,7 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
     AppThemeRoot {
         Surface {
             Box(modifier = Modifier.fillMaxSize().randomDebugBorder()) {
-                Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(),
-                    contentDescription = null, contentScale = ContentScale.Crop)
+                AppChatBackground(modifier = Modifier.fillMaxSize())
                 Column(modifier = Modifier.fillMaxSize()) {
                     var activeReplyTarget by remember { mutableStateOf<UIGroupMessage?>(null) }
                     var activeEmojiTarget by remember { mutableStateOf<UIGroupMessage?>(null) }
