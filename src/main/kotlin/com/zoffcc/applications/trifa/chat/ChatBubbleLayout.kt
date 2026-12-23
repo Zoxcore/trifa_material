@@ -1,0 +1,462 @@
+@file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withLink
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.vanniktech.emoji.emojiInformation
+import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
+import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
+import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
+import com.zoffcc.applications.trifa.IgnoredErrors
+import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.show_open_link_dialog
+import org.nibor.autolink.LinkExtractor
+import org.nibor.autolink.LinkType
+import java.io.File
+
+/*
+ * What a chat bubble of a friend chat and a chat bubble of a group share.
+ * These functions only draw, they do not know what a friend or a group is.
+ *
+ *     ChatBubbleLayout      the frame: avatar, bubble, time line, hover
+ *                           action bar and the "delete?" dialog
+ *     SenderNameText        the colored name of the sender
+ *     MessageTextWithLinks  the text of a message, links can be clicked
+ *     MessageTimeText       the small time with a tooltip
+ *     FinishedFileView      a file that is on disk: picture, voice message
+ *                           or file card
+ *
+ * ChatMessage.kt and GroupChatMessage.kt fill the frame.
+ */
+
+private val BUBBLE_PADDING_HORIZONTAL = 10.dp
+private val BUBBLE_PADDING_VERTICAL = 5.dp
+// HINT: the sender name is this much smaller than the message text
+private const val SENDER_NAME_SIZE_DIVISOR = 1.285f
+
+/**
+ * Draws one message: [avatar] on the left of a message of somebody else,
+ * then the bubble with [content] and below it [time_line].
+ *
+ * While the mouse is over the message a small action bar is shown. It
+ * calls [onEmoji], [onReply] and [onDelete] ([onDelete] only after the
+ * user said yes in a dialog). "Copy" copies [message_text].
+ *
+ * @param border_color the color of a border around the bubble, null for no border
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+fun ChatBubbleLayout(isMyMessage: Boolean,
+                     bubble_color: Color,
+                     bubble_shape: Shape,
+                     border_color: Color?,
+                     message_text: String,
+                     ui_scale: Float,
+                     modifier: Modifier = Modifier,
+                     avatar: @Composable () -> Unit,
+                     onReply: () -> Unit,
+                     onDelete: () -> Unit,
+                     onEmoji: (String) -> Unit,
+                     time_line: @Composable RowScope.() -> Unit,
+                     content: @Composable ColumnScope.() -> Unit)
+{
+    var isHovered by remember { mutableStateOf(false) }
+    var showDeleteDialog by remember { mutableStateOf(false) }
+    val clipboardManager = LocalClipboardManager.current
+
+    // HINT: right-click on the floating action bar hides it until the next hover
+    var isForceHidden by remember { mutableStateOf(false) }
+    LaunchedEffect(isHovered) {
+        if (!isHovered)
+        {
+            isForceHidden = false
+        }
+    }
+
+    var row_alignment = Alignment.CenterStart
+    var time_line_arrangement = Arrangement.Start
+    var time_line_alignment = Alignment.Start
+    if (isMyMessage)
+    {
+        row_alignment = Alignment.CenterEnd
+        time_line_arrangement = Arrangement.End
+        time_line_alignment = Alignment.End
+    }
+
+    var bubble_modifier: Modifier = Modifier
+    if (border_color != null)
+    {
+        bubble_modifier = Modifier.border(width = AppTheme.sizes.bubble_role_border_width,
+            color = border_color, shape = bubble_shape)
+    }
+
+    Box(
+        modifier = modifier.fillMaxWidth()
+            .onPointerEvent(PointerEventType.Enter) { isHovered = true }
+            .onPointerEvent(PointerEventType.Exit) { isHovered = false },
+        contentAlignment = row_alignment,
+    ) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            if (!isMyMessage)
+            {
+                Column {
+                    avatar()
+                }
+                Spacer(Modifier.size(AppTheme.sizes.bubble_avatar_gap))
+            }
+            Column {
+                Box(
+                    bubble_modifier.clip(bubble_shape)
+                        .background(color = bubble_color)
+                        .padding(horizontal = BUBBLE_PADDING_HORIZONTAL, vertical = BUBBLE_PADDING_VERTICAL),
+                ) {
+                    Column(Modifier.randomDebugBorder()) {
+                        content()
+                        // HINT: the time line is always below the content, also for pictures
+                        Row(
+                            horizontalArrangement = time_line_arrangement,
+                            modifier = Modifier.randomDebugBorder().align(time_line_alignment),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            time_line()
+                        }
+                    }
+                }
+                Box(Modifier.size(AppTheme.sizes.message_box_bottom_padding))
+            }
+        }
+
+        // HINT: the floating hover action bar is a child of the full-width message row Box,
+        //       NOT of the message bubble, so it is never clipped by a short bubble
+        HoverMessageActionBar(
+            visible = isHovered && !isForceHidden,
+            ui_scale = ui_scale,
+            isMyMessage = isMyMessage,
+            onEmojiSelected = onEmoji,
+            onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
+            onReplySelected = onReply,
+            onDeleteSelected = { showDeleteDialog = true },
+            onDismiss = { isForceHidden = true }
+        )
+    }
+
+    if (showDeleteDialog)
+    {
+        DeleteMessageDialog(
+            message_text = message_text,
+            onConfirm = {
+                showDeleteDialog = false
+                onDelete()
+            },
+            onDismiss = {
+                showDeleteDialog = false
+            }
+        )
+    }
+}
+
+/**
+ * The name of the sender at the top of a bubble.
+ */
+@Composable
+fun SenderNameText(name: String, color: Color, ui_scale: Float)
+{
+    Text(
+        text = name,
+        fontFamily = DefaultFont,
+        style = MaterialTheme.typography.bodyLarge.copy(
+            fontWeight = FontWeight.SemiBold,
+            lineHeight = TextUnit.Unspecified,
+            letterSpacing = 0.sp,
+            fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / SENDER_NAME_SIZE_DIVISOR).toDouble()).sp
+        ),
+        color = color
+    )
+}
+
+/**
+ * The text of a message. The user can mark and copy it. A click on a
+ * link in the text opens the "Open this URL ?" dialog.
+ * A text that is only emoji is drawn very large.
+ */
+@Composable
+fun MessageTextWithLinks(text: String, ui_scale: Float)
+{
+    var show_link_click by remember { mutableStateOf(false) }
+    var link_str by remember { mutableStateOf("") }
+
+    var text_is_only_emoji = false
+    try
+    {
+        text_is_only_emoji = text.emojiInformation().isOnlyEmojis
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("ChatBubbleLayout.kt:MessageTextWithLinks", e)
+    }
+    var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
+    var msg_font = DefaultFont
+    if (text_is_only_emoji)
+    {
+        msg_fontsize = AppTheme.sizes.msg_text_font_size_emoji_only
+        msg_font = NotoEmojiFont
+    }
+
+    SelectionContainer {
+        UrlHighlightTextView(
+            text = text,
+            modifier = Modifier.randomDebugBorder(),
+            style = MaterialTheme.typography.bodyLarge.copy(
+                fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
+                fontFamily = msg_font,
+                lineHeight = TextUnit.Unspecified,
+                letterSpacing = 0.sp
+            )
+        ) { clicked_link ->
+            link_str = clicked_link
+            show_link_click = true
+        }
+    }
+    show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
+        show_link_click = show_link_click_
+        link_str = link_str_
+    }
+}
+
+/**
+ * The small time below the content of a bubble. [tooltip] has the details.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun MessageTimeText(time_text: String, tooltip: String, text_color: Color = AppTheme.colors.chat.time_text)
+{
+    Tooltip(tooltip) {
+        Text(
+            text = time_text,
+            textAlign = TextAlign.End,
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            color = text_color
+        )
+    }
+}
+
+/**
+ * The tooltip lines about the file of a file message. Never throws.
+ */
+fun file_message_tooltip_lines(fullpath: String?): String
+{
+    var lines = "File fullpath: " + "???" + "\n"
+    if (!fullpath.isNullOrEmpty())
+    {
+        lines = "File fullpath: " + fullpath + "\n"
+    }
+    try
+    {
+        lines = lines + "File size in bytes: " + File(fullpath!!).length() + "\n"
+    }
+    catch (_: Exception)
+    {
+        lines = lines + "File size: " + "???" + "\n"
+    }
+    return lines
+}
+
+/**
+ * The size of a text in bytes for a tooltip, "unknown" for an empty text.
+ */
+fun message_size_tooltip_text(text: String): String
+{
+    var message_size_in_bytes = 0
+    try
+    {
+        message_size_in_bytes = text.toByteArray().size
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("ChatBubbleLayout.kt:message_size_tooltip_text", e)
+    }
+    if (message_size_in_bytes == 0)
+    {
+        return "unknown"
+    }
+    return "" + message_size_in_bytes
+}
+
+/**
+ * A file that is on disk (sent, received, or the transfer was stopped):
+ * a picture is shown as a preview, a voice message gets a player,
+ * everything else gets a file card. [fullpath] is null when the file is
+ * not there, then the card shows [fallback_name].
+ *
+ * [small_icons] draws a small icon instead of a large one for a picture
+ * that can not be shown.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun FinishedFileView(fullpath: String?, fallback_name: String, ui_scale: Float, small_icons: Boolean)
+{
+    if (fullpath == null)
+    {
+        FinishedFileCard(null, fallback_name, ui_scale)
+    }
+    else if (check_filename_is_image(fullpath))
+    {
+        var file_name_without_path = ""
+        var file_size_in_bytes = "???"
+        var file_size_human = "???"
+        try
+        {
+            val file = File(fullpath)
+            file_name_without_path = file.name
+            file_size_human = byteCountToDisplaySize(file.length())
+            file_size_in_bytes = file.length().toString()
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("ChatBubbleLayout.kt:FinishedFileView", e)
+        }
+        Tooltip(text = "Filename: " + file_name_without_path + "\n"
+                + "Filesize: " + file_size_human + "\n"
+                + "Filesize: " + file_size_in_bytes + " Bytes",
+            textcolor = AppTheme.colors.base.tooltip_text) {
+            show_filetransfer_image(ui_scale = ui_scale, small_icons = small_icons, clickable = true,
+                fullpath = fullpath, description = "Image")
+        }
+    }
+    else if (check_filename_is_audio(fullpath))
+    {
+        AudioBubble(fullpath = fullpath, ui_scale = ui_scale)
+    }
+    else
+    {
+        FinishedFileCard(fullpath, fallback_name, ui_scale)
+    }
+}
+
+@Composable
+fun UrlHighlightTextView(
+    text: String,
+    modifier: Modifier = Modifier,
+    style: TextStyle,
+    onClick: (String) -> Unit
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    val textStyle = SpanStyle(color = colorScheme.onBackground)
+    val urlStyle = SpanStyle(color = AppTheme.colors.base.link_text)
+
+    // Configure the high-performance link extractor
+    val linkExtractor = remember {
+        LinkExtractor.builder()
+            .linkTypes(setOf(LinkType.URL, LinkType.WWW))
+            .build()
+    }
+
+    // Build the annotated string efficiently
+    val annotatedString = remember(text, textStyle, urlStyle) {
+        buildAnnotatedString {
+            val spans = linkExtractor.extractLinks(text)
+            var lastIndex = 0
+
+            for (span in spans) {
+                // 1. Append preceding plain text block
+                if (span.beginIndex > lastIndex) {
+                    withStyle(style = textStyle) {
+                        append(text.substring(lastIndex, span.beginIndex))
+                    }
+                }
+
+                // 2. Append link block with a built-in modern Clickable Annotation
+                val linkText = text.substring(span.beginIndex, span.endIndex)
+                val linkAnnotation = LinkAnnotation.Url(
+                    url = linkText,
+                    styles = androidx.compose.ui.text.TextLinkStyles(style = urlStyle),
+                    linkInteractionListener = {
+                        onClick(linkText)
+                    }
+                )
+
+                withLink(linkAnnotation) {
+                    append(linkText)
+                }
+
+                lastIndex = span.endIndex
+            }
+
+            // 3. Append remaining trailing text block
+            if (lastIndex < text.length) {
+                withStyle(style = textStyle) {
+                    append(text.substring(lastIndex, text.length))
+                }
+            }
+        }
+    }
+
+    // BasicText seamlessly handles modern native LinkAnnotations out-of-the-box
+    BasicText(
+        text = annotatedString,
+        modifier = modifier,
+        style = style
+    )
+}
+
+fun formatSpeed(speedKbps: Float): String {
+    if (speedKbps < 0)
+    {
+        return "0"
+    }
+    else if (speedKbps < 1f)
+    {
+        // Display in bytes/sec
+        val bytesPerSec = speedKbps * 1024
+        return String.format("%.0f B/sec", bytesPerSec)
+    } else if (speedKbps > 1000f) {
+        // Display in MB/sec
+        val bytesPerSec = speedKbps / 1024
+        return String.format("%.1f MiB/sec", bytesPerSec)
+    } else {
+        // Display in KB/sec
+        return String.format("%.1f kiB/sec", speedKbps)
+    }
+}

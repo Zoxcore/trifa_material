@@ -1,295 +1,150 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
-import com.zoffcc.applications.trifa.ui.show_open_link_dialog
-import com.zoffcc.applications.trifa.design.components.AppIconButton
-import com.zoffcc.applications.trifa.design.AppTheme
-import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.BasicText
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Outline
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.onPointerEvent
-import androidx.compose.ui.platform.LocalClipboardManager
-import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.text.LinkAnnotation
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withLink
-import androidx.compose.ui.text.withStyle
-import androidx.compose.ui.unit.Density
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import com.vanniktech.emoji.emojiInformation
-import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
-import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
-import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
 import com.zoffcc.applications.trifa.HelperGeneric.cancel_ft_from_ui
 import com.zoffcc.applications.trifa.HelperMessage.set_message_queueing_from_id
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.app.timeToString
+import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.ui.Tooltip
-import org.nibor.autolink.LinkExtractor
-import org.nibor.autolink.LinkType
-import java.io.File
-import kotlin.random.Random
 
 /*
- * One chat bubble in a friend chat: text, picture, file transfer, time and
- * checkmarks. Also the "open this link?" dialog, which the group chat uses too.
+ * One chat bubble in a friend chat. The frame of the bubble and the parts
+ * that a group bubble has too are in ChatBubbleLayout.kt. Here is what
+ * only a friend chat has: the delivery checkmarks and file transfers
+ * that can be started, watched and stopped.
  */
 
-@Composable
-fun Triangle(risingToTheRight: Boolean, peer_role: Int, background: Color, padding_bottom: Dp = 10.dp) {
-    var border_size = 5.dp
-    if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
-    {
-        border_size = 3.dp
-    }
-    Box(
-        Modifier
-            .padding(bottom = padding_bottom, start = 0.dp)
-            .clip(TriangleEdgeShape(risingToTheRight))
-            .background(background)
-            .size(border_size)
-    )
-}
+private val CHECKMARK_GAP = 4.dp
+// HINT: the second check mark of "delivered and confirmed" is moved to the right by this part of its size
+private const val DOUBLE_CHECKMARK_SHIFT = 0.4f
+private const val MILLIS_PER_SECOND_FLOAT = 1000f
+private const val BYTES_PER_KILOBYTE_FLOAT = 1024f
 
-fun randomColor() = Color(
-    Random.nextInt(256),
-    Random.nextInt(256),
-    Random.nextInt(256),
-    alpha = 255
-)
-
-@OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
 @Composable
-inline fun ChatMessage(isMyMessage: Boolean,
+fun ChatMessage(isMyMessage: Boolean,
                        message: UIMessage,
                        ui_scale: Float,
                        modifier: Modifier = Modifier,
                        isFirstInCluster: Boolean = true,
                        isLastInCluster: Boolean = true,
-                       crossinline onReplySelected: (UIMessage) -> Unit,
-                       crossinline onDeleteSelected: (UIMessage) -> Unit,
-                       crossinline onEmojiSelected: (UIMessage, String) -> Unit
+                       onReplySelected: (UIMessage) -> Unit,
+                       onDeleteSelected: (UIMessage) -> Unit,
+                       onEmojiSelected: (UIMessage, String) -> Unit
 ) {
-    val TAG = "trifa.ChatMessage"
-    var isHovered by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    val clipboardManager = LocalClipboardManager.current
-
-        // HINT: right-click on the floating action bar hides it until the next hover
-        var isForceHidden by remember { mutableStateOf(false) }
-        LaunchedEffect(isHovered) {
-            if (!isHovered) {
-                isForceHidden = false
-            }
-        }
-    Box(
-        modifier = modifier.fillMaxWidth()
-            .onPointerEvent(PointerEventType.Enter) { isHovered = true }
-            .onPointerEvent(PointerEventType.Exit) { isHovered = false },
-        contentAlignment = if (isMyMessage) Alignment.CenterEnd else Alignment.CenterStart,
-    ) {
-
-        Row(verticalAlignment = Alignment.Bottom) {
-            if (!isMyMessage) {
-                Column {
-                    UserPic(message.user, ui_scale)
-                }
-                Spacer(Modifier.size(AppTheme.sizes.bubble_avatar_gap))
-            }
-            Column {
-                var image_save_ui_space = false
-                if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-                {
-                    if (is_filetransfer_finished_or_canceled(message, true))
-                    {
-                        if (check_filename_is_image(message.filename_fullpath))
-                        {
-                            image_save_ui_space = true
-                        }
-                    }
-                }
-
-                var start_padding = 10.dp
-                var start_top = 5.dp
-                var start_end = 10.dp
-                var start_bottom = 5.dp
-                Box(
-                    Modifier.clip(chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
-                        .background(color = if (!isMyMessage) AppTheme.colors.chat.others_message else AppTheme.colors.chat.my_message)
-                        .padding(start = start_padding, top = start_top, end = start_end, bottom = start_bottom),
-                ) {
-                    // -------- Message Content Box --------
-                    // -------- Message Content Box --------
-                    // -------- Message Content Box --------
-                    Column(Modifier.padding(all = 0.dp),
-                        verticalArrangement = Arrangement.spacedBy(0.dp)) {
-                        // HINT: the name is only shown on the first bubble of a cluster
-                        if (!isMyMessage && isFirstInCluster)
-                        {
-                            Row(verticalAlignment = Alignment.Bottom) {
-                                Text(
-                                    fontFamily = DefaultFont,
-                                    text = message.user.name,
-                                    style = MaterialTheme.typography.bodyLarge.copy(
-                                        fontWeight = FontWeight.SemiBold,
-                                        lineHeight = TextUnit.Unspecified,
-                                        letterSpacing = 0.sp,
-                                        fontSize = ((AppTheme.sizes.msg_text_font_size_mixed * ui_scale / 1.285f).toDouble()).sp
-                                    ),
-                                    color = message.user.color
-                                )
-                            }
-                        }
-
-                        var show_link_click by remember { mutableStateOf(false) }
-                        var link_str by remember { mutableStateOf("") }
-
-                        val isTransferring = message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value &&
-                                ((message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && is_filetransfer_in_progress(message)) ||
-                                        (message.direction != TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value && message.filename_fullpath != null && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value && message.file_state != ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value))
-
-                        // HINT: file messages show the file name in their own view
-                        val is_file_message = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-
-                        if (!image_save_ui_space && !isTransferring && !is_file_message)
-                        {
-                            message_text_block(message, ui_scale) { show_link_click_, link_str_ ->
-                                show_link_click = show_link_click_
-                                link_str = link_str_
-                            }
-                            show_open_link_dialog(show_link_click, link_str) { show_link_click_, link_str_ ->
-                                show_link_click = show_link_click_
-                                link_str = link_str_
-                            }
-                        }
-                        var msg_version_int: Int = 1
-                        if (message.msg_version == 1) {
-                            msg_version_int = 2
-                        } else {
-                            if (message.msg_idv3_hash.isNullOrEmpty()) {
-                                msg_version_int = 1
-                            } else {
-                                msg_version_int = 3
-                            }
-                        }
-
-                        // ---------------- Filetransfer ----------------
-                        // ---------------- Filetransfer ----------------
-                        Box {
-                            if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-                            {
-                                if (message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value)
-                                {
-                                    incoming_filetransfer(message, ui_scale)
-                                }
-                                else
-                                {
-                                    outgoing_filetransfer(message, ui_scale)
-                                }
-                            }
-                        }
-                        // ---------------- Filetransfer ----------------
-                        // ---------------- Filetransfer ----------------
-                        // HINT: the time line is always below the content, also for pictures
-                        Row(
-                            horizontalArrangement = if (isMyMessage) Arrangement.End else Arrangement.Start,
-                            modifier = Modifier.randomDebugBorder().padding(all = 0.dp)
-                                .align(if (isMyMessage) Alignment.End else Alignment.Start),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            if (isMyMessage) {
-                                message_timestamp_and_info(message, msg_version_int)
-                                if (message.read || (message.sent_push == 1))
-                                {
-                                    Spacer(modifier = Modifier.width(4.dp))
-                                }
-                                message_checkmarks(isMyMessage, message, msg_version_int)
-                            } else {
-                                message_timestamp_and_info(message, msg_version_int)
-                                message_checkmarks(isMyMessage, message, msg_version_int)
-                            }
-                        }
-                    }
-                    // -------- Message Content Box --------
-                    // -------- Message Content Box --------
-                    // -------- Message Content Box --------
-                }
-                Box(Modifier.size(AppTheme.sizes.message_box_bottom_padding))
-            }
-        }
-
-        // HINT: the floating hover action bar is a child of the full-width message row Box,
-        //       NOT of the message bubble, so it is never clipped by a short bubble
-        HoverMessageActionBar(
-            visible = isHovered && !isForceHidden,
-            ui_scale = ui_scale,
-            isMyMessage = isMyMessage,
-            onEmojiSelected = { emoji -> onEmojiSelected(message, emoji) },
-            onCopySelected = { clipboardManager.setText(AnnotatedString(message.text)) },
-            onReplySelected = { onReplySelected(message) },
-            onDeleteSelected = { showDeleteDialog = true },
-            onDismiss = { isForceHidden = true }
-        )
-
-    }
-
-    if (showDeleteDialog)
+    var bubble_color = AppTheme.colors.chat.others_message
+    if (isMyMessage)
     {
-        DeleteMessageDialog(
-            message_text = message.text,
-            onConfirm = {
-                showDeleteDialog = false
-                onDeleteSelected(message)
-            },
-            onDismiss = {
-                showDeleteDialog = false
-            }
-        )
+        bubble_color = AppTheme.colors.chat.my_message
     }
+    val is_file_message = (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
+    val msg_version_int = friend_message_version(message)
+
+    ChatBubbleLayout(
+        isMyMessage = isMyMessage,
+        bubble_color = bubble_color,
+        bubble_shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster),
+        border_color = null,
+        message_text = message.text,
+        ui_scale = ui_scale,
+        modifier = modifier,
+        avatar = { UserPic(message.user, ui_scale) },
+        onReply = { onReplySelected(message) },
+        onDelete = { onDeleteSelected(message) },
+        onEmoji = { emoji -> onEmojiSelected(message, emoji) },
+        time_line = {
+            MessageTimeText(
+                time_text = timeToString(message.timeMs),
+                tooltip = friend_message_time_tooltip(message, msg_version_int)
+            )
+            if (isMyMessage && (message.read || (message.sent_push == 1)))
+            {
+                Spacer(modifier = Modifier.width(CHECKMARK_GAP))
+            }
+            message_checkmarks(isMyMessage, message, msg_version_int)
+        }
+    ) {
+        // HINT: the name is only shown on the first bubble of a cluster
+        if (!isMyMessage && isFirstInCluster)
+        {
+            SenderNameText(message.user.name, message.user.color, ui_scale)
+        }
+
+        if (is_file_message)
+        {
+            // HINT: file messages show the file name in their own view
+            Box {
+                if (message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value)
+                {
+                    incoming_filetransfer(message, ui_scale)
+                }
+                else
+                {
+                    outgoing_filetransfer(message, ui_scale)
+                }
+            }
+        }
+        else
+        {
+            MessageTextWithLinks(message.text, ui_scale)
+        }
+    }
+}
+
+/**
+ * Which kind of Tox message this is: 1 (old), 2 (MessageV2) or 3 (MessageV3).
+ */
+fun friend_message_version(message: UIMessage): Int
+{
+    if (message.msg_version == 1)
+    {
+        return 2
+    }
+    if (message.msg_idv3_hash.isNullOrEmpty())
+    {
+        return 1
+    }
+    return 3
+}
+
+/**
+ * The tooltip of the time of a friend message.
+ */
+fun friend_message_time_tooltip(message: UIMessage, msg_version_int: Int): String
+{
+    var file_info_lines = ""
+    if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
+    {
+        file_info_lines = file_message_tooltip_lines(message.filename_fullpath)
+    }
+    return "Message sent at: " + timeToString(message.sentTimeMs) + "\n" +
+            "Message rcvd at: " + timeToString(message.recvTimeMs) + "\n" +
+            "Message size in bytes: " + message_size_tooltip_text(message.text) + "\n" +
+            "Message version: " + msg_version_int + "\n" +
+            "Message V2 Hash: " + (message.msg_id_hash ?: "") + "\n" +
+            "Message V3 Hash: " + (message.msg_idv3_hash ?: "") + "\n" +
+            file_info_lines +
+            "The clocks on both sides are not synchronized for security reasons, " + "\n" +
+            "therfore the timestamps may not be accurate"
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -311,7 +166,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                             contentDescription = "Message delivered")
                         Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                             modifier = Modifier.padding(
-                                start = AppTheme.sizes.message_checkmarks_container_size * 0.4f),
+                                start = AppTheme.sizes.message_checkmarks_container_size * DOUBLE_CHECKMARK_SHIFT),
                             contentDescription = "Message delivery (confirmed)")
                     }
                 }
@@ -346,178 +201,81 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+/**
+ * How fast a file transfer is, as text. [bytes] were moved in [millis].
+ */
+fun transfer_speed_text(bytes: Float, millis: Long): String
+{
+    var speed_kilobytes_per_second = 0f
+    if (millis > 0)
+    {
+        speed_kilobytes_per_second = (bytes / BYTES_PER_KILOBYTE_FLOAT) / (millis / MILLIS_PER_SECOND_FLOAT)
+    }
+    return formatSpeed(speed_kilobytes_per_second)
+}
+
+/**
+ * The card of a file transfer that is running, with a cancel button.
+ * [bytes_since_start] is what was moved since the transfer (re)started.
+ */
+@Composable
+fun running_filetransfer(message: UIMessage, bytes_since_start: Float, ui_scale: Float)
+{
+    TransferFileCard(
+        file_name = file_card_name(message.filename_fullpath, message.text),
+        filesize = message.filesize,
+        currentfilepos = message.currentfilepos,
+        speed_text = transfer_speed_text(bytes_since_start, message.currentfileposTimeMs - message.startfileposTimeMs),
+        ui_scale = ui_scale,
+        on_cancel = {
+            cancel_ft_from_ui(message)
+        }
+    )
+}
+
 @Composable
 fun outgoing_filetransfer(message: UIMessage, ui_scale: Float)
 {
-    if (message.filename_fullpath != null)
+    if (message.filename_fullpath == null)
     {
-        if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)
-        {
-            // we have the option to start or cancel the outgoing FT here
-            WaitingFileCard(
-                fullpath = message.filename_fullpath,
-                fallback_name = message.text,
-                ui_scale = ui_scale,
-                on_start = {
-                    set_message_queueing_from_id(message.msgDatabaseId, true)
-                },
-                on_cancel = {
-                    cancel_ft_from_ui(message)
-                }
-            )
-        } else if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value)
-        {
-            // filetransfer finished (either because of CANCEL or OK) ------------
-            // filetransfer finished (either because of CANCEL or OK) ------------
-            if (check_filename_is_image(message.filename_fullpath))
-            {
-                var file_name_without_path = ""
-                try
-                {
-                    file_name_without_path = File(message.filename_fullpath).name
-                }
-                catch(e: Exception)
-                {
-                    IgnoredErrors.log("ChatMessage.kt:outgoing_filetransfer", e)
-                }
-                var file_size_in_bytes = "???"
-                var file_size_human = file_size_in_bytes
-                try
-                {
-                    file_size_human = byteCountToDisplaySize(File(message.filename_fullpath).length())
-                    file_size_in_bytes = File(message.filename_fullpath).length().toString()
-                }
-                catch(e: Exception)
-                {
-                    IgnoredErrors.log("ChatMessage.kt:outgoing_filetransfer#2", e)
-                }
-                Tooltip(text = "Filename: " + file_name_without_path + "\n"
-                        + "Filesize: " + file_size_human + "\n"
-                        + "Filesize: " + file_size_in_bytes + " Bytes",
-                    textcolor = AppTheme.colors.base.tooltip_text) {
-                    show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
-                        fullpath = message.filename_fullpath, description = "Image")
-                }
-            } else
-            {
-                val audio_path = message.filename_fullpath
-                if ((audio_path != null) && check_filename_is_audio(audio_path))
-                {
-                    AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
-                }
-                else
-                {
-                    FinishedFileCard(message.filename_fullpath, message.text, ui_scale)
-                }
-            }
-            // filetransfer finished (either because of CANCEL or OK) ------------
-            // filetransfer finished (either because of CANCEL or OK) ------------
-        } else // TOX_FILE_CONTROL_RESUME
-        {
-            val currentTime = message.currentfileposTimeMs
-            val deltaBytes: Float = message.currentfilepos.toFloat() - message.startfilepos.toFloat()
-            val deltaTimeMs = currentTime - message.startfileposTimeMs
-            var transferSpeedKbps: Float = 0f
-
-            if (deltaTimeMs > 0)
-            {
-                val deltaTimeSeconds = deltaTimeMs / 1000f
-                transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
-            }
-            TransferFileCard(
-                file_name = file_card_name(message.filename_fullpath, message.text),
-                filesize = message.filesize,
-                currentfilepos = message.currentfilepos,
-                speed_text = formatSpeed(transferSpeedKbps),
-                ui_scale = ui_scale,
-                on_cancel = {
-                    cancel_ft_from_ui(message)
-                }
-            )
-        }
+        FinishedFileView(null, message.text, ui_scale, small_icons = true)
     }
-    else
+    else if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value)
     {
-        FinishedFileCard(null, message.text, ui_scale)
+        // we have the option to start or cancel the outgoing FT here
+        WaitingFileCard(
+            fullpath = message.filename_fullpath,
+            fallback_name = message.text,
+            ui_scale = ui_scale,
+            on_start = {
+                set_message_queueing_from_id(message.msgDatabaseId, true)
+            },
+            on_cancel = {
+                cancel_ft_from_ui(message)
+            }
+        )
+    }
+    else if (message.file_state == ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_CANCEL.value)
+    {
+        // filetransfer finished (either because of CANCEL or OK)
+        FinishedFileView(message.filename_fullpath, message.text, ui_scale, small_icons = true)
+    }
+    else // TOX_FILE_CONTROL_RESUME
+    {
+        running_filetransfer(message, message.currentfilepos.toFloat() - message.startfilepos.toFloat(), ui_scale)
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun incoming_filetransfer(message: UIMessage, ui_scale: Float)
 {
     if (is_filetransfer_in_progress(message))
     {
-        val currentTime = message.currentfileposTimeMs
-        val deltaBytes: Float = message.currentfilepos.toFloat()
-        val deltaTimeMs = currentTime - message.startfileposTimeMs
-        var transferSpeedKbps: Float = 0f
-
-        if (deltaTimeMs > 0)
-        {
-            val deltaTimeSeconds = deltaTimeMs / 1000f
-            transferSpeedKbps = (deltaBytes / 1024f) / deltaTimeSeconds
-        }
-        TransferFileCard(
-            file_name = file_card_name(message.filename_fullpath, message.text),
-            filesize = message.filesize,
-            currentfilepos = message.currentfilepos,
-            speed_text = formatSpeed(transferSpeedKbps),
-            ui_scale = ui_scale,
-            on_cancel = {
-                cancel_ft_from_ui(message)
-            }
-        )
-    } else
+        running_filetransfer(message, message.currentfilepos.toFloat(), ui_scale)
+    }
+    else
     {
-        if (message.filename_fullpath != null)
-        {
-            if (check_filename_is_image(message.filename_fullpath))
-            {
-                var file_name_without_path = ""
-                try
-                {
-                    file_name_without_path = File(message.filename_fullpath).name
-                }
-                catch(e: Exception)
-                {
-                    IgnoredErrors.log("ChatMessage.kt:incoming_filetransfer", e)
-                }
-                var file_size_in_bytes = "???"
-                var file_size_human = file_size_in_bytes
-                try
-                {
-                    file_size_human = byteCountToDisplaySize(File(message.filename_fullpath).length())
-                    file_size_in_bytes = File(message.filename_fullpath).length().toString()
-                }
-                catch(e: Exception)
-                {
-                    IgnoredErrors.log("ChatMessage.kt:incoming_filetransfer#2", e)
-                }
-                Tooltip(text = "Filename: " + file_name_without_path + "\n"
-                        + "Filesize: " + file_size_human + "\n"
-                        + "Filesize: " + file_size_in_bytes + " Bytes",
-                    textcolor = AppTheme.colors.base.tooltip_text) {
-                    show_filetransfer_image(ui_scale = ui_scale, small_icons = true, clickable = true,
-                        fullpath = message.filename_fullpath, description = "Image")
-                }
-            } else
-            {
-                val audio_path = message.filename_fullpath
-                if ((audio_path != null) && check_filename_is_audio(audio_path))
-                {
-                    AudioBubble(fullpath = audio_path, ui_scale = ui_scale)
-                }
-                else
-                {
-                    FinishedFileCard(message.filename_fullpath, message.text, ui_scale)
-                }
-            }
-        } else
-        {
-            FinishedFileCard(null, message.text, ui_scale)
-        }
+        FinishedFileView(message.filename_fullpath, message.text, ui_scale, small_icons = true)
     }
 }
 
@@ -547,230 +305,4 @@ fun is_filetransfer_finished_or_canceled(message: UIMessage, direction_outgoing:
         }
     }
     return false
-}
-
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_color: Color = AppTheme.colors.chat.time_text)
-{
-    var message_size_in_bytes = 0
-    try
-    {
-        message_size_in_bytes = message.text.toByteArray().size
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("ChatMessage.kt:message_timestamp_and_info", e)
-    }
-    val msg_v2_hash_str = if (message.msg_id_hash.isNullOrEmpty()) "" else message.msg_id_hash
-    val msg_v3_hash_str = if (message.msg_idv3_hash.isNullOrEmpty()) "" else message.msg_idv3_hash
-    var file_info_lines = ""
-    if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-    {
-        if (message.filename_fullpath.isNullOrEmpty())
-        {
-            file_info_lines = "File fullpath: " + "???" + "\n"
-        }
-        else
-        {
-            file_info_lines = "File fullpath: " + message.filename_fullpath + "\n"
-        }
-        try
-        {
-            file_info_lines = file_info_lines + "File size in bytes: " + File(message.filename_fullpath!!).length() + "\n"
-        }
-        catch(_: Exception)
-        {
-            file_info_lines = file_info_lines + "File size: " + "???" + "\n"
-        }
-    }
-    Tooltip("Message sent at: " + timeToString(message.sentTimeMs) + "\n" +
-            "Message rcvd at: " + timeToString(message.recvTimeMs) + "\n" +
-            "Message size in bytes: " + (if (message_size_in_bytes == 0) "unknown" else message_size_in_bytes) + "\n" +
-            "Message version: " + msg_version_int + "\n" +
-            "Message V2 Hash: " + msg_v2_hash_str + "\n" +
-            "Message V3 Hash: " + msg_v3_hash_str + "\n" +
-            file_info_lines +
-            "The clocks on both sides are not synchronized for security reasons, " + "\n" +
-            "therfore the timestamps may not be accurate") {
-        Text(
-            modifier = Modifier.padding(all = 0.dp),
-            text = timeToString(message.timeMs),
-            textAlign = TextAlign.End,
-            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
-            color = text_color
-        )
-    }
-}
-
-@Composable
-fun message_text_block(message: UIMessage, ui_scale: Float, setLinkVars: (Boolean, String) -> Unit)
-{
-    var show_link_click1 = false
-    var link_str1 = ""
-    var text_is_only_emoji = false
-    SelectionContainer(modifier = Modifier.padding(all = 0.dp))
-    {
-        var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
-        try
-        {
-            val emojiInformation = message.text.emojiInformation()
-            if (emojiInformation.isOnlyEmojis)
-            {
-                msg_fontsize = AppTheme.sizes.msg_text_font_size_emoji_only
-                text_is_only_emoji = true
-            }
-        } catch (e: Exception)
-        {
-            IgnoredErrors.log("ChatMessage.kt:message_text_block", e)
-        }
-
-        if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value && !text_is_only_emoji) {
-            val isBrokenOrPaperclip = message.filename_fullpath.isNullOrEmpty() || !check_filename_is_image(message.filename_fullpath)
-            msg_fontsize = if (isBrokenOrPaperclip) 9f else 11f
-        }
-
-        var message_text_string = message.text
-        if (message.trifaMsgType == TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value)
-        {
-            // replace newlines with spaces for filetransfer messages
-            message_text_string = message_text_string.replace("\n", " ")
-            text_is_only_emoji = false
-            if (message.direction == TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value)
-            {
-                if (is_filetransfer_finished_or_canceled(message, true))
-                {
-                    if (check_filename_is_image(message.filename_fullpath))
-                    {
-                        message_text_string = ""
-                    }
-                }
-            }
-        }
-
-        UrlHighlightTextView(
-            text = message_text_string,
-            modifier = Modifier.randomDebugBorder(),
-            style = MaterialTheme.typography.bodyLarge.copy(
-                fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
-                fontFamily = if (text_is_only_emoji) NotoEmojiFont else DefaultFont,
-                lineHeight = TextUnit.Unspecified,
-                letterSpacing = 0.sp
-            )
-        ) {
-            show_link_click1 = true
-            link_str1 = it
-            setLinkVars(show_link_click1, link_str1)
-        }
-    }
-}
-
-@Composable
-fun UrlHighlightTextView(
-    text: String,
-    modifier: Modifier = Modifier,
-    style: TextStyle,
-    onClick: (String) -> Unit
-) {
-    val colorScheme = MaterialTheme.colorScheme
-    val textStyle = SpanStyle(color = colorScheme.onBackground)
-    val urlStyle = SpanStyle(color = AppTheme.colors.base.link_text)
-
-    // Configure the high-performance link extractor
-    val linkExtractor = remember {
-        LinkExtractor.builder()
-            .linkTypes(setOf(LinkType.URL, LinkType.WWW))
-            .build()
-    }
-
-    // Build the annotated string efficiently
-    val annotatedString = remember(text, textStyle, urlStyle) {
-        buildAnnotatedString {
-            val spans = linkExtractor.extractLinks(text)
-            var lastIndex = 0
-
-            for (span in spans) {
-                // 1. Append preceding plain text block
-                if (span.beginIndex > lastIndex) {
-                    withStyle(style = textStyle) {
-                        append(text.substring(lastIndex, span.beginIndex))
-                    }
-                }
-
-                // 2. Append link block with a built-in modern Clickable Annotation
-                val linkText = text.substring(span.beginIndex, span.endIndex)
-                val linkAnnotation = LinkAnnotation.Url(
-                    url = linkText,
-                    styles = androidx.compose.ui.text.TextLinkStyles(style = urlStyle),
-                    linkInteractionListener = {
-                        onClick(linkText)
-                    }
-                )
-
-                withLink(linkAnnotation) {
-                    append(linkText)
-                }
-
-                lastIndex = span.endIndex
-            }
-
-            // 3. Append remaining trailing text block
-            if (lastIndex < text.length) {
-                withStyle(style = textStyle) {
-                    append(text.substring(lastIndex, text.length))
-                }
-            }
-        }
-    }
-
-    // BasicText seamlessly handles modern native LinkAnnotations out-of-the-box
-    BasicText(
-        text = annotatedString,
-        modifier = modifier,
-        style = style
-    )
-}
-
-// Adapted from https://stackoverflow.com/questions/65965852/jetpack-compose-create-chat-bubble-with-arrow-and-border-elevation
-class TriangleEdgeShape(val risingToTheRight: Boolean) : Shape {
-    override fun createOutline(
-        size: Size,
-        layoutDirection: LayoutDirection,
-        density: Density
-    ): Outline {
-        val trianglePath = if(risingToTheRight) {
-            Path().apply {
-                moveTo(x = 0f, y = size.height)
-                lineTo(x = size.width, y = 0f)
-                lineTo(x = size.width, y = size.height)
-            }
-        } else {
-            Path().apply {
-                moveTo(x = 0f, y = 0f)
-                lineTo(x = size.width, y = size.height)
-                lineTo(x = 0f, y = size.height)
-            }
-        }
-
-        return Outline.Generic(path = trianglePath)
-    }
-}
-
-fun formatSpeed(speedKbps: Float): String {
-    if (speedKbps < 0)
-    {
-        return "0"
-    }
-    else if (speedKbps < 1f)
-    {
-        // Display in bytes/sec
-        val bytesPerSec = speedKbps * 1024
-        return String.format("%.0f B/sec", bytesPerSec)
-    } else if (speedKbps > 1000f) {
-        // Display in MB/sec
-        val bytesPerSec = speedKbps / 1024
-        return String.format("%.1f MiB/sec", bytesPerSec)
-    } else {
-        // Display in KB/sec
-        return String.format("%.1f kiB/sec", speedKbps)
-    }
 }
