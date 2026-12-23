@@ -21,7 +21,7 @@ import com.zoffcc.applications.trifa.TrifaToxService.Companion.clear_grouppeers
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.load_grouppeers
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
 import kotlinx.coroutines.launch
-import org.briarproject.briar.desktop.SettingDetails
+import com.zoffcc.applications.trifa.settings.SettingDetails
 import org.briarproject.briar.desktop.contact.ContactList
 import org.briarproject.briar.desktop.contact.GroupList
 import org.briarproject.briar.desktop.contact.GroupPeerList

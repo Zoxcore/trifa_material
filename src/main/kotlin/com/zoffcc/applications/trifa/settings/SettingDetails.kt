@@ -17,7 +17,7 @@
  */
 @file:Suppress("LocalVariableName", "ConvertToStringTemplate")
 
-package org.briarproject.briar.desktop
+package com.zoffcc.applications.trifa.settings
 
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
