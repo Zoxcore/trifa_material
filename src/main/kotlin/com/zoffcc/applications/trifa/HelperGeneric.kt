@@ -2,30 +2,9 @@
 
 package com.zoffcc.applications.trifa
 
-import ImageloaderDispatcher
 import MessageAction
 import SnackBarToast
 import UIMessage
-import androidx.compose.foundation.Image
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Downloading
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.produceState
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.ImageBitmap
-import androidx.compose.ui.graphics.painter.Painter
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.loadImageBitmap
-import androidx.compose.ui.res.loadSvgPainter
-import androidx.compose.ui.res.loadXmlImageVector
-import androidx.compose.ui.unit.Density
 import avstatestore
 import com.sksamuel.scrimage.ImmutableImage
 import com.sksamuel.scrimage.webp.WebpWriter
@@ -77,12 +56,10 @@ import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
 import grouppeerstore
 import groupstore
-import kotlinx.coroutines.withContext
 import messagestore
 import myUser
 import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import org.jetbrains.skia.Bitmap
-import org.xml.sax.InputSource
 import java.io.File
 import java.io.FileInputStream
 import java.io.FileOutputStream
@@ -439,60 +416,6 @@ object HelperGeneric {
             }
         }
     }
-
-    @Composable
-    fun <T> AsyncImage(
-        load: suspend () -> T,
-        painterFor: @Composable (T) -> Painter,
-        contentDescription: String,
-        modifier: Modifier = Modifier,
-        contentScale: ContentScale = ContentScale.Fit,
-        placeholder_scale: Float = 1f,
-    ) {
-        val image: T? by produceState<T?>(null) {
-            value = withContext(ImageloaderDispatcher) {
-                try {
-                    // DEBUG -> to test lazy loading of images // Thread.sleep(1000)
-                    load()
-                } catch (e: Exception) {
-                    null
-                }
-            }
-        }
-
-        if (image != null) {
-            Image(
-                painter = painterFor(image!!),
-                contentDescription = contentDescription,
-                contentScale = contentScale,
-                modifier = modifier
-            )
-        }
-        else
-        {
-            // HINT: the icon only fills part of the reserved space
-            Box(modifier = modifier, contentAlignment = Alignment.Center)
-            {
-                Icon(
-                    modifier = Modifier.fillMaxSize(placeholder_scale),
-                    imageVector = Icons.Default.Downloading,
-                    contentDescription = "loading ...",
-                    tint = MaterialTheme.colorScheme.primary
-                )
-            }
-        }
-    }
-
-    /* Loading from file with java.io API */
-
-    fun loadImageBitmap(file: File): ImageBitmap =
-        file.inputStream().buffered().use(::loadImageBitmap)
-
-    fun loadSvgPainter(file: File, density: Density): Painter =
-        file.inputStream().buffered().use { loadSvgPainter(it, density) }
-
-    fun loadXmlImageVector(file: File, density: Density): ImageVector =
-        file.inputStream().buffered().use { loadXmlImageVector(InputSource(it), density) }
 
     fun shrink_image_file(ofw: MainActivity.Companion.outgoing_file_wrapped, groupid: String?): MainActivity.Companion.outgoing_file_wrapped
     {

@@ -1,5 +1,11 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.components.AppLazyImage
+import com.zoffcc.applications.trifa.design.components.picture_cache_key
+import androidx.compose.material.icons.filled.Downloading
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.Alignment
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
@@ -14,7 +20,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -44,20 +49,16 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
-import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperOSFile.show_containing_dir_in_explorer
@@ -634,6 +635,8 @@ fun TransferFileCard(file_name: String,
 }
 
 private val FILETRANSFER_SMALL_ICON_SIZE = 16.dp
+// HINT: pictures in a bubble are shown small, they are kept in memory with at most this many pixels per side
+private const val CHAT_PICTURE_MAX_SIDE = 512
 
 /**
  * What a chat bubble shows for a file: the picture itself, or [icon]
@@ -679,11 +682,24 @@ fun show_filetransfer_image(ui_scale: Float,
         )
     } else
     {
-        HelperGeneric.AsyncImage(load = {
-            HelperGeneric.loadImageBitmap(File(fullpath))
-        }, painterFor = { remember { BitmapPainter(it) } },
-            placeholder_scale = AppTheme.sizes.image_placeholder_scale,
+        val picture_file = File(fullpath)
+        AppLazyImage(
+            cache_key = picture_cache_key(picture_file, CHAT_PICTURE_MAX_SIDE),
+            max_side = CHAT_PICTURE_MAX_SIDE,
+            load_encoded = { picture_file.readBytes() },
             contentDescription = description,
+            placeholder = {
+                // HINT: the loading icon only fills part of the reserved space
+                Box(modifier = Modifier.size(imgSize), contentAlignment = Alignment.Center)
+                {
+                    Icon(
+                        modifier = Modifier.fillMaxSize(AppTheme.sizes.image_placeholder_scale),
+                        imageVector = Icons.Default.Downloading,
+                        contentDescription = "loading ...",
+                        tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+            },
             modifier = Modifier.size(imgSize).clip(RoundedCornerShape(AppTheme.sizes.image_preview_corner_radius)).combinedClickable(
                 onClick = {
                     if (clickable)
