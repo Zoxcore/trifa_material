@@ -19,10 +19,9 @@
 package com.zoffcc.applications.trifa.ui
 
 import com.zoffcc.applications.trifa.design.AppTheme
-import androidx.compose.material.Divider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
 @Composable
 fun HorizontalDivider(modifier: Modifier = Modifier) =
-    Divider(color = AppTheme.colors.base.divider, modifier = modifier)
+    androidx.compose.material3.HorizontalDivider(modifier = modifier, color = AppTheme.colors.base.divider)

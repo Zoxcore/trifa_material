@@ -2,17 +2,16 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppButton
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -47,16 +46,6 @@ fun ConfirmDialog(title: String,
                   content_spacing: Dp = CONFIRM_DIALOG_CONTENT_SPACING,
                   content: @Composable () -> Unit)
 {
-    var confirm_button_colors = ButtonDefaults.buttonColors(
-        containerColor = MaterialTheme.colorScheme.primary
-    )
-    if (destructive)
-    {
-        confirm_button_colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.error,
-            contentColor = MaterialTheme.colorScheme.onError
-        )
-    }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = Modifier
@@ -84,18 +73,16 @@ fun ConfirmDialog(title: String,
             }
         },
         confirmButton = {
-            Button(
+            AppButton(
                 onClick = onConfirm,
-                colors = confirm_button_colors,
-                shape = RoundedCornerShape(CONFIRM_DIALOG_BUTTON_CORNER_RADIUS)
+                danger = destructive
             ) {
                 Text(confirm_label, fontWeight = FontWeight.SemiBold)
             }
         },
         dismissButton = {
-            TextButton(
-                onClick = onDismiss,
-                shape = RoundedCornerShape(CONFIRM_DIALOG_BUTTON_CORNER_RADIUS)
+            AppTextButton(
+                onClick = onDismiss
             ) {
                 Text("Cancel", fontWeight = FontWeight.SemiBold)
             }

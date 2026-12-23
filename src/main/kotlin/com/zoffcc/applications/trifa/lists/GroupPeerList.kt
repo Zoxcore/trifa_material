@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
@@ -13,15 +15,11 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.OutlinedTextField
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Text
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -252,16 +250,16 @@ fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> 
         onDismiss = onDismiss,
         content_spacing = KICK_DIALOG_CONTENT_SPACING
     ) {
-            androidx.compose.material3.Surface(
+            Surface(
                 shape = AppTheme.shapes.large,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
                 modifier = androidx.compose.ui.Modifier.fillMaxWidth()
             ) {
-                androidx.compose.material3.Text(
+                Text(
                     text = "${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    style = MaterialTheme.typography.bodyMedium,
                     fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = androidx.compose.ui.Modifier.padding(12.dp),
                     maxLines = 1,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -342,7 +340,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(
+                    AppTextButton(
                         onClick = onDismiss
                     ) {
                         Text(
@@ -354,9 +352,8 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    Button(
-                        enabled = pmTextMessage.isNotBlank(), // UX Improvement: Disables when input is empty
-                        shape = AppTheme.shapes.pill,
+                    AppButton(
+                        enabled = pmTextMessage.isNotBlank(),
                         onClick = {
                             if (pmTextMessage.isNotBlank())
                             {

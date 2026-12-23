@@ -31,11 +31,13 @@ import androidx.compose.runtime.setValue
  */
 class AppLook(
     val name: String,
+    // HINT: false for a dark look. Some charts pick other colors then
+    val is_light: Boolean = true,
     val colors: AppColors = AppColors(),
     val text: AppTextSizes = AppTextSizes(),
     val shapes: AppShapes = AppShapes(),
     val sizes: AppSizes = AppSizes(),
-    val material3_colors: ColorScheme = default_material3_colors()
+    val material3_colors: ColorScheme = material3_colors_from(colors)
 )
 
 val DEFAULT_LOOK = AppLook(name = "light")

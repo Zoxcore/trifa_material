@@ -2,6 +2,9 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppSwitch
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import MessageRepository
@@ -20,16 +23,12 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.Button
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.ExperimentalMaterialApi
-import androidx.compose.material.ExposedDropdownMenuBox
-import androidx.compose.material.ExposedDropdownMenuDefaults
-import androidx.compose.material.Switch
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExposedDropdownMenuBox
+import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,7 +48,7 @@ import com.zoffcc.applications.trifa.HelperGroup.dump_saved_offline_peers_to_log
 import com.zoffcc.applications.trifa.settings.DetailItem
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
-@OptIn(ExperimentalMaterialApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupSettingDetails(selectedGroupId: String?)
 {
@@ -70,7 +69,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
         var group_notification_silent by remember { mutableStateOf(MessageRepository.is_group_notification_silent(selectedGroupId)) }
         DetailItem(label = i18n("ui.group_settings.notification_silent"),
             description = (if (group_notification_silent) i18n("enabled") else i18n("disabled"))) {
-            Switch(
+            AppSwitch(
                 checked = group_notification_silent,
                 onCheckedChange = {
                     group_notification_silent = it
@@ -162,7 +161,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
             TextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -171,7 +170,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
                     tox_own_name_in_group = it
                 })
 
-            Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
+            AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
                 enabled = true,
                 onClick = {
                     if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
@@ -189,7 +188,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
         }
         Spacer(modifier = Modifier.height(5.dp))
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            Button(modifier = Modifier.width(400.dp),
+            AppButton(modifier = Modifier.width(400.dp),
                 enabled = true,
                 onClick = {
                     dump_saved_offline_peers_to_log(selectedGroupId)

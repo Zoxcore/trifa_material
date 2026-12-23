@@ -1,10 +1,7 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-import androidx.compose.material.DrawerState
-import androidx.compose.material.DrawerValue
-import androidx.compose.material.ScaffoldState
-import androidx.compose.material.SnackbarDuration
-import androidx.compose.material.SnackbarHostState
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
@@ -14,11 +11,11 @@ import kotlinx.coroutines.launch
 /*
  * Short messages at the bottom of the main window.
  *
- * SnackBarToast() can be called from any thread. App() fills in scaffoldState
- * and ScaffoldCoroutineScope when the main window is drawn.
+ * SnackBarToast() can be called from any thread. App() fills in
+ * ScaffoldCoroutineScope when the main window is drawn.
  */
 
-var scaffoldState: ScaffoldState = ScaffoldState(drawerState = DrawerState(initialValue = DrawerValue.Closed), snackbarHostState = SnackbarHostState())
+var snackbarHostState: SnackbarHostState = SnackbarHostState()
 
 @OptIn(DelicateCoroutinesApi::class)
 var ScaffoldCoroutineScope: CoroutineScope = GlobalScope
@@ -28,7 +25,7 @@ fun SnackBarToast(message: String, duration_ms: Long = SNACKBAR_TOAST_MS_DURATIO
 {
     GlobalScope.launch {
         val job = ScaffoldCoroutineScope.launch {
-            scaffoldState.snackbarHostState.showSnackbar(
+            snackbarHostState.showSnackbar(
                 message = message,
                 duration = SnackbarDuration.Short
             )

@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import UiTestTextTarget
 import ui_test_clickable
@@ -15,11 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,7 +52,7 @@ fun AddGroup() = Box {
             TextField(singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body),
                 modifier = Modifier.padding(0.dp).width(400.dp),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -71,7 +70,7 @@ fun AddGroup() = Box {
                     }
                 })
             Spacer(modifier = Modifier.width(30.dp))
-            Button(
+            AppButton(
                 onClick = {
                     // HINT: join Group
                     val group_id_to_join = join_group_id
@@ -85,7 +84,7 @@ fun AddGroup() = Box {
                     {
                         SnackBarToast(i18n("ui.group.error_joining"))
                     }
-                }, colors = ButtonDefaults.buttonColors(), enabled = join_group_button_enabled) {
+                }, enabled = join_group_button_enabled) {
                 Text(i18n("ui.group.join_group"))
             }
         }
@@ -97,7 +96,7 @@ fun AddGroup() = Box {
         Spacer(modifier = Modifier.height(30.dp))
         Row {
             Spacer(modifier = Modifier.width(30.dp))
-            Button(
+            AppButton(
                 onClick = {
                     // HINT: join the public TRIfA info Group
                     if (GroupActions.join_group(TRIFAGlobals.TOX_TRIFA_PUBLIC_GROUPID, "TRIfA Info Group"))
@@ -108,7 +107,7 @@ fun AddGroup() = Box {
                     {
                         SnackBarToast(i18n("ui.group.error_joining_public"))
                     }
-                }, colors = ButtonDefaults.buttonColors()) {
+                }) {
                 Text(i18n("ui.group.join_public"))
             }
         }
@@ -132,7 +131,7 @@ fun AddGroup() = Box {
             TextField(singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body),
                 modifier = Modifier.padding(0.dp).width(400.dp),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -142,7 +141,7 @@ fun AddGroup() = Box {
                     new_public_group_name = it
                 })
             Spacer(modifier = Modifier.width(30.dp))
-            Button(
+            AppButton(
                 onClick = ui_test_clickable("add_group_create") {
                     // HINT: create a new public Group
                     if (GroupActions.create_public_group(new_public_group_name))
@@ -154,7 +153,7 @@ fun AddGroup() = Box {
                     {
                         SnackBarToast("Error creating new public Group")
                     }
-                }, colors = ButtonDefaults.buttonColors(), enabled = new_public_group_name.isNotEmpty()) {
+                }, enabled = new_public_group_name.isNotEmpty()) {
                 Text(i18n("ui.group.created_public"))
             }
         }

@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,7 +34,7 @@ fun AudioLevelBars()
 {
     Column(modifier = Modifier.randomDebugBorder().padding(4.dp)) {
         val current_callstate3 by avstatestorecallstate.stateFlow.collectAsState()
-        val audio_bar_bgcolor = MaterialTheme.colors.background
+        val audio_bar_bgcolor = MaterialTheme.colorScheme.background
         if (no_call_and_no_group_video(current_callstate3.call_state))
         {
             Box(modifier = Modifier.size(200.dp, 5.dp))

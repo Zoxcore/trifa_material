@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,10 +19,10 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,7 +71,7 @@ fun ToxControlRow(start_state: ToxStartState)
             }
         }
 
-        Button(modifier = Modifier.width(140.dp), onClick = ui_test_clickable("tox_start_stop") { // start/stop tox button
+        AppButton(modifier = Modifier.width(140.dp), onClick = ui_test_clickable("tox_start_stop") { // start/stop tox button
             if (start_state.tox_running_state == "running")
             {
                 stop_tox(start_state)
@@ -92,8 +93,10 @@ fun ToxControlRow(start_state: ToxStartState)
         val tox_gc_health_color = rememberPolledValue { tox_group_health_color_wrapper }
 
         Tooltip(text = getOnlineButtonText(online_button_text)) {
+            // HINT: the 2 buttons below only show a state, a click does nothing
             Button( // self connection state button
                 modifier = Modifier.width(85.dp),
+                shape = AppTheme.shapes.button,
                 onClick = {},
                 border = BorderStroke(
                     if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
@@ -101,14 +104,16 @@ fun ToxControlRow(start_state: ToxStartState)
                     else
                         0.dp,
                     if (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1)
-                        AppTheme.colors.status.tox_start_error_text
+                        AppTheme.colors.status.state_button_noise_border
                     else
                         Color.Transparent
                 ),
-                colors = ButtonDefaults.buttonColors(),
+                colors = ButtonDefaults.buttonColors(
+                    disabledContainerColor = AppTheme.colors.status.state_button_background
+                ),
                 enabled = false) {
                 Box(modifier = Modifier.size(16.dp).border(1.dp,
-                    AppTheme.colors.status.tox_state_text,
+                    AppTheme.colors.base.outline,
                     CircleShape).background(Color(online_button_color), CircleShape))
                 // HINT: if you remove the next 2 lines, the button wont update!!
                 val dummy = getOnlineButtonText(online_button_text)
@@ -120,9 +125,10 @@ fun ToxControlRow(start_state: ToxStartState)
         Tooltip(text = "Tox Health: Net=$tox_network_health_text | Group=$tox_gc_health_text") {
             Button(
                 modifier = Modifier.width(35.dp), // No explicit height, just like the original
+                shape = AppTheme.shapes.button,
                 onClick = {},
                 // Transparent so our inner Row handles the colors edge-to-edge
-                colors = ButtonDefaults.buttonColors(backgroundColor = Color.Transparent),
+                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
                 // Remove default padding so the colors touch the edges of the button
                 contentPadding = PaddingValues(0.dp),
                 enabled = true

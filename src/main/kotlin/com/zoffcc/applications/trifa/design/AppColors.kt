@@ -38,9 +38,10 @@ class AppColors(
  * Colors that are used all over the app.
  */
 class BaseColors(
-    // the Material theme of the whole app is made from these four
+    // the Material theme of the whole app is made from these (see AppThemeRoot.kt)
+    val primary: Color = Color(0xFF6200EE),
+    val on_primary: Color = Color.White,
     val window_background: Color = Color(0xFFE7E7E7),
-    val surface: Color = Color(0xFFB1C2FF),
     val text_field_background: Color = Color(0xFFE7E7E7),
     val panel_background: Color = Color.White,
 
@@ -99,8 +100,9 @@ class StatusColors(
     val connected_udp: Color = Color.Green,
     val connected_tcp: Color = Color.Yellow,
 
-    val tox_start_error_text: Color = Color.Red,
-    val tox_state_text: Color = Color.Black,
+    // the button around the "online" dot in the top bar
+    val state_button_background: Color = Color(0xFFA9B8F0),
+    val state_button_noise_border: Color = Color.Red,
 
     // the database icon in the status bar
     val database_encrypted: Color = Color(0xFF116B1B),

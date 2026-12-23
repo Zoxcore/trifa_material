@@ -1,6 +1,8 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -17,16 +19,14 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Button
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.rememberScaffoldState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -131,7 +131,6 @@ fun App()
 
     globalstore.loadUiScale()
     var ui_scale by remember { mutableStateOf(globalstore.getUiScale()) }
-    scaffoldState = rememberScaffoldState()
     ScaffoldCoroutineScope = rememberCoroutineScope()
 
     val videoInProcessor = remember { VideoStreamProcessor() }
@@ -150,7 +149,9 @@ fun App()
     }
 
     AppThemeRoot {
-        Scaffold(modifier = Modifier.randomDebugBorder(), scaffoldState = scaffoldState) {
+        Scaffold(modifier = Modifier.randomDebugBorder(),
+            containerColor = AppTheme.colors.base.window_background,
+            snackbarHost = { SnackbarHost(snackbarHostState) }) {
             Column() {
                 Row(modifier = Modifier.randomDebugBorder().weight(0.999f)) {
                     var uiMode by remember { mutableStateOf(UiMode.CONTACTS) }
@@ -270,12 +271,12 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                     Spacer(modifier = Modifier.height(5.dp))
                     Text(
                         text = "TRIfA is already running",
-                        style = MaterialTheme.typography.body1.copy(
+                        style = MaterialTheme.typography.bodyLarge.copy(
                             fontSize = AppTheme.text.title,
                         ),
                     )
                     Spacer(modifier = Modifier.height(5.dp))
-                    Button(onClick = {
+                    AppButton(onClick = {
                         jump_single_instance = true
                         isOpenSingleInstance = false
                     }) {
@@ -730,7 +731,7 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
             @OptIn(ExperimentalComposeUiApi::class)
             window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
             Column(Modifier.fillMaxSize()) {
-                Button(onClick = ui_test_clickable("intro_start") {
+                AppButton(onClick = ui_test_clickable("intro_start") {
                     global_prefs.putBoolean("main.show_intro_screen", false)
                     isOpen = false
                     onStart()
@@ -739,14 +740,14 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                 }
                 Text(
                     text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
-                    style = MaterialTheme.typography.body1.copy(
+                    style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = AppTheme.text.title,
                     ),
                 )
                 Text(
                     modifier = Modifier.padding(top = 90.dp).align(Alignment.CenterHorizontally).width(400.dp),
                     text = "Choose a Name:",
-                    style = MaterialTheme.typography.body1.copy(
+                    style = MaterialTheme.typography.bodyLarge.copy(
                         fontSize = AppTheme.text.body_plus,
                     ),
                 )
@@ -755,7 +756,7 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                     readOnly = false,
                     singleLine = true,
                     textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                     value = self_name,
                     placeholder = { Text("") },
@@ -805,7 +806,7 @@ private fun CloseAppDialog(onDismiss: () -> Unit, onCloseApp: () -> Unit)
         onCloseRequest = onDismiss,
         title = i18n("ui.close_trifa"),
     ) {
-        Button(onClick = {
+        AppButton(onClick = {
             stop_tox_and_wait_for_shutdown()
             onCloseApp()
         }) {

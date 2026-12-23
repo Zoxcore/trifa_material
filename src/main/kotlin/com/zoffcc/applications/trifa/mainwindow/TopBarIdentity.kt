@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -13,9 +14,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.runtime.Composable
@@ -94,7 +94,7 @@ fun ToxIDTextField()
     TextField(enabled = true, readOnly = true, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(AppTheme.sizes.mytoxid_width).height(AppTheme.sizes.mytoxid_height).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+        colors = app_text_field_colors(),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,
@@ -110,7 +110,7 @@ fun SaveDataPath()
     TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
         modifier = Modifier.width(AppTheme.sizes.savedata_path_width).height(AppTheme.sizes.savedata_path_height).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+        colors = app_text_field_colors(),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,

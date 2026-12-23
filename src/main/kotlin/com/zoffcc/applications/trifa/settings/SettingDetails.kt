@@ -19,6 +19,14 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppSlider
+import com.zoffcc.applications.trifa.design.components.AppSwitch
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
@@ -50,15 +58,11 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Slider
-import androidx.compose.material.Switch
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
@@ -188,7 +192,7 @@ private fun ngc_middleware_settings()
 
     DetailItem(label = "Persistent Peerlist (NGC Middleware). this needs an app restart !!",
         description = "Shows group members even when they are offline. In exchange, the group receives verifiable notices of when you are online.") {
-        Switch(
+        AppSwitch(
             checked = persistent_peerlist,
             onCheckedChange = { isChecked ->
                 if (isChecked) {
@@ -234,13 +238,13 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                 ) {
                     Text(
                         text = "⚠️  Privacy Warning",
-                        style = MaterialTheme.typography.h6,
+                        style = MaterialTheme.typography.titleLarge,
                         color = AppTheme.colors.base.danger_dark,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     Text(
                         text = "Enabling the Persistent Peerlist makes your presence in NGC groups CRYPTOGRAPHICALLY PROVABLE and PERSISTENT (30-day cache) instead of ephemeral and deniable.",
-                        style = MaterialTheme.typography.body1,
+                        style = MaterialTheme.typography.bodyLarge,
                         modifier = Modifier.padding(bottom = 16.dp)
                     )
 
@@ -265,7 +269,7 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
 
                     Text(
                         text = "Do you understand these trade-offs and still want to enable the Persistent Peerlist?",
-                        style = MaterialTheme.typography.body1.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(top = 20.dp, bottom = 8.dp)
                     )
                 }
@@ -278,12 +282,12 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
             }
         },
         confirmButton = {
-            Button(onClick = onConfirm) {
+            AppButton(onClick = onConfirm) {
                 Text("I Understand & Enable")
             }
         },
         dismissButton = {
-            Button(onClick = onDismiss) {
+            AppButton(onClick = onDismiss) {
                 Text("Cancel")
             }
         }
@@ -310,20 +314,20 @@ fun WarningScenarioItem(color: Color, title: String, likelihood: String, effect:
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
-                style = MaterialTheme.typography.body1.copy(fontWeight = FontWeight.Bold)
+                style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold)
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Likelihood: $likelihood",
-                style = MaterialTheme.typography.body2.copy(fontWeight = FontWeight.Bold),
+                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                 color = color
             )
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = effect,
-                style = MaterialTheme.typography.body2,
+                style = MaterialTheme.typography.bodyMedium,
                 // 0.75f alpha ensures it acts as secondary text, readable in both light and dark modes
-                color = MaterialTheme.colors.onSurface.copy(alpha = 0.75f)
+                color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.75f)
             )
         }
     }
@@ -336,7 +340,7 @@ private fun button_settings()
     if (!savepathdata.savePathEnabled)
     {
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            Button(modifier = Modifier.width(400.dp),
+            AppButton(modifier = Modifier.width(400.dp),
                 enabled = true,
                 onClick = {
                     show_containing_dir_in_explorer(MainActivity.PREF__tox_savefile_dir + File.separator + ".")
@@ -347,7 +351,7 @@ private fun button_settings()
         }
 
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-            Button(modifier = Modifier.width(400.dp),
+            AppButton(modifier = Modifier.width(400.dp),
                 enabled = true,
                 onClick = {
                     saveFileUsingDialog(onCloseRequest = { dir, file ->
@@ -371,7 +375,7 @@ private fun button_settings()
     }
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        Button(modifier = Modifier.width(400.dp),
+        AppButton(modifier = Modifier.width(400.dp),
             enabled = true,
             onClick = {
                 GlobalScope.launch {
@@ -388,7 +392,7 @@ private fun button_settings()
     {
         Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
             var loading_nodes by remember { mutableStateOf(false) }
-            Button(modifier = Modifier.width(400.dp),
+            AppButton(modifier = Modifier.width(400.dp),
                 enabled = if (loading_nodes) false else true,
                 onClick = {
                     GlobalScope.launch {
@@ -433,7 +437,7 @@ private fun database_settings()
         }
         DetailItem(label = i18n("ui.setting.open_files"),
             description = (if (open_files_directly) i18n("enabled") else i18n("disabled"))) {
-            Switch(
+            AppSwitch(
                 checked = open_files_directly,
                 onCheckedChange = {
                     set_g_opts("DB_PREF__open_files_directly", it.toString().lowercase())
@@ -462,7 +466,7 @@ private fun database_settings()
 
         DetailItem(label = i18n("ui.setting.enable_notifications"),
             description = (if (notifications_active) i18n("enabled") else i18n("disabled"))) {
-            Switch(
+            AppSwitch(
                 checked = notifications_active,
                 onCheckedChange = {
                     set_g_opts("DB_PREF__notifications_active", it.toString().lowercase())
@@ -491,7 +495,7 @@ private fun database_settings()
 
         DetailItem(label = i18n("ui.setting.push_notifications"),
             description = (if (push_notifications_active) i18n("enabled") else i18n("disabled"))) {
-            Switch(
+            AppSwitch(
                 checked = push_notifications_active,
                 onCheckedChange = {
                     set_g_opts("DB_PREF__send_push_notifications", it.toString().lowercase())
@@ -520,7 +524,7 @@ private fun database_settings()
 
         DetailItem(label = i18n("ui.setting.toxproxies"),
             description = (if (use_other_toxproxies_active) i18n("enabled") else i18n("disabled"))) {
-            Switch(
+            AppSwitch(
                 checked = use_other_toxproxies_active,
                 onCheckedChange = {
                     set_g_opts("DB_PREF__use_other_toxproxies", it.toString().lowercase())
@@ -555,7 +559,7 @@ private fun general_settings()
     }
     DetailItem(label = i18n("use custom font with color emojis for text. this needs an app restart !!"),
         description = (if (use_custom_font_with_color_emoji) i18n("enabled") else i18n("disabled"))) {
-        Switch(
+        AppSwitch(
             checked = use_custom_font_with_color_emoji,
             onCheckedChange = {
                 global_prefs.putBoolean("main.use_custom_font_with_color_emoji", it)
@@ -579,7 +583,7 @@ private fun general_settings()
     }
     DetailItem(label = i18n("display status info for AV calls. WARNING: this will make the UI slow down"),
         description = (if (display_status_info_for_av_calls) i18n("enabled") else i18n("disabled"))) {
-        Switch(
+        AppSwitch(
             checked = display_status_info_for_av_calls,
             onCheckedChange = {
                 global_prefs.putBoolean("main.display_status_info_for_av_calls", it)
@@ -604,7 +608,7 @@ private fun general_settings()
     }
     DetailItem(label = i18n("ui.setting.auto_connect_tox_with_default_profile"),
         description = (if (auto_connect_tox_with_default_profile) i18n("enabled") else i18n("disabled"))) {
-        Switch(
+        AppSwitch(
             checked = auto_connect_tox_with_default_profile,
             onCheckedChange = {
                 global_prefs.putBoolean("main.auto_connect_tox_with_default_profile", it)
@@ -625,7 +629,7 @@ private fun general_settings()
                 verticalAlignment = Alignment.CenterVertically,
                 modifier = Modifier.fillMaxWidth()) {
                 Icon(Icons.Default.FormatSize, null, Modifier.scale(0.7f))
-                Slider(value = ui_density, onValueChange = {
+                AppSlider(value = ui_density, onValueChange = {
                     ui_density = it
                 }, onValueChangeFinished = {
                     globalstore.updateUiDensity(ui_density)
@@ -658,7 +662,7 @@ private fun tox_settings()
 
     DetailItem(label = i18n("ui.setting.udp_mode"),
         description = (if (tox_udp_mode) i18n("UDP mode enabled") else i18n("UDP mode disabled"))) {
-        Switch(
+        AppSwitch(
             checked = tox_udp_mode,
             onCheckedChange = {
                 global_prefs.putBoolean("tox.settings.udp", it)
@@ -682,7 +686,7 @@ private fun tox_settings()
     DetailItem(label = i18n("ui.setting.lan_discovery"),
         description =
         (if (tox_landiscovery_mode) i18n("Local LAN discovery enabled") else i18n("Local LAN discovery disabled"))) {
-        Switch(
+        AppSwitch(
             checked = tox_landiscovery_mode,
             onCheckedChange = {
                 global_prefs.putBoolean("tox.settings.local_lan_discovery", it)
@@ -705,7 +709,7 @@ private fun tox_settings()
     }
     DetailItem(label = i18n("IPv6"),
         description = (if (tox_ipv6_mode) i18n("IPv6 enabled") else i18n("IPv6 disabled"))) {
-        Switch(
+        AppSwitch(
             checked = tox_ipv6_mode,
             onCheckedChange = {
                 global_prefs.putBoolean("tox.settings.ipv6", it)
@@ -728,7 +732,7 @@ private fun tox_settings()
     }
     DetailItem(label = i18n("ui.setting.tor_proxy"),
         description = (if (tox_tor_proxy) i18n("enabled") else i18n("disabled"))) {
-        Switch(
+        AppSwitch(
             checked = tox_tor_proxy,
             onCheckedChange = {
                 global_prefs.putBoolean("tox.settings.tor_proxy", it)
@@ -752,7 +756,7 @@ private fun set_own_name()
         TextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -761,7 +765,7 @@ private fun set_own_name()
                 tox_own_name = it
             })
 
-        Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
+        AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
             enabled = true,
             onClick = {
                 if (SelfActions.set_own_name(tox_own_name))
@@ -799,7 +803,7 @@ private fun set_own_nospam()
             TextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = AppTheme.text.body_large),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                colors = app_text_field_colors(),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -818,7 +822,7 @@ private fun set_own_nospam()
                         "Please enter a valid 8 char hex string."
                     }
                 })
-            Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
+            AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
                 enabled = true,
                 onClick = {
                     try
@@ -839,7 +843,7 @@ private fun set_own_nospam()
             {
                 Text(i18n("ui.setting.update_tox_nospam"))
             }
-            Button(modifier = Modifier.width(300.dp).padding(start = 0.dp, end = 20.dp),
+            AppButton(modifier = Modifier.width(300.dp).padding(start = 0.dp, end = 20.dp),
                 enabled = true,
                 onClick = {
                     try
@@ -864,7 +868,7 @@ private fun set_own_nospam()
             Text(
                 text = errorMessage ?: "",
                 color = AppTheme.colors.base.error_text,
-                style = MaterialTheme.typography.caption,
+                style = MaterialTheme.typography.bodySmall,
                 modifier = Modifier.padding(top = 3.dp, start = 20.dp).align(Alignment.Start)
             )
         }
@@ -877,7 +881,7 @@ private fun change_tox_and_db_pass()
 {
     var showChangePasswordDialog by remember { mutableStateOf(false) }
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-        Button(modifier = Modifier.width(400.dp),
+        AppButton(modifier = Modifier.width(400.dp),
             enabled = true,
             onClick = { showChangePasswordDialog = true }
         )
@@ -902,7 +906,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
     val isCurrentlyUnencrypted = (
             password_hash == password_hash_unencrypted_default && db_password == db_password_unencrypted_default)
 
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = { if (!isLoading) onDismiss() },
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier
@@ -910,10 +914,10 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
             .wrapContentHeight()
             .widthIn(max = 500.dp)
     ) {
-        androidx.compose.material3.Surface(
+        Surface(
             shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 ChangePasswordHeader(isCurrentlyUnencrypted)
@@ -921,17 +925,17 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // ---------- New Password Field ----------
-                androidx.compose.material3.OutlinedTextField(
+                OutlinedTextField(
                     value = newPasswordInput,
                     onValueChange = { newPasswordInput = it; passwordError = "" },
-                    label = { androidx.compose.material3.Text("New Password") },
+                    label = { Text("New Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
 
@@ -940,33 +944,33 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 // ---------- Confirm Password Field ----------
                 val passwordsMatch = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput
                 val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
-                    androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+                    MaterialTheme.colorScheme.outlineVariant
                 } else if (passwordsMatch) {
                     AppTheme.colors.base.ok
                 } else {
-                    androidx.compose.material3.MaterialTheme.colorScheme.error
+                    MaterialTheme.colorScheme.error
                 }
 
-                androidx.compose.material3.OutlinedTextField(
+                OutlinedTextField(
                     value = confirmPasswordInput,
                     onValueChange = { confirmPasswordInput = it; passwordError = "" },
-                    label = { androidx.compose.material3.Text("Confirm Password") },
+                    label = { Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = PasswordVisualTransformation(),
                     shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = confirmBorderColor,
                         unfocusedBorderColor = confirmBorderColor,
                         focusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                            androidx.compose.material3.MaterialTheme.colorScheme.error
+                            MaterialTheme.colorScheme.error
                         else
-                            androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                            MaterialTheme.colorScheme.onSurface,
                         unfocusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch)
-                            androidx.compose.material3.MaterialTheme.colorScheme.error
+                            MaterialTheme.colorScheme.error
                         else
-                            androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                            MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -990,24 +994,23 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.TextButton(
+                    AppTextButton(
                         onClick = onDismiss,
                         enabled = !isLoading
                     ) {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = "Cancel",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    androidx.compose.material3.Button(
+                    AppButton(
                         enabled = newPasswordInput.isNotEmpty()
                                 && newPasswordInput == confirmPasswordInput
                                 && !isLoading,
-                        shape = AppTheme.shapes.pill,
                         onClick = {
                             isLoading = true
                             passwordError = ""
@@ -1022,15 +1025,15 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                         }
                     ) {
                         if (isLoading) {
-                            androidx.compose.material3.CircularProgressIndicator(
+                            CircularProgressIndicator(
                                 modifier = Modifier.size(20.dp),
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.onPrimary,
+                                color = MaterialTheme.colorScheme.onPrimary,
                                 strokeWidth = 2.dp
                             )
                         } else {
-                            androidx.compose.material3.Text(
+                            Text(
                                 text = if (isCurrentlyUnencrypted) "Set Password" else "Change Password",
-                                style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                                style = MaterialTheme.typography.labelLarge,
                                 fontWeight = FontWeight.SemiBold
                             )
                         }
@@ -1048,21 +1051,21 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
 private fun ChangePasswordHeader(isCurrentlyUnencrypted: Boolean)
 {
     Column(modifier = Modifier.padding(bottom = 16.dp)) {
-        androidx.compose.material3.Text(
+        Text(
             text = if (isCurrentlyUnencrypted) "Set New Password" else "Change Password",
-            style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+            style = MaterialTheme.typography.headlineSmall,
             fontWeight = FontWeight.SemiBold,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+            color = MaterialTheme.colorScheme.onSurface
         )
         Spacer(modifier = Modifier.height(4.dp))
-        androidx.compose.material3.Text(
+        Text(
             text = if (isCurrentlyUnencrypted)
                 "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
             else
                 "Update your encryption password for the database and Tox save file.",
-            style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+            style = MaterialTheme.typography.bodyLarge,
             fontSize = AppTheme.text.subtitle,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+            color = MaterialTheme.colorScheme.onSurfaceVariant
         )
     }
 }
@@ -1074,17 +1077,17 @@ private fun ChangePasswordHeader(isCurrentlyUnencrypted: Boolean)
 private fun PasswordDialogErrorLine(text: String)
 {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        androidx.compose.material3.Icon(
+        Icon(
             Icons.Filled.Error,
             contentDescription = null,
-            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+            tint = MaterialTheme.colorScheme.error,
             modifier = Modifier.size(20.dp)
         )
         Spacer(Modifier.width(8.dp))
-        androidx.compose.material3.Text(
+        Text(
             text,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.error,
+            style = MaterialTheme.typography.bodyMedium,
             fontWeight = FontWeight.Medium
         )
     }
@@ -1147,7 +1150,7 @@ private fun own_relay_settings()
         TextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -1156,7 +1159,7 @@ private fun own_relay_settings()
                 own_relay_toxid = if (it.isNullOrEmpty()) "" else it
             })
 
-        Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
+        AppButton(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
             enabled = true,
             onClick = {
                 if (own_relay_toxid.isNullOrEmpty())
@@ -1181,7 +1184,7 @@ fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit))
         Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
         {
-            Text(header, style = MaterialTheme.typography.h4, color = MaterialTheme.colors.onSurface)
+            Text(header, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         VerticallyScrollableArea { scrollState ->
             LazyColumn(state = scrollState) {

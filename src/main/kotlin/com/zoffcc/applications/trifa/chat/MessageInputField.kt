@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -25,12 +26,12 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InsertEmoticon
 import androidx.compose.material.icons.filled.Send
@@ -191,7 +192,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                     .randomDebugBorder()
                     .padding(top = 1.dp, bottom = 1.dp)
                     .clip(RoundedCornerShape(18.dp, 18.dp, 18.dp, 18.dp))
-                    .background(MaterialTheme.colors.background)
+                    .background(MaterialTheme.colorScheme.background)
             )
             {
                 var li = -1
@@ -262,7 +263,7 @@ fun MessageInputField(focusRequester: FocusRequester,
     }
     TextField(
         modifier = Modifier.fillMaxWidth()
-            .background(MaterialTheme.colors.background)
+            .background(MaterialTheme.colorScheme.background)
             .padding(1.dp)
             .focusRequester(focusRequester)
             .onPreviewKeyEvent {
@@ -314,7 +315,11 @@ fun MessageInputField(focusRequester: FocusRequester,
                     else -> false
                 }
             },
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = style.background),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = style.background,
+            unfocusedContainerColor = style.background,
+            disabledContainerColor = style.background
+        ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
             autoCorrect = false,
@@ -344,11 +349,11 @@ fun MessageInputField(focusRequester: FocusRequester,
                         Icon(
                             imageVector = Icons.Default.Send,
                             contentDescription = "Send",
-                            tint = style.send_icon_color ?: MaterialTheme.colors.primary
+                            tint = style.send_icon_color ?: MaterialTheme.colorScheme.primary
                         )
                         Text(style.send_label, color = style.send_text_color)
                     }
-                    IconButton(
+                    AppIconButton(
                         icon = Icons.Filled.InsertEmoticon,
                         iconTint = AppTheme.colors.chat.input_icon,
                         iconSize = 25.dp,
@@ -372,7 +377,7 @@ fun MessageInputField(focusRequester: FocusRequester,
             else
             {
                 Row(modifier = Modifier.padding(end = 0.dp)) {
-                    IconButton(
+                    AppIconButton(
                         icon = Icons.Filled.InsertEmoticon,
                         iconTint = AppTheme.colors.chat.input_icon,
                         iconSize = 25.dp,
@@ -406,7 +411,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                         Modifier
                             .size(emoji_box_width_dp, emoji_box_height_dp)
                             .padding(top = 1.dp, bottom = 1.dp)
-                            .background(MaterialTheme.colors.background)
+                            .background(MaterialTheme.colorScheme.background)
                             .border(1.dp, color = AppTheme.colors.chat.emoji_suggestion_border, AppTheme.shapes.medium_plus)
                     ) {
                         Column(

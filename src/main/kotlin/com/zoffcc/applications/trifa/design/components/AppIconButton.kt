@@ -16,12 +16,16 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package androidx.compose.material
+package com.zoffcc.applications.trifa.design.components
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -31,10 +35,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.ui.Tooltip
 
+private val APP_ICON_BUTTON_SIZE = 48.dp
+
 /**
- * IconButton is a clickable icon, used to represent actions. An IconButton has an overall minimum
+ * AppIconButton is a clickable icon, used to represent actions. An IconButton has an overall minimum
  * touch target size of 48 x 48dp, to meet accessibility guidelines.
- * This version of [IconButton] enables tooltips on Desktop Devices and internally uses an [Icon] to show [icon].
+ * It shows a tooltip on Desktop Devices and internally uses an [Icon] to show [icon].
  *
  * @param icon [ImageVector] to draw as icon inside this IconButton
  * @param contentDescription text used by accessibility services and the tooltip
@@ -52,13 +58,13 @@ import com.zoffcc.applications.trifa.ui.Tooltip
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun IconButton(
+fun AppIconButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     iconSize: Dp = 24.dp,
-    iconTint: Color = LocalContentColor.current.copy(alpha = LocalContentAlpha.current),
+    iconTint: Color = LocalContentColor.current,
     enabled: Boolean = true,
     interactionSource: MutableInteractionSource = remember { MutableInteractionSource() },
     extraContent: (@Composable () -> Unit)? = null,
@@ -68,6 +74,8 @@ fun IconButton(
 ) {
     IconButton(
         onClick = onClick,
+        // HINT: the touch area of the button, the icon inside can be smaller
+        modifier = Modifier.size(APP_ICON_BUTTON_SIZE),
         enabled = enabled,
         interactionSource = interactionSource
     ) {

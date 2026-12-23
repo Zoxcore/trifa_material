@@ -1,10 +1,10 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
-import androidx.compose.material.LocalContentAlpha
-import androidx.compose.material.LocalContentColor
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -20,9 +20,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
@@ -122,7 +121,7 @@ private fun IncomingCallBox()
             }
             Row(modifier = Modifier.padding(15.dp)) {
                 Spacer(Modifier.width(70.dp))
-                IconButton(
+                AppIconButton(
                     icon = Icons.Filled.Check,
                     iconTint = AppTheme.colors.call.accept,
                     iconSize = 30.dp,
@@ -136,7 +135,7 @@ private fun IncomingCallBox()
                     }
                 )
                 Spacer(Modifier.width(2.dp).weight(0.3f))
-                IconButton(
+                AppIconButton(
                     icon = Icons.Filled.Cancel,
                     iconTint = AppTheme.colors.call.decline,
                     iconSize = 30.dp,
@@ -182,7 +181,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                 {
                     if (avstatestorecallstate.state.video_in_popout)
                     {
-                        IconButton(
+                        AppIconButton(
                             modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
                                 .padding(5.dp)
                                 .weight(80.0f)
@@ -276,7 +275,7 @@ fun call_option_color(value: Int): Color
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = LocalContentColor.current.copy(alpha = LocalContentAlpha.current), onClick: () -> Unit)
+private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = LocalContentColor.current, onClick: () -> Unit)
 {
     Tooltip(text = tooltip) {
         Icon(

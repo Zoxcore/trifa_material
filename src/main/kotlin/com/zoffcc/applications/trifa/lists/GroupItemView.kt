@@ -28,9 +28,9 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.LockPerson
 import androidx.compose.material.icons.filled.Public
@@ -156,7 +156,7 @@ private fun GroupItemViewInfo(groupItem: GroupItem, peercollapsed: Boolean) = Co
         Text(
             text = if(peercollapsed) groupItem.name.take(2) else groupItem.name,
             style = if ((groupItem.name.length > GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD) && (!peercollapsed))
-                MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small) else MaterialTheme.typography.body1,
+                MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small) else MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = Ellipsis,
         )

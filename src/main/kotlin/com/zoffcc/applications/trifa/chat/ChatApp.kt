@@ -1,6 +1,10 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.design.components.AppTitleBar
+import androidx.compose.material3.Button
+import com.zoffcc.applications.trifa.design.components.AppIconButton
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -14,15 +18,12 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Scaffold
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
-import androidx.compose.material.TopAppBar
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AttachFile
 import androidx.compose.material.icons.filled.Call
@@ -119,7 +120,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
@@ -144,50 +145,48 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                     focusRequester.requestFocus()
                 }
             }
-            Scaffold(topBar = {
-                TopAppBar(
-                    title = {
-                        contactList.selectedContact?.let { Text(it.name) }
-                    },
-                    backgroundColor = MaterialTheme.colors.background,
-                    modifier = Modifier.height(40.dp),
-                    actions = {
-                        Tooltip(text = "Filter Messages") {
-                            IconButton(onClick = {
-                                contactstore.messagefilterString("")
-                                contactstore.messagefilterActive(!contactstore.state.messageFilterActive) }) {
-                                Icon(Icons.Filled.Search, null)
-                            }
-                        }
-                        Tooltip(text = "Friend Settings and Info") {
-                            IconButton(onClick = { friendsettingsstore.visible(true) }) {
-                                Icon(Icons.Filled.Settings, null)
-                            }
-                        }
-                        Tooltip(text = "use the Video Call Button") {
-                            IconButton(onClick = {/* TODO: */ }) {
-                                Icon(Icons.Filled.Call, null)
-                            }
-                        }
-                        val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
-                        Tooltip(text = "start an Audio or Video Call") {
-                            IconButton(onClick = ui_test_clickable("friend_video_call") {
-                                // video call button pressed
-                                CallActions.start_or_end_call(contactList.selectedContactPubkey)
-                            }) {
-                                if (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
-                                {
-                                    Icon(imageVector = Icons.Filled.Videocam, contentDescription = "",
-                                        tint = AppTheme.colors.chat.call_button_active)
-                                } else
-                                {
-                                    Icon(imageVector = Icons.Filled.Videocam, contentDescription = null)
-                                }
-                            }
+            var chat_title = ""
+            val selected_chat = contactList.selectedContact
+            if (selected_chat != null)
+            {
+                chat_title = selected_chat.name
+            }
+            AppTitleBar(title = chat_title) {
+                Tooltip(text = "Filter Messages") {
+                    IconButton(onClick = {
+                        contactstore.messagefilterString("")
+                        contactstore.messagefilterActive(!contactstore.state.messageFilterActive) }) {
+                        Icon(Icons.Filled.Search, null)
+                    }
+                }
+                Tooltip(text = "Friend Settings and Info") {
+                    IconButton(onClick = { friendsettingsstore.visible(true) }) {
+                        Icon(Icons.Filled.Settings, null)
+                    }
+                }
+                Tooltip(text = "use the Video Call Button") {
+                    IconButton(onClick = {/* TODO: */ }) {
+                        Icon(Icons.Filled.Call, null)
+                    }
+                }
+                val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
+                Tooltip(text = "start an Audio or Video Call") {
+                    IconButton(onClick = ui_test_clickable("friend_video_call") {
+                        // video call button pressed
+                        CallActions.start_or_end_call(contactList.selectedContactPubkey)
+                    }) {
+                        if (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
+                        {
+                            Icon(imageVector = Icons.Filled.Videocam, contentDescription = "",
+                                tint = AppTheme.colors.chat.call_button_active)
+                        } else
+                        {
+                            Icon(imageVector = Icons.Filled.Videocam, contentDescription = null)
                         }
                     }
-                )
-            }) {
+                }
+            }
+            Box(modifier = Modifier.weight(1f)) {
                 ChatApp(focusRequester = focusRequester, displayTextField = displayTextField, contactList.selectedContactPubkey, ui_scale)
             }
         }
@@ -208,7 +207,7 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 TextField(enabled = true, singleLine = true,
                     modifier = Modifier.fillMaxWidth().focusRequester(focusRequester2),
                     textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+                    colors = app_text_field_colors(),
                     keyboardOptions = KeyboardOptions(
                         capitalization = KeyboardCapitalization.None,
                         autoCorrect = false,
@@ -233,29 +232,27 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                     focusRequester.requestFocus()
                 }
             }
-            Scaffold(topBar = {
-                TopAppBar(
-                    title = {
-                        groupList.selectedGroup?.let { Text(it.name) }
-                    },
-                    actions = {
-                        Tooltip(text = "Filter Messages") {
-                            IconButton(onClick = {
-                                groupstore.groupmessagefilterString("")
-                                groupstore.groupmessagefilterActive(!groupstore.state.groupmessageFilterActive) }) {
-                                Icon(Icons.Filled.Search, null)
-                            }
-                        }
-                        Tooltip(text = "Group Settings and Info") {
-                            IconButton(onClick = { groupsettingsstore.visible(true) }) {
-                                Icon(Icons.Filled.Settings, null)
-                            }
-                        }
-                    },
-                    backgroundColor = MaterialTheme.colors.background,
-                    modifier = Modifier.height(40.dp)
-                )
-            }) {
+            var chat_title = ""
+            val selected_chat = groupList.selectedGroup
+            if (selected_chat != null)
+            {
+                chat_title = selected_chat.name
+            }
+            AppTitleBar(title = chat_title) {
+                Tooltip(text = "Filter Messages") {
+                    IconButton(onClick = {
+                        groupstore.groupmessagefilterString("")
+                        groupstore.groupmessagefilterActive(!groupstore.state.groupmessageFilterActive) }) {
+                        Icon(Icons.Filled.Search, null)
+                    }
+                }
+                Tooltip(text = "Group Settings and Info") {
+                    IconButton(onClick = { groupsettingsstore.visible(true) }) {
+                        Icon(Icons.Filled.Settings, null)
+                    }
+                }
+            }
+            Box(modifier = Modifier.weight(1f)) {
                 GroupApp(focusRequester = focusRequester, displayTextField = displayTextField, groupList.selectedGroupId, ui_scale)
             }
         }
@@ -324,9 +321,9 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                             }
                         }
                         Box(Modifier.width(80.dp).height(AppTheme.sizes.message_input_line_height).
-                        background(MaterialTheme.colors.background)) {
+                        background(MaterialTheme.colorScheme.background)) {
                             Row(modifier = Modifier.width(80.dp)){
-                                IconButton(
+                                AppIconButton(
                                     icon = Icons.Filled.AttachFile,
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,
@@ -338,7 +335,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                         })
                                     }
                                 )
-                                IconButton(
+                                AppIconButton(
                                     icon = Icons.Filled.Screenshot,
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,
@@ -399,9 +396,9 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                     }
                     val attach_file_button: @Composable () -> Unit = {
                         Box(Modifier.width(40.dp).height(AppTheme.sizes.message_input_line_height).
-                        background(MaterialTheme.colors.background)) {
+                        background(MaterialTheme.colorScheme.background)) {
                             Row(modifier = Modifier.width(40.dp)){
-                                IconButton(
+                                AppIconButton(
                                     icon = Icons.Filled.AttachFile,
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = 25.dp,

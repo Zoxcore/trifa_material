@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.app_text_field_colors
 import com.zoffcc.applications.trifa.design.AppTheme
 import UiTestTextTarget
 import ui_test_clickable
@@ -12,11 +14,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Text
-import androidx.compose.material.TextField
-import androidx.compose.material.TextFieldDefaults
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -46,7 +45,7 @@ fun AddFriend() = Box {
         TextField(singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body),
             modifier = Modifier.padding(0.dp).width(400.dp),
-            colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
+            colors = app_text_field_colors(),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -64,7 +63,7 @@ fun AddFriend() = Box {
                 }
             })
         Spacer(modifier = Modifier.width(30.dp))
-        Button(
+        AppButton(
             onClick = ui_test_clickable("add_friend_ok") {
                 // HINT: invite Friend
                 if (FriendActions.add_friend(add_friend_toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
@@ -73,7 +72,7 @@ fun AddFriend() = Box {
                     add_button_enabled = false
                     SnackBarToast(i18n("ui.addfriend.invited_Friend"))
                 }
-            }, colors = ButtonDefaults.buttonColors(), enabled = add_button_enabled) {
+            }, enabled = add_button_enabled) {
             Text(i18n("ui.addfriend.invite_friend"))
         }
     }
