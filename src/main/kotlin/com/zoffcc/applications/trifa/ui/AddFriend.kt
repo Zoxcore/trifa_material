@@ -26,7 +26,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ToxVars.TOX_ADDRESS_SIZE
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * The "add friend" screen: paste a Tox ID and send a friend request.

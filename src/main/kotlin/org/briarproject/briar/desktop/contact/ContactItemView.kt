@@ -53,7 +53,7 @@ import globalfrndstoreunreadmsgs
 import globalstore
 import com.zoffcc.applications.trifa.ui.NumberBadge
 import com.zoffcc.applications.trifa.ui.Tooltip
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
 fun ContactItemView(

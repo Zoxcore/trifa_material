@@ -60,7 +60,7 @@ import org.briarproject.briar.desktop.navigation.SidebarButtonState.UnreadMessag
 import org.briarproject.briar.desktop.navigation.SidebarButtonState.Warning
 import com.zoffcc.applications.trifa.ui.Tooltip
 import com.zoffcc.applications.trifa.ui.UiMode
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 
 val SIDEBAR_WIDTH = 56.dp

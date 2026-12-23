@@ -113,8 +113,8 @@ import globalstore
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
-import org.briarproject.briar.desktop.utils.FilePicker.saveFileUsingDialog
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.FilePicker.saveFileUsingDialog
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import savepathstore
 import update_bootstrap_nodes_from_internet
 import java.io.File

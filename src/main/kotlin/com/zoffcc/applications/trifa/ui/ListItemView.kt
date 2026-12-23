@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.TRIFAGlobals.COLOR_SELECTED_TOX_FRIEND
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
 fun ListItemView(

@@ -70,7 +70,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_GITHUB_NEW_ISSUE_URL
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
 import kotlinx.coroutines.DelicateCoroutinesApi
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import org.sqlite.SQLiteJDBCLoader
 import java.net.URLEncoder
 

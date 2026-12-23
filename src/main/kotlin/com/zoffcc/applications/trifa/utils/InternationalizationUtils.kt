@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.utils
+package com.zoffcc.applications.trifa.utils
 
 import com.zoffcc.applications.trifa.Log
 import java.text.MessageFormat

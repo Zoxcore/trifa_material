@@ -97,7 +97,7 @@ import org.briarproject.briar.desktop.navigation.BriarSidebar
 import com.zoffcc.applications.trifa.ui.HorizontalDivider
 import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.ui.VerticalDivider
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import java.awt.Toolkit
 import java.io.File
 import java.util.*

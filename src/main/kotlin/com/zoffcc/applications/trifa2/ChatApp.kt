@@ -79,7 +79,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.Tooltip
-import org.briarproject.briar.desktop.utils.FilePicker.pickFileUsingDialog
+import com.zoffcc.applications.trifa.utils.FilePicker.pickFileUsingDialog
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 /*

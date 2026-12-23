@@ -2,7 +2,7 @@ package com.zoffcc.applications.trifa.ui
 
 import Theme
 import androidx.compose.runtime.Composable
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @Composable
 fun ExplainerGroup()

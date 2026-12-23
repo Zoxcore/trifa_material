@@ -49,7 +49,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
 import com.zoffcc.applications.trifa.HelperGroup.dump_saved_offline_peers_to_log
 import org.briarproject.briar.desktop.DetailItem
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 @OptIn(ExperimentalMaterialApi::class)
 @Composable

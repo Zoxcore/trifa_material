@@ -12,7 +12,7 @@ import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.main_init
 import com.zoffcc.applications.trifa.TrifaToxService
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * Starting and stopping the Tox core from the UI.

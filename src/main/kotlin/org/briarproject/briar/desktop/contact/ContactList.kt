@@ -39,7 +39,7 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.ListItemView
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 
 /*

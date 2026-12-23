@@ -54,7 +54,7 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import com.zoffcc.applications.trifa.ui.ListItemView
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import privateLockLine
 import randomDebugBorder
 import send_private_group_message
