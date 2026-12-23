@@ -116,11 +116,6 @@ data class AVState(val a: Int)
             {
                 if ((video_in_source != null) && (video_in_source != ""))
                 {
-                    //var capture_fps_used = CAPTURE_VIDEO_FPS
-                    //if ((video_in_resolution_width == 1920) && (video_in_resolution_height == 1080))
-                    //{
-                    //    capture_fps_used = CAPTURE_VIDEO_HIGH_FPS
-                    //}
                     println("ffmpeg video in device:2: " + video_in_resolution_width + " x " + video_in_resolution_height)
                     println("capture_fps_used:2: " + avstatestore.state.video_capture_fps_get())
                     println("ffmpeg video in device: " + video_in_device + " " + video_in_source)
@@ -158,16 +153,12 @@ data class AVState(val a: Int)
             {
                 Log.i(TAG, "ffmpeg_devices_stop:ffmpegav_stop_audio_in_capture")
                 AVActivity.ffmpegav_stop_audio_in_capture_wrapper()
-                //Thread.sleep(20)
                 Log.i(TAG, "ffmpeg_devices_stop:ffmpegav_close_audio_in_device")
                 AVActivity.ffmpegav_close_audio_in_device_wrapper()
-                //Thread.sleep(20)
                 Log.i(TAG, "ffmpeg_devices_stop:ffmpegav_stop_video_in_capture")
                 AVActivity.ffmpegav_stop_video_in_capture()
-                //Thread.sleep(20)
                 Log.i(TAG, "ffmpeg_devices_stop:ffmpegav_close_video_in_device")
                 AVActivity.ffmpegav_close_video_in_device()
-                //Thread.sleep(20)
                 Log.i(TAG, "ffmpeg_devices_stop:set_cur_value1")
                 AudioBar.set_cur_value(0, AudioBar.audio_in_bar)
                 Log.i(TAG, "ffmpeg_devices_stop:set_cur_value2")
@@ -536,11 +527,6 @@ data class AVState(val a: Int)
             {
                 if ((video_in_source != null) && (video_in_source != ""))
                 {
-                    //var capture_fps_used = CAPTURE_VIDEO_FPS
-                    //if ((video_in_resolution_width == 1920) && (video_in_resolution_height == 1080))
-                    //{
-                    //    capture_fps_used = CAPTURE_VIDEO_HIGH_FPS
-                    //}
                     println("ffmpeg video in device:1: " + video_in_resolution_width + " x " + video_in_resolution_height)
                     println("capture_fps_used:1: " + avstatestore.state.video_capture_fps_get())
                     println("ffmpeg video in device: " + video_in_device + " " + video_in_source)
@@ -585,8 +571,6 @@ data class AVState(val a: Int)
             {
                 override fun onSuccess(read_bytes: Long, out_samples: Int, out_channels: Int, out_sample_rate: Int, pts: Long)
                 {
-                    // Log.i(TAG, "ffmpeg open audio capture onSuccess: $read_bytes $out_samples $out_channels $out_sample_rate $pts")
-                    // val t1 = System.currentTimeMillis()
                     if ((audio_buffer_2 == null))
                     {
                         audio_buffer_2 = ByteBuffer.allocateDirect(buffer_size_in_bytes2)
@@ -660,14 +644,11 @@ data class AVState(val a: Int)
                     {
                         audio_buffer_2!!.rewind()
                         val audio_buffer_2_ = ffmpegav_ByteBufferCompat(audio_buffer_2)
-                        // Log.i(TAG, "audiobytes2:" + AVActivity.bytesToHex(audio_buffer_2_.array(), 0, 100))
                     } catch (e: Exception)
                     {
                         e.printStackTrace()
                     }
                     DEBUG ONLY ---------------------------- */
-                    // val t2 = System.currentTimeMillis()
-                    // Log.i(TAG, "AAAAAAAAAA:" + (t2 - t1))
                 }
 
                 override fun onBufferTooSmall(audio_buffer_size: Int)
@@ -686,8 +667,6 @@ data class AVState(val a: Int)
                 // WARNING: you need to make this thread safe !!!!!
                 override fun onSuccess(width: Long, height: Long, source_width: Long, source_height: Long, pts: Long, fps: Int, source_format: Int)
                 {
-                    // Log.i(TAG, "ffmpeg open video capture onSuccess: $width $height $pts FPS: $fps Source Format: "
-                    //         + AVActivity.ffmpegav_video_source_format_name.value_str(source_format))
                     if (current_video_in_fps_get() != fps) {
                         current_video_in_fps_set(fps)
                         avstatestorevcapfpsstate.update(fps)
@@ -827,20 +806,17 @@ fun CoroutineScope.createAVStateStoreVideoCaptureFpsState(): AVStateStoreVideoCa
             {
                 mutableStateFlow.value = state.copy(videocap_enc_bitrate = bitrate)
             }
-            //}
         }
 
         override fun updateSourceResolution(sourceResolution: String)
         {
             //launch {
                 mutableStateFlow.value = state.copy(sourceResolution = sourceResolution)
-            //}
         }
         override fun updateSourceFormat(sourceFormat: String)
         {
             //launch {
                 mutableStateFlow.value = state.copy(sourceFormat = sourceFormat)
-            //}
         }
     }
 }
@@ -901,14 +877,12 @@ fun CoroutineScope.createAVStateStoreVideoPlayFpsState(): AVStateStoreVideoPlayF
             {
                 mutableStateFlow.value = state.copy(videocap_dec_bitrate = bitrate)
             }
-            //}
         }
 
         override fun updateIncomingResolution(incomingResolution: String)
         {
             //launch {
                 mutableStateFlow.value = state.copy(incomingResolution = incomingResolution)
-            //}
         }
     }
 }
@@ -933,7 +907,6 @@ fun CoroutineScope.createAVStateStoreCallState(): AVStateStoreCallState
         {
             //launch {
                 mutableStateFlow.value = state.copy(call_state = status)
-            //}
         }
 
         override fun video_in_popout_update(value: Boolean)

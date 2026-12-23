@@ -57,14 +57,12 @@ internal class IdenticonKt(private val input: String, width: Float, height: Floa
     private val cellHeight: Float
 
     private fun setBytes(input: String) {
-        // Log.i(TAG, "create_identicon:in=" + input);
         val input_bytes_tmp = ByteArray(input.length / 2)
         var jj = 0
         while (jj < input.length / 2)
         {
             val hex_ = "0x" + input.substring(jj * 2, jj * 2 + 2).lowercase()
             val cur_byte = Integer.decode(hex_)
-            // Log.i(TAG, "create_identicon:loop:byte=" + cur_byte + " hex=" + hex_);
             input_bytes_tmp[jj] = cur_byte.toByte()
             jj++
         }
@@ -118,7 +116,6 @@ internal class IdenticonKt(private val input: String, width: Float, height: Floa
                 val x = cellWidth * c
                 val y = cellHeight * r
 
-                // Log.i(TAG, "x="+x+" y="+y+ " w="+cellWidth+ " h="+cellHeight)
                 g.drawRect(
                     color = colors[r][c],
                     topLeft = Offset(x, y),

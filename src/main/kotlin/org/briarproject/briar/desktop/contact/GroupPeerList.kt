@@ -126,7 +126,6 @@ fun GroupPeerList(
             ) { item ->
                 ListItemView(
                     onSelect = {
-                               //grouppeerstore.select(item.pubkey)
                         // HINT: if the group is locked, a click on another online peer moves the lock to it
                         if (GroupPrivateLock.get_locked_peer(item.groupID) != null)
                         {

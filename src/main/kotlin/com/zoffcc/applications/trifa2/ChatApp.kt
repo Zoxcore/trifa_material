@@ -139,7 +139,6 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 LaunchedEffect(contactList.messageFilterActive) {
                     // HINT: focus on the search input field when search input field is opened
                     focusRequester2.requestFocus()
-                    // Log.i(TAG, "FFFFFF2222222222222: focus on the search input field when search input field is opened")
                 }
             }
             else
@@ -147,7 +146,6 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 LaunchedEffect(contactList.messageFilterActive) {
                     // HINT: focus on the message input field, when search input field is closed
                     focusRequester.requestFocus()
-                    // Log.i(TAG, "FFFFFF3333333333333: focus on the message input field, when search input field is closed")
                 }
             }
             Scaffold(topBar = {
@@ -230,7 +228,6 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 LaunchedEffect(groupList.groupmessageFilterActive) {
                     // HINT: focus on the search input field when search input field is opened
                     focusRequester2.requestFocus()
-                    // Log.i(TAG, "FFFFgg2222222222222: focus on the search input field when search input field is opened")
                 }
             }
             else
@@ -238,7 +235,6 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 LaunchedEffect(groupList.groupmessageFilterActive) {
                     // HINT: focus on the message input field, when search input field is closed
                     focusRequester.requestFocus()
-                    // Log.i(TAG, "FFFFgg3333333333333: focus on the group message input field, when search input field is closed")
                 }
             }
             Scaffold(topBar = {
@@ -321,7 +317,6 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     emojiText = activeEmojiText,
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
                                 ) { text -> //
-                                    // Log.i(TAG, "selectedContactPubkey=" + selectedContactPubkey)
                                     if (selectedContactPubkey != null)
                                     {
                                         if (!send_message_onclick(text, selectedContactPubkey))
@@ -343,7 +338,6 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     contentDescription = "send File",
                                     onClick = {
                                         pickFileUsingDialog(onCloseRequest = { dir, file ->
-                                            // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
                                             add_outgoing_file(dir, file, selectedContactPubkey)
                                         })
                                     }
@@ -421,7 +415,6 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                         if (group_files_allowed(selectedGroupId))
                                         {
                                             pickFileUsingDialog(onCloseRequest = { dir, file ->
-                                                // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
                                                 add_ngc_outgoing_file(dir, file, selectedGroupId)
                                             })
                                         }
@@ -489,7 +482,6 @@ fun Theme(content: @Composable () -> Unit)
         Typography = MaterialTheme.typography
     }
 
-    // colors = TextFieldDefaults.textFieldColors(backgroundColor = Color.White),
     // TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR))
     MaterialTheme(
         typography = Typography!!,

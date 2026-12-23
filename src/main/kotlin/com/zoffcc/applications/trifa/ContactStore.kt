@@ -43,7 +43,6 @@ interface ContactStore
 fun CoroutineScope.createContactStore(): ContactStore
 {
     val mutableStateFlow = MutableStateFlow(StateContacts())
-    // val channel: Channel<ContactItem> = Channel(Channel.UNLIMITED)
 
     return object : ContactStore
     {
@@ -52,10 +51,6 @@ fun CoroutineScope.createContactStore(): ContactStore
         init
         {
             // launch {
-            //    channel.consumeAsFlow().collect { item ->
-            //        mutableStateFlow.value = state.copy(contacts = (state.contacts + item))
-            //    }
-            //}
         }
 
         override fun add(item: ContactItem)
@@ -85,7 +80,6 @@ fun CoroutineScope.createContactStore(): ContactStore
                     mutableStateFlow.value = state.copy(contacts = new_contacts)
                 }
                 global_semaphore_contactlist_ui.release()
-            //}
         }
 
         override fun remove(item: ContactItem)
@@ -122,7 +116,6 @@ fun CoroutineScope.createContactStore(): ContactStore
                 mutableStateFlow.value = state.copy(contacts = new_contacts,
                     selectedContact = sel_item, selectedContactPubkey = sel_pubkey)
                 global_semaphore_contactlist_ui.release()
-            //}
         }
 
         override fun select(pubkey: String?)
@@ -143,7 +136,6 @@ fun CoroutineScope.createContactStore(): ContactStore
                 }
                 mutableStateFlow.value = state.copy(contacts = state.contacts, selectedContactPubkey = used_pubkey, selectedContact = wanted_contact_item)
                 global_semaphore_contactlist_ui.release()
-            //}
         }
 
         override fun visible(value: Boolean)
@@ -195,7 +187,6 @@ fun CoroutineScope.createContactStore(): ContactStore
                     mutableStateFlow.value = state.copy(contacts = (state.contacts + item), selectedContactPubkey = state.selectedContactPubkey, selectedContact = state.selectedContact)
                 }
                 global_semaphore_contactlist_ui.release()
-            //}
         }
 
         override fun update_ipaddr(pubkey: String, ipaddr: String)
@@ -238,7 +229,6 @@ fun CoroutineScope.createContactStore(): ContactStore
                 global_semaphore_contactlist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
                 mutableStateFlow.value = state.copy(contacts = emptyList(), selectedContactPubkey = null, selectedContact = null)
                 global_semaphore_contactlist_ui.release()
-            //}
         }
 
         override fun messagefilterActive(value: Boolean)

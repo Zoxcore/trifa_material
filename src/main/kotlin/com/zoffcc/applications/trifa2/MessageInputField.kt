@@ -125,7 +125,6 @@ fun MessageInputField(focusRequester: FocusRequester,
     }
     LaunchedEffect(chatKey)
     {
-        // Log.i(TAG, "selected chat changed, reset input text")
         inputTextV = TextFieldValue(text = "")
     }
     val emoji_typing_box_offset_x_px_init = 2.dp.DpAsPx.toInt()
@@ -218,7 +217,6 @@ fun MessageInputField(focusRequester: FocusRequester,
                                 var curtext by remember { mutableStateOf(placeholder) }
                                 val scope = rememberCoroutineScope()
                                 Tooltip(text = it.shortcode) {
-                                    // Log.i(TAG, "" + it.shortcode + "  " + emojistr)
                                     IconButton(modifier = Modifier.width(40.dp).height(40.dp),
                                         onClick = {
                                             var li2 = -1

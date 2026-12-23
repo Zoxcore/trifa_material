@@ -118,7 +118,6 @@ private fun ContactItemViewInfo(contactItem: ContactItem) = Column(
     pushurl_str = if (pushurl_str.length > PUSHURL_SHOW_LEN_THRESHOLD) (pushurl_str.take(PUSHURL_SHOW_LEN_THRESHOLD) + "...") else pushurl_str
     val relay_str = if (friend_relay.isNullOrEmpty()) "" else ("\n" + "Relay (ToxProxy): " + friend_relay)
     val ip_addr_str =  contactItem.ip_addr
-    // Log.i(TAG, "ContactItemViewInfo: ip_addr_str=" + ip_addr_str + " name=" + show_name)
     var show_ip = ""
     var ip_style = MaterialTheme.typography.body1.copy(fontSize = 13.sp, lineHeight = TextUnit.Unspecified)
     if (ip_addr_str.length > 0) {

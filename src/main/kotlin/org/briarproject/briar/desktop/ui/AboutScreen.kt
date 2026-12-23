@@ -150,7 +150,6 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                         {
                             "$url" + "&build=unknown"
                         }
-                        // Log.i(TAG, "GITHUB_NEW_ISSUE_URL:" + url)
                         link_str = url
                         show_link_click = true
                     }
@@ -166,21 +165,6 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
 
         var state by remember { mutableStateOf(0) }
         val titles = listOf(i18n("ui.about.category_general"), i18n("ui.about.category_dependencies"))
-        /*
-        TabRow(selectedTabIndex = state, backgroundColor = MaterialTheme.colors.background) {
-            titles.forEachIndexed { index, title ->
-                Tab(
-                    text = { Text(title) },
-                    selected = state == index,
-                    onClick = { state = index }
-                )
-            }
-        }
-        when (state) {
-            0 -> GeneralInfo()
-            1 -> Libraries()
-        }
-        */
         GeneralInfo()
     }
 }
@@ -188,21 +172,10 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
 @Composable
 private fun GeneralInfo() {
     // format date
-    // val commitTime = Instant.ofEpochMilli(BuildData.GIT_TIME).atZone(ZoneId.systemDefault()).toLocalDateTime()
 
     val global_store by globalstore.stateFlow.collectAsState()
     // rows displayed in table
     val lines = buildList {
-        // add(Entry(i18n("about.copyright"), Strings.APP_AUTHORS))
-        // add(Entry(i18n("about.license"), Strings.LICENSE))
-        // add(Entry(i18n("about.version"), BuildData.VERSION))
-        // add(Entry(i18n("about.version.core"), BuildData.CORE_VERSION))
-        // if (BuildData.GIT_BRANCH != null) add(Entry("Git branch", BuildData.GIT_BRANCH)) // NON-NLS
-        // if (BuildData.GIT_TAG != null) add(Entry("Git tag", BuildData.GIT_TAG)) // NON-NLS
-        // if (BuildData.GIT_BRANCH == null && BuildData.GIT_TAG == null)
-        //   add(Entry("Git branch/tag", "None detected")) // NON-NLS
-        // add(Entry("Git hash", BuildData.GIT_HASH)) // NON-NLS
-        // add(Entry("Commit time", DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").format(commitTime))) // NON-NLS
         add(Entry(i18n("about.trifa_material_version"), BuildConfig.APP_VERSION))
         add(Entry(i18n("about.git_commit_branch"), BuildConfig.GIT_BRANCH))
         add(Entry(i18n("about.git_commit_hash"), BuildConfig.GIT_COMMIT_HASH))
@@ -346,8 +319,6 @@ private fun GeneralInfo() {
         {
             add(Entry(i18n("about.sqlcipher"), debug__cipher_version))
         }
-
-        // add(Entry(i18n("about.contact"), Strings.EMAIL, true))
     }
 
     VerticallyScrollableArea { scrollState ->
@@ -430,12 +401,6 @@ private fun Libraries() {
             item {
                 HorizontalDivider()
             }
-            /*
-            items(BuildData.ARTIFACTS) { artifact ->
-                LibraryEntry(artifact)
-                HorizontalDivider()
-            }
-            */
         }
     }
 }
@@ -566,27 +531,6 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
 
 // sizes of the four columns in the dependencies tab
 val colSizesLibraries = listOf(0.3f, 0.3f, 0.15f, 0.25f)
-
-/*
-@Composable
-private fun LibraryEntry(artifact: Artifact) =
-    SelectionContainer {
-        Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min)) {
-            // Add tiny cells in between so that one can select a row, copy and paste
-            // it somewhere and appear like "group:artifact:version license".
-            Cell(colSizesLibraries[0], artifact.group)
-            Cell(MIN_VALUE, ":")
-            VerticalDivider()
-            Cell(colSizesLibraries[1], artifact.artifact)
-            Cell(MIN_VALUE, ":")
-            VerticalDivider()
-            Cell(colSizesLibraries[2], artifact.version)
-            Cell(MIN_VALUE, "\t")
-            VerticalDivider()
-            Cell(colSizesLibraries[3], artifact.license)
-        }
-    }
-*/
 
 @Composable
 private fun RowScope.Cell(size: Float, text: String) =

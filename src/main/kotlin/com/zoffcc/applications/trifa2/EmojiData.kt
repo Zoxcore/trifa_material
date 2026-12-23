@@ -40,8 +40,6 @@ fun load_emoji_categories()
             val e: ArrayList<EmojiStrAndName> = ArrayList()
             for (j in 0..(emojis_per_row - 1))
             {
-                // Log.i(TAG, "emoji name(s): " + emojis_cat_[pos + j].shortcodes)
-                // Log.i(TAG, "emoji: " + emojis_cat_[pos + j].unicode)
                 val em = EmojiStrAndName()
                 em.char = emojis_cat_[pos + j].unicode
                 em.name = ""

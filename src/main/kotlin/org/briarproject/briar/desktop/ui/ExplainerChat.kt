@@ -42,7 +42,6 @@ fun Explainer(headline: String, text: String, content: @Composable () -> Unit = 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        // BriarLogo(modifier = Modifier.size(200.dp))
         Text(
             text = headline,
             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),

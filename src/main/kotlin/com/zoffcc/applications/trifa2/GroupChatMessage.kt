@@ -259,7 +259,6 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         // HINT: the name and the role are only shown on the first bubble of a cluster
         if (!isMyMessage && isFirstInCluster)
         {
-            // println("NNN:" + groupmessage.user.name + "CCC:" +groupmessage.user.color.luminance())
             Text(
                 text = groupmessage.user.name,
                 modifier = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)

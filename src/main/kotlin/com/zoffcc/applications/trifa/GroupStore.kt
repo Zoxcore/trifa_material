@@ -61,7 +61,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
     val TAG = "trifa.GroupStore"
 
     val mutableStateFlow = MutableStateFlow(StateGroups())
-    // val channel_group_list: Channel<GroupItem> = Channel(Channel.UNLIMITED)
 
     return object : GroupStore
     {
@@ -70,10 +69,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
         init
         {
             //launch {
-            //    channel_group_list.consumeAsFlow().collect { item ->
-            //        mutableStateFlow.value = state.copy(groups = (state.groups + item))
-            //    }
-            //}
         }
 
         override fun add(item: GroupItem)
@@ -102,7 +97,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
                     mutableStateFlow.value = state.copy(groups = new_groups)
                 }
                 global_semaphore_grouplist_ui.release()
-            //}
         }
 
         override fun remove(item: GroupItem)
@@ -138,7 +132,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
                 mutableStateFlow.value = state.copy(groups = new_groups,
                     selectedGroup = sel_item, selectedGroupId = sel_groupid)
                 global_semaphore_grouplist_ui.release()
-            //}
         }
 
         override fun select(groupId: String?)
@@ -159,7 +152,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
                 }
                 mutableStateFlow.value = state.copy(groups = state.groups, selectedGroupId = used_groupid, selectedGroup = wanted_group_item)
                 global_semaphore_grouplist_ui.release()
-            //}
         }
 
         override fun visible(value: Boolean)
@@ -203,7 +195,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
                     mutableStateFlow.value = state.copy(groups = (state.groups + item), selectedGroupId = state.selectedGroupId, selectedGroup = state.selectedGroup)
                 }
                 global_semaphore_grouplist_ui.release()
-            //}
         }
 
         override fun clear()
@@ -212,7 +203,6 @@ fun CoroutineScope.createGroupStore(): GroupStore
                 global_semaphore_grouplist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
                 mutableStateFlow.value = state.copy(groups = emptyList(), selectedGroupId = null, selectedGroup = null)
                 global_semaphore_grouplist_ui.release()
-            //}
         }
 
         override fun groupmessagefilterActive(value: Boolean)

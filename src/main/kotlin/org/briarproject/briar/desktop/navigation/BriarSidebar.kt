@@ -122,8 +122,6 @@ fun BriarSidebar(
         if (global_store.toxRunning)
         {
             val targetState = globalstore.isPeerListCollapse()
-            // AnimatedContent(targetState = globalstore.isPeerListCollapse()) {isChecked ->
-            //Crossfade(targetState = globalstore.isPeerListCollapse()) { isChecked ->
                 BriarSidebarButton(
                     selected = false,
                     onClick = {
@@ -136,7 +134,6 @@ fun BriarSidebar(
                     contentDescription = "",
                     sideBarButtonState = None
                 )
-            //}
         }
 
     }

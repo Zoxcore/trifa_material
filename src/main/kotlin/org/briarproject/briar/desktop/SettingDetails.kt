@@ -534,35 +534,6 @@ private fun database_settings()
         // ---- send push notifications active ----
 
         // ---- windows dshow audio in source name ----
-        /*
-            var windows_dshow_audio_in_source_name by remember { mutableStateOf("Microphone") }
-            try
-            {
-                if (get_g_opts("DB_PREF__windows_audio_in_source") != null)
-                {
-                    windows_dshow_audio_in_source_name = get_g_opts("DB_PREF__windows_audio_in_source")
-                }
-            } catch (e: java.lang.Exception)
-            {
-                e.printStackTrace()
-            }
-            Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-                TextField(enabled = true, singleLine = true,
-                    textStyle = TextStyle(fontSize = 16.sp),
-                    modifier = Modifier.padding(0.dp).weight(1.0f),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = Color.White),
-                    keyboardOptions = KeyboardOptions(
-                        capitalization = KeyboardCapitalization.None,
-                        autoCorrect = false,
-                    ), value = windows_dshow_audio_in_source_name,
-                    onValueChange = {
-                        set_g_opts("DB_PREF__windows_audio_in_source", it)
-                        println("DB_PREF__windows_audio_in_source=" + it)
-                        DB_PREF__windows_audio_in_source = it
-                        windows_dshow_audio_in_source_name = it
-                    })
-            }
-            */
         // ---- windows dshow audio in source name ----
 
     }
@@ -666,8 +637,6 @@ private fun general_settings()
         }
     }
 
-    //Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
-    //}
     // ---- set global density to scale the whole UI ----
 
 }
@@ -770,29 +739,6 @@ private fun tox_settings()
     }
     // ---- tor proxy ----
     // ---- enable noise ----
-    /*
-    var tox_noise by remember { mutableStateOf(false) }
-    try
-    {
-        if (global_prefs.getBoolean("tox.settings.tox_noise", false))
-        {
-            tox_noise = true
-        }
-    } catch (e: Exception)
-    {
-        IgnoredErrors.log("SettingDetails.kt:tox_settings#5", e)
-    }
-    DetailItem(label = i18n("enable the experimental toxcore with NOISE handshake.\n!! this is experimental and also needs an app restart !!"),
-        description = (if (tox_noise) i18n("enabled") else i18n("disabled"))) {
-        Switch(
-            checked = tox_noise,
-            onCheckedChange = {
-                global_prefs.putBoolean("tox.settings.tox_noise", it)
-                tox_noise = it
-            },
-        )
-    }
-     */
     // ---- enable noise ----
 }
 

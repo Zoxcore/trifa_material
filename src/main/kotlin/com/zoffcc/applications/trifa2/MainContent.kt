@@ -121,7 +121,6 @@ private fun ContactsScreen(ui_scale: Float)
                 }
                 else
                 {
-                    // Log.i(TAG, "CONTACTS -> draw")
                     load_messages_for_friend(contacts.selectedContactPubkey, contacts.fullHistoryActive)
                     ContactListScope.launch {
                         globalstore.try_clear_unread_message_count()
@@ -131,7 +130,6 @@ private fun ContactsScreen(ui_scale: Float)
                     LaunchedEffect(contacts.selectedContactPubkey) {
                         // HINT: focus on the message input field
                         focusRequester.requestFocus()
-                        // Log.i(TAG, "FFFFFF1111111111111: focus on the message input field")
                         contactstore.messageresetFilter()
                     }
                 }
@@ -185,7 +183,6 @@ private fun GroupsScreen(ui_scale: Float)
                     GroupPeerList(grouppeerList = grouppeers, peercollapsed = globalstore__.peerListCollapse)
                 }
                 VerticalDivider()
-                // Log.i(TAG, "GROUPS -> draw")
                 load_groupmessages(groups.selectedGroupId, groups.fullHistoryActive)
                 GroupPeerListScope.launch {
                     globalstore.try_clear_unread_group_message_count()
@@ -195,7 +192,6 @@ private fun GroupsScreen(ui_scale: Float)
                 LaunchedEffect(groups.selectedGroupId) {
                     // HINT: focus on the group message input field
                     groupfocusRequester.requestFocus()
-                    // Log.i(TAG, "FFFFgg1111111111111: focus on the group message input field")
                     groupstore.groupmessageresetFilter()
                 }
             }

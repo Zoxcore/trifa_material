@@ -64,10 +64,6 @@ fun GrouppeerItemView(
     ) {
         Box(Modifier.align(Top).padding(vertical = 8.dp)) {
             GroupPeerItemRoleCircle(peercollapsed, grouppeerItem, Modifier.size(if(peercollapsed) 8.dp else 15.dp))
-            //NumberBadge(
-            //    num = contactItem.unread,
-            //    modifier = Modifier.align(TopEnd).offset(6.dp, (-6).dp)
-            //)
         }
         if (!peercollapsed) { Spacer(Modifier.width(2.dp)) }
         GrouppeerItemViewInfo(
@@ -176,7 +172,6 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHin
             lineHeight = TextUnit.Unspecified
         ) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
     val ip_addr_str =  grouppeerItem.ip_addr
-    // Log.i(TAG, "GrouppeerItemViewInfo: ip_addr_str=" + ip_addr_str + " name=" + show_peer_name)
     if (peercollapsed) {
         show_peer_name = show_peer_name.take(2)
     } else

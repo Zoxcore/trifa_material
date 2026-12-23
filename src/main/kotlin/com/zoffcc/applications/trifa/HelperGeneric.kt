@@ -263,7 +263,6 @@ object HelperGeneric {
 
     @JvmStatic fun bytesToHex(bytes: ByteArray, start: Int, len: Int): String {
         val hexChars = CharArray(len * 2)
-        // System.out.println("blen=" + (len));
         for (j in start until start + len) {
             val v = bytes[j].toInt() and 0xFF
             hexChars[(j - start) * 2] = hexArray[v ushr 4]
@@ -324,10 +323,8 @@ object HelperGeneric {
             val ret: ByteBuffer = ByteBuffer.allocateDirect(in_bytes.size / 2)
             var i = 0
             while (i < in_bytes.size) {
-                // Log.i(TAG, "hexstring_to_bytebuffer:i=" + i + " byte=" + in_bytes[i] + " byte2=" + in_bytes[i + 1]);
                 val b1 = in_bytes[i + 1]
                 val b2 = in_bytes[i]
-                // Log.i(TAG, "hexstring_to_bytebuffer:res=" + two_hex_bytes_to_dec_int(b1, b2));
                 ret.put(two_hex_bytes_to_dec_int(b1, b2).toByte())
                 i = i + 2
             }
@@ -448,7 +445,6 @@ object HelperGeneric {
                     // DEBUG -> to test lazy loading of images // Thread.sleep(1000)
                     load()
                 } catch (e: Exception) {
-                    // e.printStackTrace()
                     null
                 }
             }
@@ -724,7 +720,6 @@ object HelperGeneric {
                 // save raw message bytes of this v2 msg into the database
                 // we need it if we want to resend it later
                 m.raw_msgv2_bytes = result.raw_message_buf_hex
-                // Log.i(TAG, "send_message_onclick:2: raw_msgv2_bytes=" + m.raw_msgv2_bytes)
             }
             // TODO: typing indicator **// stop_self_typing_indicator_s()
             var row_id: Long = -1
@@ -832,7 +827,6 @@ object HelperGeneric {
         if ((globalstore.isMinimized()) || (avstatestore.state.calling_state_get() == AVState.CALL_STATUS.CALL_STATUS_CALLING)
             || (!groupstore.state.visible) || (groupstore.stateFlow.value.selectedGroupId != group_id))
         {
-            // Log.i(TAG, "play_ngc_incoming_audio_frame: audio frame not from selected group chat")
             return
         }
 
@@ -849,7 +843,6 @@ object HelperGeneric {
         else if (!ngc_video_showing_video_from_peer_pubkey.equals(ngc_incoming_video_from_peer, true))
         {
             // we are already showing the video of a different peer in the group
-            // Log.i(TAG, "play_ngc_incoming_audio_frame: we are already playing the audio of a different peer in the group")
             return
         }
         // remove header from data (10 bytes)
@@ -865,16 +858,10 @@ object HelperGeneric {
         {
             System.arraycopy(encoded_audio_and_header, 10, pcm_encoded_buf, 0, pcm_encoded_length)
             //
-            // Log.i(TAG, "play_ngc_incoming_audio_frame:toxav_ngc_audio_decode:"
-            //        + pcm_encoded_buf
-            //        + " " + pcm_encoded_length
-            //        + " " + pcm_decoded_buf)
             val decoded_samples: Int = toxav_ngc_audio_decode(
                 pcm_encoded_buf,
                 pcm_encoded_length,
                 pcm_decoded_buf)
-            // Log.i(TAG, "play_ngc_incoming_audio_frame:toxav_ngc_audio_decode:decoded_samples="
-            //        + decoded_samples)
             // put pcm data into a FIFO
             if ((ngc_audio_in_queue.remainingCapacity() < 1) && (!audio_queue_full_trigger))
             {
@@ -894,7 +881,6 @@ object HelperGeneric {
                         ngc_audio_in_queue.offer(pcm_decoded_buf_delta_2)
                         System.arraycopy(pcm_decoded_buf, bytes_in_40ms * 2 * 2, pcm_decoded_buf_delta_3, 0, bytes_in_40ms * 2)
                         ngc_audio_in_queue.offer(pcm_decoded_buf_delta_3)
-                        // Log.i(TAG, "play_ngc_incoming_audio_frame:release:")
                     }
                     else
                     {
@@ -904,7 +890,6 @@ object HelperGeneric {
                 }
                 else
                 {
-                    // Log.i(TAG, "play_ngc_incoming_audio_frame:push:" + ngc_audio_in_queue.size + " " + ngc_audio_in_queue.remainingCapacity())
                     System.arraycopy(pcm_decoded_buf, 0, pcm_decoded_buf_delta_1, 0, bytes_in_40ms * 2)
                     ngc_audio_in_queue.offer(pcm_decoded_buf_delta_1)
                     System.arraycopy(pcm_decoded_buf, bytes_in_40ms * 2, pcm_decoded_buf_delta_2, 0, bytes_in_40ms * 2)
@@ -928,13 +913,11 @@ object HelperGeneric {
         if ((globalstore.isMinimized()) || (avstatestore.state.calling_state_get() == AVState.CALL_STATUS.CALL_STATUS_CALLING)
             || (!groupstore.state.visible) || (groupstore.stateFlow.value.selectedGroupId != group_id))
         {
-            // Log.i(TAG, "show_ngc_incoming_video_frame_v2: video frame not from selected group chat")
             return
         }
 
         ngc_video_packet_last_incoming_ts = System.currentTimeMillis()
         val ngc_incoming_video_from_peer: String = tox_group_peer_get_public_key(group_number, peer_id)!!
-        // Log.i(TAG, "show_ngc_incoming_video_frame_v2: ngc_update_video_incoming_peer_list:" + ngc_incoming_video_from_peer)
         ngc_update_video_incoming_peer_list(ngc_incoming_video_from_peer)
 
         if (ngc_video_showing_video_from_peer_pubkey.equals("-1"))
@@ -946,7 +929,6 @@ object HelperGeneric {
         else if (!ngc_video_showing_video_from_peer_pubkey.equals(ngc_incoming_video_from_peer, true))
         {
             // we are already showing the video of a different peer in the group
-            // Log.i(TAG, "show_ngc_incoming_video_frame_v2: we are already showing the video of a different peer in the group")
             return
         }
 
@@ -973,23 +955,10 @@ object HelperGeneric {
                 System.arraycopy(encoded_video_and_header, 12, high_seqnum, 0, 1)
                 System.arraycopy(encoded_video_and_header, 13, chkskum, 0, 1)
                 val seqnum = java.lang.Byte.toUnsignedInt(low_seqnum[0]) + Integer.toUnsignedLong((high_seqnum[0].toInt() shl 8))
-                // if (seqnum != (last_video_seq_num + 1)) {
-                //    Log.i(TAG, "!!!!!!!seqnumber_missing!!!!! " + seqnum + " -> " + (last_video_seq_num + 1));
-                //}
                 last_video_seq_num = seqnum
-                // val crc_8 = Integer.toUnsignedLong(calc_crc_8(yuv_frame_encoded_buf))
-                // if (java.lang.Byte.toUnsignedInt(chkskum[0]).toLong() != crc_8) {
-                //    Log.i(TAG, "checksum=" + java.lang.Byte.toUnsignedInt(chkskum[0]).toLong()
-                //          + " crc8=" + crc_8 + " seqnum=" + seqnum
-                //          + " yuv_frame_encoded_bytes=" + (yuv_frame_encoded_bytes + 14));
-                //}
                 //
                 ystride = toxav_ngc_video_decode(yuv_frame_encoded_buf, yuv_frame_encoded_bytes,
                     w2, h2, y_buf2, u_buf2, v_buf2, flush_decoder)
-                // if (ystride != -1)
-                //{
-                //    Log.i(TAG, "toxav_ngc_video_decode:ystride=" + ystride);
-                //}
                 flush_decoder = 0
             } catch (e: java.lang.Exception) {
                 e.printStackTrace()
@@ -1084,7 +1053,6 @@ object HelperGeneric {
     {
         lookup_ngc_incoming_video_peer_list.put(peer_pubkey, System.currentTimeMillis())
         ngc_update_video_incoming_peer_list_ts()
-        // Log.i(TAG, "ngc_update_video_incoming_peer_list entries=" + lookup_ngc_incoming_video_peer_list.size)
     }
 
     fun ngc_update_video_incoming_peer_list_ts()
@@ -1100,7 +1068,6 @@ object HelperGeneric {
             val item = iterator.next()
             if (item.value < System.currentTimeMillis() - (5 * 1000))
             {
-                // Log.i(TAG, "ngc_update_video_incoming_peer_list: iterator.remove: " + item.key)
                 if (item.key.equals(ngc_video_showing_video_from_peer_pubkey, true))
                 {
                     // HINT: we are removing the peer from which we are showing the video currently
@@ -1111,7 +1078,6 @@ object HelperGeneric {
             }
             else
             {
-                // Log.i(TAG, "ngc_update_video_incoming_peer_list: KEEP")
             }
         }
     }
@@ -1182,7 +1148,6 @@ object HelperGeneric {
         {
             try
             {
-                // Log.i(TAG, "i=" + i + " s=" + strings[i])
                 if (strings[i].equals("thumbsup", ignoreCase = false))
                 {
                     output = output.replace(":" + strings[i] + ":", SearchEmojiManager().search(query = emojis[i]).first().emoji.variants.get(1).unicode, ignoreCase = true)
@@ -1347,10 +1312,3 @@ object HelperGeneric {
         }
     }
 }
-
-/*
-private fun BufferedInputStream.use(block: KFunction1<File, ImageBitmap>): ImageBitmap
-{
-    TODO("Not yet implemented")
-}
-*/

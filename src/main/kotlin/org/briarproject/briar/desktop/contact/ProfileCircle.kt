@@ -92,22 +92,3 @@ fun ProfileCircle2(size: Dp, contactItem: ContactItem) {
         }
     }
 }
-
-/**
- * Display an RSS avatar for RSS feeds.
- *
- * @param size the size of the circle.
- */
-/*
-@OptIn(ExperimentalResourceApi::class)
-@Composable
-fun ProfileCircle(size: Dp) {
-    val painter = painterResource("friend_avatar.png")
-    Image(
-        modifier = Modifier.size(size).clip(CircleShape),
-        contentScale = ContentScale.Crop,
-        painter = painter,
-        contentDescription = "User picture"
-    )
-}
-*/

@@ -681,7 +681,6 @@ object AudioBubblePlayer
         }
         catch(_: InterruptedException)
         {
-            // cancel() interrupted us. Nothing to report.
         }
         catch(_: Exception)
         {

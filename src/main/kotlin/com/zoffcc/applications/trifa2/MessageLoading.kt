@@ -35,7 +35,6 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
 {
     if (selectedContactPubkey != null)
     {
-        // Log.i(TAG, "load_messages_for_friend")
         try
         {
             val toxpk = selectedContactPubkey.uppercase()
@@ -110,7 +109,6 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                     }
                 }
             }
-            // Thread.sleep(4000)
             messagestore.send(MessageAction.ReceiveMessagesBulkWithClear(uimessages, toxpk))
         } catch (e: Exception)
         {
@@ -123,7 +121,6 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
 {
     if (selectedGroupId != null)
     {
-        // Log.i(TAG, "load_groupmessages")
         try
         {
             val groupid = selectedGroupId.lowercase()
@@ -198,7 +195,6 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                             if (!last_know_peername.isNullOrEmpty())
                             {
                                 it.tox_group_peername = last_know_peername
-                                // Log.i(TAG, "load_groupmessages:msg id of missing name:" + it.id)
                                 update_group_peername_in_all_missing_messages(it.group_identifier, it.tox_group_peer_pubkey, it.tox_group_peername)
                             }
                         }
@@ -268,7 +264,6 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                     }
                 }
             }
-            // Thread.sleep(4000)
             groupmessagestore.send(GroupMessageAction.ReceiveMessagesBulkWithClear(uigroupmessages, groupid))
         } catch (e: Exception)
         {

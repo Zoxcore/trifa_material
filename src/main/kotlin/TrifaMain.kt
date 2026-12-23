@@ -403,13 +403,6 @@ private fun MainAppStart()
     {
         globalstore.updateFirstRun(firstRun)
     }
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // showIntroScreen = true
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
-    // ************* DEBUG ONLY *************
 
     globalstore.loadUiDensity()
     val appIcon = painterResource("icon-linux.png")
@@ -478,8 +471,6 @@ private fun MainAppStart()
                 }
                 WindowStateWatchers(state)
 
-                // var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
-                // val manual_recompose = remember { mutableStateOf(globalstore.state.ui_density) }
                 CompositionLocalProvider(
                     LocalDensity provides Density(globalstore.state.ui_density)
                 )
@@ -509,26 +500,22 @@ private fun MainAppStart()
 
 private fun onWindowFocused(focused: Boolean)
 {
-    // println("onWindowFocused $focused")
     globalstore.updateFocused(focused)
 }
 
 private fun onWindowMinimised(minimised: Boolean)
 {
-    // println("onWindowMinimised $minimised")
     globalstore.updateMinimized(minimised)
 }
 
 private fun onWindowResize(size: DpSize)
 {
-    // println("size: onWindowResize $size " + size.width.value.toString() + " " + size.height.value.toString())
     global_prefs.put("main.window.size.width", size.width.value.toString())
     global_prefs.put("main.window.size.height", size.height.value.toString())
 }
 
 private fun onWindowRelocate(position: WindowPosition)
 {
-    // println("pos : onWindowRelocate $position " + position.x.value.toString() + " " + position.y.value.toString())
     global_prefs.put("main.window.position.x", position.x.value.toString())
     global_prefs.put("main.window.position.y", position.y.value.toString())
 }
@@ -578,24 +565,11 @@ private fun load_app_fonts()
                         Font(resource = "fonts/Noto-COLRv1_normal_chars_removed.ttf", FontWeight.Normal, FontStyle.Normal),
                         Font(resource = "fonts/Noto-COLRv1_normal_chars_removed.ttf", FontWeight.SemiBold, FontStyle.Normal),
                         Font(resource = "fonts/Noto-COLRv1_normal_chars_removed.ttf", FontWeight.Bold, FontStyle.Normal),
-                        // Font(resource = "fonts/NotoSans-Regular.ttf", FontWeight.Normal, FontStyle.Normal),
-                        // Font(resource = "fonts/NotoSans-SemiBold.ttf", FontWeight.SemiBold, FontStyle.Normal),
-                        // Font(resource = "fonts/NotoSans-SemiBold.ttf", FontWeight.Bold, FontStyle.Normal),
                     )
-                    /*
-                    val default_font_file_with_path = RESOURCESDIR.toString() + "/" + "NotoSans-Regular.ttf"
-                    Log.i(TAG, "font=" + default_font_file_with_path)
-                    val f:  java.awt.Font =  java.awt.Font.createFont(java.awt.Font.TRUETYPE_FONT,
-                        File(default_font_file_with_path))
-                    val ge = GraphicsEnvironment.getLocalGraphicsEnvironment()
-                    ge.registerFont(f)
-                    */
                 }
                 else
                 {
                     DefaultFont = FontFamily(
-                        // Font(resource = "fonts/Ubuntu-R.ttf", FontWeight.Normal, FontStyle.Normal),
-                        // Font(resource = "fonts/Ubuntu-B.ttf", FontWeight.Bold, FontStyle.Normal),
                         Font(resource = "fonts/NotoSans-Regular.ttf", FontWeight.Normal, FontStyle.Normal),
                         Font(resource = "fonts/NotoSans-SemiBold.ttf", FontWeight.SemiBold, FontStyle.Normal),
                         Font(resource = "fonts/NotoSans-SemiBold.ttf", FontWeight.Bold, FontStyle.Normal),

@@ -62,7 +62,6 @@ object AudioWaveformExtractor
     // file in memory and we do not need to know the length before we start.
     //
     // This is only a starting value. A short file needs a smaller block, see
-    // extract() below, otherwise a 0.22 s voice note ends up with a single
     // peak that gets copied into every bar.
     private const val SAMPLES_PER_BLOCK = 2048
 
