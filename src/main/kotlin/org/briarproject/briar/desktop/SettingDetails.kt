@@ -19,6 +19,7 @@
 
 package org.briarproject.briar.desktop
 
+import SelfActions
 import SETTINGS_HEADER_SIZE
 import SnackBarToast
 import UIScaleItem
@@ -47,7 +48,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
@@ -62,7 +62,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -75,16 +74,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.DialogProperties
@@ -93,7 +87,6 @@ import com.zoffcc.applications.sorm.OrmaDatabase
 import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend.get_g_opts
 import com.zoffcc.applications.trifa.HelperFriend.set_g_opts
-import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.HelperGeneric.long_to_hex
 import com.zoffcc.applications.trifa.HelperGeneric.update_savedata_file_wrapper
 import com.zoffcc.applications.trifa.HelperNotification
@@ -114,10 +107,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencryp
 import com.zoffcc.applications.trifa.MainActivity.Companion.ngcmidenable
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_get_name
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_get_nospam
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_set_name
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_set_nospam
 import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_running
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
@@ -134,7 +123,6 @@ import java.io.File
 import java.lang.Thread.sleep
 import kotlin.random.Random
 import kotlin.random.nextUInt
-import kotlin.random.nextULong
 
 /*
  * The settings screen. Each section is its own function: general settings,
@@ -607,7 +595,6 @@ private fun general_settings()
     }
     // ---- use custom font that has color emoji AND normal text ----
 
-
     // ---- display status info for AV calls ----
     var display_status_info_for_av_calls by remember { mutableStateOf(false) }
     try
@@ -632,7 +619,6 @@ private fun general_settings()
     }
     // ---- display status info for AV calls ----
 
-
     // ---- auto connect tox with default profile ----
     var auto_connect_tox_with_default_profile by remember { mutableStateOf(false) }
     try
@@ -655,7 +641,6 @@ private fun general_settings()
         )
     }
     // ---- auto connect tox with default profile ----
-
 
     // ---- set global density to scale the whole UI ----
     var ui_density by remember { mutableStateOf(globalstore.getUiDensity()) }
@@ -682,8 +667,6 @@ private fun general_settings()
     //Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
     //}
     // ---- set global density to scale the whole UI ----
-
-
 
 }
 
@@ -810,14 +793,7 @@ private fun tox_settings()
 private fun set_own_name()
 {
     // ---- change own name for one-on-one chats ----
-    var tox_self_name = ""
-    try
-    {
-        tox_self_name = tox_self_get_name()!!
-    } catch (e: java.lang.Exception)
-    {
-        e.printStackTrace()
-    }
+    val tox_self_name = SelfActions.own_name()
     var tox_own_name by remember { mutableStateOf(tox_self_name) }
 
     Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = 15.dp)) {
@@ -836,9 +812,8 @@ private fun set_own_name()
         Button(modifier = Modifier.width(300.dp).padding(start = 20.dp, end = 20.dp),
             enabled = true,
             onClick = {
-                if (tox_self_set_name(tox_own_name) == 1)
+                if (SelfActions.set_own_name(tox_own_name))
                 {
-                    HelperGeneric.update_savedata_file_wrapper()
                     SnackBarToast(i18n("ui.setting.changed_name"))
                 } else
                 {
@@ -857,16 +832,10 @@ private fun set_own_nospam()
 {
     // ---- change own nospam value ----
     var tox_self_nospam = ""
-    try
+    val tmp_nospam_long = SelfActions.nospam()
+    if (tmp_nospam_long != null)
     {
-        val tmp_nospam_long = tox_self_get_nospam()
-        if (tmp_nospam_long != -1L)
-        {
-            tox_self_nospam = long_to_hex(tmp_nospam_long)
-        }
-    } catch (e: java.lang.Exception)
-    {
-        e.printStackTrace()
+        tox_self_nospam = long_to_hex(tmp_nospam_long)
     }
     val tox_nospam_hex_len = 8
     val hex_Pattern = "[A-F0-9]*"
@@ -905,8 +874,7 @@ private fun set_own_nospam()
                         if ((tox_own_nospam.length == tox_nospam_hex_len) && (tox_own_nospam.uppercase().matches(hex_Pattern.toRegex())))
                         {
                             val new_value = tox_own_nospam.toLong(radix = 16)
-                            tox_self_set_nospam(new_value)
-                            HelperGeneric.update_savedata_file_wrapper()
+                            SelfActions.set_nospam(new_value)
                             update_toxid_while_running()
                             SnackBarToast(i18n("ui.setting.new_nospam_set"))
                         }
@@ -925,8 +893,7 @@ private fun set_own_nospam()
                     {
                         val rnd_value = Random.nextUInt()
                         tox_own_nospam = long_to_hex(rnd_value.toLong()).uppercase()
-                        tox_self_set_nospam(rnd_value.toLong())
-                        HelperGeneric.update_savedata_file_wrapper()
+                        SelfActions.set_nospam(rnd_value.toLong())
                         update_toxid_while_running()
                         SnackBarToast(i18n("ui.setting.new_nospam_set"))
                     }
@@ -1257,7 +1224,6 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
         }
     }
 }
-
 
 @Composable
 private fun own_relay_settings()

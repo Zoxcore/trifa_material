@@ -2,6 +2,8 @@
 
 package org.briarproject.briar.desktop.ui
 
+import MessageRepository
+import SelfActions
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -46,7 +48,6 @@ import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.unit.dp
-import com.sun.jndi.toolkit.url.Uri
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.jninotifications.NTFYActivity
 import com.zoffcc.applications.sorm.OrmaDatabase
@@ -55,7 +56,6 @@ import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_name
 import com.zoffcc.applications.trifa.HelperGeneric.get_java_os_version
 import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
 import com.zoffcc.applications.trifa.HelperOSFile
-import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.getNativeLibGITHASH
 import com.zoffcc.applications.trifa.MainActivity.Companion.getNativeLibTOXGITHASH
@@ -64,15 +64,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.libavutil_version
 import com.zoffcc.applications.trifa.MainActivity.Companion.libopus_version
 import com.zoffcc.applications.trifa.MainActivity.Companion.libsodium_version
 import com.zoffcc.applications.trifa.MainActivity.Companion.libvpx_version
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_get_number_groups
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_version_major
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_version_minor
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_version_patch
 import com.zoffcc.applications.trifa.MainActivity.Companion.x264_version
-import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_GITHUB_NEW_ISSUE_URL
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -122,7 +115,6 @@ fun AboutScreen(modifier: Modifier = Modifier.padding(16.dp)) {
             show_link_click = show_link_click_
             link_str = link_str_
         }
-
 
         Row(Modifier.wrapContentHeight().padding(start = 15.dp)) {
             Button(modifier = Modifier.width(200.dp),
@@ -217,23 +209,20 @@ private fun GeneralInfo() {
         add(Entry(i18n("about.website"), "https://github.com/Zoxcore/trifa_material", true))
         if (global_store.ormaRunning)
         {
-            try
+            val friend_message_count = MessageRepository.count_all_friend_messages()
+            if (friend_message_count != null)
             {
-                add(Entry(i18n("about.number_of_friend_messages"), orma!!.selectFromMessage().count().toString()))
-            } catch (_: Exception)
-            {
+                add(Entry(i18n("about.number_of_friend_messages"), friend_message_count.toString()))
             }
-            try
+            val group_message_count = MessageRepository.count_all_group_messages()
+            if (group_message_count != null)
             {
-                add(Entry(i18n("about.number_of_group_messages"), orma!!.selectFromGroupMessage().count().toString()))
-            } catch (_: Exception)
-            {
+                add(Entry(i18n("about.number_of_group_messages"), group_message_count.toString()))
             }
-            try
+            val friend_count = MessageRepository.count_friends()
+            if (friend_count != null)
             {
-                add(Entry(i18n("about.number_of_friends"), orma!!.selectFromFriendList().count().toString()))
-            } catch (_: Exception)
-            {
+                add(Entry(i18n("about.number_of_friends"), friend_count.toString()))
             }
         }
 
@@ -241,13 +230,11 @@ private fun GeneralInfo() {
         {
             if (global_store.toxRunning)
             {
-                // add(Entry(i18n("about.number_of_groups"), orma!!.selectFromGroupDB().count().toString()))
-                add(Entry(i18n("about.number_of_groups"), tox_group_get_number_groups().toString()))
+                add(Entry(i18n("about.number_of_groups"), SelfActions.number_of_groups().toString()))
             }
         } catch (_: Exception)
         {
         }
-
 
         try
         {
@@ -266,7 +253,7 @@ private fun GeneralInfo() {
             add(Entry(i18n("about.java_runtime_version"), Runtime.version().toString()))
         } catch(_: Exception) {}
 
-        add(Entry(i18n("about.toxcore_version"), "" + tox_version_major() +"."+ tox_version_minor()+"."+ tox_version_patch()))
+        add(Entry(i18n("about.toxcore_version"), SelfActions.toxcore_version()))
         add(Entry(i18n("about.toxcore_commit_hash"), "" + getNativeLibTOXGITHASH()))
 
         add(Entry(i18n("about.jnictoxcore_version"), "" + jnictoxcore_version()))
@@ -562,7 +549,6 @@ fun show_report_bug_dialog(show_link_click: Boolean, link_str: String, setLinkVa
         )
     }
 }
-
 
 // sizes of the four columns in the dependencies tab
 val colSizesLibraries = listOf(0.3f, 0.3f, 0.15f, 0.25f)
