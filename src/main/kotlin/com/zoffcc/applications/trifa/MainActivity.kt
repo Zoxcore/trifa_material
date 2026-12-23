@@ -118,7 +118,7 @@ import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.resend_old_messages
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.resend_v3_messages
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
-import com.zoffcc.applications.trifa2.timestampMs
+import com.zoffcc.applications.trifa.app.timestampMs
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import contactstore
 import global_prefs
@@ -136,9 +136,9 @@ import kotlinx.coroutines.launch
 import lock_data_dir_input
 import messagestore
 import myUser
-import org.briarproject.briar.desktop.contact.ContactItem
-import org.briarproject.briar.desktop.contact.GroupItem
-import org.briarproject.briar.desktop.contact.GroupPeerItem
+import com.zoffcc.applications.trifa.lists.ContactItem
+import com.zoffcc.applications.trifa.lists.GroupItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import set_tox_online_state
 import toxdatastore
 import java.io.File

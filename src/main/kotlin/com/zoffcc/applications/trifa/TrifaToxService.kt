@@ -91,9 +91,9 @@ import groupstore
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import online_button_text_wrapper
-import org.briarproject.briar.desktop.contact.ContactItem
-import org.briarproject.briar.desktop.contact.GroupItem
-import org.briarproject.briar.desktop.contact.GroupPeerItem
+import com.zoffcc.applications.trifa.lists.ContactItem
+import com.zoffcc.applications.trifa.lists.GroupItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import set_tox_group_health
 import set_tox_network_health
 import set_tox_running_state
