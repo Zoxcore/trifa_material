@@ -9,7 +9,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -108,7 +106,6 @@ import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -934,54 +931,6 @@ fun App()
                                     }
                                 }
 
-                                @Composable
-                                fun CustomVerticalScrollbar(
-                                    scrollState: androidx.compose.foundation.ScrollState,
-                                    modifier: Modifier = Modifier
-                                )
-                                {
-                                    if (scrollState.maxValue > 0)
-                                    {
-                                        androidx.compose.foundation.layout.BoxWithConstraints(
-                                            modifier = modifier
-                                                .fillMaxHeight()
-                                                .width(6.dp)
-                                                .padding(vertical = 4.dp)
-                                        ) {
-                                            val totalContent = scrollState.maxValue + scrollState.viewportSize
-                                            if (totalContent > 0 && scrollState.viewportSize > 0)
-                                            {
-                                                val density = androidx.compose.ui.platform.LocalDensity.current
-                                                val trackHeightPx = with(density) { maxHeight.toPx() }
-                                                val thumbHeightPx = (scrollState.viewportSize.toFloat() / totalContent) * trackHeightPx
-                                                val thumbOffsetPx = (scrollState.value.toFloat() / totalContent) * trackHeightPx
-                                                val thumbHeight = thumbHeightPx / density.density
-                                                val thumbOffset = thumbOffsetPx / density.density
-                                                val draggableDistance = trackHeightPx - thumbHeightPx
-                                                val scrollRatio = if (draggableDistance > 0) scrollState.maxValue.toFloat() / draggableDistance else 0f
-
-                                                androidx.compose.foundation.layout.Box(
-                                                    modifier = Modifier
-                                                        .offset(y = thumbOffset.dp)
-                                                        .height(thumbHeight.dp)
-                                                        .fillMaxWidth()
-                                                        .clip(RoundedCornerShape(3.dp))
-                                                        .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                                                        .pointerInput(scrollState.maxValue, trackHeightPx, scrollRatio) {
-                                                            detectDragGestures { change, dragAmount ->
-                                                                change.consume()
-                                                                if (scrollRatio > 0f)
-                                                                {
-                                                                    val scrollDelta = dragAmount.y * scrollRatio
-                                                                    scrollState.dispatchRawDelta(scrollDelta)
-                                                                }
-                                                            }
-                                                        }
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
                                 // =========== audio and video selectors ===========
                                 // =========== audio and video selectors ===========
                                 // =========== audio and video selectors ===========
