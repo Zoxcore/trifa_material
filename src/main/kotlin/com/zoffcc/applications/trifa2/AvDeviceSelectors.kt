@@ -58,7 +58,7 @@ import com.zoffcc.applications.ffmpegav.AVActivity.JAVA_AUDIO_IN_DEVICE_NAME
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.TAG
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /*
  * The six selectors at the top right: audio device and source, video device

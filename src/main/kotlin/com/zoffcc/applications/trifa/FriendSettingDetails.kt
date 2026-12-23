@@ -42,7 +42,7 @@ import com.zoffcc.applications.sorm.FriendList
 import com.zoffcc.applications.trifa.MainActivity.Companion.get_friend_ip_str
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE_TO_STRING
-import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
+import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
 @Composable

@@ -1,4 +1,4 @@
-package org.briarproject.briar.desktop.ui
+package com.zoffcc.applications.trifa.ui
 
 import FriendActions
 import SnackBarToast

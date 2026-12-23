@@ -1,7 +1,7 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
 import com.zoffcc.applications.trifa.IgnoredErrors
-import org.briarproject.briar.desktop.ui.ConfirmDialog
+import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -66,7 +66,7 @@ import com.zoffcc.applications.trifa.ToxVars
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 // ---------------------------------------------------------------------------
 // Small pieces that are drawn inside a chat bubble.

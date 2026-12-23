@@ -29,7 +29,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /**
  * IconButton is a clickable icon, used to represent actions. An IconButton has an overall minimum

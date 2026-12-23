@@ -42,7 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 @Composable
 fun GrouppeerItemView(

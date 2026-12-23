@@ -1,6 +1,6 @@
 @file:Suppress("SpellCheckingInspection", "ConvertToStringTemplate", "RemoveSingleExpressionStringTemplate", "LocalVariableName")
 
-package org.briarproject.briar.desktop.ui
+package com.zoffcc.applications.trifa.ui
 
 import CustomVerticalScrollbar
 import androidx.compose.foundation.Canvas

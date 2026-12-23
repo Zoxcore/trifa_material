@@ -77,7 +77,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.TRIFAGlobals.TRIFA_MSG_TYPE
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa2.timeToString
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 import org.nibor.autolink.LinkExtractor
 import org.nibor.autolink.LinkType
 import java.io.File

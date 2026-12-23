@@ -37,9 +37,9 @@ import globalgrpstoreunreadmsgs
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
-import org.briarproject.briar.desktop.ui.ConfirmDialog
-import org.briarproject.briar.desktop.ui.ListItemView
-import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
+import com.zoffcc.applications.trifa.ui.ConfirmDialog
+import com.zoffcc.applications.trifa.ui.ListItemView
+import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
 /*

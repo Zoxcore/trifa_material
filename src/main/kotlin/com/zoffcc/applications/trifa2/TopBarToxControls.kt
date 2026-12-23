@@ -39,7 +39,7 @@ import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.TAG
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /*
  * The first row of the top bar: the start/stop button, the online state

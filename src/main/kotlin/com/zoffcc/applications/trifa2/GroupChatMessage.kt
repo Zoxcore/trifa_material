@@ -52,7 +52,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa2.timeToString
 import kotlinx.coroutines.DelicateCoroutinesApi
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 import java.io.File
 
 /*

@@ -16,18 +16,17 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.ui
+package com.zoffcc.applications.trifa.ui
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.Divider
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
-import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
 
 @Composable
-fun TrifaLogo(modifier: Modifier = Modifier.fillMaxWidth()) =
-    Image(
-        painterResource("images/logo_trifa.png"), // NON-NLS
-        i18n("access.logo"), modifier
-    )
+fun VerticalDivider(modifier: Modifier = Modifier) {
+    Divider(color = Color.LightGray, modifier = modifier.fillMaxHeight().width(1.dp))
+}

@@ -51,8 +51,8 @@ import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.TAG
 import globalfrndstoreunreadmsgs
 import globalstore
-import org.briarproject.briar.desktop.ui.NumberBadge
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.NumberBadge
+import com.zoffcc.applications.trifa.ui.Tooltip
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 
 @Composable

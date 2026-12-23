@@ -1,6 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-package org.briarproject.briar.desktop.ui
+package com.zoffcc.applications.trifa.ui
 
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_get_estimated_cpu_cycles
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mid_get_network_stats

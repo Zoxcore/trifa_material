@@ -51,8 +51,8 @@ import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.ToxVars.TOX_GROUP_PRIVACY_STATE
 import globalgrpstoreunreadmsgs
-import org.briarproject.briar.desktop.ui.NumberBadge
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.NumberBadge
+import com.zoffcc.applications.trifa.ui.Tooltip
 import randomDebugBorder
 
 @Composable

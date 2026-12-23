@@ -33,7 +33,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencryp
 import com.zoffcc.applications.trifa.OperatingSystem
 import com.zoffcc.applications.trifa.SQLITE_TYPE
 import kotlinx.coroutines.delay
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /*
  * The thin line at the bottom of the main window.

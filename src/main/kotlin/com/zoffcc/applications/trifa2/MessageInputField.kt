@@ -67,7 +67,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.vanniktech.emoji.search.SearchEmojiManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /*
  * The text input field at the bottom of a chat. The friend chat (SendMessage)

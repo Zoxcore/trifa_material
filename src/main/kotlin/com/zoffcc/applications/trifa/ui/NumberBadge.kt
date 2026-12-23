@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.ui
+package com.zoffcc.applications.trifa.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border

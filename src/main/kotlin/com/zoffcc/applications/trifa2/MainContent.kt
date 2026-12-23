@@ -25,17 +25,17 @@ import org.briarproject.briar.desktop.SettingDetails
 import org.briarproject.briar.desktop.contact.ContactList
 import org.briarproject.briar.desktop.contact.GroupList
 import org.briarproject.briar.desktop.contact.GroupPeerList
-import org.briarproject.briar.desktop.ui.AboutScreen
-import org.briarproject.briar.desktop.ui.AddFriend
-import org.briarproject.briar.desktop.ui.AddGroup
-import org.briarproject.briar.desktop.ui.ExplainerChat
-import org.briarproject.briar.desktop.ui.ExplainerGroup
-import org.briarproject.briar.desktop.ui.ExplainerInfoIsRelay
-import org.briarproject.briar.desktop.ui.ExplainerToxNotRunning
-import org.briarproject.briar.desktop.ui.NetprofScreen
-import org.briarproject.briar.desktop.ui.UiMode
-import org.briarproject.briar.desktop.ui.UiPlaceholder
-import org.briarproject.briar.desktop.ui.VerticalDivider
+import com.zoffcc.applications.trifa.ui.AboutScreen
+import com.zoffcc.applications.trifa.ui.AddFriend
+import com.zoffcc.applications.trifa.ui.AddGroup
+import com.zoffcc.applications.trifa.ui.ExplainerChat
+import com.zoffcc.applications.trifa.ui.ExplainerGroup
+import com.zoffcc.applications.trifa.ui.ExplainerInfoIsRelay
+import com.zoffcc.applications.trifa.ui.ExplainerToxNotRunning
+import com.zoffcc.applications.trifa.ui.NetprofScreen
+import com.zoffcc.applications.trifa.ui.UiMode
+import com.zoffcc.applications.trifa.ui.UiPlaceholder
+import com.zoffcc.applications.trifa.ui.VerticalDivider
 
 /*
  * The big area below the top bar. Which screen it shows depends on the

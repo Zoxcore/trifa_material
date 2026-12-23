@@ -94,9 +94,9 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import org.briarproject.briar.desktop.navigation.BriarSidebar
-import org.briarproject.briar.desktop.ui.HorizontalDivider
-import org.briarproject.briar.desktop.ui.UiMode
-import org.briarproject.briar.desktop.ui.VerticalDivider
+import com.zoffcc.applications.trifa.ui.HorizontalDivider
+import com.zoffcc.applications.trifa.ui.UiMode
+import com.zoffcc.applications.trifa.ui.VerticalDivider
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import java.awt.Toolkit
 import java.io.File

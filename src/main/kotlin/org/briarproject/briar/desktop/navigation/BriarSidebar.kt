@@ -58,8 +58,8 @@ import kotlinx.coroutines.launch
 import org.briarproject.briar.desktop.navigation.SidebarButtonState.None
 import org.briarproject.briar.desktop.navigation.SidebarButtonState.UnreadMessages
 import org.briarproject.briar.desktop.navigation.SidebarButtonState.Warning
-import org.briarproject.briar.desktop.ui.Tooltip
-import org.briarproject.briar.desktop.ui.UiMode
+import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.UiMode
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 

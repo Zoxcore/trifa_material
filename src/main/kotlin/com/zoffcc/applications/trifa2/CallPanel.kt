@@ -63,7 +63,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.decline_incoming_av_
 import com.zoffcc.applications.trifa.MainActivity.Companion.set_toxav_video_sending_quality
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.VideoBox
-import org.briarproject.briar.desktop.ui.Tooltip
+import com.zoffcc.applications.trifa.ui.Tooltip
 
 /*
  * The call area in the top bar.

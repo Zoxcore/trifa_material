@@ -29,7 +29,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import groupstore
-import org.briarproject.briar.desktop.ui.ConfirmDialog
+import com.zoffcc.applications.trifa.ui.ConfirmDialog
 
 /*
  * The dialogs of the friend list (ContactList.kt).
