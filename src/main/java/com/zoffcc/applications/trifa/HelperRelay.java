@@ -98,6 +98,7 @@ public class HelperRelay
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperRelay.java:get_pushurl_for_friend", e);
         }
 
         return ret;
@@ -199,6 +200,7 @@ public class HelperRelay
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperRelay.java:get_own_relay_pubkey", e);
         }
 
         return ret;
@@ -222,6 +224,7 @@ public class HelperRelay
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperRelay.java:is_own_relay", e);
         }
 
         return ret;
@@ -280,6 +283,7 @@ public class HelperRelay
                     try {
                         delete_friend_wrapper(r.tox_public_key_string.toUpperCase(), null);
                     } catch (Exception e2) {
+                        IgnoredErrors.log("HelperRelay.java:remove_own_relay_in_db", e2);
                     }
                 }
                 TrifaToxService.Companion.getOrma()
@@ -423,8 +427,10 @@ public class HelperRelay
             try {
                 set_friend_as_own_relay_in_db(relay_public_key_string);
             } catch (Exception e) {
+                IgnoredErrors.log("HelperRelay.java:add_or_update_own_relay", e);
             }
         } catch (Exception e3) {
+            IgnoredErrors.log("HelperRelay.java:add_or_update_own_relay#2", e3);
         }
     }
 

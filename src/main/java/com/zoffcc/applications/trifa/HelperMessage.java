@@ -265,6 +265,7 @@ public class HelperMessage {
             }
             catch (Exception e2)
             {
+                IgnoredErrors.log("HelperMessage.java:update_single_message_from_messge_id", e2);
             }
         }
     }
@@ -459,10 +460,12 @@ public class HelperMessage {
                     }
                     catch (Exception e)
                     {
+                        IgnoredErrors.log("HelperMessage.java:take_screen_shot_with_selection", e);
                     }
                 }
                 catch (Exception e2)
                 {
+                    IgnoredErrors.log("HelperMessage.java:take_screen_shot_with_selection#2", e2);
                 }
             });
             t.start();
@@ -760,6 +763,7 @@ public class HelperMessage {
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperMessage.java:sync_messagev2_answer", e);
         }
 
         send_friend_msg_receipt_v2_wrapper(friend_number, 4, msg_id_buffer, (System.currentTimeMillis() / 1000));

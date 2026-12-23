@@ -43,6 +43,7 @@ public class CustomSemaphore extends Semaphore {
                 StackTraceElement element = stacktrace[2];
                 callerMethodName = " called from:" + element.getMethodName();
             } catch (Exception ignored) {
+                IgnoredErrors.log("CustomSemaphore.java:acquire", ignored);
             }
         }
 

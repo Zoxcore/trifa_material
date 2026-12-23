@@ -463,6 +463,7 @@ public class HelperFiletransfer {
         }
         catch(Exception e)
         {
+            IgnoredErrors.log("HelperFiletransfer.java:check_filename_is_image", e);
         }
         return false;
     }
@@ -494,6 +495,7 @@ public class HelperFiletransfer {
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperFiletransfer.java:check_filename_is_audio", e);
         }
         return false;
     }
@@ -666,6 +668,7 @@ public class HelperFiletransfer {
                     }
                     catch(Exception e)
                     {
+                        IgnoredErrors.log("HelperFiletransfer.java:cancel_filetransfer", e);
                     }
                 }
                 else // avatar FT
@@ -702,6 +705,7 @@ public class HelperFiletransfer {
                     }
                     catch(Exception e)
                     {
+                        IgnoredErrors.log("HelperFiletransfer.java:cancel_filetransfer#2", e);
                     }
                 }
                 else // avatar FT

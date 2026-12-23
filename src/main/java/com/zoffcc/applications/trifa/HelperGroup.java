@@ -181,6 +181,7 @@ public class HelperGroup {
             }
             catch (Exception ignored)
             {
+                IgnoredErrors.log("HelperGroup.java:handle_incoming_group_file", ignored);
             }
 
             if (group_id.compareTo("-1") == 0)
@@ -285,6 +286,7 @@ public class HelperGroup {
                 row_id = TrifaToxService.Companion.getOrma().insertIntoGroupMessage(m);
             } catch (Exception e)
             {
+                IgnoredErrors.log("HelperGroup.java:handle_incoming_group_file#2", e);
             }
 
             ret.message_text =  m.text;
@@ -403,6 +405,7 @@ public class HelperGroup {
         }
         catch(Exception ignored)
         {
+            IgnoredErrors.log("HelperGroup.java:send_group_image", ignored);
         }
         data_buf.put(fn);
         for (int k=0;k<(255 - fn.length);k++)
@@ -430,6 +433,7 @@ public class HelperGroup {
         }
         catch(Exception e)
         {
+            IgnoredErrors.log("HelperGroup.java:send_group_image#2", e);
         }
         finally
         {
@@ -439,6 +443,7 @@ public class HelperGroup {
             }
             catch(Exception e2)
             {
+                IgnoredErrors.log("HelperGroup.java:send_group_image#3", e2);
             }
         }
         Log.i(TAG,"put " + length_sum + " bytes TOTAL into buffer, and should match " + g.filesize);
@@ -486,6 +491,7 @@ public class HelperGroup {
                         }
                         catch (Exception e)
                         {
+                            IgnoredErrors.log("HelperGroup.java:get_group_peernum_from_peer_pubkey", e);
                         }
                     }
                 }
@@ -609,6 +615,7 @@ public class HelperGroup {
             }
             catch(Exception e)
             {
+                IgnoredErrors.log("HelperGroup.java:send_ngch_syncfile", e);
             }
             data_buf.put(fn);
             for (int k=0;k<(TOX_NGC_HISTORY_SYNC_MAX_PEERNAME_BYTES - fn.length);k++)
@@ -633,6 +640,7 @@ public class HelperGroup {
             }
             catch(Exception e)
             {
+                IgnoredErrors.log("HelperGroup.java:send_ngch_syncfile#2", e);
             }
             data_buf.put(filename_bytes);
             for (int k=0;k<(TOX_MAX_FILENAME_LENGTH - filename_bytes.length);k++)
@@ -761,6 +769,7 @@ public class HelperGroup {
             }
             catch(Exception e)
             {
+                IgnoredErrors.log("HelperGroup.java:send_ngch_syncmsg", e);
             }
             data_buf.put(fn);
             for (int k=0;k<(TOX_NGC_HISTORY_SYNC_MAX_PEERNAME_BYTES - fn.length);k++)
@@ -809,6 +818,7 @@ public class HelperGroup {
         }
         catch(Exception ignored)
         {
+            IgnoredErrors.log("HelperGroup.java:sync_group_message_history", ignored);
         }
 
         final Thread t = new Thread()
@@ -1039,6 +1049,7 @@ public class HelperGroup {
                 }
                 catch(Exception e)
                 {
+                    IgnoredErrors.log("HelperGroup.java:handle_incoming_sync_group_file", e);
                 }
 
                 Log.i(TAG, "handle_incoming_sync_group_file:group_file_add_from_sync, message_id_hash:" + message_id_hash);
@@ -1309,6 +1320,7 @@ public class HelperGroup {
         }
         catch(Exception e)
         {
+            IgnoredErrors.log("HelperGroup.java:send_ngch_request", e);
         }
 
         final Thread t = new Thread()
@@ -1569,6 +1581,7 @@ public class HelperGroup {
                 }
                 catch (Exception e)
                 {
+                    IgnoredErrors.log("HelperGroup.java:YUV420rotate90", e);
                 }
                 i++;
             }
@@ -1645,6 +1658,7 @@ public class HelperGroup {
                 }
                 catch (Exception ignored)
                 {
+                    IgnoredErrors.log("HelperGroup.java:dump_saved_offline_peers_to_log", ignored);
                 }
             }
 
@@ -1663,6 +1677,7 @@ public class HelperGroup {
             }
             catch (Exception ignored)
             {
+                IgnoredErrors.log("HelperGroup.java:compare", ignored);
             }
 
             StringBuilder logstr = new StringBuilder();

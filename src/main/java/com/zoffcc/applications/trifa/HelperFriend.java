@@ -86,6 +86,7 @@ public class HelperFriend {
         }
         catch (Exception e)
         {
+            IgnoredErrors.log("HelperFriend.java:update_friend_msgv3_capability", e);
         }
     }
 
@@ -314,6 +315,7 @@ public class HelperFriend {
                 }
             }
         } catch (Exception ignored) {
+            IgnoredErrors.log("HelperFriend.java:run", ignored);
         }
     }
 
@@ -337,6 +339,7 @@ public class HelperFriend {
             }
             catch(Exception ignored)
             {
+                IgnoredErrors.log("HelperFriend.java:friend_do_actual_weburl_call", ignored);
             }
 
             if (check_for_http_too_many_request_timeout + TWO_HOURS_IN_MILLIS > System.currentTimeMillis())

@@ -1,5 +1,6 @@
 package com.zoffcc.applications.ffmpegav;
 
+import com.zoffcc.applications.trifa.IgnoredErrors;
 import javax.sound.sampled.*;
 import java.nio.ByteBuffer;
 import java.util.Random;
@@ -658,6 +659,7 @@ public class AVActivity {
         try {
             loadjni_res = ffmpegav_loadjni(new java.io.File(".").getAbsolutePath());
         } catch (Exception e) {
+            IgnoredErrors.log("AVActivity.java:main", e);
         }
         Log.i(TAG, "libavutil version: " + ffmpegav_libavutil_version());
         Log.i(TAG, "ffmpegav version: " + ffmpegav_version());
@@ -950,7 +952,9 @@ public class AVActivity {
                         ffmpegav_close_video_in_device();
                         Log.i(TAG, "T1: ffmpeg close video capture device:done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run", e);
+                    }
                 }
             }
         };
@@ -972,7 +976,9 @@ public class AVActivity {
                         ffmpegav_close_audio_in_device_wrapper();
                         Log.i(TAG, "T2: ffmpeg close audio capture device:done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#2", e);
+                    }
                 }
             }
         };
@@ -995,7 +1001,9 @@ public class AVActivity {
                         ffmpegav_close_video_in_device();
                         Log.i(TAG, "T3: ffmpeg close video capture device:done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#3", e);
+                    }
                 }
             }
         };
@@ -1017,7 +1025,9 @@ public class AVActivity {
                         ffmpegav_close_audio_in_device_wrapper();
                         Log.i(TAG, "T4: ffmpeg close audio capture device:done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#4", e);
+                    }
                 }
             }
         };
@@ -1039,7 +1049,9 @@ public class AVActivity {
                         ffmpegav_stop_video_in_capture();
                         Log.i(TAG, "T5: ffmpeg stop video capture: done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#5", e);
+                    }
                 }
             }
         };
@@ -1061,7 +1073,9 @@ public class AVActivity {
                         ffmpegav_stop_audio_in_capture_wrapper();
                         Log.i(TAG, "T6: ffmpeg stop audio capture: done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#6", e);
+                    }
                 }
             }
         };
@@ -1083,7 +1097,9 @@ public class AVActivity {
                         ffmpegav_stop_video_in_capture();
                         Log.i(TAG, "T7: ffmpeg stop video capture: done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#7", e);
+                    }
                 }
             }
         };
@@ -1105,7 +1121,9 @@ public class AVActivity {
                         ffmpegav_stop_audio_in_capture_wrapper();
                         Log.i(TAG, "T8: ffmpeg stop audio capture: done");
                     }
-                    catch(Exception e) {}
+                    catch(Exception e) {
+                        IgnoredErrors.log("AVActivity.java:run#8", e);
+                    }
                 }
             }
         };

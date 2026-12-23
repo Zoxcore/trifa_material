@@ -1,5 +1,6 @@
 package com.zoffcc.applications.jninotifications;
 
+import com.zoffcc.applications.trifa.IgnoredErrors;
 import java.io.File;
 
 public class NTFYActivity {
@@ -151,6 +152,7 @@ public class NTFYActivity {
         try {
             loadjni_res = jninotifications_loadjni(new java.io.File(".").getAbsolutePath());
         } catch (Exception e) {
+            IgnoredErrors.log("NTFYActivity.java:main", e);
         }
 
         File icon_file = new File("./icon-linux.png");
