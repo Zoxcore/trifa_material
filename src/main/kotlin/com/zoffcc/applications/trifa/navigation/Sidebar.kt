@@ -82,7 +82,7 @@ class SidebarState(
  */
 @OptIn(DelicateCoroutinesApi::class)
 @Composable
-fun BriarSidebar(
+fun Sidebar(
     uiMode: UiMode,
     setUiMode: (UiMode) -> Unit,
 )
@@ -132,7 +132,7 @@ fun SidebarLayout(state: SidebarState,
         {
             button_state = UnreadMessages(messageCount)
         }
-        BriarSidebarButton(
+        SidebarButton(
             selected = (state.selected_mode == mode),
             // HINT: a test build can press these as sidebar_contacts, sidebar_groups, sidebar_settings ...
             onClick = ui_test_clickable("sidebar_" + mode.name.lowercase()) {
@@ -176,7 +176,7 @@ fun SidebarLayout(state: SidebarState,
                 collapse_tooltip = "expand"
                 collapse_icon = Icons.AutoMirrored.Filled.ArrowForward
             }
-            BriarSidebarButton(
+            SidebarButton(
                 selected = false,
                 onClick = onToggleCollapse,
                 tooltip = collapse_tooltip,
@@ -197,7 +197,7 @@ sealed class SidebarButtonState
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun BriarSidebarButton(
+fun SidebarButton(
     selected: Boolean,
     onClick: () -> Unit,
     icon: ImageVector,
