@@ -160,51 +160,9 @@ const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 @Preview
 fun App()
 {
-    var start_button_text by remember { mutableStateOf("start") }
-    var tox_running_state: String by remember { mutableStateOf("stopped") }
+    // HINT: everything the start button and the password dialogs remember
+    val start_state = remember { ToxStartState() }
 
-    // --- New State Variables for Password Dialogs ---
-    var showSetPasswordDialog by remember { mutableStateOf(false) }
-    var showUnlockDialog by remember { mutableStateOf(false) }
-    var showSkipWarningDialog by remember { mutableStateOf(false) }
-    var passwordInput by remember { mutableStateOf("") }
-    var newPasswordInput by remember { mutableStateOf("") }
-    var confirmPasswordInput by remember { mutableStateOf("") }
-    var passwordError by remember { mutableStateOf("") }
-    // --- New State Variables for Password Dialogs ---
-
-    fun startTox(pwd_hash: String, db_pwd: String) {
-        MainActivity.password_hash = pwd_hash
-        MainActivity.db_password = db_pwd
-
-        TrifaToxService.stop_me = false
-        tox_running_state = "starting ..."
-        start_button_text = tox_running_state
-        tox_running_state_wrapper = tox_running_state
-        start_button_text_wrapper = start_button_text
-        Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
-        Thread {
-            Log.i(TAG, "waiting to startup ...")
-            while (tox_running_state_wrapper != "running") {
-                Thread.sleep(100)
-                Log.i(TAG, "waiting ...")
-            }
-            Log.i(TAG, "is started now")
-            tox_running_state = tox_running_state_wrapper
-            start_button_text = i18n("ui.start_button.stop")
-        }.start()
-        TrifaToxService.stop_me = false
-        savepathstore.createPathDirectories()
-        main_init()
-        if (DEBUG_SET_FAKE_WEBCAM) {
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            avstatestore.state.video_in_device_set("video4linux2,v4l2")
-            avstatestore.state.video_in_source_set("/dev/video10")
-        }
-    }
 
     println("User data dir: " + APPDIRS.getUserDataDir())
     println("User data dir (roaming): " + APPDIRS.getUserDataDir(roaming = true))
@@ -270,15 +228,15 @@ fun App()
                                         globalstore.setApp_startup(false)
                                         Log.i(TAG, "XXXXXXXXX:11:" + globalstore.getApp_startup())
 
-                                        if (tox_running_state == "stopped")
+                                        if (start_state.tox_running_state == "stopped")
                                         {
                                             if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
                                             {
                                                 TrifaToxService.stop_me = false
-                                                tox_running_state = "starting ..."
-                                                start_button_text = tox_running_state
-                                                tox_running_state_wrapper = tox_running_state
-                                                start_button_text_wrapper = start_button_text
+                                                start_state.tox_running_state = "starting ..."
+                                                start_state.start_button_text = start_state.tox_running_state
+                                                tox_running_state_wrapper = start_state.tox_running_state
+                                                start_button_text_wrapper = start_state.start_button_text
                                                 Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
                                                 Thread {
                                                     Log.i(TAG, "waiting to startup ...")
@@ -288,8 +246,8 @@ fun App()
                                                         Log.i(TAG, "waiting ...")
                                                     }
                                                     Log.i(TAG, "is started now")
-                                                    tox_running_state = tox_running_state_wrapper
-                                                    start_button_text = i18n("ui.start_button.stop")
+                                                    start_state.tox_running_state = tox_running_state_wrapper
+                                                    start_state.start_button_text = i18n("ui.start_button.stop")
                                                 }.start()
                                                 TrifaToxService.stop_me = false
                                                 savepathstore.createPathDirectories()
@@ -299,7 +257,7 @@ fun App()
                                     }
 
                                     Button(modifier = Modifier.width(140.dp), onClick = { // start/stop tox button
-                                        if (tox_running_state == "running")
+                                        if (start_state.tox_running_state == "running")
                                         {
                                             if (avstatestore.state.call_with_friend_pubkey_get() != null)
                                             {
@@ -309,10 +267,10 @@ fun App()
                                                     MainActivity.shutdown_av_call(fnum)
                                                 }
                                             }
-                                            tox_running_state = "stopping ..."
-                                            start_button_text = tox_running_state
-                                            tox_running_state_wrapper = tox_running_state
-                                            start_button_text_wrapper = start_button_text
+                                            start_state.tox_running_state = "stopping ..."
+                                            start_state.start_button_text = start_state.tox_running_state
+                                            tox_running_state_wrapper = start_state.tox_running_state
+                                            start_button_text_wrapper = start_state.start_button_text
                                             Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
                                             Thread {
                                                 Log.i(TAG, "waiting to stop ...")
@@ -322,15 +280,15 @@ fun App()
                                                     Log.i(TAG, "waiting ...")
                                                 }
                                                 Log.i(TAG, "is stopped now")
-                                                tox_running_state = tox_running_state_wrapper
-                                                start_button_text = "start"
+                                                start_state.tox_running_state = tox_running_state_wrapper
+                                                start_state.start_button_text = "start"
                                                 // reset passwords to default -----------
                                                 MainActivity.password_hash = password_hash_unencrypted_default
                                                 MainActivity.db_password = db_password_unencrypted_default
                                                 // reset passwords to default -----------
                                             }.start()
                                             TrifaToxService.stop_me = true
-                                        } else if (tox_running_state == "stopped")
+                                        } else if (start_state.tox_running_state == "stopped")
                                         {
                                             if (BuildConfig.SQLCIPHER_ENABLED) {
                                                 val toxFile = java.io.File(savepathstore.state.savePath + java.io.File.separator + "savedata.tox")
@@ -338,29 +296,29 @@ fun App()
 
                                                 if (!toxFile.exists() && !dbFile.exists()) {
                                                     // Fresh start
-                                                    passwordError = ""
-                                                    newPasswordInput = ""
-                                                    confirmPasswordInput = ""
-                                                    showSetPasswordDialog = true
+                                                    start_state.passwordError = ""
+                                                    start_state.newPasswordInput = ""
+                                                    start_state.confirmPasswordInput = ""
+                                                    start_state.showSetPasswordDialog = true
                                                 } else {
                                                     // Normal startup
                                                     val isUnencryptedOrEmptyPassword = testDatabasePassword(db_password_unencrypted_default)
                                                     if (isUnencryptedOrEmptyPassword) {
                                                         // No password needed
-                                                        startTox(password_hash_unencrypted_default, db_password_unencrypted_default)
+                                                        start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
                                                     } else {
                                                         // Need password
-                                                        passwordInput = ""
-                                                        passwordError = ""
-                                                        showUnlockDialog = true
+                                                        start_state.passwordInput = ""
+                                                        start_state.passwordError = ""
+                                                        start_state.showUnlockDialog = true
                                                     }
                                                 }
                                             } else {
-                                                startTox(password_hash_unencrypted_default, db_password_unencrypted_default)
+                                                start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
                                             }
                                         }
                                     }) {
-                                        Text(start_button_text)
+                                        Text(start_state.start_button_text)
                                     }
                                     var online_button_text by remember { mutableStateOf("offline") }
                                     LaunchedEffect(online_button_text_wrapper) {
@@ -526,7 +484,7 @@ fun App()
                             }
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
-                        MainContent(uiMode = uiMode, tox_running_state = tox_running_state, ui_scale = ui_scale)
+                        MainContent(uiMode = uiMode, tox_running_state = start_state.tox_running_state, ui_scale = ui_scale)
                     }
                 }
                 HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(0.dp))
@@ -536,7 +494,7 @@ fun App()
         }
     }
 
-    if (showSetPasswordDialog) {
+    if (start_state.showSetPasswordDialog) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { /* Block UI; prevent clicking outside */ },
             properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -574,8 +532,8 @@ fun App()
 
                     // New Password Field
                     androidx.compose.material3.OutlinedTextField(
-                        value = newPasswordInput,
-                        onValueChange = { newPasswordInput = it; passwordError = "" },
+                        value = start_state.newPasswordInput,
+                        onValueChange = { start_state.newPasswordInput = it; start_state.passwordError = "" },
                         label = { androidx.compose.material3.Text("New Password") },
                         singleLine = true,
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
@@ -590,8 +548,8 @@ fun App()
                     Spacer(modifier = Modifier.height(16.dp))
 
                     // Confirm Password Field
-                    val passwordsMatch = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput
-                    val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
+                    val passwordsMatch = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput
+                    val confirmBorderColor = if (start_state.confirmPasswordInput.isEmpty()) {
                         androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
                     } else if (passwordsMatch) {
                         Color(0xFF4CAF50) // Green
@@ -600,24 +558,24 @@ fun App()
                     }
 
                     androidx.compose.material3.OutlinedTextField(
-                        value = confirmPasswordInput,
-                        onValueChange = { confirmPasswordInput = it; passwordError = "" },
+                        value = start_state.confirmPasswordInput,
+                        onValueChange = { start_state.confirmPasswordInput = it; start_state.passwordError = "" },
                         label = { androidx.compose.material3.Text("Confirm Password") },
                         singleLine = true,
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
-                        isError = confirmPasswordInput.isNotEmpty() && !passwordsMatch,
+                        isError = start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch,
                         colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = confirmBorderColor,
                             unfocusedBorderColor = confirmBorderColor,
-                            focusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                            unfocusedTextColor = if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                            focusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                            unfocusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
                         )
                     )
 
                     // Mismatch Indicator
-                    if (confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
+                    if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
                         Spacer(modifier = Modifier.height(8.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.Icon(
@@ -637,7 +595,7 @@ fun App()
                     }
 
                     // General Error Message
-                    if (passwordError.isNotEmpty()) {
+                    if (start_state.passwordError.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             androidx.compose.material3.Icon(
@@ -648,7 +606,7 @@ fun App()
                             )
                             Spacer(Modifier.width(8.dp))
                             androidx.compose.material3.Text(
-                                passwordError,
+                                start_state.passwordError,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
@@ -667,7 +625,7 @@ fun App()
                         androidx.compose.material3.TextButton(
                             onClick = {
                                 // Trigger the warning dialog instead of skipping immediately
-                                showSkipWarningDialog = true
+                                start_state.showSkipWarningDialog = true
                             }
                         ) {
                             androidx.compose.material3.Text(
@@ -680,16 +638,16 @@ fun App()
                         Spacer(modifier = Modifier.width(8.dp))
 
                         androidx.compose.material3.Button(
-                            enabled = newPasswordInput.isNotEmpty() && newPasswordInput == confirmPasswordInput,
+                            enabled = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput,
                             shape = RoundedCornerShape(100.dp),
                             onClick = {
-                                if (newPasswordInput.isEmpty()) {
-                                    passwordError = "Password cannot be empty"
-                                } else if (newPasswordInput != confirmPasswordInput) {
-                                    passwordError = "Passwords do not match"
+                                if (start_state.newPasswordInput.isEmpty()) {
+                                    start_state.passwordError = "Password cannot be empty"
+                                } else if (start_state.newPasswordInput != start_state.confirmPasswordInput) {
+                                    start_state.passwordError = "Passwords do not match"
                                 } else {
-                                    showSetPasswordDialog = false
-                                    startTox(newPasswordInput, newPasswordInput)
+                                    start_state.showSetPasswordDialog = false
+                                    start_tox(start_state, start_state.newPasswordInput, start_state.newPasswordInput)
                                 }
                             }
                         ) {
@@ -706,9 +664,9 @@ fun App()
     }
 
     // --- NEW: Skip Password Warning Dialog ---
-    if (showSkipWarningDialog) {
+    if (start_state.showSkipWarningDialog) {
         androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showSkipWarningDialog = false },
+            onDismissRequest = { start_state.showSkipWarningDialog = false },
             properties = DialogProperties(usePlatformDefaultWidth = false),
             modifier = Modifier
                 .padding(24.dp)
@@ -765,7 +723,7 @@ fun App()
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         androidx.compose.material3.TextButton(
-                            onClick = { showSkipWarningDialog = false }
+                            onClick = { start_state.showSkipWarningDialog = false }
                         ) {
                             androidx.compose.material3.Text(
                                 text = "Go Back",
@@ -782,9 +740,9 @@ fun App()
                                 containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error
                             ),
                             onClick = {
-                                showSkipWarningDialog = false
-                                showSetPasswordDialog = false
-                                startTox(password_hash_unencrypted_default, db_password_unencrypted_default)
+                                start_state.showSkipWarningDialog = false
+                                start_state.showSetPasswordDialog = false
+                                start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
                             }
                         ) {
                             androidx.compose.material3.Text(
@@ -799,7 +757,7 @@ fun App()
         }
     }
 
-    if (showUnlockDialog) {
+    if (start_state.showUnlockDialog) {
         AlertDialog(
             onDismissRequest = { /* Block UI; prevent clicking outside */ },
             properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -836,26 +794,26 @@ fun App()
 
                     // Password Field
                     OutlinedTextField(
-                        value = passwordInput,
-                        onValueChange = { passwordInput = it; passwordError = "" },
+                        value = start_state.passwordInput,
+                        onValueChange = { start_state.passwordInput = it; start_state.passwordError = "" },
                         label = { Text("Password") },
                         singleLine = true,
                         visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth(),
-                        isError = passwordError.isNotEmpty(),
+                        isError = start_state.passwordError.isNotEmpty(),
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
                             unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
                             errorBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
                             errorCursorColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            focusedLabelColor = if (passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                            unfocusedLabelColor = if (passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                            focusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.primary,
+                            unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     )
 
                     // Error Message
-                    if (passwordError.isNotEmpty()) {
+                    if (start_state.passwordError.isNotEmpty()) {
                         Spacer(modifier = Modifier.height(12.dp))
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             Icon(
@@ -866,7 +824,7 @@ fun App()
                             )
                             Spacer(Modifier.width(8.dp))
                             Text(
-                                passwordError,
+                                start_state.passwordError,
                                 color = androidx.compose.material3.MaterialTheme.colorScheme.error,
                                 style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium
@@ -883,20 +841,20 @@ fun App()
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Button(
-                            enabled = passwordInput.isNotEmpty(),
+                            enabled = start_state.passwordInput.isNotEmpty(),
                             shape = RoundedCornerShape(100.dp),
                             onClick = {
-                                if (passwordInput.isEmpty()) {
-                                    passwordError = "Password cannot be empty"
+                                if (start_state.passwordInput.isEmpty()) {
+                                    start_state.passwordError = "Password cannot be empty"
                                 } else {
-                                    val isPasswordCorrect = testDatabasePassword(passwordInput)
+                                    val isPasswordCorrect = testDatabasePassword(start_state.passwordInput)
                                     if (isPasswordCorrect) {
-                                        showUnlockDialog = false
-                                        passwordError = ""
-                                        startTox(passwordInput, passwordInput)
+                                        start_state.showUnlockDialog = false
+                                        start_state.passwordError = ""
+                                        start_tox(start_state, start_state.passwordInput, start_state.passwordInput)
                                     } else {
-                                        passwordError = "Wrong password or database could not be opened. Please try again."
-                                        passwordInput = ""
+                                        start_state.passwordError = "Wrong password or database could not be opened. Please try again."
+                                        start_state.passwordInput = ""
                                     }
                                 }
                             }
