@@ -2,10 +2,10 @@
 
 package org.briarproject.briar.desktop.ui
 
+import CustomVerticalScrollbar
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
@@ -39,7 +38,6 @@ import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -776,22 +774,7 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
         val displaySleepHistory = if (ProfilerState.backgroundEnabled) ProfilerState.sleepHistory else localSleepHistory
 
         Column(modifier = modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Tox Profiler",
-                    style = MaterialTheme.typography.h4,
-                    fontWeight = FontWeight.Bold,
-                )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text("Run in background", fontSize = 14.sp)
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Switch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
-                }
-            }
+            NetprofHeader()
 
             val data = displayData
             if (data == null) {
@@ -799,110 +782,11 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                     Text("Loading network statistics...", style = MaterialTheme.typography.h6)
                 }
             } else {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    verticalAlignment = Alignment.Top // Align to top since card heights vary now
-                ) {
-                    SummaryCard(
-                        "Total Sent",
-                        formatBytes(data.totalSentBytes),
-                        data.totalSentCount.toString(),
-                        formatRate(data.sentBytesPerSec),
-                        netprofAccent(NetprofSentAccentLight, NetprofSentAccentDark),
-                        formatBytes(data.tcpSentBytes),
-                        formatBytes(data.udpSentBytes)
-                    )
-                    SummaryCard(
-                        "Total Received",
-                        formatBytes(data.totalRecvBytes),
-                        data.totalRecvCount.toString(),
-                        formatRate(data.recvBytesPerSec),
-                        netprofAccent(NetprofRecvAccentLight, NetprofRecvAccentDark),
-                        formatBytes(data.tcpRecvBytes),
-                        formatBytes(data.udpRecvBytes)
-                    )
+                NetprofSummaryRow(data)
 
-                    // --- NEW: Calculate averages and 24h estimate ---
-                    val uptimeSec = data.uptimeMillis / 1000.0
-                    val avgSentBps = if (uptimeSec > 0) (data.totalSentBytes / uptimeSec).toLong() else 0L
-                    val avgRecvBps = if (uptimeSec > 0) (data.totalRecvBytes / uptimeSec).toLong() else 0L
-                    val totalNetBytes = data.totalSentBytes + data.totalRecvBytes
-                    // Multiply by 86400000 (ms in 24 hours) to get the 24h estimate
-                    val estimate24hBytes = if (data.uptimeMillis > 0) ((totalNetBytes.toDouble() / data.uptimeMillis) * 86400000.0).toLong() else 0L
+                NetprofHeatBars(data)
 
-                    UptimeCard(
-                        title = "Tox Uptime",
-                        uptime = formatUptime(data.uptimeMillis),
-                        avgSendRate = formatRate(avgSentBps),
-                        avgRecvRate = formatRate(avgRecvBps),
-                        estimate24h = formatBytes(estimate24hBytes),
-                        accent = netprofAccent(NetprofUptimeAccentLight, NetprofUptimeAccentDark),
-                        modifier = Modifier.weight(1f) // Makes it exactly 1/3 of the row width
-                    )
-                }
-
-                val sentHeatRatio = rateToHeatRatio(data.sentBytesPerSec)
-                val recvHeatRatio = rateToHeatRatio(data.recvBytesPerSec)
-                val maxCpsLinear = 3_000_000_000.0
-                val cpuHeatRatio = cpuToHeatRatio(data.cpuCyclesPerSec)
-
-                val sentHeatColor = getHeatColor(sentHeatRatio)
-                val recvHeatColor = getHeatColor(recvHeatRatio)
-                val cpuHeatColor = getHeatColor(cpuHeatRatio)
-
-                val maxBpsLinear = 500.0 * 1024.0
-                val sentWidthRatio = if (data.sentBytesPerSec > 0) (data.sentBytesPerSec / maxBpsLinear).coerceIn(0.02, 1.0).toFloat() else 0f
-                val recvWidthRatio = if (data.recvBytesPerSec > 0) (data.recvBytesPerSec / maxBpsLinear).coerceIn(0.02, 1.0).toFloat() else 0f
-                val cpuWidthRatio = if (data.cpuCyclesPerSec > 0) (data.cpuCyclesPerSec / maxCpsLinear).coerceIn(0.02, 1.0).toFloat() else 0f
-
-                Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Sent Heat", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
-                        Box(
-                            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(NetprofColorHeatNone)
-                        ) {
-                            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(sentWidthRatio).background(sentHeatColor))
-                        }
-                        Text(formatRate(data.sentBytesPerSec), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("Recv Heat", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
-                        Box(
-                            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(NetprofColorHeatNone)
-                        ) {
-                            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(recvWidthRatio).background(recvHeatColor))
-                        }
-                        Text(formatRate(data.recvBytesPerSec), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text("CPU Heat", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
-                        Box(
-                            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(NetprofColorHeatNone)
-                        ) {
-                            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(cpuWidthRatio).background(cpuHeatColor))
-                        }
-                        Text(formatCycles(data.cpuCyclesPerSec), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
-                    }
-                }
-
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                    Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatNone, RoundedCornerShape(2.dp)))
-                    Text("0 B/s", fontSize = 9.sp)
-                    Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatLow1, RoundedCornerShape(2.dp)))
-                    Text("~100 B/s", fontSize = 9.sp)
-                    Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMed, RoundedCornerShape(2.dp)))
-                    Text("~1 KB/s", fontSize = 9.sp)
-                    Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatHigh, RoundedCornerShape(2.dp)))
-                    Text("~50 KB/s", fontSize = 9.sp)
-                    Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMax, RoundedCornerShape(2.dp)))
-                    Text("≥500 KB/s", fontSize = 9.sp)
-                }
+                NetprofHeatLegend()
 
                 val scrollState = rememberScrollState()
 
@@ -920,67 +804,10 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                         ) {
                             val itemModifier = Modifier.width(118.dp).height(64.dp)
 
-                            val totalMidBytes = data.midSentBytes + data.midRecvBytes
-                            val tooltipTextMid = buildString {
-                                appendLine("Middleware Custom Packets (NGC)")
-                                appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
-                                appendLine("Sent: ${formatBytes(data.midSentBytes)}")
-                                appendLine("Recv: ${formatBytes(data.midRecvBytes)}")
-                                appendLine("Rate: ${formatRate(data.midBytesPerSec)}")
-                                appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
-                                appendLine("Total: ${formatBytes(totalMidBytes)}")
-                            }
-
-                            Tooltip(text = tooltipTextMid) {
-                                Column(
-                                    modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(NetprofColorMiddleware).padding(6.dp),
-                                    verticalArrangement = Arrangement.SpaceBetween
-                                ) {
-                                    Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        Text(text = "MIDDLEWARE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                        Text(text = "NGC", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight.copy(alpha = 0.7f))
-                                    }
-                                    Column {
-                                        Text(text = formatBytes(totalMidBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = NetprofColorTextLight)
-                                        Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = 8.sp, color = NetprofColorTextLight.copy(alpha = 0.8f))
-                                    }
-                                }
-                            }
+                            MiddlewarePacketBox(data, itemModifier)
 
                             data.packets.forEach { stat ->
-                                val totalBytes = stat.sentBytes + stat.recvBytes
-                                val totalPkts = stat.sentCount + stat.recvCount
-                                val heatRatio = rateToHeatRatio(stat.bytesPerSec)
-                                val bgColor = getHeatColor(heatRatio)
-                                val textColor = if (heatRatio > 0.6f) NetprofColorTextDark else NetprofColorTextLight
-
-                                val tooltipText = buildString {
-                                    appendLine("Packet: ${stat.name}")
-                                    appendLine("Transport: ${stat.transport}")
-                                    appendLine("ID: 0x${stat.id.value.toString(16).uppercase().padStart(2, '0')}")
-                                    appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
-                                    appendLine("Sent: ${stat.sentCount} pkts (${formatBytes(stat.sentBytes)})")
-                                    appendLine("Recv: ${stat.recvCount} pkts (${formatBytes(stat.recvBytes)})")
-                                    appendLine("Rate: ${formatRate(stat.bytesPerSec)}")
-                                    appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
-                                    appendLine("Total: $totalPkts pkts (${formatBytes(totalBytes)})")
-                                }
-
-                                Tooltip(text = tooltipText) {
-                                    Column(
-                                        modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(bgColor).padding(6.dp),
-                                        verticalArrangement = Arrangement.SpaceBetween
-                                    ) {
-                                        Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                            Text(text = stat.name, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                                            Text(text = stat.transport, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
-                                        }
-                                        Column {
-                                            Text(text = formatBytes(totalBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = textColor)
-                                            Text(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = 8.sp, color = textColor.copy(alpha = 0.8f))
-                                        }
-                                    }
-                                }
+                                PacketStatBox(stat, itemModifier)
                             }
                         }
 
@@ -1000,7 +827,7 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
                         )
                     }
 
-                    CustomVerticalScrollbar2(
+                    CustomVerticalScrollbar(
                         scrollState = scrollState,
                         modifier = Modifier.align(Alignment.CenterEnd)
                     )
@@ -1012,49 +839,223 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun CustomVerticalScrollbar2(
-    scrollState: androidx.compose.foundation.ScrollState,
-    modifier: Modifier = Modifier
-) {
-    if (scrollState.maxValue > 0) {
-        androidx.compose.foundation.layout.BoxWithConstraints(
-            modifier = modifier
-                .fillMaxHeight()
-                .width(6.dp)
-                .padding(vertical = 4.dp)
+private fun MiddlewarePacketBox(data: NetprofData, itemModifier: Modifier)
+{
+    val totalMidBytes = data.midSentBytes + data.midRecvBytes
+    val tooltipTextMid = buildString {
+        appendLine("Middleware Custom Packets (NGC)")
+        appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
+        appendLine("Sent: ${formatBytes(data.midSentBytes)}")
+        appendLine("Recv: ${formatBytes(data.midRecvBytes)}")
+        appendLine("Rate: ${formatRate(data.midBytesPerSec)}")
+        appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
+        appendLine("Total: ${formatBytes(totalMidBytes)}")
+    }
+
+    Tooltip(text = tooltipTextMid) {
+        Column(
+            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(NetprofColorMiddleware).padding(6.dp),
+            verticalArrangement = Arrangement.SpaceBetween
         ) {
-            val totalContent = scrollState.maxValue + scrollState.viewportSize
-            if (totalContent > 0 && scrollState.viewportSize > 0) {
-                val density = androidx.compose.ui.platform.LocalDensity.current
-                val trackHeightPx = with(density) { maxHeight.toPx() }
-                val thumbHeightPx = (scrollState.viewportSize.toFloat() / totalContent) * trackHeightPx
-                val thumbOffsetPx = (scrollState.value.toFloat() / totalContent) * trackHeightPx
-
-                val thumbHeight = thumbHeightPx / density.density
-                val thumbOffset = thumbOffsetPx / density.density
-
-                val draggableDistance = trackHeightPx - thumbHeightPx
-                val scrollRatio = if (draggableDistance > 0) scrollState.maxValue.toFloat() / draggableDistance else 0f
-
-                Box(
-                    modifier = Modifier
-                        .offset(y = thumbOffset.dp)
-                        .height(thumbHeight.dp)
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(3.dp))
-                        .background(androidx.compose.material3.MaterialTheme.colorScheme.onSurface.copy(alpha = 0.5f))
-                        .pointerInput(scrollState.maxValue, trackHeightPx, scrollRatio) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                if (scrollRatio > 0f) {
-                                    val scrollDelta = dragAmount.y * scrollRatio
-                                    scrollState.dispatchRawDelta(scrollDelta)
-                                }
-                            }
-                        }
-                )
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = "MIDDLEWARE", fontSize = 9.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(text = "NGC", fontSize = 8.sp, fontWeight = FontWeight.Bold, color = NetprofColorTextLight.copy(alpha = 0.7f))
             }
+            Column {
+                Text(text = formatBytes(totalMidBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = NetprofColorTextLight)
+                Text(text = "S: ${formatBytes(data.midSentBytes)} | R: ${formatBytes(data.midRecvBytes)}", fontSize = 8.sp, color = NetprofColorTextLight.copy(alpha = 0.8f))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun PacketStatBox(stat: PacketStat, itemModifier: Modifier)
+{
+    val totalBytes = stat.sentBytes + stat.recvBytes
+    val totalPkts = stat.sentCount + stat.recvCount
+    val heatRatio = rateToHeatRatio(stat.bytesPerSec)
+    val bgColor = getHeatColor(heatRatio)
+    val textColor = if (heatRatio > 0.6f) NetprofColorTextDark else NetprofColorTextLight
+
+    val tooltipText = buildString {
+        appendLine("Packet: ${stat.name}")
+        appendLine("Transport: ${stat.transport}")
+        appendLine("ID: 0x${stat.id.value.toString(16).uppercase().padStart(2, '0')}")
+        appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
+        appendLine("Sent: ${stat.sentCount} pkts (${formatBytes(stat.sentBytes)})")
+        appendLine("Recv: ${stat.recvCount} pkts (${formatBytes(stat.recvBytes)})")
+        appendLine("Rate: ${formatRate(stat.bytesPerSec)}")
+        appendLine("━━━━━━━━━━━━━━━━━━━━━━━━")
+        appendLine("Total: $totalPkts pkts (${formatBytes(totalBytes)})")
+    }
+
+    Tooltip(text = tooltipText) {
+        Column(
+            modifier = itemModifier.clip(RoundedCornerShape(6.dp)).background(bgColor).padding(6.dp),
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(text = stat.name, fontSize = 9.sp, fontWeight = FontWeight.Bold, color = textColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(text = stat.transport, fontSize = 8.sp, fontWeight = FontWeight.Bold, color = textColor.copy(alpha = 0.7f))
+            }
+            Column {
+                Text(text = formatBytes(totalBytes), fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = textColor)
+                Text(text = "${formatRate(stat.bytesPerSec)} | $totalPkts pkts", fontSize = 8.sp, color = textColor.copy(alpha = 0.8f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun NetprofHeatLegend()
+{
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text("Packet Heat (log scale):", fontWeight = FontWeight.Bold, fontSize = 11.sp)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatNone, RoundedCornerShape(2.dp)))
+        Text("0 B/s", fontSize = 9.sp)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatLow1, RoundedCornerShape(2.dp)))
+        Text("~100 B/s", fontSize = 9.sp)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMed, RoundedCornerShape(2.dp)))
+        Text("~1 KB/s", fontSize = 9.sp)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatHigh, RoundedCornerShape(2.dp)))
+        Text("~50 KB/s", fontSize = 9.sp)
+        Box(modifier = Modifier.width(16.dp).height(10.dp).background(NetprofColorHeatMax, RoundedCornerShape(2.dp)))
+        Text("≥500 KB/s", fontSize = 9.sp)
+    }
+}
+
+// HINT: a heat bar is full at these rates
+private const val HEAT_BAR_FULL_BYTES_PER_SEC = 500.0 * 1024.0
+private const val HEAT_BAR_FULL_CPU_CYCLES_PER_SEC = 3_000_000_000.0
+// HINT: a bar with any activity is at least this wide, so that it can be seen
+private const val HEAT_BAR_MIN_WIDTH_RATIO = 0.02
+
+/**
+ * How much of the bar is filled (0.0 to 1.0) for [value], when [full_value] fills the whole bar.
+ */
+private fun heat_bar_width_ratio(value: Long, full_value: Double): Float
+{
+    if (value <= 0)
+    {
+        return 0f
+    }
+    return (value / full_value).coerceIn(HEAT_BAR_MIN_WIDTH_RATIO, 1.0).toFloat()
+}
+
+@Composable
+private fun NetprofHeatBars(data: NetprofData)
+{
+    Column(modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        HeatBar(
+            label = "Sent Heat",
+            width_ratio = heat_bar_width_ratio(data.sentBytesPerSec, HEAT_BAR_FULL_BYTES_PER_SEC),
+            color = getHeatColor(rateToHeatRatio(data.sentBytesPerSec)),
+            value_text = formatRate(data.sentBytesPerSec)
+        )
+        HeatBar(
+            label = "Recv Heat",
+            width_ratio = heat_bar_width_ratio(data.recvBytesPerSec, HEAT_BAR_FULL_BYTES_PER_SEC),
+            color = getHeatColor(rateToHeatRatio(data.recvBytesPerSec)),
+            value_text = formatRate(data.recvBytesPerSec)
+        )
+        HeatBar(
+            label = "CPU Heat",
+            width_ratio = heat_bar_width_ratio(data.cpuCyclesPerSec, HEAT_BAR_FULL_CPU_CYCLES_PER_SEC),
+            color = getHeatColor(cpuToHeatRatio(data.cpuCyclesPerSec)),
+            value_text = formatCycles(data.cpuCyclesPerSec)
+        )
+    }
+}
+
+/**
+ * One line of the heat bars: the label, a bar that is filled [width_ratio] (0.0 to 1.0), the value as text.
+ */
+@Composable
+private fun HeatBar(label: String, width_ratio: Float, color: Color, value_text: String)
+{
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(70.dp))
+        Box(
+            modifier = Modifier.weight(1f).height(14.dp).clip(RoundedCornerShape(4.dp)).background(NetprofColorHeatNone)
+        ) {
+            Box(modifier = Modifier.fillMaxHeight().fillMaxWidth(width_ratio).background(color))
+        }
+        Text(value_text, fontSize = 11.sp, fontWeight = FontWeight.SemiBold, modifier = Modifier.width(90.dp), textAlign = TextAlign.End)
+    }
+}
+
+@Composable
+private fun NetprofSummaryRow(data: NetprofData)
+{
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 12.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.Top // Align to top since card heights vary now
+    ) {
+        SummaryCard(
+            "Total Sent",
+            formatBytes(data.totalSentBytes),
+            data.totalSentCount.toString(),
+            formatRate(data.sentBytesPerSec),
+            netprofAccent(NetprofSentAccentLight, NetprofSentAccentDark),
+            formatBytes(data.tcpSentBytes),
+            formatBytes(data.udpSentBytes)
+        )
+        SummaryCard(
+            "Total Received",
+            formatBytes(data.totalRecvBytes),
+            data.totalRecvCount.toString(),
+            formatRate(data.recvBytesPerSec),
+            netprofAccent(NetprofRecvAccentLight, NetprofRecvAccentDark),
+            formatBytes(data.tcpRecvBytes),
+            formatBytes(data.udpRecvBytes)
+        )
+
+        // --- NEW: Calculate averages and 24h estimate ---
+        val uptimeSec = data.uptimeMillis / 1000.0
+        val avgSentBps = if (uptimeSec > 0) (data.totalSentBytes / uptimeSec).toLong() else 0L
+        val avgRecvBps = if (uptimeSec > 0) (data.totalRecvBytes / uptimeSec).toLong() else 0L
+        val totalNetBytes = data.totalSentBytes + data.totalRecvBytes
+        // Multiply by 86400000 (ms in 24 hours) to get the 24h estimate
+        val estimate24hBytes = if (data.uptimeMillis > 0) ((totalNetBytes.toDouble() / data.uptimeMillis) * 86400000.0).toLong() else 0L
+
+        UptimeCard(
+            title = "Tox Uptime",
+            uptime = formatUptime(data.uptimeMillis),
+            avgSendRate = formatRate(avgSentBps),
+            avgRecvRate = formatRate(avgRecvBps),
+            estimate24h = formatBytes(estimate24hBytes),
+            accent = netprofAccent(NetprofUptimeAccentLight, NetprofUptimeAccentDark),
+            modifier = Modifier.weight(1f) // Makes it exactly 1/3 of the row width
+        )
+    }
+}
+
+@Composable
+private fun NetprofHeader()
+{
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = "Tox Profiler",
+            style = MaterialTheme.typography.h4,
+            fontWeight = FontWeight.Bold,
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("Run in background", fontSize = 14.sp)
+            Spacer(modifier = Modifier.width(8.dp))
+            Switch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
         }
     }
 }
