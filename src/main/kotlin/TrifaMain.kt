@@ -98,18 +98,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.awt.SwingPanel
-import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.PathEffect
-import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.drawscope.DrawScope
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
@@ -174,7 +168,6 @@ import com.zoffcc.applications.trifa.HelperNotification.init_system_tray
 import com.zoffcc.applications.trifa.HelperNotification.set_resouces_dir
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
-import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_COMPOSE_UI_UPDATES
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__audio_input_filter
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__do_not_sync_av
@@ -3028,51 +3021,3 @@ fun testDatabasePassword(password: String): Boolean {
 
     return debug__cipher_version != null && debug__cipher_version.length >= 1
 }
-
-fun Modifier.randomDebugBorder(): Modifier =
-    if (DEBUG_COMPOSE_UI_UPDATES)
-    {
-        Modifier.padding(3.dp).border(width = 4.dp,
-            color = Color(
-                Random().nextInt(0, 255),
-                Random().nextInt(0, 255),
-                Random().nextInt(0, 255)),
-            shape = RectangleShape)
-    }
-    else
-    {
-        Modifier
-    }
-
-@Suppress("unused")
-fun Modifier.randomDebugBorder2(): Modifier =
-    Modifier.padding(3.dp).border(width = 4.dp,
-        color = Color(
-            Random().nextInt(0, 255),
-            Random().nextInt(0, 255),
-            Random().nextInt(0, 255)),
-        shape = RectangleShape)
-
-fun Modifier.dashedBorder(strokeWidth: Dp, color: Color, cornerRadiusDp: Dp) = composed(
-    factory = {
-        val density = LocalDensity.current
-        val strokeWidthPx = density.run { strokeWidth.toPx() }
-        val cornerRadiusPx = density.run { cornerRadiusDp.toPx() }
-
-        then(
-            Modifier.drawWithCache {
-                onDrawBehind {
-                    val stroke = Stroke(
-                        width = strokeWidthPx,
-                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(10f, 10f), 0f)
-                    )
-                    drawRoundRect(
-                        color = color,
-                        style = stroke,
-                        cornerRadius = CornerRadius(cornerRadiusPx)
-                    )
-                }
-            }
-        )
-    }
-)
