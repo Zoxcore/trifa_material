@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import BG_COLOR_OWN_RELAY_CONTACT_ITEM
@@ -22,10 +23,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.AlertDialog
-import androidx.compose.material.Icon
 import androidx.compose.material.Text
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.AccountCircle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -53,14 +51,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.zoffcc.applications.trifa.HelperGeneric.delete_friend_wrapper
 import com.zoffcc.applications.trifa.HelperGeneric.delete_only_msgs_and_files_friend_wrapper
-import com.zoffcc.applications.trifa.HelperGeneric.update_savedata_file_wrapper
-import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperRelay.delete_relay
 import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
 import com.zoffcc.applications.trifa.HelperRelay.is_own_relay
 import com.zoffcc.applications.trifa.HelperRelay.remove_own_relay_in_db
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_invite_friend
 import com.zoffcc.applications.trifa.StateContacts
 import contactstore
 import friendsettingsstore
@@ -407,10 +401,7 @@ fun ContactList(
                     onClick = {
                         showConfirmInviteDialog = false
                         GlobalScope.launch {
-                            val group_num = HelperGroup.tox_group_by_groupid__wrapper(groupIdSnapshot)
-                            val friend_num = tox_friend_by_public_key(contactToInviteSnapshot.pubkey)
-                            tox_group_invite_friend(group_num, friend_num)
-                            update_savedata_file_wrapper()
+                            GroupActions.invite_friend(groupIdSnapshot, contactToInviteSnapshot.pubkey)
                         }
                         contactToInvite = null
                         pendingInviteGroupId = null
@@ -629,7 +620,6 @@ fun ContactList(
             }
         }
     }
-
 
     VerticallyScrollableArea(modifier = Modifier.randomDebugBorder().fillMaxSize()) { scrollState ->
         LazyColumn(

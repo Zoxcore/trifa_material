@@ -2,6 +2,7 @@
 
 package org.briarproject.briar.desktop.contact
 
+import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import GROUP_COLLAPSED_PEER_COLUMN_WIDTH
 import GROUP_PEER_COLUMN_WIDTH
@@ -14,10 +15,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.AlertDialog
 import androidx.compose.material.Button
 import androidx.compose.material.OutlinedTextField
@@ -34,7 +33,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,28 +41,18 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
-import com.zoffcc.applications.trifa.HelperGeneric
-import com.zoffcc.applications.trifa.HelperGeneric.force_update_group_peerlist_ui
 import com.zoffcc.applications.trifa.HelperGeneric.get_self_group_role
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_founder
 import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_moderator
 import com.zoffcc.applications.trifa.HelperGroup
 import com.zoffcc.applications.trifa.HelperGroup.tox_group_by_groupid__wrapper
-import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.MainActivity
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_kick_peer
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_set_role
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_peer_by_public_key
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_public_key
 import com.zoffcc.applications.trifa.StateGroupPeers
-import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.ToxVars
-import groupstore
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -145,10 +133,7 @@ fun GroupPeerList(
                         GlobalScope.launch(Dispatchers.IO) {
                             try
                             {
-                                val group_num = tox_group_by_groupid__wrapper(kickPeerSnapshot.groupID)
-                                val peernum = tox_group_peer_by_public_key(group_num, kickPeerSnapshot.pubkey)
-                                tox_group_mod_kick_peer(group_num, peernum)
-                                force_update_group_peerlist_ui(kickPeerSnapshot.groupID)
+                                GroupActions.kick_peer(kickPeerSnapshot.groupID, kickPeerSnapshot.pubkey)
                             } catch (_: Exception)
                             {
                             }
@@ -347,10 +332,7 @@ fun GroupPeerList(
                                 GlobalScope.launch(Dispatchers.IO) {
                                     try
                                     {
-                                        val group_num = HelperGroup.tox_group_by_groupid__wrapper(item.groupID)
-                                        val peernum = MainActivity.tox_group_peer_by_public_key(group_num, item.pubkey)
-                                        tox_group_mod_set_role(group_num, peernum, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
-                                        force_update_group_peerlist_ui(item.groupID)
+                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
                                     } catch (_: Exception)
                                     {
                                     }
@@ -364,10 +346,7 @@ fun GroupPeerList(
                                 GlobalScope.launch(Dispatchers.IO) {
                                     try
                                     {
-                                        val group_num = HelperGroup.tox_group_by_groupid__wrapper(item.groupID)
-                                        val peernum = MainActivity.tox_group_peer_by_public_key(group_num, item.pubkey)
-                                        tox_group_mod_set_role(group_num, peernum, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value)
-                                        force_update_group_peerlist_ui(item.groupID)
+                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value)
                                     } catch (_: Exception)
                                     {
                                     }
@@ -381,10 +360,7 @@ fun GroupPeerList(
                                 GlobalScope.launch(Dispatchers.IO) {
                                     try
                                     {
-                                        val group_num = HelperGroup.tox_group_by_groupid__wrapper(item.groupID)
-                                        val peernum = MainActivity.tox_group_peer_by_public_key(group_num, item.pubkey)
-                                        tox_group_mod_set_role(group_num, peernum, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
-                                        force_update_group_peerlist_ui(item.groupID)
+                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
                                     } catch (_: Exception)
                                     {
                                     }
@@ -448,4 +424,3 @@ private fun lightenColor(color: Int, fraction: Double): Int
 {
     return min(color + color * fraction, 255.0).toInt()
 }
-
