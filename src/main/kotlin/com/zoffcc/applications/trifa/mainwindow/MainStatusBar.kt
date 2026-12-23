@@ -45,7 +45,7 @@ import com.zoffcc.applications.trifa.ui.Tooltip
 fun MainStatusBar()
 {
     Row(
-        modifier = Modifier.randomDebugBorder().height(MAIN_STATUS_BAR_HEIGHT).fillMaxWidth(),
+        modifier = Modifier.randomDebugBorder().height(AppTheme.sizes.main_status_bar_height).fillMaxWidth(),
         verticalAlignment = Alignment.Bottom)
     {
         Spacer(modifier = Modifier.width(5.dp))

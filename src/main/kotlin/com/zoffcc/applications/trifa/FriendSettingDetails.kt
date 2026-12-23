@@ -5,7 +5,6 @@ package com.zoffcc.applications.trifa
 import com.zoffcc.applications.trifa.design.AppTheme
 import FriendActions
 import MessageRepository
-import SETTINGS_HEADER_SIZE
 import SnackBarToast
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.Button
@@ -197,7 +196,7 @@ fun save_friend_alias(friend_pubkey: String?, alias_text: String)
 @Composable
 fun FriendSettingDetailV(header: String, content: @Composable (ColumnScope.() -> Unit)) =
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().height(SETTINGS_HEADER_SIZE).padding(horizontal = 16.dp),
+        Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
         {
             Text(header, style = MaterialTheme.typography.h4, color = MaterialTheme.colors.onSurface)
@@ -217,7 +216,7 @@ fun FriendDetailItem(
     label: String,
     description: String,
     setting: @Composable (RowScope.() -> Unit),
-) = Row(Modifier.fillMaxWidth().height(SETTINGS_HEADER_SIZE).padding(horizontal = 16.dp).semantics(mergeDescendants = true) { // it would be nicer to derive the contentDescriptions from the descendants automatically
+) = Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp).semantics(mergeDescendants = true) { // it would be nicer to derive the contentDescriptions from the descendants automatically
     // which is currently not supported in Compose for Desktop
     // see https://github.com/JetBrains/compose-jb/issues/2111
     contentDescription = description

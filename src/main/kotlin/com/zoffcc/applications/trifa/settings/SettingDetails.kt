@@ -22,7 +22,6 @@ package com.zoffcc.applications.trifa.settings
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
-import SETTINGS_HEADER_SIZE
 import SnackBarToast
 import UIScaleItem
 import androidx.compose.foundation.VerticalScrollbar
@@ -1179,7 +1178,7 @@ private fun own_relay_settings()
 @Composable
 fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit)) =
     Column(Modifier.fillMaxSize()) {
-        Row(Modifier.fillMaxWidth().height(SETTINGS_HEADER_SIZE).padding(horizontal = 16.dp),
+        Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
         {
             Text(header, style = MaterialTheme.typography.h4, color = MaterialTheme.colors.onSurface)
@@ -1210,7 +1209,7 @@ fun DetailItem(
         contentAlignment = Alignment.Center
     ) {
         Row(Modifier.fillMaxWidth()
-            .height(SETTINGS_HEADER_SIZE)
+            .height(AppTheme.sizes.settings_header_size)
             .padding(horizontal = 16.dp)
             .semantics(mergeDescendants = true) {
                 contentDescription = description

@@ -1,39 +1,12 @@
 @file:Suppress("FunctionName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.unit.dp
 
 // ---------------------------------------------------------------------------
-// Shape and size values shared by the friend and the group chat bubbles.
-// Change a value here and both kinds of bubbles follow.
+// The shape of the friend and the group chat bubbles.
+// The corner sizes are in AppTheme.sizes (design/AppSizes.kt).
 // ---------------------------------------------------------------------------
-
-// Space between the avatar and the bubble of another person.
-val BUBBLE_AVATAR_GAP = 6.dp
-
-// Width of the colored border around bubbles of a group founder or moderator.
-val BUBBLE_ROLE_BORDER_WIDTH = 2.dp
-
-// Width of a file card inside a bubble. Same as the audio player.
-val FILE_CARD_WIDTH = 300.dp
-
-// Size of the square tile with the file extension on the left of a file card.
-val FILE_CARD_TILE_SIZE = 36.dp
-
-// Size of the loading icon, as a part of the picture preview (0.3 = 30 percent).
-const val IMAGE_PLACEHOLDER_SCALE = 0.3f
-
-// Corner radius of the picture preview inside a bubble.
-val IMAGE_PREVIEW_CORNER_RADIUS = 12.dp
-
-// Radius of a corner where two bubbles of one sender touch.
-val BUBBLE_CORNER_RADIUS_JOINED = 6.dp
-
-// Radius of the three round corners of a bubble.
-val BUBBLE_CORNER_RADIUS = 16.dp
-
-// Radius of the small corner at the bottom, on the side of the sender.
-val BUBBLE_CORNER_RADIUS_SMALL = 4.dp
 
 /**
  * The outline of a chat bubble.
@@ -50,30 +23,30 @@ fun chat_bubble_shape(isMyMessage: Boolean,
                       isFirstInCluster: Boolean = true,
                       isLastInCluster: Boolean = true): RoundedCornerShape
 {
-    var side_top_corner = BUBBLE_CORNER_RADIUS
+    var side_top_corner = AppTheme.sizes.bubble_corner_radius
     if (!isFirstInCluster)
     {
-        side_top_corner = BUBBLE_CORNER_RADIUS_JOINED
+        side_top_corner = AppTheme.sizes.bubble_corner_radius_joined
     }
-    var side_bottom_corner = BUBBLE_CORNER_RADIUS_SMALL
+    var side_bottom_corner = AppTheme.sizes.bubble_corner_radius_small
     if (!isLastInCluster)
     {
-        side_bottom_corner = BUBBLE_CORNER_RADIUS_JOINED
+        side_bottom_corner = AppTheme.sizes.bubble_corner_radius_joined
     }
 
     if (isMyMessage)
     {
         return RoundedCornerShape(
-            topStart = BUBBLE_CORNER_RADIUS,
+            topStart = AppTheme.sizes.bubble_corner_radius,
             topEnd = side_top_corner,
             bottomEnd = side_bottom_corner,
-            bottomStart = BUBBLE_CORNER_RADIUS
+            bottomStart = AppTheme.sizes.bubble_corner_radius
         )
     }
     return RoundedCornerShape(
         topStart = side_top_corner,
-        topEnd = BUBBLE_CORNER_RADIUS,
-        bottomEnd = BUBBLE_CORNER_RADIUS,
+        topEnd = AppTheme.sizes.bubble_corner_radius,
+        bottomEnd = AppTheme.sizes.bubble_corner_radius,
         bottomStart = side_bottom_corner
     )
 }

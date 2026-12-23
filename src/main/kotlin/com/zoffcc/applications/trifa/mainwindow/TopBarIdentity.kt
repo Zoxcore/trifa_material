@@ -56,8 +56,8 @@ fun ToxIDQRCode()
         }
     }
 
-    val QRCODE_BOX_WIDTH_SMALL = MYTOXID_HEIGHT
-    val QRCODE_BOX_HEIGHT_SMALL = MYTOXID_HEIGHT
+    val QRCODE_BOX_WIDTH_SMALL = AppTheme.sizes.mytoxid_height
+    val QRCODE_BOX_HEIGHT_SMALL = AppTheme.sizes.mytoxid_height
     val QRCODE_BOX_WIDTH_LARGE = 150.dp
     val QRCODE_BOX_HEIGHT_LARGE = 150.dp
     var qrcode_box_width by remember { mutableStateOf(QRCODE_BOX_WIDTH_SMALL) }
@@ -93,7 +93,7 @@ fun ToxIDTextField()
     val toxdata by toxdatastore.stateFlow.collectAsState()
     TextField(enabled = true, readOnly = true, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
-        modifier = Modifier.width(MYTOXID_WIDTH).height(MYTOXID_HEIGHT).padding(0.dp),
+        modifier = Modifier.width(AppTheme.sizes.mytoxid_width).height(AppTheme.sizes.mytoxid_height).padding(0.dp),
         colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
@@ -109,7 +109,7 @@ fun SaveDataPath()
     val savepathdata by savepathstore.stateFlow.collectAsState()
     TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
         textStyle = TextStyle(fontSize = AppTheme.text.body_small),
-        modifier = Modifier.width(SAVEDATA_PATH_WIDTH).height(SAVEDATA_PATH_HEIGHT).padding(0.dp),
+        modifier = Modifier.width(AppTheme.sizes.savedata_path_width).height(AppTheme.sizes.savedata_path_height).padding(0.dp),
         colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
@@ -126,7 +126,7 @@ fun UIScaleItem(
     label: String,
     description: String,
     setting: @Composable (RowScope.() -> Unit),
-) = Row(Modifier.randomDebugBorder().fillMaxWidth().height(UISCALE_ITEM_HEIGHT)
+) = Row(Modifier.randomDebugBorder().fillMaxWidth().height(AppTheme.sizes.uiscale_item_height)
     .padding(horizontal = 16.dp).
     semantics(mergeDescendants = true) { // it would be nicer to derive the contentDescriptions from the descendants automatically
     // which is currently not supported in Compose for Desktop

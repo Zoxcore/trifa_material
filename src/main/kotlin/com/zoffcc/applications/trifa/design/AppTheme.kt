@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
  *     AppTheme.colors.chat.my_message      a color      (AppColors.kt)
  *     AppTheme.text.small                  a text size  (AppText.kt)
  *     AppTheme.shapes.large                a shape      (AppShapes.kt)
+ *     AppTheme.sizes.contact_column_width  a size       (AppSizes.kt)
  *
  * An AppLook is one complete look. The app has one look, DEFAULT_LOOK. To add a
  * second one (for example a dark look), make another AppLook and call
@@ -33,6 +34,7 @@ class AppLook(
     val colors: AppColors = AppColors(),
     val text: AppTextSizes = AppTextSizes(),
     val shapes: AppShapes = AppShapes(),
+    val sizes: AppSizes = AppSizes(),
     val material3_colors: ColorScheme = default_material3_colors()
 )
 
@@ -53,6 +55,9 @@ object AppTheme
 
     val shapes: AppShapes
         get() = current_look.shapes
+
+    val sizes: AppSizes
+        get() = current_look.sizes
 
     /**
      * Switches the whole app to another look.

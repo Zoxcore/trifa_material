@@ -3,9 +3,6 @@ package com.zoffcc.applications.trifa.lists
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort
-import GROUPITEM_HEIGHT
-import GROUPS_COLLAPSED_COLUMN_WIDTH
-import GROUPS_COLUMN_WIDTH
 import androidx.compose.foundation.ContextMenuArea
 import androidx.compose.foundation.ContextMenuItem
 import androidx.compose.foundation.background
@@ -52,7 +49,7 @@ fun GroupList(
     groupList: StateGroups,
     peercollapsed: Boolean,
 ) = Column(
-    modifier = Modifier.fillMaxHeight().width(if(peercollapsed) GROUPS_COLLAPSED_COLUMN_WIDTH else GROUPS_COLUMN_WIDTH).background(Color.Transparent),
+    modifier = Modifier.fillMaxHeight().width(if(peercollapsed) AppTheme.sizes.groups_collapsed_column_width else AppTheme.sizes.groups_column_width).background(Color.Transparent),
 ) {
     // HINT: null while the delete dialog is closed
     var itemToDelete by remember { mutableStateOf<GroupItem?>(null) }
@@ -125,7 +122,7 @@ fun GroupList(
                     selected = (groupList.selectedGroupId == item.groupId)
                 ) {
                     val modifier = Modifier
-                        .heightIn(min = GROUPITEM_HEIGHT)
+                        .heightIn(min = AppTheme.sizes.groupitem_height)
                         .fillMaxWidth()
                         .padding(vertical = 8.dp)
                         .padding(start = if(peercollapsed) 2.dp else 3.dp, end = if(peercollapsed) 0.dp else 3.dp)
