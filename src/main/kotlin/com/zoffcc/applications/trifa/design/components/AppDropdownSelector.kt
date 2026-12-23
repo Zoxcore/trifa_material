@@ -2,17 +2,18 @@
 
 package com.zoffcc.applications.trifa.design.components
 
-import com.zoffcc.applications.trifa.design.components.AppText
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -21,17 +22,19 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.design.AppTheme
 
-private val SELECTOR_MIN_WIDTH = 160.dp
+// HINT: a fixed width, so the selector stands on the right side of its row like a switch does
+private val SELECTOR_WIDTH = 220.dp
 private val SELECTOR_PADDING_HORIZONTAL = 12.dp
 private val SELECTOR_PADDING_VERTICAL = 8.dp
 
 /**
- * Shows the chosen entry of [options] with a small arrow. A click opens
- * the list of all entries, a click on an entry calls [onSelect] with
- * its position in [options].
+ * A box with a thin border that shows the chosen entry of [options] and
+ * a small arrow. A click opens the list of all entries (as wide as the
+ * box), a click on an entry calls [onSelect] with its position in [options].
  */
 @Composable
 fun AppDropdownSelector(options: List<String>,
@@ -48,16 +51,21 @@ fun AppDropdownSelector(options: List<String>,
     Box(modifier = modifier) {
         Row(
             modifier = Modifier
-                .widthIn(min = SELECTOR_MIN_WIDTH)
-                .clip(AppTheme.shapes.button)
+                .width(SELECTOR_WIDTH)
+                .clip(AppTheme.shapes.medium)
+                .border(AppTheme.sizes.border_thin, MaterialTheme.colorScheme.outline, AppTheme.shapes.medium)
                 .clickable { list_is_open = true }
                 .padding(horizontal = SELECTOR_PADDING_HORIZONTAL, vertical = SELECTOR_PADDING_VERTICAL),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppText(text = selected_text, modifier = Modifier.weight(1f))
+            AppText(text = selected_text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
         }
-        DropdownMenu(expanded = list_is_open, onDismissRequest = { list_is_open = false }) {
+        DropdownMenu(
+            expanded = list_is_open,
+            onDismissRequest = { list_is_open = false },
+            modifier = Modifier.width(SELECTOR_WIDTH)
+        ) {
             for (index in options.indices)
             {
                 DropdownMenuItem(
