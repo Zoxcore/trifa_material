@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -68,7 +67,6 @@ import androidx.compose.material.icons.filled.LinkOff
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.NoiseAware
-import androidx.compose.material.icons.filled.QrCode2
 import androidx.compose.material.icons.filled.RawOff
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.SafetyCheck
@@ -106,7 +104,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -121,7 +118,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -195,9 +191,6 @@ import com.zoffcc.applications.trifa.TrifaToxService.Companion.load_grouppeers
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
 import com.zoffcc.applications.trifa.VideoBox
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
-import io.github.alexzhirkevich.qrose.options.QrBrush
-import io.github.alexzhirkevich.qrose.options.solid
-import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
@@ -2235,84 +2228,6 @@ fun App()
     }
 } // End of App()
 
-@OptIn(ExperimentalFoundationApi::class)
-@Composable
-private fun ToxIDQRCode()
-{
-    val toxdata by toxdatastore.stateFlow.collectAsState()
-    val qrcodePainter = rememberQrCodePainter(toxdata.mytoxid, toxdata.mytoxid) {
-        colors {
-            dark = QrBrush.solid(Color.Black)
-            light = QrBrush.solid(Color.White)
-            frame = QrBrush.solid(Color.Blue)
-        }
-    }
-
-    val QRCODE_BOX_WIDTH_SMALL = MYTOXID_HEIGHT
-    val QRCODE_BOX_HEIGHT_SMALL = MYTOXID_HEIGHT
-    val QRCODE_BOX_WIDTH_LARGE = 150.dp
-    val QRCODE_BOX_HEIGHT_LARGE = 150.dp
-    var qrcode_box_width by remember { mutableStateOf(QRCODE_BOX_WIDTH_SMALL) }
-    var qrcode_box_height by remember { mutableStateOf(QRCODE_BOX_HEIGHT_SMALL) }
-    var qrcode_box_small by remember { mutableStateOf(true)}
-    val image_qrcode_icon = rememberVectorPainter(Icons.Filled.QrCode2)
-    Image(if (qrcode_box_small) image_qrcode_icon else qrcodePainter,
-        modifier = Modifier.width(qrcode_box_width).
-        height(qrcode_box_height).
-        padding(start = 5.dp).
-        combinedClickable(onClick = {
-                if (qrcode_box_small)
-                {
-                    qrcode_box_width = QRCODE_BOX_WIDTH_LARGE
-                    qrcode_box_height = QRCODE_BOX_HEIGHT_LARGE
-                    qrcode_box_small = false
-                }
-                else
-                {
-                    qrcode_box_width = QRCODE_BOX_WIDTH_SMALL
-                    qrcode_box_height = QRCODE_BOX_HEIGHT_SMALL
-                    qrcode_box_small = true
-                }
-            })
-        ,
-        contentDescription = "my ToxID QR-Code",
-        contentScale = ContentScale.Fit)
-}
-
-@Composable
-private fun ToxIDTextField()
-{
-    val toxdata by toxdatastore.stateFlow.collectAsState()
-    TextField(enabled = true, readOnly = true, singleLine = true,
-        textStyle = TextStyle(fontSize = 13.sp),
-        modifier = Modifier.width(MYTOXID_WIDTH).height(MYTOXID_HEIGHT).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
-        keyboardOptions = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None,
-        autoCorrect = false,
-    ), value = toxdata.mytoxid, placeholder = {
-        Text("my ToxID ...", fontSize = 13.sp)
-    }, onValueChange = {})
-}
-
-@Composable
-private fun SaveDataPath()
-{
-    val savepathdata by savepathstore.stateFlow.collectAsState()
-    TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
-        textStyle = TextStyle(fontSize = 13.sp),
-        modifier = Modifier.width(SAVEDATA_PATH_WIDTH).height(SAVEDATA_PATH_HEIGHT).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
-        keyboardOptions = KeyboardOptions(
-        capitalization = KeyboardCapitalization.None,
-        autoCorrect = false,
-    ), value = savepathdata.savePath, placeholder = {
-        Text("save file path ...", fontSize = 13.sp)
-    }, onValueChange = {
-        savepathstore.updatePath(it)
-    })
-}
-
 @OptIn(DelicateCoroutinesApi::class)
 fun main(args: Array<String>) = application(exitProcessOnExit = true) {
 
@@ -2953,20 +2868,4 @@ private fun onWindowRelocate(position: WindowPosition)
     // println("pos : onWindowRelocate $position " + position.x.value.toString() + " " + position.y.value.toString())
     global_prefs.put("main.window.position.x", position.x.value.toString())
     global_prefs.put("main.window.position.y", position.y.value.toString())
-}
-
-@Composable
-fun UIScaleItem(
-    label: String,
-    description: String,
-    setting: @Composable (RowScope.() -> Unit),
-) = Row(Modifier.randomDebugBorder().fillMaxWidth().height(UISCALE_ITEM_HEIGHT)
-    .padding(horizontal = 16.dp).
-    semantics(mergeDescendants = true) { // it would be nicer to derive the contentDescriptions from the descendants automatically
-    // which is currently not supported in Compose for Desktop
-    // see https://github.com/JetBrains/compose-jb/issues/2111
-    contentDescription = description
-}, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.End) {
-    Text(label)
-    setting()
 }
