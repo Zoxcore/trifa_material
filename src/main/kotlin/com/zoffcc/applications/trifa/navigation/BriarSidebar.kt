@@ -64,21 +64,40 @@ import randomDebugBorder
 
 val SIDEBAR_WIDTH = 56.dp
 
-@OptIn(DelicateCoroutinesApi::class, ExperimentalFoundationApi::class)
+/**
+ * What the sidebar shows.
+ */
+class SidebarState(
+    val selected_mode: UiMode,
+    val unread_friend_messages: Int,
+    val unread_group_messages: Int,
+    // HINT: the arrow at the bottom that makes the lists narrow. Only there while Tox runs
+    val show_collapse_button: Boolean,
+    val lists_collapsed: Boolean
+)
+
+/**
+ * Collects what the sidebar shows and what its buttons do, and draws it
+ * with SidebarLayout.
+ */
+@OptIn(DelicateCoroutinesApi::class)
 @Composable
 fun BriarSidebar(
     uiMode: UiMode,
     setUiMode: (UiMode) -> Unit,
 )
 {
-    @Composable
-    fun BriarSidebarButtonFunc(
-        mode: UiMode,
-        messageCount: Int = 0,
-    ) = BriarSidebarButton(
-        selected = uiMode == mode,
-        onClick = ui_test_clickable("sidebar_" + mode.name.lowercase()) {
-                    setUiMode(mode)
+    val global_state by globalstore.stateFlow.collectAsState()
+    SidebarLayout(
+        state = SidebarState(
+            selected_mode = uiMode,
+            unread_friend_messages = global_state.contacts_unread_message_count,
+            unread_group_messages = global_state.contacts_unread_group_message_count,
+            show_collapse_button = global_state.toxRunning,
+            lists_collapsed = globalstore.isPeerListCollapse()
+        ),
+        onSelectMode = { mode ->
+            setUiMode(mode)
             if (mode == UiMode.CONTACTS)
             {
                 GlobalScope.launch { globalstore.try_clear_unread_message_count() }
@@ -87,54 +106,85 @@ fun BriarSidebar(
             {
                 GlobalScope.launch { globalstore.try_clear_unread_group_message_count() }
             }
-                  },
-        icon = mode.icon,
-        contentDescription = "",
-        tooltip = null,
-        sideBarButtonState = if (messageCount == 0) None else UnreadMessages(messageCount),
+        },
+        onToggleCollapse = {
+            globalstore.updatePeerListCollapse(!globalstore.isPeerListCollapse())
+            Log.i(TAG, "PeerListCollapse=" + globalstore.isPeerListCollapse())
+        }
     )
+}
+
+/**
+ * Draws the sidebar. It only uses its parameters, so its look can be
+ * changed without touching what the buttons do.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun SidebarLayout(state: SidebarState,
+                  onSelectMode: (UiMode) -> Unit,
+                  onToggleCollapse: () -> Unit)
+{
+    @Composable
+    fun ModeButton(mode: UiMode, messageCount: Int = 0)
+    {
+        var button_state: SidebarButtonState = None
+        if (messageCount != 0)
+        {
+            button_state = UnreadMessages(messageCount)
+        }
+        BriarSidebarButton(
+            selected = (state.selected_mode == mode),
+            // HINT: a test build can press these as sidebar_contacts, sidebar_groups, sidebar_settings ...
+            onClick = ui_test_clickable("sidebar_" + mode.name.lowercase()) {
+                onSelectMode(mode)
+            },
+            icon = mode.icon,
+            contentDescription = "",
+            tooltip = null,
+            sideBarButtonState = button_state,
+        )
+    }
 
     Column(
         modifier = Modifier.randomDebugBorder().width(SIDEBAR_WIDTH)
             .fillMaxHeight().padding(vertical = 4.dp).selectableGroup(),
         verticalArrangement = spacedBy(4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-    ) { // profile button
+    ) {
         Spacer(Modifier.height(4.dp))
-        val current_globalstate by globalstore.stateFlow.collectAsState()
-        BriarSidebarButtonFunc(UiMode.CONTACTS, messageCount = current_globalstate.contacts_unread_message_count)
-        BriarSidebarButtonFunc(UiMode.GROUPS, messageCount = current_globalstate.contacts_unread_group_message_count)
+        ModeButton(UiMode.CONTACTS, messageCount = state.unread_friend_messages)
+        ModeButton(UiMode.GROUPS, messageCount = state.unread_group_messages)
         Tooltip(text = "Settings") {
-            BriarSidebarButtonFunc(UiMode.SETTINGS)
+            ModeButton(UiMode.SETTINGS)
         }
         Tooltip(text = "Add Friend") {
-            BriarSidebarButtonFunc(UiMode.ADDFRIEND)
+            ModeButton(UiMode.ADDFRIEND)
         }
         Tooltip(text = "Add Group") {
-            BriarSidebarButtonFunc(UiMode.ADDGROUP)
+            ModeButton(UiMode.ADDGROUP)
         }
         Tooltip(text = "Tox Profiler") {
-            BriarSidebarButtonFunc(UiMode.NETPROFILER)
+            ModeButton(UiMode.NETPROFILER)
         }
-        BriarSidebarButtonFunc(UiMode.ABOUT)
-        val global_store by globalstore.stateFlow.collectAsState()
-        if (global_store.toxRunning)
+        ModeButton(UiMode.ABOUT)
+        if (state.show_collapse_button)
         {
-            val targetState = globalstore.isPeerListCollapse()
-                BriarSidebarButton(
-                    selected = false,
-                    onClick = {
-                        globalstore.updatePeerListCollapse(!globalstore.isPeerListCollapse())
-                        Log.i(TAG, "PeerListCollapse=" + globalstore.isPeerListCollapse())
-                    },
-                    tooltip = if (targetState) "expand" else "collapse",
-                    icon = if (targetState) Icons.AutoMirrored.Filled.ArrowForward
-                    else Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = "",
-                    sideBarButtonState = None
-                )
+            var collapse_tooltip = "collapse"
+            var collapse_icon = Icons.AutoMirrored.Filled.ArrowBack
+            if (state.lists_collapsed)
+            {
+                collapse_tooltip = "expand"
+                collapse_icon = Icons.AutoMirrored.Filled.ArrowForward
+            }
+            BriarSidebarButton(
+                selected = false,
+                onClick = onToggleCollapse,
+                tooltip = collapse_tooltip,
+                icon = collapse_icon,
+                contentDescription = "",
+                sideBarButtonState = None
+            )
         }
-
     }
 }
 
