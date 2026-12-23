@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import androidx.compose.foundation.layout.BoxScope
@@ -82,21 +83,21 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
     var label = ""
     var icon = Icons.Filled.Star
     var back_color = Color.Transparent
-    var text_color = Color.Black
+    var text_color = AppTheme.colors.file.extension_text
 
     if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
         label = "Founder"
         icon = Icons.Filled.Star
-        back_color = ChatColorsConfig.NGC_FOUNDER_BADGE_BACKGROUND
-        text_color = ChatColorsConfig.NGC_FOUNDER_BADGE_TEXT
+        back_color = AppTheme.colors.roles.founder_badge_background
+        text_color = AppTheme.colors.roles.founder_badge_text
     }
     else if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
         label = "Moderator"
         icon = Icons.Filled.Security
-        back_color = ChatColorsConfig.NGC_MODERATOR_BADGE_BACKGROUND
-        text_color = ChatColorsConfig.NGC_MODERATOR_BADGE_TEXT
+        back_color = AppTheme.colors.roles.moderator_badge_background
+        text_color = AppTheme.colors.roles.moderator_badge_text
     }
     else
     {
@@ -139,13 +140,13 @@ fun PrivateMarker(ui_scale: Float)
             Box(
                 modifier = Modifier
                     .size(12.dp * ui_scale)
-                    .border(1.dp, Color.Black, CircleShape)
-                    .background(Color(NGC_PRIVATE_MSG_INDICATOR_COLOR), CircleShape)
+                    .border(1.dp, AppTheme.colors.base.outline, CircleShape)
+                    .background(AppTheme.colors.chat.private_marker, CircleShape)
             )
             Spacer(modifier = Modifier.width(5.dp * ui_scale))
             Text(
                 text = "Private",
-                color = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+                color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = (11f * ui_scale).sp
@@ -208,7 +209,7 @@ fun private_recipient_color(isMyMessage: Boolean, recipient_pubkey: String?): Co
 {
     if (!isMyMessage || recipient_pubkey.isNullOrEmpty())
     {
-        return ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT
+        return AppTheme.colors.chat.private_marker_text
     }
     return ColorProvider.getColor(true, recipient_pubkey.uppercase())
 }
@@ -238,14 +239,14 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
     if (isMyMessage && name_color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
     {
         // HINT: light colors are hard to read, give them the dark background of the sender line
-        name_modifier = name_modifier.background(Color(NGC_PEER_SHADOW_COLOR), RoundedCornerShape(30)).padding(3.dp)
+        name_modifier = name_modifier.background(AppTheme.colors.chat.peer_name_shadow, RoundedCornerShape(30)).padding(3.dp)
     }
     Row(verticalAlignment = Alignment.CenterVertically)
     {
         Icon(
             imageVector = Icons.Filled.ArrowForward,
             contentDescription = "sent privately to",
-            tint = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+            tint = AppTheme.colors.chat.private_marker_text,
             modifier = Modifier.size(12.dp * ui_scale)
         )
         Spacer(modifier = Modifier.width(4.dp * ui_scale))
@@ -328,10 +329,10 @@ fun file_card_size_text(fullpath: String?): String
 @Composable
 fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
 {
-    var tile_color = ChatColorsConfig.FILE_TILE_BACKGROUND
+    var tile_color = AppTheme.colors.file.tile_background
     if (is_missing)
     {
-        tile_color = ChatColorsConfig.FILE_ERROR_BACKGROUND
+        tile_color = AppTheme.colors.file.error_background
     }
     Box(
         modifier = Modifier
@@ -344,7 +345,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
             Icon(
                 imageVector = Icons.Filled.BrokenImage,
                 contentDescription = "File not available",
-                tint = ChatColorsConfig.FILE_ERROR_TEXT,
+                tint = AppTheme.colors.file.error_text,
                 modifier = Modifier.size(18.dp * ui_scale)
             )
         }
@@ -352,7 +353,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
         {
             Text(
                 text = extension,
-                color = ChatColorsConfig.FILE_TILE_TEXT,
+                color = AppTheme.colors.file.tile_text,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.Bold,
                 fontSize = (10f * ui_scale).sp,
@@ -375,7 +376,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
 fun FileCard(file_name: String,
              sub_text: String,
              ui_scale: Float,
-             sub_color: Color = ChatColorsConfig.TIME_TEXT,
+             sub_color: Color = AppTheme.colors.chat.time_text,
              is_missing: Boolean = false,
              progress: Float = -1f,
              on_click: (() -> Unit)? = null,
@@ -430,8 +431,8 @@ fun FileCard(file_name: String,
                     progress = {
                         progress
                     },
-                    color = ChatColorsConfig.AUDIO_ACCENT,
-                    trackColor = Color.Black.copy(alpha = 0.08f),
+                    color = AppTheme.colors.audio.accent,
+                    trackColor = AppTheme.colors.file.progress_track,
                     strokeCap = StrokeCap.Round,
                     drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().height(4.dp * ui_scale)
@@ -443,8 +444,8 @@ fun FileCard(file_name: String,
             Spacer(modifier = Modifier.width(8.dp * ui_scale))
             Surface(
                 shape = CircleShape,
-                color = Color.White,
-                border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.12f)),
+                color = AppTheme.colors.file.card_background,
+                border = BorderStroke(1.dp, AppTheme.colors.file.card_border),
                 modifier = Modifier
                     .size(22.dp * ui_scale)
                     .clickable {
@@ -454,7 +455,7 @@ fun FileCard(file_name: String,
                 Icon(
                     imageVector = Icons.Filled.Close,
                     contentDescription = "cancel",
-                    tint = ChatColorsConfig.FILE_ERROR_TEXT,
+                    tint = AppTheme.colors.file.error_text,
                     modifier = Modifier.padding(5.dp * ui_scale)
                 )
             }
@@ -465,7 +466,7 @@ fun FileCard(file_name: String,
             Icon(
                 imageVector = Icons.Filled.OpenInNew,
                 contentDescription = "open",
-                tint = ChatColorsConfig.TIME_TEXT,
+                tint = AppTheme.colors.chat.time_text,
                 modifier = Modifier.size(16.dp * ui_scale)
             )
         }
@@ -486,7 +487,7 @@ fun FinishedFileCard(fullpath: String?, fallback_name: String, ui_scale: Float)
             file_name = name,
             sub_text = "File not available",
             ui_scale = ui_scale,
-            sub_color = ChatColorsConfig.FILE_ERROR_TEXT,
+            sub_color = AppTheme.colors.file.error_text,
             is_missing = true
         )
         return
@@ -528,7 +529,7 @@ fun FileActionButton(label: String,
     var border: BorderStroke? = BorderStroke(1.dp, color)
     if (filled)
     {
-        content_color = Color.White
+        content_color = AppTheme.colors.file.button_text
         back_color = color
         border = null
     }
@@ -587,9 +588,9 @@ fun WaitingFileCard(fullpath: String,
         )
         Spacer(modifier = Modifier.height(8.dp * ui_scale))
         Row {
-            FileActionButton("Send file", Icons.Filled.Check, ChatColorsConfig.FILE_SEND_BUTTON, true, ui_scale, on_start)
+            FileActionButton("Send file", Icons.Filled.Check, AppTheme.colors.file.send_button, true, ui_scale, on_start)
             Spacer(modifier = Modifier.width(8.dp * ui_scale))
-            FileActionButton("Cancel", Icons.Filled.Close, ChatColorsConfig.FILE_CANCEL_BUTTON, false, ui_scale, on_cancel)
+            FileActionButton("Cancel", Icons.Filled.Close, AppTheme.colors.file.cancel_button, false, ui_scale, on_cancel)
         }
     }
 }

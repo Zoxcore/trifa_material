@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.Icon
-import androidx.compose.material.OutlinedTextField
 import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
@@ -116,7 +116,7 @@ fun Modifier.privateLockLine(is_locked: Boolean): Modifier
         return this
     }
     return this.drawBehind {
-        drawRect(color = ChatColorsConfig.PRIVATE_LOCK_LINE, size = Size(3.dp.toPx(), size.height))
+        drawRect(color = AppTheme.colors.private_lock.line, size = Size(3.dp.toPx(), size.height))
     }
 }
 
@@ -167,13 +167,13 @@ fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
 fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Boolean,
                       onChange: () -> Unit, onUnlock: () -> Unit, flash: Float = 0f)
 {
-    var banner_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BACKGROUND
+    var banner_color = AppTheme.colors.private_lock.banner_background
     if (!peer_online)
     {
-        banner_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_BANNER_BACKGROUND
+        banner_color = AppTheme.colors.private_lock.offline_banner_background
     }
     // HINT: flash is 0.0 normally and 1.0 at the peak of the "peer switched" blink
-    banner_color = lerp(banner_color, ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON, flash)
+    banner_color = lerp(banner_color, AppTheme.colors.private_lock.unlock_button, flash)
     val recipient_text = private_recipient_text(true, peer_pubkey, peer_name)
     val recipient_color = private_recipient_color(true, peer_pubkey)
     val label_text = buildAnnotatedString {
@@ -196,7 +196,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
 
     Column(modifier = Modifier.fillMaxWidth())
     {
-        Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(ChatColorsConfig.PRIVATE_LOCK_LINE))
+        Box(modifier = Modifier.fillMaxWidth().height(2.dp).background(AppTheme.colors.private_lock.line))
         Row(
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
@@ -208,13 +208,13 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             Icon(
                 imageVector = Icons.Filled.Lock,
                 contentDescription = "private chat is locked",
-                tint = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+                tint = AppTheme.colors.chat.private_marker_text,
                 modifier = Modifier.size(16.dp)
             )
             Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = label_text,
-                color = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
+                color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
                 fontSize = 13.sp,
                 maxLines = 2,
@@ -225,22 +225,22 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             PrivateLockButton(
                 label = "Change",
                 icon = Icons.Filled.SwapHoriz,
-                background_color = Color.White,
-                text_color = ChatColorsConfig.NGC_PRIVATE_MARKER_TEXT,
-                border_color = ChatColorsConfig.PRIVATE_LOCK_BANNER_BORDER,
+                background_color = AppTheme.colors.private_lock.change_button_background,
+                text_color = AppTheme.colors.chat.private_marker_text,
+                border_color = AppTheme.colors.private_lock.banner_border,
                 onClick = onChange
             )
             Spacer(modifier = Modifier.width(6.dp))
             PrivateLockButton(
                 label = "Unlock",
                 icon = Icons.Filled.LockOpen,
-                background_color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON,
-                text_color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_TEXT,
-                border_color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_BORDER,
+                background_color = AppTheme.colors.private_lock.unlock_button,
+                text_color = AppTheme.colors.private_lock.unlock_button_text,
+                border_color = AppTheme.colors.private_lock.unlock_button_border,
                 onClick = onUnlock
             )
         }
-        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(ChatColorsConfig.PRIVATE_LOCK_BANNER_BORDER))
+        Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(AppTheme.colors.private_lock.banner_border))
     }
 }
 
@@ -323,7 +323,7 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     row_modifier = row_modifier.padding(horizontal = 12.dp)
 
     var status_text = "Online"
-    var status_color = ChatColorsConfig.PRIVATE_LOCK_NOTICE_TEXT
+    var status_color = AppTheme.colors.private_lock.notice_text
     var status_weight = FontWeight.SemiBold
     var name_weight = FontWeight.Medium
     if (!is_online)
@@ -473,12 +473,12 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
 @Composable
 fun PrivateLockNoticeStrip(notice: PrivateLockNotice)
 {
-    var strip_color = ChatColorsConfig.PRIVATE_LOCK_NOTICE_BACKGROUND
-    var text_color = ChatColorsConfig.PRIVATE_LOCK_NOTICE_TEXT
+    var strip_color = AppTheme.colors.private_lock.notice_background
+    var text_color = AppTheme.colors.private_lock.notice_text
     if (notice.is_error)
     {
-        strip_color = ChatColorsConfig.PRIVATE_LOCK_ERROR_BACKGROUND
-        text_color = ChatColorsConfig.PRIVATE_LOCK_ERROR_TEXT
+        strip_color = AppTheme.colors.private_lock.error_background
+        text_color = AppTheme.colors.private_lock.error_text
     }
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -520,19 +520,19 @@ fun PrivateSwitchStrip(text: String)
         modifier = Modifier
             .fillMaxWidth()
             .height(40.dp)
-            .background(ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON)
+            .background(AppTheme.colors.private_lock.unlock_button)
             .padding(horizontal = 12.dp)
     ) {
         Icon(
             imageVector = Icons.Filled.SwapHoriz,
             contentDescription = "private chat peer switched",
-            tint = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_TEXT,
+            tint = AppTheme.colors.private_lock.unlock_button_text,
             modifier = Modifier.size(20.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = text,
-            color = ChatColorsConfig.PRIVATE_LOCK_UNLOCK_BUTTON_TEXT,
+            color = AppTheme.colors.private_lock.unlock_button_text,
             fontFamily = DefaultFont,
             fontWeight = FontWeight.Bold,
             fontSize = 14.sp,

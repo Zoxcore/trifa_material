@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -33,7 +34,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -115,7 +115,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
                 val confirmBorderColor = if (start_state.confirmPasswordInput.isEmpty()) {
                     androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
                 } else if (passwordsMatch) {
-                    Color(0xFF4CAF50) // Green
+                    AppTheme.colors.base.ok
                 } else {
                     androidx.compose.material3.MaterialTheme.colorScheme.error // Red
                 }

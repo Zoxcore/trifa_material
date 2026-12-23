@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import DefaultFont
 import GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD
@@ -88,7 +89,7 @@ fun GroupPeerItemRoleCircle(
     modifier: Modifier = Modifier.size(if (peercollapsed) 3.dp else 10.dp),
 ) = Box(
     modifier = modifier
-        .border(if (peercollapsed) 0.dp else 1.dp, Color.Black, CircleShape)
+        .border(if (peercollapsed) 0.dp else 1.dp, AppTheme.colors.base.outline, CircleShape)
         .background(GroupPeerRoleAsBgColor(grouppeerItem.peerRole), CircleShape)
 )
 {
@@ -142,11 +143,11 @@ fun GroupPeerRoleAsBgColor(peerRole: Int) : Color
 {
     if (peerRole == 0) // Founder
     {
-        return Color.Magenta
+        return AppTheme.colors.lists.peer_role_founder
     }
     else if (peerRole == 1) // Moderator
     {
-        return Color.Green
+        return AppTheme.colors.lists.peer_role_moderator
     }
     else if (peerRole == 2) // User
     {
@@ -154,7 +155,7 @@ fun GroupPeerRoleAsBgColor(peerRole: Int) : Color
     }
     else // Observer (muted)
     {
-        return Color.Blue
+        return AppTheme.colors.lists.peer_role_observer
     }
 }
 

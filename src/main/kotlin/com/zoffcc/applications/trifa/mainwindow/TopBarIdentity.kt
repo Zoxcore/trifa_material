@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
@@ -26,7 +27,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.contentDescription
@@ -51,9 +51,9 @@ fun ToxIDQRCode()
     val toxdata by toxdatastore.stateFlow.collectAsState()
     val qrcodePainter = rememberQrCodePainter(toxdata.mytoxid, toxdata.mytoxid) {
         colors {
-            dark = QrBrush.solid(Color.Black)
-            light = QrBrush.solid(Color.White)
-            frame = QrBrush.solid(Color.Blue)
+            dark = QrBrush.solid(AppTheme.colors.base.qr_code_dark)
+            light = QrBrush.solid(AppTheme.colors.base.qr_code_light)
+            frame = QrBrush.solid(AppTheme.colors.base.qr_code_frame)
         }
     }
 
@@ -95,7 +95,7 @@ fun ToxIDTextField()
     TextField(enabled = true, readOnly = true, singleLine = true,
         textStyle = TextStyle(fontSize = 13.sp),
         modifier = Modifier.width(MYTOXID_WIDTH).height(MYTOXID_HEIGHT).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+        colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,
@@ -111,7 +111,7 @@ fun SaveDataPath()
     TextField(enabled = savepathdata.savePathEnabled, singleLine = true,
         textStyle = TextStyle(fontSize = 13.sp),
         modifier = Modifier.width(SAVEDATA_PATH_WIDTH).height(SAVEDATA_PATH_HEIGHT).padding(0.dp),
-        colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+        colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
         keyboardOptions = KeyboardOptions(
         capitalization = KeyboardCapitalization.None,
         autoCorrect = false,

@@ -1,12 +1,12 @@
 @file:Suppress("LocalVariableName", "SimplifyBooleanWithConstants", "LiftReturnOrAssignment")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import com.zoffcc.applications.trifa.HelperFiletransfer.get_incoming_filetransfer_local_filename
@@ -37,7 +37,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         focusRequester = focusRequester,
         chatKey = selectedContactPubkey,
         style = MessageInputStyle(
-            background = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR),
+            background = AppTheme.colors.base.text_field_background,
             placeholder = "Type message..."
         ),
         testNamePrefix = "friend",

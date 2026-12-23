@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.desktop.ui.tooling.preview.Preview
@@ -357,7 +358,7 @@ object AboutIcon : Painter() {
     override val intrinsicSize = Size(256f, 256f)
 
     override fun DrawScope.onDraw() {
-        drawOval(Color(0xFFFFA500))
+        drawOval(AppTheme.colors.base.about_icon)
     }
 }
 
@@ -602,7 +603,7 @@ private fun IncomingVideoPopoutWindow(appIcon: Painter)
                 VideoManager.incomingProcessor?.let {
                     VideoBox(
                         processor = it,
-                        backgroundColor = Color(VIDEO_BOX_BG_COLOR.red, VIDEO_BOX_BG_COLOR.green, VIDEO_BOX_BG_COLOR.blue),
+                        backgroundColor = Color(AppTheme.colors.call.video_box_background.red, AppTheme.colors.call.video_box_background.green, AppTheme.colors.call.video_box_background.blue),
                         modifier = Modifier.randomDebugBorder().fillMaxSize()
                     )
                 }
@@ -750,11 +751,11 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                     ),
                 )
                 TextField(enabled = true,
-                    modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = Color.Gray),
+                    modifier = Modifier.padding(top = 3.dp).align(Alignment.CenterHorizontally).width(400.dp).border(width = 1.dp, color = AppTheme.colors.base.outline_soft),
                     readOnly = false,
                     singleLine = true,
                     textStyle = TextStyle(fontSize = 18.sp),
-                    colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                    colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
                     value = self_name,
                     placeholder = { Text("") },

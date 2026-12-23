@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import SelfActions
 import SETTINGS_HEADER_SIZE
@@ -236,7 +237,7 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                     Text(
                         text = "⚠️  Privacy Warning",
                         style = MaterialTheme.typography.h6,
-                        color = Color(0xFFD32F2F),
+                        color = AppTheme.colors.base.danger_dark,
                         modifier = Modifier.padding(bottom = 12.dp)
                     )
                     Text(
@@ -246,19 +247,19 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                     )
 
                     WarningScenarioItem(
-                        color = Color(0xFF4CAF50), // Green
+                        color = AppTheme.colors.base.ok,
                         title = "Everyday use: friends, family, hobby groups",
                         likelihood = "Negligible",
                         effect = "This feature provides undeniable proof that your PeerID was in the group. Without it, someone can only say 'I saw them there'. With it, they have proof they can show to others. For most people, this changes nothing."
                     )
                     WarningScenarioItem(
-                        color = Color(0xFFF44336), // Red
+                        color = AppTheme.colors.base.danger,
                         title = "Activism, journalism, support group",
                         likelihood = "Think carefully",
                         effect = "In sensitive groups, the danger is someone reporting on you. Normally, an infiltrator can only say 'I saw them in the chat' (which you can deny). With this feature, they get a mathematical proof they can hand to others: 'Here is undeniable proof this PeerID was in this group.'"
                     )
                     WarningScenarioItem(
-                        color = Color(0xFF9E9E9E), // Grey
+                        color = AppTheme.colors.base.neutral,
                         title = "State actor or high-risk target",
                         likelihood = "Changes nothing",
                         effect = "If a powerful adversary is targeting you, they don't need this feature to prove your PeerID is in a group. They likely already have spyware on your phone, can read your screen, and can see your messages. This feature doesn't make you safer, but it also doesn't give them anything they didn't already have."
@@ -753,7 +754,7 @@ private fun set_own_name()
         TextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = 16.sp),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+            colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -800,7 +801,7 @@ private fun set_own_nospam()
             TextField(enabled = true, singleLine = true,
                 textStyle = TextStyle(fontSize = 16.sp),
                 modifier = Modifier.padding(0.dp).weight(1.0f),
-                colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+                colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
                     autoCorrect = false,
@@ -864,7 +865,7 @@ private fun set_own_nospam()
         {
             Text(
                 text = errorMessage ?: "",
-                color = Color.Red,
+                color = AppTheme.colors.base.error_text,
                 style = MaterialTheme.typography.caption,
                 modifier = Modifier.padding(top = 3.dp, start = 20.dp).align(Alignment.Start)
             )
@@ -943,7 +944,7 @@ fun ChangePasswordDialog(onDismiss: () -> Unit) {
                 val confirmBorderColor = if (confirmPasswordInput.isEmpty()) {
                     androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
                 } else if (passwordsMatch) {
-                    Color(0xFF4CAF50)
+                    AppTheme.colors.base.ok
                 } else {
                     androidx.compose.material3.MaterialTheme.colorScheme.error
                 }
@@ -1148,7 +1149,7 @@ private fun own_relay_settings()
         TextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = 16.sp),
             modifier = Modifier.padding(0.dp).weight(1.0f),
-            colors = TextFieldDefaults.textFieldColors(backgroundColor = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)),
+            colors = TextFieldDefaults.textFieldColors(backgroundColor = AppTheme.colors.base.text_field_background),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -1206,7 +1207,7 @@ fun DetailItem(
                 elevation = 4.dp,
                 shape = RoundedCornerShape(topStart = 8.dp, topEnd = 8.dp, bottomStart = 8.dp, bottomEnd = 8.dp)
             )
-            .background(Color.White),
+            .background(AppTheme.colors.base.panel_background),
         contentAlignment = Alignment.Center
     ) {
         Row(Modifier.fillMaxWidth()

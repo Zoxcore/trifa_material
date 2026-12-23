@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import ui_test_clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement.Absolute.spacedBy
@@ -40,17 +41,14 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.OperatingSystem
 import com.zoffcc.applications.trifa.TAG
 import globalstore
 import kotlinx.coroutines.DelicateCoroutinesApi
@@ -162,7 +160,7 @@ fun BriarSidebarButton(
         {
             Badge(
                 modifier = Modifier.offset((-12).dp, 12.dp),
-                backgroundColor = Color.Green,
+                backgroundColor = AppTheme.colors.lists.unread_badge_background,
             )
             {
                 if (sideBarButtonState.messageCount < 90)
@@ -193,7 +191,7 @@ fun BriarSidebarButton(
     }
     else
     {
-        Tooltip(text = tooltip, textcolor = Color.Black) {
+        Tooltip(text = tooltip, textcolor = AppTheme.colors.base.tooltip_text) {
             IconButton(
                 icon = icon,
                 iconSize = 30.dp,

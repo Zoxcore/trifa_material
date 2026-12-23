@@ -1,5 +1,6 @@
 @file:Suppress("unused", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.PointerMatcher
@@ -29,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.pointerInput
@@ -127,7 +127,7 @@ fun MessageActionBar(
         elevation = 2.dp,
         shape = RoundedCornerShape(percent = 50),
         color = MaterialTheme.colors.surface,
-        border = BorderStroke(0.5.dp, Color.Black.copy(alpha = 0.08f)),
+        border = BorderStroke(0.5.dp, AppTheme.colors.chat.action_bar_border),
         modifier = Modifier
             .pointerInput(Unit) {
                 // Right-click anywhere on the bar container hides it

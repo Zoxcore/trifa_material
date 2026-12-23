@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.VerticalScrollbar
@@ -247,7 +248,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                 }
                                             }
                                         }) {
-                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = Color.Black, fontSize = 30.sp, maxLines = 1)
+                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = 30.sp, maxLines = 1)
                                         scope.launch {
                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                             curtext = emojistr
@@ -350,7 +351,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                     }
                     IconButton(
                         icon = Icons.Filled.InsertEmoticon,
-                        iconTint = Color.DarkGray,
+                        iconTint = AppTheme.colors.chat.input_icon,
                         iconSize = 25.dp,
                         modifier = Modifier.width(40.dp).padding(end = 8.dp),
                         contentDescription = "",
@@ -374,7 +375,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                 Row(modifier = Modifier.padding(end = 0.dp)) {
                     IconButton(
                         icon = Icons.Filled.InsertEmoticon,
-                        iconTint = Color.DarkGray,
+                        iconTint = AppTheme.colors.chat.input_icon,
                         iconSize = 25.dp,
                         modifier = Modifier.width(40.dp),
                         contentDescription = "",
@@ -407,7 +408,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                             .size(emoji_box_width_dp, emoji_box_height_dp)
                             .padding(top = 1.dp, bottom = 1.dp)
                             .background(MaterialTheme.colors.background)
-                            .border(1.dp, color = Color.Black, RoundedCornerShape(10.dp))
+                            .border(1.dp, color = AppTheme.colors.chat.emoji_suggestion_border, RoundedCornerShape(10.dp))
                     ) {
                         Column(
                             modifier = Modifier.fillMaxSize().padding(top = 4.dp, bottom = 4.dp, end = 1.dp),
@@ -422,12 +423,12 @@ fun MessageInputField(focusRequester: FocusRequester,
                                             onClick = { cur_emoji_cat = k }) {
                                             Text(text = emojis_cat_all_cat_emoji.get(k),
                                                 fontFamily = NotoEmojiFont,
-                                                color = Color.Black, fontSize = 20.sp, maxLines = 1)
+                                                color = AppTheme.colors.chat.emoji_text, fontSize = 20.sp, maxLines = 1)
                                         }
                                     }
                                 }
                             }
-                            Spacer(Modifier.fillMaxWidth().height(2.dp).background(Color.LightGray))
+                            Spacer(Modifier.fillMaxWidth().height(2.dp).background(AppTheme.colors.chat.emoji_suggestion_divider))
                             val listState = rememberLazyListState()
                             Box(Modifier.fillMaxSize()) {
                                 LazyColumn(
@@ -466,7 +467,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                             focusRequester.requestFocus()
                                                         }
                                                     ) {
-                                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = Color.Black, fontSize = 30.sp, maxLines = 1)
+                                                        Text(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = 30.sp, maxLines = 1)
                                                         scope.launch {
                                                             delay(EMOJI_GLYPH_SHOW_DELAY_MS)
                                                             curtext = emojistr.char

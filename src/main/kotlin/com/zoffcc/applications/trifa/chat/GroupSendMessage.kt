@@ -1,3 +1,4 @@
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -169,24 +170,24 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         }
         val private_send_blocked = !peer_online && (private_to != null)
         // HINT: a locked group has a tinted input bar and says that the message is private
-        var input_bg_color = Color(ChatColorsConfig.LIGHT__TEXTFIELD_BGCOLOR)
+        var input_bg_color = AppTheme.colors.base.text_field_background
         var placeholder_text = "Type Group Message..."
         var send_label = "Send"
         var send_icon_color: Color? = null
         var send_text_color = Color.Unspecified
         if (private_to != null)
         {
-            input_bg_color = ChatColorsConfig.PRIVATE_LOCK_INPUT_BACKGROUND
+            input_bg_color = AppTheme.colors.private_lock.input_background
             placeholder_text = "Private message to " + private_to + "..."
             send_label = "Send"
-            send_icon_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
-            send_text_color = ChatColorsConfig.PRIVATE_LOCK_SEND_TEXT
+            send_icon_color = AppTheme.colors.private_lock.send_text
+            send_text_color = AppTheme.colors.private_lock.send_text
             if (private_send_blocked)
             {
                 // HINT: the peer is offline: grey input bar, the text stays but can not be sent
-                input_bg_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_INPUT_BACKGROUND
-                send_icon_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_TEXT
-                send_text_color = ChatColorsConfig.PRIVATE_LOCK_OFFLINE_TEXT
+                input_bg_color = AppTheme.colors.private_lock.offline_input_background
+                send_icon_color = AppTheme.colors.private_lock.offline_text
+                send_text_color = AppTheme.colors.private_lock.offline_text
             }
         }
         // HINT: the banner above spans the full width. The input line and the

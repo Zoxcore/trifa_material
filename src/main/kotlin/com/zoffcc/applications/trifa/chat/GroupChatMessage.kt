@@ -1,8 +1,7 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
-import ChatColorsConfig.NGC_FOUNDER_MESSAGE_COLOR
-import ChatColorsConfig.NGC_MODERATOR_MESSAGE_COLOR
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -63,10 +62,10 @@ import java.io.File
 @Composable
 fun GroupTriangle(risingToTheRight: Boolean, peer_role: Int, padding_bottom: Dp = 10.dp) {
     var border_size = 5.dp
-    var border_color = Color(NGC_FOUNDER_MESSAGE_COLOR)
+    var border_color = AppTheme.colors.roles.founder_border
     if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
-        border_color = Color(NGC_MODERATOR_MESSAGE_COLOR)
+        border_color = AppTheme.colors.roles.moderator_border
         border_size = 3.dp
     }
     else if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
@@ -137,14 +136,14 @@ inline fun GroupChatMessage(isMyMessage: Boolean,
                 }
 
                 // HINT: private messages have the same background, sent or received
-                var col_msg_bubble = ChatColorsConfig.OTHERS_MESSAGE
+                var col_msg_bubble = AppTheme.colors.chat.others_message
                 if (groupmessage.is_private_msg == 1)
                 {
-                    col_msg_bubble = ChatColorsConfig.OTHERS_PRIVATE_MESSAGE
+                    col_msg_bubble = AppTheme.colors.chat.others_private_message
                 }
                 else if (isMyMessage)
                 {
-                    col_msg_bubble = ChatColorsConfig.MY_MESSAGE
+                    col_msg_bubble = AppTheme.colors.chat.my_message
                 }
                 var start_padding = 10.dp
                 var start_top = 5.dp
@@ -262,7 +261,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
             Text(
                 text = groupmessage.user.name,
                 modifier = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-                    Modifier.background(Color(NGC_PEER_SHADOW_COLOR), RoundedCornerShape(30)).padding(3.dp)
+                    Modifier.background(AppTheme.colors.chat.peer_name_shadow, RoundedCornerShape(30)).padding(3.dp)
                 else
                     Modifier,
                 fontFamily = DefaultFont,
@@ -298,12 +297,12 @@ fun ActionTooltip(text: String, ui_scale: Float) {
     Surface(
         elevation = 4.dp,
         shape = RoundedCornerShape(4.dp),
-        color = Color(0xFF2C2C2C),
+        color = AppTheme.colors.chat.quote_background,
         modifier = Modifier.padding(top = 4.dp)
     ) {
         Text(
             text = text,
-            color = Color.White,
+            color = AppTheme.colors.chat.quote_text,
             fontFamily = DefaultFont,
             style = MaterialTheme.typography.caption.copy(
                 fontWeight = FontWeight.Medium,
@@ -321,13 +320,13 @@ fun FounderBorder(groupmessage: UIGroupMessage,
     if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
         Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
-            color = Color(NGC_FOUNDER_MESSAGE_COLOR),
+            color = AppTheme.colors.roles.founder_border,
             shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
     else if (groupmessage.peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
         Modifier.border(width = BUBBLE_ROLE_BORDER_WIDTH,
-            color = Color(NGC_MODERATOR_MESSAGE_COLOR),
+            color = AppTheme.colors.roles.moderator_border,
             shape = chat_bubble_shape(isMyMessage, isFirstInCluster, isLastInCluster))
     }
     else
@@ -366,7 +365,7 @@ fun group_outgoing_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
             Tooltip(text = "Filename: " + file_name_without_path + "\n"
                     + "Filesize: " + file_size_human + "\n"
                     + "Filesize: " + file_size_in_bytes + " Bytes",
-                textcolor = Color.Black) {
+                textcolor = AppTheme.colors.base.tooltip_text) {
                 show_filetransfer_image(ui_scale = ui_scale, clickable = true,
                     fullpath = groupmessage.filename_fullpath, description = "Image")
             }
@@ -421,7 +420,7 @@ fun group_incoming_filetransfer(groupmessage: UIGroupMessage, ui_scale: Float)
             Tooltip(text = "Filename: " + file_name_without_path + "\n"
                     + "Filesize: " + file_size_human + "\n"
                     + "Filesize: " + file_size_in_bytes + " Bytes",
-                textcolor = Color.Black) {
+                textcolor = AppTheme.colors.base.tooltip_text) {
                 show_filetransfer_image(ui_scale = ui_scale, clickable = true,
                     fullpath = groupmessage.filename_fullpath, description = "Image")
             }
@@ -487,7 +486,7 @@ fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setL
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolean, text_color: Color = ChatColorsConfig.TIME_TEXT)
+fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolean, text_color: Color = AppTheme.colors.chat.time_text)
 {
     var message_size_in_bytes = 0
     try
@@ -555,7 +554,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
         IconButton(
             modifier = Modifier.size(15.dp),
             icon = Icons.Filled.Info,
-            iconTint = Color.Magenta,
+            iconTint = AppTheme.colors.chat.synced_icon,
             enabled = false,
             iconSize = 13.dp,
             contentDescription = "Message synced via History sync by other Peers" + "\n" +
@@ -567,7 +566,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
             text = "Synced \u00B7 ",
             fontFamily = DefaultFont,
             style = MaterialTheme.typography.subtitle1.copy(fontSize = 10.sp, lineHeight = TextUnit.Unspecified),
-            color = ChatColorsConfig.NGC_SYNCED_TEXT
+            color = AppTheme.colors.chat.synced_text
         )
     }
 }

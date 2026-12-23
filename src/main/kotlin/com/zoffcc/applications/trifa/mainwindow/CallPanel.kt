@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.material.LocalContentAlpha
 import androidx.compose.material.LocalContentColor
@@ -104,7 +105,7 @@ private fun IncomingCallBox()
     Row() {
         Column(modifier = Modifier.fillMaxHeight(1.0f).width(400.dp)
             .padding(10.dp)
-            .dashedBorder(color = Color.Red,
+            .dashedBorder(color = AppTheme.colors.call.incoming_call_border,
                 strokeWidth = 5.dp,
                 cornerRadiusDp = 25.dp)) {
             Row(modifier = Modifier.padding(15.dp)) {
@@ -125,7 +126,7 @@ private fun IncomingCallBox()
                 Spacer(Modifier.width(70.dp))
                 IconButton(
                     icon = Icons.Filled.Check,
-                    iconTint = Color.Green,
+                    iconTint = AppTheme.colors.call.accept,
                     iconSize = 30.dp,
                     contentDescription = "start",
                     onClick = {
@@ -139,7 +140,7 @@ private fun IncomingCallBox()
                 Spacer(Modifier.width(2.dp).weight(0.3f))
                 IconButton(
                     icon = Icons.Filled.Cancel,
-                    iconTint = Color.Red,
+                    iconTint = AppTheme.colors.call.decline,
                     iconSize = 30.dp,
                     contentDescription = "cancel",
                     onClick = {
@@ -172,7 +173,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                                 .padding(5.dp)
                                 .weight(80.0f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = Color.Gray, RoundedCornerShape(10.dp)),
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
                             alpha = VIDEO_PLACEHOLDER_ALPHA,
                             contentScale = ContentScale.Crop,
                             painter = painter,
@@ -188,9 +189,9 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
                                 .padding(5.dp)
                                 .weight(80.0f)
                                 .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = Color.Gray, RoundedCornerShape(10.dp)),
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
                             icon = Icons.Filled.Check,
-                            iconTint = DELIVERY_CHECKMARK_COLOR,
+                            iconTint = AppTheme.colors.chat.delivery_checkmark,
                             enabled = false,
                             iconSize = 20.dp,
                             contentDescription = "Video in popout Window",
@@ -239,11 +240,13 @@ val CALL_OPTION_ICON_SIDE_PADDING = 5.dp
 val CALL_OPTION_ICON_TOP_PADDING = 3.dp
 val CALL_STOP_ICON_SIZE = 36.dp
 // an option that is switched on is drawn in this color, otherwise in the other one
-val CALL_OPTION_ON_COLOR = Color.Red
-val CALL_OPTION_OFF_COLOR = Color.DarkGray
 // the video quality has four steps: 0 (low) to 3 (super high)
 const val VIDEO_BITRATE_MODE_COUNT = 4
-val VIDEO_BITRATE_MODE_COLORS = listOf(Color.DarkGray, Color.Green, Color.Red, Color(0xFFF900FF))
+fun video_bitrate_mode_colors(): List<Color>
+{
+    val c = AppTheme.colors.call
+    return listOf(c.bitrate_mode_off, c.bitrate_mode_1, c.bitrate_mode_2, c.bitrate_mode_3)
+}
 
 /**
  * Options are saved as the numbers 0 (off) and 1 (on). This returns the other one.
@@ -264,9 +267,9 @@ fun call_option_color(value: Int): Color
 {
     if (value == 1)
     {
-        return CALL_OPTION_ON_COLOR
+        return AppTheme.colors.call.option_on
     }
-    return CALL_OPTION_OFF_COLOR
+    return AppTheme.colors.call.option_off
 }
 
 /**
@@ -329,7 +332,7 @@ private fun CallOptionIcons()
                     println("tox_set_do_not_sync_av:2: " + PREF__do_not_sync_av)
                 })
             CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
-                tint = VIDEO_BITRATE_MODE_COLORS[video_bitrate_mode_value.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)], onClick = {
+                tint = video_bitrate_mode_colors()[video_bitrate_mode_value.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)], onClick = {
                     // HINT: go to the next quality step, after the last step start again with the first
                     var next_mode = PREF__video_bitrate_mode + 1
                     if ((next_mode >= VIDEO_BITRATE_MODE_COUNT) || (next_mode < 0))
@@ -360,15 +363,15 @@ private fun CallOptionIcons()
                             CallActions.end_current_call()
                         }),
                     imageVector = Icons.Filled.Cancel,
-                    tint = Color.Red,
+                    tint = AppTheme.colors.call.recording_indicator,
                     contentDescription = "stop Call")
             }
         }
         Column {
-            var h265_color = CALL_OPTION_OFF_COLOR
+            var h265_color = AppTheme.colors.call.option_off
             if (h265_encoder)
             {
-                h265_color = CALL_OPTION_ON_COLOR
+                h265_color = AppTheme.colors.call.option_on
             }
             CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel, tint = h265_color, onClick = {
                 h265_encoder = h265_encoder.not()
@@ -394,7 +397,7 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                         Image(
                             modifier = Modifier.size(video_out_box_width, video_out_box_height)
                                 .clip(RoundedCornerShape(10.dp))
-                                .border(1.dp, color = Color.Gray, RoundedCornerShape(10.dp)),
+                                .border(1.dp, color = AppTheme.colors.call.video_box_border, RoundedCornerShape(10.dp)),
                             alpha = VIDEO_PLACEHOLDER_ALPHA,
                             contentScale = ContentScale.Crop,
                             painter = painter,
@@ -406,7 +409,7 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
                     VideoManager.outgoingProcessor?.let {
                         VideoBox(
                             processor = it,
-                            backgroundColor = Color(VIDEO_BOX_BG_COLOR.red, VIDEO_BOX_BG_COLOR.green, VIDEO_BOX_BG_COLOR.blue),
+                            backgroundColor = Color(AppTheme.colors.call.video_box_background.red, AppTheme.colors.call.video_box_background.green, AppTheme.colors.call.video_box_background.blue),
                             modifier = Modifier.size(video_out_box_width, video_out_box_height)
                                 .combinedClickable(
                                     interactionSource = remember { MutableInteractionSource() },

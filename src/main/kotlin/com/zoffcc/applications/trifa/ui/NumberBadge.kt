@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -30,21 +31,20 @@ import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 @Composable
 fun NumberBadge(num: Int, modifier: Modifier = Modifier) {
-    val outlineColor = Color.Black
+    val outlineColor = AppTheme.colors.lists.unread_badge_outline
     if (num > 0) {
         Box(
             modifier = modifier
                 .height(20.dp)
                 .widthIn(min = 20.dp, max = Dp.Infinity)
                 .border(1.dp, outlineColor, CircleShape)
-                .background(Color.Green, CircleShape)
+                .background(AppTheme.colors.lists.unread_badge_background, CircleShape)
                 .padding(horizontal = 6.dp)
         ) {
             Text(
