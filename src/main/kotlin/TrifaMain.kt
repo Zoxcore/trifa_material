@@ -1,10 +1,9 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
-import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -14,28 +13,17 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Button
-import androidx.compose.material.DropdownMenu
-import androidx.compose.material.DropdownMenuItem
-import androidx.compose.material.Icon
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Scaffold
-import androidx.compose.material.Slider
 import androidx.compose.material.Text
 import androidx.compose.material.TextField
 import androidx.compose.material.TextFieldDefaults
-import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
-import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.rememberScaffoldState
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.PlainTooltip
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -50,7 +38,6 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.scale
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -66,7 +53,6 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
@@ -95,10 +81,6 @@ import com.zoffcc.applications.trifa.HelperGeneric.get_trifa_build_str
 import com.zoffcc.applications.trifa.HelperNotification.init_system_tray
 import com.zoffcc.applications.trifa.HelperNotification.set_resouces_dir
 import com.zoffcc.applications.trifa.Log
-import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
-import com.zoffcc.applications.trifa.MainActivity.Companion.db_password
-import com.zoffcc.applications.trifa.MainActivity.Companion.main_init
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
 import com.zoffcc.applications.trifa.OperatingSystem
 import com.zoffcc.applications.trifa.RandomNameGenerator
 import com.zoffcc.applications.trifa.TAG
@@ -129,7 +111,20 @@ var emojis_cat_all_cat_names: ArrayList<String> = ArrayList()
 var emojis_cat_all_cat_emoji: ArrayList<String> = ArrayList()
 const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
 
-@OptIn(DelicateCoroutinesApi::class, ExperimentalFoundationApi::class, ExperimentalMaterial3Api::class)
+/**
+ * The content of the main window.
+ *
+ *   +---------+-----------------------------------------------+
+ *   |         | ToxControlRow  | CallPanel | AvDeviceSelectors |   top bar
+ *   | Briar-  | data path, id  |           |                   |
+ *   | Sidebar +-----------------------------------------------+
+ *   |         | AudioLevelBars, TextScaleSlider                |
+ *   |         +-----------------------------------------------+
+ *   |         | MainContent (contacts, groups, settings ...)   |
+ *   +---------+-----------------------------------------------+
+ *   | MainStatusBar                                           |
+ *   +---------------------------------------------------------+
+ */
 @Composable
 @Preview
 fun App()
@@ -164,15 +159,22 @@ fun App()
             Column() {
                 Row(modifier = Modifier.randomDebugBorder().weight(0.999f)) {
                     var uiMode by remember { mutableStateOf(UiMode.CONTACTS) }
-                    val main_top_tab_height by remember { mutableStateOf(MAIN_TOP_TAB_HEIGHT) }
+                    // HINT: the network profiler needs the space, so it gets a smaller top bar
+                    val show_full_top_bar = (uiMode != UiMode.NETPROFILER)
+                    var top_bar_height = MAIN_TOP_TAB_MAPMODE_HEIGHT
+                    if (show_full_top_bar)
+                    {
+                        top_bar_height = MAIN_TOP_TAB_HEIGHT
+                    }
+
                     BriarSidebar(uiMode = uiMode, setUiMode = { uiMode = it })
                     VerticalDivider()
                     Column(Modifier.randomDebugBorder()) {
-                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth()
-                            .height(if (uiMode != UiMode.NETPROFILER) main_top_tab_height else MAIN_TOP_TAB_MAPMODE_HEIGHT)) {
+                        // ---------- top bar ----------
+                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)) {
                             Column(modifier = Modifier.randomDebugBorder()) {
                                 ToxControlRow(start_state = start_state)
-                                if (uiMode != UiMode.NETPROFILER)
+                                if (show_full_top_bar)
                                 {
                                     Row(verticalAlignment = Alignment.Bottom) {
                                         Column {
@@ -183,69 +185,50 @@ fun App()
                                     }
                                 }
                             }
-
-                            if (uiMode != UiMode.NETPROFILER)
+                            if (show_full_top_bar)
                             {
                                 Spacer(modifier = Modifier.width(5.dp))
                                 CallPanel(videoInProcessor = videoInProcessor)
-
-                                // =========== audio and video selectors ===========
-                                // =========== audio and video selectors ===========
-                                // =========== audio and video selectors ===========
                                 AvDeviceSelectors()
-                                // =========== audio and video selectors ===========
-                                // =========== audio and video selectors ===========
-                                // =========== audio and video selectors ===========
-
                             }
                         }
-                        if (uiMode != UiMode.NETPROFILER)
+                        if (show_full_top_bar)
                         {
                             AudioLevelBars()
-                            UIScaleItem(
-                                label = i18n("ui.ui_textscale"),
-                                description = "${i18n("ui.current_value")}: "
-                                        + " " + ui_scale + ", " + i18n("ui.drag_slider_to_change")) {
-                                Row(horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.width(200.dp)) {
-                                    Icon(Icons.Default.FormatSize, null, Modifier.scale(0.7f))
-                                    Slider(value = ui_scale,
-                                        onValueChange = {
-                                            ui_scale = it
-                                            globalstore.updateUiScale(it)
-                                            Log.i(TAG, "updateUiScale:density: $ui_scale")
-                                        },
-                                        onValueChangeFinished = { },
-                                        valueRange = 0.6f..3f, steps = 6, // todo: without setting the width explicitly,
-                                        //  the slider takes up the whole remaining space
-                                        modifier = Modifier.width(150.dp))
-                                    Icon(imageVector = Icons.Default.FormatSize, contentDescription = null)
+                            TextScaleSlider(
+                                ui_scale = ui_scale,
+                                onUiScaleChange = {
+                                    ui_scale = it
+                                    globalstore.updateUiScale(it)
+                                    Log.i(TAG, "updateUiScale:density: $ui_scale")
                                 }
-                            }
+                            )
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
+                        // ---------- the selected screen ----------
                         MainContent(uiMode = uiMode, tox_running_state = start_state.tox_running_state, ui_scale = ui_scale)
                     }
                 }
                 HorizontalDivider(modifier = Modifier.fillMaxWidth().padding(0.dp))
                 MainStatusBar()
             }
-
         }
     }
 
-    if (start_state.showSetPasswordDialog) {
-            SetPasswordDialog(start_state = start_state)
+    // ---------- dialogs that the start button can open ----------
+    if (start_state.showSetPasswordDialog)
+    {
+        SetPasswordDialog(start_state = start_state)
     }
 
-    // --- NEW: Skip Password Warning Dialog ---
-    if (start_state.showSkipWarningDialog) {
-            SkipPasswordWarningDialog(start_state = start_state)
+    if (start_state.showSkipWarningDialog)
+    {
+        SkipPasswordWarningDialog(start_state = start_state)
     }
 
-    if (start_state.showUnlockDialog) {
-            UnlockDatabaseDialog(start_state = start_state)
+    if (start_state.showUnlockDialog)
+    {
+        UnlockDatabaseDialog(start_state = start_state)
     }
 } // End of App()
 
