@@ -19,6 +19,10 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.ALL_LOOKS
+import com.zoffcc.applications.trifa.design.chosen_look
+import com.zoffcc.applications.trifa.design.choose_look
+import com.zoffcc.applications.trifa.design.components.AppDropdownSelector
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.components.AppTextField
@@ -590,6 +594,21 @@ private fun general_settings()
         )
     }
     // ---- display status info for AV calls ----
+
+    // ---- look (theme) ----
+    var look_index by remember { mutableStateOf(ALL_LOOKS.indexOf(chosen_look())) }
+    DetailItem(label = "Look of the app. Open a chat again to see all of a new look",
+        description = "Look of the app") {
+        AppDropdownSelector(
+            options = ALL_LOOKS.map { it.display_name },
+            selected_index = look_index,
+            onSelect = {
+                look_index = it
+                choose_look(ALL_LOOKS[it])
+            }
+        )
+    }
+    // ---- look (theme) ----
 
     // ---- auto connect tox with default profile ----
     var auto_connect_tox_with_default_profile by remember { mutableStateOf(false) }

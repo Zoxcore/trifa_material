@@ -111,11 +111,12 @@ redesign should start there.
 | File | What is in it |
 |---|---|
 | `AppTheme.kt` | `AppTheme`, the one object the UI reads the look from. `AppLook` is one complete look; `AppTheme.use_look()` switches the whole app to another one. |
+| `AppLooks.kt` | The looks the user can choose in the settings (`ALL_LOOKS`): the light look and `DARK_LOOK`, a first draft of a dark look. The choice is saved as `main.look_name`. |
 | `AppColors.kt` | Every color, by name and in groups (`base`, `status`, `lists`, `peers`, `chat`, `roles`, `private_lock`, `file`, `audio`, `call`, `netprof`). No other file has a color value. |
 | `AppText.kt`, `AppShapes.kt`, `AppSizes.kt` | Text sizes, corner shapes, and the sizes of the main UI parts. |
 | `AppThemeRoot.kt` | Gives Material 3 the colors and the font of the current look. Every window content is inside `AppThemeRoot { }`. |
 | `ColorContrast.kt` | `contrast_ratio()` to check if a text color can be read on a background. |
-| `components/` | `AppButton`, `AppTextButton`, `AppIconButton`, `AppTextField`, `AppOutlinedTextField`, `AppSwitch`, `AppSlider`, `AppDialog`, `AppTitleBar`, `AppLazyImage`. |
+| `components/` | `AppButton`, `AppTextButton`, `AppIconButton`, `AppTextField`, `AppOutlinedTextField`, `AppSwitch`, `AppSlider`, `AppDropdownSelector`, `AppDialog`, `AppTitleBar`, `AppChatBackground`, `AppLazyImage`. |
 
 Rules:
 
@@ -131,19 +132,27 @@ Rules:
   they load on a background thread and are kept in a small cache in
   memory (`ImageMemoryCache`). Nothing is cached on disk.
 
-A new look (for example a dark one) is an `AppLook` with other values:
+A new look is an `AppLook` with other values. Values that are not given
+keep the value of the light look. Add it to `ALL_LOOKS` in `AppLooks.kt`
+and it appears in the settings:
 
 ```kotlin
-val dark_look = AppLook(
-    name = "dark",
+val my_look = AppLook(
+    name = "my_look",
+    display_name = "My look",
     is_light = false,
     colors = AppColors(
         base = BaseColors(window_background = Color(0xFF202124), text = Color.White),
         chat = ChatBubbleColors(my_message = Color(0xFF1F3B38))
-    )
+    ),
+    chat_background = ChatBackgroundLook(picture = null, color = Color(0xFF0B141A),
+        pattern_tile = "chat_pattern_tile_dark.png")
 )
-AppTheme.use_look(dark_look)
 ```
+
+The chat background of a look is one picture, or a color with a small
+pattern picture repeated all over it. The dark pattern is made by
+`tools/recreate_chat_wallpaper.sh` (the generator of TRIfAma).
 
 ### State and layout
 
@@ -381,6 +390,7 @@ These are known places that could still be simpler:
 - The color of a peer name is fixed when its message is loaded
   (`User.color`), so the names in an open chat do not follow a look that
   is switched while the chat is open.
-- The chat background picture (`background.jpg`) is the same for every look.
+- `DARK_LOOK` is a first draft: call panel, Tox profiler, role badges and
+  some dialogs still have their light colors.
 - The two "Open this URL ?" dialogs (chat and about page) are two copies.
 - `build.gradle.kts` still lists `compose.material`; only its icons are used.
