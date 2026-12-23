@@ -1,4 +1,4 @@
-package org.briarproject.briar.desktop.contact
+package com.zoffcc.applications.trifa.lists
 
 import GroupActions
 import com.zoffcc.applications.trifa.HelperGeneric.GroupIdShort

@@ -80,7 +80,7 @@ import groupstore
 import kotlinx.coroutines.withContext
 import messagestore
 import myUser
-import org.briarproject.briar.desktop.contact.GroupPeerItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import org.jetbrains.skia.Bitmap
 import org.xml.sax.InputSource
 import java.io.File

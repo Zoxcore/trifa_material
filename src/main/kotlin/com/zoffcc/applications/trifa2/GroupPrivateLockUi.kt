@@ -67,10 +67,10 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.HelperGeneric.is_peer_self
-import org.briarproject.briar.desktop.contact.ConnectionIndicator
-import org.briarproject.briar.desktop.contact.GroupPeerItem
-import org.briarproject.briar.desktop.contact.GroupPeerItemRoleCircle
-import org.briarproject.briar.desktop.contact.GroupPeerRoleAsStringLong
+import com.zoffcc.applications.trifa.lists.ConnectionIndicator
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItemRoleCircle
+import com.zoffcc.applications.trifa.lists.GroupPeerRoleAsStringLong
 
 // ---------------------------------------------------------------------------
 // The pieces of the private chat lock that are drawn above the input bar.

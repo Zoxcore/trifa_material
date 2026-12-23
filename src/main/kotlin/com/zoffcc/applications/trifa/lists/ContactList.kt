@@ -1,6 +1,6 @@
 @file:Suppress("LocalVariableName")
 
-package org.briarproject.briar.desktop.contact
+package com.zoffcc.applications.trifa.lists
 
 import com.zoffcc.applications.trifa.IgnoredErrors
 import GroupActions

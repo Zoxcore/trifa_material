@@ -17,7 +17,7 @@
  */
 @file:Suppress("FunctionName", "SpellCheckingInspection", "CascadeIf", "LocalVariableName", "ReplaceIsEmptyWithIfEmpty", "ReplaceSizeCheckWithIsNotEmpty")
 
-package org.briarproject.briar.desktop.contact
+package com.zoffcc.applications.trifa.lists
 
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import DefaultFont

@@ -5,7 +5,7 @@ package com.zoffcc.applications.trifa
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.briarproject.briar.desktop.contact.GroupPeerItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
 
 /*
  * The peers of the open group as the UI shows them.

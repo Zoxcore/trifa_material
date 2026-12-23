@@ -19,7 +19,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_public_key
 import com.zoffcc.applications.trifa.TRIFAGlobals.UINT32_MAX_JAVA
-import org.briarproject.briar.desktop.contact.ContactItem
+import com.zoffcc.applications.trifa.lists.ContactItem
 
 /*
  * What the user can do with friends, apart from sending messages.

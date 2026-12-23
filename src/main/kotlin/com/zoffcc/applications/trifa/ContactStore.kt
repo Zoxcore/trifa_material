@@ -4,7 +4,7 @@ import global_semaphore_contactlist_ui
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.briarproject.briar.desktop.contact.ContactItem
+import com.zoffcc.applications.trifa.lists.ContactItem
 import java.util.*
 import kotlin.collections.ArrayList
 

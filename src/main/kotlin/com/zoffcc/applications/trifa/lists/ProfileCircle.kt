@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.contact
+package com.zoffcc.applications.trifa.lists
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image

@@ -6,7 +6,7 @@ import global_semaphore_grouplist_ui
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import org.briarproject.briar.desktop.contact.GroupItem
+import com.zoffcc.applications.trifa.lists.GroupItem
 
 /*
  * The group list as the UI shows it, and which group is selected.

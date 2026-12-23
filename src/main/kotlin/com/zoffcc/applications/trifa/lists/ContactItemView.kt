@@ -16,7 +16,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 
-package org.briarproject.briar.desktop.contact
+package com.zoffcc.applications.trifa.lists
 
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
 import CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD

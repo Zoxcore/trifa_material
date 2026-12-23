@@ -24,7 +24,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals.UINT32_MAX_JAVA
 import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.ToxVars.TOX_GROUP_CHAT_ID_SIZE
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
-import org.briarproject.briar.desktop.contact.GroupItem
+import com.zoffcc.applications.trifa.lists.GroupItem
 import java.nio.ByteBuffer
 import java.util.Random
 import com.zoffcc.applications.trifa.HelperGeneric.force_update_group_peerlist_ui
