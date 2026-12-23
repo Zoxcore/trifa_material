@@ -61,8 +61,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
-import com.zoffcc.applications.trifa.HelperGroup
-import com.zoffcc.applications.trifa.HelperGroup.tox_group_by_groupid__wrapper
 import com.zoffcc.applications.trifa.HelperMessage.take_screen_shot_with_selection
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
@@ -71,8 +69,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.add_outgoing_file
 import com.zoffcc.applications.trifa.MainActivity.Companion.on_call_ended_actions
 import com.zoffcc.applications.trifa.MainActivity.Companion.set_toxav_video_sending_quality
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_self_get_public_key
-import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_send_message
 import com.zoffcc.applications.trifa.MainActivity.Companion.toxav_call
 import com.zoffcc.applications.trifa.MainActivity.Companion.toxav_call_control
 import com.zoffcc.applications.trifa.StateContacts
@@ -99,10 +95,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.briarproject.briar.desktop.ui.Tooltip
 import org.briarproject.briar.desktop.utils.FilePicker.pickFileUsingDialog
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -688,54 +682,8 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     emojiText = activeEmojiText,
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
                                 ) { text ->
-                                    // Log.i(TAG, "selectedGroupId=" + selectedGroupId)
-                                    val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)
-                                    if ((locked_pubkey != null) && (selectedGroupId != null))
-                                    {
-                                        // HINT: the group is locked to one peer. This message must never go to the whole group
-                                        send_private_group_message(selectedGroupId, locked_pubkey, text)
-                                    }
-                                    else if (selectedGroupId != null)
-                                    {
-                                        val timestamp = System.currentTimeMillis()
-                                        val groupnum: Long = tox_group_by_groupid__wrapper(selectedGroupId!!)
-                                        val my_group_peerpk = tox_group_self_get_public_key(groupnum)
-                                        val message_id: Long = tox_group_send_message(groupnum, ToxVars.TOX_MESSAGE_TYPE.TOX_MESSAGE_TYPE_NORMAL.value, text)
-                                        if (message_id >= 0)
-                                        {
-                                            var peer_role = -1
-                                            try
-                                            {
-                                                val self_peer_role = MainActivity.tox_group_self_get_role(groupnum)
-                                                if (self_peer_role >= 0)
-                                                {
-                                                    peer_role = self_peer_role
-                                                }
-                                            } catch (_: Exception)
-                                            {
-                                            }
-                                            val message_id_hex = HelperGroup.fourbytes_of_long_to_hex(message_id)
-                                            val db_msgid = MainActivity.sent_groupmessage_to_db(groupid = selectedGroupId, message_timestamp = timestamp, group_message = text, message_id = message_id, was_synced = false, peer_role = peer_role)
-                                            groupmessagestore.send(GroupMessageAction.SendGroupMessage(
-                                                UIGroupMessage(
-                                                    was_synced = false,
-                                                    is_private_msg = 0,
-                                                    sentTimeMs = timestamp,
-                                                    rcvdTimeMs = timestamp,
-                                                    syncdTimeMs = timestamp,
-                                                    peer_role = peer_role,
-                                                    msg_id_hash = "",
-                                                    message_id_tox = message_id_hex, msgDatabaseId = db_msgid,
-                                                    user = myUser, timeMs = timestamp, text = text,
-                                                    toxpk = my_group_peerpk,
-                                                    groupId = selectedGroupId!!.lowercase(),
-                                                    trifaMsgType = TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value,
-                                                    filename_fullpath = null)))
-                                        } else
-                                        {
-                                            SnackBarToast("Sending Group Message failed")
-                                        }
-                                    }
+                                    // HINT: send_group_chat_text() decides if the text goes to one peer (locked group) or to the whole group
+                                    send_group_chat_text(selectedGroupId, text)
                                 }
                             }
                         }
