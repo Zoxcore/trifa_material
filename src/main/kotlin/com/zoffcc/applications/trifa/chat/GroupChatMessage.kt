@@ -33,7 +33,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -260,10 +259,6 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         {
             Text(
                 text = groupmessage.user.name,
-                modifier = if (groupmessage.user.color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-                    Modifier.background(AppTheme.colors.chat.peer_name_shadow, RoundedCornerShape(30)).padding(3.dp)
-                else
-                    Modifier,
                 fontFamily = DefaultFont,
                 style = MaterialTheme.typography.body1.copy(
                     fontWeight = FontWeight.SemiBold,

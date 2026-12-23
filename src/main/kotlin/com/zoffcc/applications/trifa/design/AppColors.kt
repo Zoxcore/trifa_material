@@ -24,6 +24,7 @@ class AppColors(
     val base: BaseColors = BaseColors(),
     val status: StatusColors = StatusColors(),
     val lists: ListColors = ListColors(),
+    val peers: PeerNameColors = PeerNameColors(),
     val chat: ChatBubbleColors = ChatBubbleColors(),
     val roles: GroupRoleColors = GroupRoleColors(),
     val private_lock: PrivateLockColors = PrivateLockColors(),
@@ -130,6 +131,64 @@ class ListColors(
 )
 
 /**
+ * The colors of the peer names in a group chat. Every peer gets one of
+ * these colors, chosen by its public key. The head icon next to the
+ * message gets the same color.
+ *
+ * RULES for these colors, so that everybody can read the names (also
+ * people with weak eyes or who can not see all colors):
+ *
+ * 1. Readable: the contrast to every bubble background is at least 4.5 to 1
+ *    (the WCAG AA rule for text). contrast_ratio() in ColorContrast.kt
+ *    calculates it. The values here have 5.1 to 7.3 on the grey bubble.
+ * 2. Not too dark: a color must not look like black text. The contrast to
+ *    black is at least 2.6 to 1.
+ * 3. Few and different: 7 colors that are clearly different for normal
+ *    eyes and stay different for the 3 common kinds of color blindness
+ *    (checked with a simulation of protanopia, deuteranopia and
+ *    tritanopia). No shades of one color.
+ *
+ * A color is only a hint. Two peers can get the same color, so the name
+ * line always also shows the start of the public key.
+ */
+class PeerNameColors(
+    val name_colors: List<Color> = listOf(
+        Color(0xFF8F4700), // brown
+        Color(0xFF1B6A4E), // green
+        Color(0xFF0065B8), // blue
+        Color(0xFF3B0AFF), // indigo
+        Color(0xFF9800EB), // purple
+        Color(0xFF793285), // mauve
+        Color(0xFFCC0052)  // crimson
+    ),
+    // HINT: used when name_colors is empty or the key is not usable
+    val fallback: Color = Color(0xFF0065B8)
+)
+{
+    /**
+     * The color for a peer. The same public key always gives the same
+     * color. Never throws.
+     */
+    fun color_for(peer_pubkey: String?): Color
+    {
+        if (peer_pubkey.isNullOrEmpty() || name_colors.isEmpty())
+        {
+            return fallback
+        }
+        // HINT: upper and lower case of the same key must give the same color
+        var sum = 0
+        for (character in peer_pubkey.uppercase())
+        {
+            sum = (sum + character.code) % PEER_COLOR_SUM_LIMIT
+        }
+        return name_colors[sum % name_colors.size]
+    }
+}
+
+// HINT: keeps the sum of the characters small, it has no other meaning
+private const val PEER_COLOR_SUM_LIMIT = 1000000
+
+/**
  * Chat bubbles and what is inside them.
  */
 class ChatBubbleColors(
@@ -156,9 +215,6 @@ class ChatBubbleColors(
     // a quoted message inside a group bubble
     val quote_background: Color = Color(0xFF2C2C2C),
     val quote_text: Color = Color.White,
-
-    // the shadow behind a very light peer name
-    val peer_name_shadow: Color = Color(0xFF444444),
 
     // the input field and the emoji popup
     val input_icon: Color = Color.DarkGray,

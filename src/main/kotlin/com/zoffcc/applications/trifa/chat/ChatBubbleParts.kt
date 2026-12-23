@@ -50,7 +50,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -235,12 +234,7 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
         }
     }
     val name_color = private_recipient_color(isMyMessage, recipient_pubkey)
-    var name_modifier = Modifier.widthIn(max = 220.dp * ui_scale)
-    if (isMyMessage && name_color.luminance() > NGC_PEER_LUMINANCE_THRESHOLD_FOR_SHADOW)
-    {
-        // HINT: light colors are hard to read, give them the dark background of the sender line
-        name_modifier = name_modifier.background(AppTheme.colors.chat.peer_name_shadow, RoundedCornerShape(30)).padding(3.dp)
-    }
+    val name_modifier = Modifier.widthIn(max = 220.dp * ui_scale)
     Row(verticalAlignment = Alignment.CenterVertically)
     {
         Icon(
