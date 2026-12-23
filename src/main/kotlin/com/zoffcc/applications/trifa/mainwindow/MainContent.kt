@@ -124,7 +124,7 @@ private fun ContactsScreen(ui_scale: Float)
                     load_messages_for_friend(contacts.selectedContactPubkey, contacts.fullHistoryActive)
                     ContactListScope.launch {
                         globalstore.try_clear_unread_message_count()
-                        globalfrndstoreunreadmsgs.try_clear_unread_per_friend_message_count(contacts.selectedContactPubkey)
+                        globalfrndstoreunreadmsgs.try_clear(contacts.selectedContactPubkey)
                     }
                     ChatAppWithScaffold(focusRequester = focusRequester, contactList = contacts, ui_scale = ui_scale)
                     LaunchedEffect(contacts.selectedContactPubkey) {
@@ -186,7 +186,7 @@ private fun GroupsScreen(ui_scale: Float)
                 load_groupmessages(groups.selectedGroupId, groups.fullHistoryActive)
                 GroupPeerListScope.launch {
                     globalstore.try_clear_unread_group_message_count()
-                    globalgrpstoreunreadmsgs.try_clear_unread_per_group_message_count(groups.selectedGroupId)
+                    globalgrpstoreunreadmsgs.try_clear(groups.selectedGroupId)
                 }
                 GroupAppWithScaffold(focusRequester = groupfocusRequester, groupList = groups, ui_scale = ui_scale)
                 LaunchedEffect(groups.selectedGroupId) {

@@ -3019,7 +3019,7 @@ class MainActivity
                         }
                         HelperNotification.displayNotification("new incoming File" + fname)
                         globalstore.increase_unread_message_count()
-                        globalfrndstoreunreadmsgs.increase_unread_per_friend_message_count(friend_pk!!)
+                        globalfrndstoreunreadmsgs.increase(friend_pk!!)
                     }
                 } catch (_: Exception)
                 {
@@ -3999,7 +3999,7 @@ class MainActivity
                     }
                     HelperNotification.displayNotification("new Message" + fname)
                     globalstore.increase_unread_message_count()
-                    globalfrndstoreunreadmsgs.increase_unread_per_friend_message_count(toxpk!!)
+                    globalfrndstoreunreadmsgs.increase(toxpk!!)
                 }
             } catch (_: Exception)
             {
@@ -4071,7 +4071,7 @@ class MainActivity
                         HelperNotification.displayNotification("new Group Message" + grptitle)
                     }
                     globalstore.increase_unread_group_message_count()
-                    globalgrpstoreunreadmsgs.increase_unread_per_group_message_count(groupid.lowercase())
+                    globalgrpstoreunreadmsgs.increase(groupid.lowercase())
                 }
             } catch (_: Exception)
             {

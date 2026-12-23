@@ -115,7 +115,7 @@ fun GroupList(
                         ListItemViewScope.launch {
                             globalstore.try_clear_unread_group_message_count()
                         }
-                        globalgrpstoreunreadmsgs.hard_clear_unread_per_group_message_count(item.groupId)
+                        globalgrpstoreunreadmsgs.hard_clear(item.groupId)
                         groupstore.select(item.groupId)
                         groupstore.fullHistoryActive(false)
                                },
