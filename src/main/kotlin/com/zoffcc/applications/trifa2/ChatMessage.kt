@@ -1,9 +1,5 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -31,9 +27,7 @@ import androidx.compose.material.Surface
 import androidx.compose.material.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -278,103 +272,31 @@ inline fun ChatMessage(isMyMessage: Boolean,
             }
         }
 
-        // HINT: floating hover action bar.
-        // It is a child of the full-width message row Box, NOT of the message bubble,
-        // so it is never clipped by a short bubble and always sits near the edge of the
-        // message list view: left edge for own messages, right edge for incoming ones
-        // (the opposite side of the bubble itself).
-        // Vertically it is bottom aligned, i.e. level with the bottom of the bubble.
-        // HINT: fully qualified on purpose. Inside a Column/Row scope the
-        // ColumnScope.AnimatedVisibility extension would win overload resolution and
-        // cannot be called with the implicit receiver of this Box scope.
-        androidx.compose.animation.AnimatedVisibility(
+        // HINT: the floating hover action bar is a child of the full-width message row Box,
+        //       NOT of the message bubble, so it is never clipped by a short bubble
+        HoverMessageActionBar(
             visible = isHovered && !isForceHidden,
-            enter = fadeIn() + scaleIn(initialScale = 0.9f),
-            exit = fadeOut() + scaleOut(targetScale = 0.9f),
-            modifier = Modifier
-                .align(messageActionBarAlignment(isMyMessage))
-                .padding(
-                    start = MESSAGE_ACTION_BAR_EDGE_PADDING,
-                    end = MESSAGE_ACTION_BAR_EDGE_PADDING,
-                    bottom = MESSAGE_BOX_BOTTOM_PADDING + MESSAGE_ACTION_BAR_INSET_VERTICAL
-                )
-        ) {
-            MessageActionBar(
-                ui_scale = ui_scale,
-                isMyMessage = isMyMessage,
-                onEmojiSelected = { emoji -> onEmojiSelected(message, emoji) },
-                onCopySelected = { clipboardManager.setText(AnnotatedString(message.text)) },
-                onReplySelected = { onReplySelected(message) },
-                onDeleteSelected = { showDeleteDialog = true },
-                onDismiss = { isForceHidden = true }
-            )
-        }
+            ui_scale = ui_scale,
+            isMyMessage = isMyMessage,
+            onEmojiSelected = { emoji -> onEmojiSelected(message, emoji) },
+            onCopySelected = { clipboardManager.setText(AnnotatedString(message.text)) },
+            onReplySelected = { onReplySelected(message) },
+            onDeleteSelected = { showDeleteDialog = true },
+            onDismiss = { isForceHidden = true }
+        )
 
     }
 
-    if (showDeleteDialog) {
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                androidx.compose.material3.Text(
-                    text = "Delete Message",
-                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
-                )
+    if (showDeleteDialog)
+    {
+        DeleteMessageDialog(
+            message_text = message.text,
+            onConfirm = {
+                showDeleteDialog = false
+                onDeleteSelected(message)
             },
-            text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                    androidx.compose.material3.Text(
-                        text = "Are you sure you want to delete this message?",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        modifier = androidx.compose.ui.Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.material3.Text(
-                            text = message.text.ifBlank { "(Empty message or file)" },
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = androidx.compose.ui.Modifier.padding(12.dp),
-                            maxLines = 3,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        showDeleteDialog = false
-                        onDeleteSelected(message) // Actually delete the message
-                    },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
-                    ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    androidx.compose.material3.Text("Delete", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = { showDeleteDialog = false },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    androidx.compose.material3.Text("Cancel", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
+            onDismiss = {
+                showDeleteDialog = false
             }
         )
     }

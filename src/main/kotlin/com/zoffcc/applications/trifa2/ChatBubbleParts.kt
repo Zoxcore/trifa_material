@@ -1,5 +1,11 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import org.briarproject.briar.desktop.ui.ConfirmDialog
+import androidx.compose.foundation.layout.BoxScope
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -692,5 +698,85 @@ fun show_filetransfer_image(ui_scale: Float,
                         show_containing_dir_in_explorer(fullpath)
                     }
                 }))
+    }
+}
+
+private val DELETE_MESSAGE_DIALOG_CONTENT_SPACING = 12.dp
+private const val MESSAGE_ACTION_BAR_ANIMATION_SCALE = 0.9f
+
+/**
+ * Asks if a message should really be deleted and shows the start of its text.
+ */
+@Composable
+fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
+{
+    ConfirmDialog(
+        title = "Delete Message",
+        question = "Are you sure you want to delete this message?",
+        confirm_label = "Delete",
+        destructive = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        content_spacing = DELETE_MESSAGE_DIALOG_CONTENT_SPACING
+    ) {
+        androidx.compose.material3.Surface(
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+        ) {
+            androidx.compose.material3.Text(
+                text = message_text.ifBlank { "(Empty message or file)" },
+                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = androidx.compose.ui.Modifier.padding(12.dp),
+                maxLines = 3,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * floating hover action bar.
+ * It is a child of the full-width message row Box, NOT of the message bubble,
+ * so it is never clipped by a short bubble and always sits near the edge of the
+ * message list view: left edge for own messages, right edge for incoming ones
+ * (the opposite side of the bubble itself).
+ * Vertically it is bottom aligned, i.e. level with the bottom of the bubble.
+ * fully qualified on purpose. Inside a Column/Row scope the
+ * ColumnScope.AnimatedVisibility extension would win overload resolution and
+ * cannot be called with the implicit receiver of this Box scope.
+ */
+@Composable
+fun BoxScope.HoverMessageActionBar(visible: Boolean,
+                                   ui_scale: Float,
+                                   isMyMessage: Boolean,
+                                   onEmojiSelected: (String) -> Unit,
+                                   onCopySelected: () -> Unit,
+                                   onReplySelected: () -> Unit,
+                                   onDeleteSelected: () -> Unit,
+                                   onDismiss: () -> Unit)
+{
+    androidx.compose.animation.AnimatedVisibility(
+        visible = visible,
+        enter = fadeIn() + scaleIn(initialScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE),
+        exit = fadeOut() + scaleOut(targetScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE),
+        modifier = Modifier
+            .align(messageActionBarAlignment(isMyMessage))
+            .padding(
+                start = MESSAGE_ACTION_BAR_EDGE_PADDING,
+                end = MESSAGE_ACTION_BAR_EDGE_PADDING,
+                bottom = MESSAGE_BOX_BOTTOM_PADDING + MESSAGE_ACTION_BAR_INSET_VERTICAL
+            )
+    ) {
+        MessageActionBar(
+            ui_scale = ui_scale,
+            isMyMessage = isMyMessage,
+            onEmojiSelected = onEmojiSelected,
+            onCopySelected = onCopySelected,
+            onReplySelected = onReplySelected,
+            onDeleteSelected = onDeleteSelected,
+            onDismiss = onDismiss
+        )
     }
 }
