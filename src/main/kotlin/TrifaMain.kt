@@ -94,7 +94,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import com.zoffcc.applications.trifa.navigation.BriarSidebar
+import com.zoffcc.applications.trifa.navigation.Sidebar
 import com.zoffcc.applications.trifa.ui.HorizontalDivider
 import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.ui.VerticalDivider
@@ -110,9 +110,9 @@ const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
  * The content of the main window.
  *
  *   +---------+-----------------------------------------------+
- *   |         | ToxControlRow  | CallPanel | AvDeviceSelectors |   top bar
- *   | Briar-  | data path, id  |           |                   |
- *   | Sidebar +-----------------------------------------------+
+ *   | Sidebar | ToxControlRow  | CallPanel | AvDeviceSelectors |   top bar
+ *   |         | data path, id  |           |                   |
+ *   |         +-----------------------------------------------+
  *   |         | AudioLevelBars, TextScaleSlider                |
  *   |         +-----------------------------------------------+
  *   |         | MainContent (contacts, groups, settings ...)   |
@@ -163,7 +163,7 @@ fun App()
                         top_bar_height = AppTheme.sizes.main_top_tab_height
                     }
 
-                    BriarSidebar(uiMode = uiMode, setUiMode = { uiMode = it })
+                    Sidebar(uiMode = uiMode, setUiMode = { uiMode = it })
                     VerticalDivider()
                     Column(Modifier.randomDebugBorder()) {
                         // ---------- top bar ----------
