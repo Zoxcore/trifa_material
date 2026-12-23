@@ -82,39 +82,14 @@ fun ToxControlRow(start_state: ToxStartState)
         }) {
             Text(start_state.start_button_text)
         }
-        var online_button_text by remember { mutableStateOf("offline") }
-        LaunchedEffect(online_button_text_wrapper) {
-            while (isActive)
-            {
-                if (online_button_text != online_button_text_wrapper)
-                {
-                    online_button_text = online_button_text_wrapper
-                }
-                delay(200) // Non-blocking delay
-            }
-        }
-        var tox_network_health_text by remember { mutableStateOf("UNKNOWN") }
-        LaunchedEffect(tox_network_health_text_wrapper) {
-            while (isActive)
-            {
-                if (tox_network_health_text != tox_network_health_text_wrapper)
-                {
-                    tox_network_health_text = tox_network_health_text_wrapper
-                }
-                delay(200) // Non-blocking delay
-            }
-        }
-        var tox_gc_health_text by remember { mutableStateOf("UNKNOWN") }
-        LaunchedEffect(tox_group_health_text_wrapper) {
-            while (isActive)
-            {
-                if (tox_gc_health_text != tox_group_health_text_wrapper)
-                {
-                    tox_gc_health_text = tox_group_health_text_wrapper
-                }
-                delay(200) // Non-blocking delay
-            }
-        }
+        // HINT: the Tox threads write these values (see ToxStatus.kt). They are plain
+        //       variables, so the UI has to look at them again and again.
+        val online_button_text = rememberPolledValue { online_button_text_wrapper }
+        val online_button_color = rememberPolledValue { online_button_color_wrapper }
+        val tox_network_health_text = rememberPolledValue { tox_network_health_text_wrapper }
+        val tox_network_health_color = rememberPolledValue { tox_network_health_color_wrapper }
+        val tox_gc_health_text = rememberPolledValue { tox_group_health_text_wrapper }
+        val tox_gc_health_color = rememberPolledValue { tox_group_health_color_wrapper }
 
         Tooltip(text = getOnlineButtonText(online_button_text)) {
             Button( // self connection state button
@@ -134,7 +109,7 @@ fun ToxControlRow(start_state: ToxStartState)
                 enabled = false) {
                 Box(modifier = Modifier.size(16.dp).border(1.dp,
                     Color.Black,
-                    CircleShape).background(Color(online_button_color_wrapper), CircleShape))
+                    CircleShape).background(Color(online_button_color), CircleShape))
                 // HINT: if you remove the next 2 lines, the button wont update!!
                 val dummy = getOnlineButtonText(online_button_text)
                 Text(text = dummy.take(0),
@@ -166,13 +141,13 @@ fun ToxControlRow(start_state: ToxStartState)
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .background(Color(tox_network_health_color_wrapper))
+                                .background(Color(tox_network_health_color))
                         )
                         Box(
                             modifier = Modifier
                                 .weight(1f)
                                 .fillMaxHeight()
-                                .background(Color(tox_group_health_color_wrapper))
+                                .background(Color(tox_gc_health_color))
                         )
                     }
                     // 2. The invisible content: defines the natural height exactly like your original code
@@ -193,4 +168,30 @@ fun ToxControlRow(start_state: ToxStartState)
             }
         }
     }
+}
+
+// how often the top bar looks at the values that the Tox threads write
+const val STATUS_POLL_INTERVAL_MS = 200L
+
+/**
+ * Returns the current result of [read] and keeps it up to date:
+ * [read] is called again every STATUS_POLL_INTERVAL_MS and the UI is
+ * drawn again when the result is different.
+ */
+@Composable
+fun <T> rememberPolledValue(read: () -> T): T
+{
+    var value by remember { mutableStateOf(read()) }
+    LaunchedEffect(Unit) {
+        while (isActive)
+        {
+            val new_value = read()
+            if (value != new_value)
+            {
+                value = new_value
+            }
+            delay(STATUS_POLL_INTERVAL_MS) // Non-blocking delay
+        }
+    }
+    return value
 }
