@@ -26,10 +26,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Attachment
@@ -649,7 +649,7 @@ private val FILETRANSFER_SMALL_ICON_SIZE = 16.dp
 fun show_filetransfer_image(ui_scale: Float,
                             clickable: Boolean = false,
                             icon: ImageVector? = null,
-                            tint: Color = MaterialTheme.colors.primary,
+                            tint: Color = MaterialTheme.colorScheme.primary,
                             fullpath: String? = null,
                             description: String = "failed",
                             small_icons: Boolean = false)
@@ -718,15 +718,15 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
         onDismiss = onDismiss,
         content_spacing = DELETE_MESSAGE_DIALOG_CONTENT_SPACING
     ) {
-        androidx.compose.material3.Surface(
+        Surface(
             shape = AppTheme.shapes.large,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+            color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
             modifier = androidx.compose.ui.Modifier.fillMaxWidth()
         ) {
-            androidx.compose.material3.Text(
+            Text(
                 text = message_text.ifBlank { "(Empty message or file)" },
-                style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = androidx.compose.ui.Modifier.padding(12.dp),
                 maxLines = 3,
                 overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis

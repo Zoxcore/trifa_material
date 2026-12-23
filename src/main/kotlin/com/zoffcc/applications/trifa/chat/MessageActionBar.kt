@@ -16,10 +16,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
 import androidx.compose.material.icons.filled.ContentCopy
@@ -123,9 +123,9 @@ fun MessageActionBar(
     onDismiss: () -> Unit,
 ) {
     Surface(
-        elevation = 2.dp,
+        shadowElevation = 2.dp,
         shape = AppTheme.shapes.pill,
-        color = MaterialTheme.colors.surface,
+        color = MaterialTheme.colorScheme.surface,
         border = BorderStroke(0.5.dp, AppTheme.colors.chat.action_bar_border),
         modifier = Modifier
             .pointerInput(Unit) {
@@ -160,7 +160,7 @@ fun MessageActionBar(
                     .padding(horizontal = 3.dp)
                     .width(1.dp)
                     .height((ACTION_SEPARATOR_HEIGHT * ui_scale).dp)
-                    .background(MaterialTheme.colors.onSurface.copy(alpha = 0.12f))
+                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
             )
 
             // --- COPY ACTION BUTTON ---
@@ -179,7 +179,7 @@ fun MessageActionBar(
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
                         contentDescription = "Copy",
-                        tint = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
                     )
                 }
@@ -201,7 +201,7 @@ fun MessageActionBar(
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Reply,
                         contentDescription = "Reply",
-                        tint = MaterialTheme.colors.onSurface.copy(alpha = 0.7f),
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier
                             .size((ACTION_ICON_SIZE * ui_scale).dp)
                             .graphicsLayer(
@@ -227,7 +227,7 @@ fun MessageActionBar(
                     Icon(
                         imageVector = Icons.Default.Delete,
                         contentDescription = "Delete",
-                        tint = MaterialTheme.colors.error.copy(alpha = 0.8f),
+                        tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
                         modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
                     )
                 }

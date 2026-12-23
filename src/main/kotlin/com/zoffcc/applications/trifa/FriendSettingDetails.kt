@@ -2,13 +2,13 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import FriendActions
 import MessageRepository
 import SnackBarToast
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Button
-import androidx.compose.material.OutlinedTextField
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -28,8 +28,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +80,7 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
             SelectionContainer(modifier = Modifier.padding(all = 0.dp)) {
                 Text(
                     text = t,
-                    style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.body_large, lineHeight = TextUnit.Unspecified),
+                    style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.body_large, lineHeight = TextUnit.Unspecified),
                     modifier = Modifier.padding(10.dp).weight(1.0f)
                 )
             }
@@ -131,7 +131,7 @@ fun FriendAliasSetting(friend_pubkey: String?)
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(10.dp))
-        Button(onClick = {
+        AppButton(onClick = {
             save_friend_alias(friend_pubkey, alias_text)
             // HINT: show the alias as it was saved (for example without spaces at the end)
             alias_text = FriendAlias.get_alias(friend_pubkey)
@@ -199,7 +199,7 @@ fun FriendSettingDetailV(header: String, content: @Composable (ColumnScope.() ->
         Row(Modifier.fillMaxWidth().height(AppTheme.sizes.settings_header_size).padding(horizontal = 16.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween)
         {
-            Text(header, style = MaterialTheme.typography.h4, color = MaterialTheme.colors.onSurface)
+            Text(header, style = MaterialTheme.typography.headlineMedium, color = MaterialTheme.colorScheme.onSurface)
         }
         VerticallyScrollableArea { scrollState ->
             LazyColumn(state = scrollState) {

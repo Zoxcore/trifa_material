@@ -1,10 +1,10 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppSlider
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.Icon
-import androidx.compose.material.Slider
+import androidx.compose.material3.Icon
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.runtime.Composable
@@ -43,7 +43,7 @@ fun TextScaleSlider(ui_scale: Float, onUiScaleChange: (Float) -> Unit)
             verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier.width(TEXT_SCALE_ROW_WIDTH)) {
             Icon(Icons.Default.FormatSize, null, Modifier.scale(TEXT_SCALE_SMALL_ICON_SCALE))
-            Slider(value = ui_scale,
+            AppSlider(value = ui_scale,
                 onValueChange = onUiScaleChange,
                 onValueChangeFinished = { },
                 valueRange = TEXT_SCALE_MIN..TEXT_SCALE_MAX,

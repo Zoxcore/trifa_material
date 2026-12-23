@@ -26,8 +26,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Modifier
@@ -49,7 +49,7 @@ fun NumberBadge(num: Int, modifier: Modifier = Modifier) {
         ) {
             Text(
                 modifier = Modifier.align(Center),
-                style = MaterialTheme.typography.overline,
+                style = MaterialTheme.typography.labelSmall,
                 textAlign = TextAlign.Center,
                 text = num.toString(),
                 maxLines = 1

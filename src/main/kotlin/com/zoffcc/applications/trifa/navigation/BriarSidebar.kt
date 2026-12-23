@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import ui_test_clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -31,12 +32,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material.Badge
-import androidx.compose.material.BadgedBox
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -160,7 +160,7 @@ fun BriarSidebarButton(
         {
             Badge(
                 modifier = Modifier.offset((-12).dp, 12.dp),
-                backgroundColor = AppTheme.colors.lists.unread_badge_background,
+                containerColor = AppTheme.colors.lists.unread_badge_background,
             )
             {
                 if (sideBarButtonState.messageCount < 90)
@@ -174,14 +174,14 @@ fun BriarSidebarButton(
             }
         } else if (sideBarButtonState is Warning)
         {
-            Icon(Icons.Default.Error, i18n("ui.generic_error"), modifier = Modifier.offset((-12).dp, 12.dp).size(16.dp), tint = MaterialTheme.colors.error)
+            Icon(Icons.Default.Error, i18n("ui.generic_error"), modifier = Modifier.offset((-12).dp, 12.dp).size(16.dp), tint = MaterialTheme.colorScheme.error)
         }
     },
 ) {
-    val tint = if (selected) MaterialTheme.colors.primary else MaterialTheme.colors.onSurface
+    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     if (tooltip.isNullOrEmpty())
     {
-        IconButton(
+        AppIconButton(
             icon = icon,
             iconSize = 30.dp,
             iconTint = tint,
@@ -192,7 +192,7 @@ fun BriarSidebarButton(
     else
     {
         Tooltip(text = tooltip, textcolor = AppTheme.colors.base.tooltip_text) {
-            IconButton(
+            AppIconButton(
                 icon = icon,
                 iconSize = 30.dp,
                 iconTint = tint,

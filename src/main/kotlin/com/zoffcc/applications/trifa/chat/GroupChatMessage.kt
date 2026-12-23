@@ -1,5 +1,6 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -15,10 +16,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
@@ -259,7 +259,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
             Text(
                 text = groupmessage.user.name,
                 fontFamily = DefaultFont,
-                style = MaterialTheme.typography.body1.copy(
+                style = MaterialTheme.typography.bodyLarge.copy(
                     fontWeight = FontWeight.SemiBold,
                     lineHeight = TextUnit.Unspecified,
                     letterSpacing = 0.sp,
@@ -289,7 +289,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
 @Composable
 fun ActionTooltip(text: String, ui_scale: Float) {
     Surface(
-        elevation = 4.dp,
+        shadowElevation = 4.dp,
         shape = AppTheme.shapes.small,
         color = AppTheme.colors.chat.quote_background,
         modifier = Modifier.padding(top = 4.dp)
@@ -298,7 +298,7 @@ fun ActionTooltip(text: String, ui_scale: Float) {
             text = text,
             color = AppTheme.colors.chat.quote_text,
             fontFamily = DefaultFont,
-            style = MaterialTheme.typography.caption.copy(
+            style = MaterialTheme.typography.bodySmall.copy(
                 fontWeight = FontWeight.Medium,
                 fontSize = (11 * ui_scale).sp
             ),
@@ -464,7 +464,7 @@ fun group_message_text_block(groupmessage: UIGroupMessage, ui_scale: Float, setL
         UrlHighlightTextView(
             text = text_str,
             modifier = Modifier.randomDebugBorder(),
-            style = MaterialTheme.typography.body1.copy(
+            style = MaterialTheme.typography.bodyLarge.copy(
                 fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
                 fontFamily = if (text_is_only_emoji) NotoEmojiFont else DefaultFont,
                 lineHeight = TextUnit.Unspecified,
@@ -533,7 +533,7 @@ fun message_timestamp_and_info(groupmessage: UIGroupMessage, isMyMessage: Boolea
             modifier = Modifier.padding(all = 0.dp),
             text = timeToString(groupmessage.timeMs),
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
         )
     }
@@ -545,7 +545,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
     if (groupmessage.was_synced)
     {
         // HINT: shown before the time: info icon, the word Synced and a dot
-        IconButton(
+        AppIconButton(
             modifier = Modifier.size(15.dp),
             icon = Icons.Filled.Info,
             iconTint = AppTheme.colors.chat.synced_icon,
@@ -559,7 +559,7 @@ fun message_checkmarks(groupmessage: UIGroupMessage, isMyMessage: Boolean)
         Text(
             text = "Synced \u00B7 ",
             fontFamily = DefaultFont,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = AppTheme.colors.chat.synced_text
         )
     }

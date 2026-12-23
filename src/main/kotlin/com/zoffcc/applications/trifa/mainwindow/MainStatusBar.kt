@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -10,8 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.material.IconButton
-import androidx.compose.material.Text
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.material.icons.filled.Error
@@ -56,7 +56,7 @@ fun MainStatusBar()
             else if (globalstore2.native_sqlite_type == SQLITE_TYPE.UNLOADED) "sqlite lib not yet loaded"
             else "regular sqlite database",
             textcolor = AppTheme.colors.base.tooltip_text) {
-            IconButton(
+            AppIconButton(
                 modifier = Modifier.padding(vertical = 0.dp),
                 icon = if (globalstore2.native_sqlite_type == SQLITE_TYPE.SQLCIPHER) Icons.Filled.SafetyCheck
                     else if (globalstore2.native_sqlite_type == SQLITE_TYPE.UNLOADED) Icons.Filled.Downloading
@@ -83,7 +83,7 @@ fun MainStatusBar()
             text = if (globalstore2.native_ffmpegav_lib_loaded) "ffmpeg AV JNI lib loaded"
         else "ffmpeg AV JNI lib not loaded",
             textcolor = AppTheme.colors.base.tooltip_text) {
-            IconButton(
+            AppIconButton(
                 modifier = Modifier.padding(vertical = 0.dp),
                 icon = if (globalstore2.native_ffmpegav_lib_loaded) Icons.Filled.Info else Icons.Filled.Error,
                 iconSize = 16.dp,
@@ -101,7 +101,7 @@ fun MainStatusBar()
                 text = if (globalstore2.native_notification_lib_loaded) "Notification JNI lib loaded"
             else "Notification JNI lib not loaded",
                 textcolor = AppTheme.colors.base.tooltip_text) {
-                IconButton(
+                AppIconButton(
                     modifier = Modifier.padding(vertical = 0.dp),
                     icon = if (globalstore2.native_notification_lib_loaded) Icons.Filled.Info else Icons.Filled.Error,
                     iconSize = 16.dp,

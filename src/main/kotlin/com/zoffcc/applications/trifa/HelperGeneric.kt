@@ -7,8 +7,8 @@ import MessageAction
 import SnackBarToast
 import UIMessage
 import androidx.compose.foundation.Image
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Downloading
 import androidx.compose.runtime.Composable
@@ -477,7 +477,7 @@ object HelperGeneric {
                     modifier = Modifier.fillMaxSize(placeholder_scale),
                     imageVector = Icons.Default.Downloading,
                     contentDescription = "loading ...",
-                    tint = MaterialTheme.colors.primary
+                    tint = MaterialTheme.colorScheme.primary
                 )
             }
         }

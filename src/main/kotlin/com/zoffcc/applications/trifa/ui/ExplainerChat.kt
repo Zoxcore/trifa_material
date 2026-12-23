@@ -2,8 +2,8 @@ package com.zoffcc.applications.trifa.ui
 
 import com.zoffcc.applications.trifa.design.AppThemeRoot
 import androidx.compose.foundation.layout.*
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,12 +44,12 @@ fun Explainer(headline: String, text: String, content: @Composable () -> Unit = 
         Text(
             text = headline,
             modifier = Modifier.padding(top = 16.dp, bottom = 4.dp),
-            style = MaterialTheme.typography.h4
+            style = MaterialTheme.typography.headlineMedium
         )
         Text(
             text = text,
             modifier = Modifier.padding(top = 4.dp, bottom = 16.dp).widthIn(max = PARAGRAPH_WIDTH),
-            style = MaterialTheme.typography.body2.copy(textAlign = TextAlign.Center)
+            style = MaterialTheme.typography.bodyMedium.copy(textAlign = TextAlign.Center)
         )
         content()
     }

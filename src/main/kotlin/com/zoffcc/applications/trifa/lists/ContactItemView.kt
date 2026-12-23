@@ -25,8 +25,8 @@ import PUSHURL_SHOW_LEN_THRESHOLD
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -103,18 +103,18 @@ private fun ContactItemViewInfo(contactItem: ContactItem) = Column(
     }
     val tooltip_name = show_name
     var name_style = if (show_name.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-        MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
+        MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
     val friend_relay = get_relay_for_friend(contactItem.pubkey.uppercase())
     var pushurl_str = if (contactItem.push_url.isNullOrEmpty()) "" else ("\n" + "Push URL: " + contactItem.push_url)
     pushurl_str = if (pushurl_str.length > PUSHURL_SHOW_LEN_THRESHOLD) (pushurl_str.take(PUSHURL_SHOW_LEN_THRESHOLD) + "...") else pushurl_str
     val relay_str = if (friend_relay.isNullOrEmpty()) "" else ("\n" + "Relay (ToxProxy): " + friend_relay)
     val ip_addr_str =  contactItem.ip_addr
     var show_ip = ""
-    var ip_style = MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified)
+    var ip_style = MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.body_small, lineHeight = TextUnit.Unspecified)
     if (ip_addr_str.length > 0) {
         show_ip = ip_addr_str
         ip_style = if (show_ip.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD)
-            MaterialTheme.typography.body1.copy(fontSize = AppTheme.text.caption, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
+            MaterialTheme.typography.bodyLarge.copy(fontSize = AppTheme.text.caption, lineHeight = TextUnit.Unspecified) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
     }
     Tooltip(text = "Name: " + tooltip_name + "\n" +
             "Pubkey: " + contactItem.pubkey + relay_str + pushurl_str + "\n" +

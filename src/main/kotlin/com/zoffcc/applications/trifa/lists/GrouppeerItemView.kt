@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import androidx.compose.material3.Switch
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import DefaultFont
@@ -29,8 +30,8 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.Arrangement.spacedBy
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -168,10 +169,10 @@ private fun GrouppeerItemViewInfo(grouppeerItem: GroupPeerItem, privateSwitchHin
     var show_peer_name = if (grouppeerItem.name.isEmpty()) PeerPubkeyShort(grouppeerItem.pubkey) else grouppeerItem.name
     val tooltip_name = if (grouppeerItem.name.isEmpty()) "" else grouppeerItem.name
     var name_style = if ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!peercollapsed))
-        MaterialTheme.typography.body1.copy(
+        MaterialTheme.typography.bodyLarge.copy(
             fontSize = AppTheme.text.caption,
             lineHeight = TextUnit.Unspecified
-        ) else MaterialTheme.typography.body1.copy(lineHeight = TextUnit.Unspecified)
+        ) else MaterialTheme.typography.bodyLarge.copy(lineHeight = TextUnit.Unspecified)
     val ip_addr_str =  grouppeerItem.ip_addr
     if (peercollapsed) {
         show_peer_name = show_peer_name.take(2)

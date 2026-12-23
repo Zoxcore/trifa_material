@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.AppTheme
 import CustomVerticalScrollbar
 import androidx.compose.foundation.Canvas
@@ -23,9 +24,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Switch
-import androidx.compose.material.Text
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -75,7 +75,7 @@ private const val SECONDS_PER_HOUR = 3600L
 
 @Composable
 fun netprofAccent(lightVariant: Color, darkVariant: Color): Color =
-    if (MaterialTheme.colors.isLight) lightVariant else darkVariant
+    if (AppTheme.look.is_light) lightVariant else darkVariant
 
 object ProfilerState {
     val sentHistory = mutableStateListOf<Float>()
@@ -206,8 +206,8 @@ fun RowScope.SummaryCard(
     tcpBytes: String,
     udpBytes: String
 ) {
-    val isLight = MaterialTheme.colors.isLight
-    val mainText = MaterialTheme.colors.onSurface
+    val isLight = AppTheme.look.is_light
+    val mainText = MaterialTheme.colorScheme.onSurface
     val secondaryText = mainText.copy(alpha = 0.85f)
 
     Column(
@@ -223,7 +223,7 @@ fun RowScope.SummaryCard(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(text = title, color = accent, fontWeight = FontWeight.Bold, fontSize = AppTheme.text.caption)
-            Text(text = bytes, style = MaterialTheme.typography.h6, fontWeight = FontWeight.Bold, color = mainText)
+            Text(text = bytes, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = mainText)
         }
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -252,8 +252,8 @@ fun UptimeCard(
     accent: Color,
     modifier: Modifier = Modifier
 ) {
-    val isLight = MaterialTheme.colors.isLight
-    val mainText = MaterialTheme.colors.onSurface
+    val isLight = AppTheme.look.is_light
+    val mainText = MaterialTheme.colorScheme.onSurface
     val secondaryText = mainText.copy(alpha = 0.75f)
 
     Column(
@@ -374,9 +374,9 @@ fun NetworkChart(
     val sentColor = AppTheme.colors.netprof.chart_sent
     val recvColor = AppTheme.colors.netprof.chart_received
 
-    val textColor = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
-    val gridColor = MaterialTheme.colors.onSurface.copy(alpha = 0.15f)
-    val bgColor = if (MaterialTheme.colors.isLight) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
+    val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+    val bgColor = if (AppTheme.look.is_light) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
     Column(modifier = modifier.padding(top = 8.dp)) {
         Row(
@@ -384,7 +384,7 @@ fun NetworkChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colors.onSurface)
+            Text("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(sentColor).clip(AppTheme.shapes.tiny))
@@ -542,9 +542,9 @@ fun IterationChart(
 
     val iterColor = AppTheme.colors.netprof.chart_iteration
     val sleepColor = AppTheme.colors.netprof.chart_sleep
-    val textColor = MaterialTheme.colors.onSurface.copy(alpha = 0.7f)
-    val gridColor = MaterialTheme.colors.onSurface.copy(alpha = 0.15f)
-    val bgColor = if (MaterialTheme.colors.isLight) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
+    val textColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f)
+    val gridColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)
+    val bgColor = if (AppTheme.look.is_light) AppTheme.colors.netprof.chart_background else AppTheme.colors.netprof.chart_background_on_dark
 
     Column(modifier = modifier.padding(top = 8.dp)) {
         Row(
@@ -552,7 +552,7 @@ fun IterationChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colors.onSurface)
+            Text("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(12.dp).height(4.dp).background(iterColor).clip(AppTheme.shapes.tiny))
@@ -771,7 +771,7 @@ fun NetprofScreen(modifier: Modifier = Modifier.padding(16.dp)) {
             val data = displayData
             if (data == null) {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-                    Text("Loading network statistics...", style = MaterialTheme.typography.h6)
+                    Text("Loading network statistics...", style = MaterialTheme.typography.titleLarge)
                 }
             } else {
                 NetprofSummaryRow(data)
@@ -1041,13 +1041,13 @@ private fun NetprofHeader()
     ) {
         Text(
             text = "Tox Profiler",
-            style = MaterialTheme.typography.h4,
+            style = MaterialTheme.typography.headlineMedium,
             fontWeight = FontWeight.Bold,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text("Run in background", fontSize = AppTheme.text.body)
             Spacer(modifier = Modifier.width(8.dp))
-            Switch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
+            AppSwitch(checked = ProfilerState.backgroundEnabled, onCheckedChange = { ProfilerState.backgroundEnabled = it })
         }
     }
 }

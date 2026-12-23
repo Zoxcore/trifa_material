@@ -1,6 +1,8 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.Arrangement
@@ -14,17 +16,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.ButtonDefaults
-import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Text
-import androidx.compose.material.TextButton
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -56,7 +54,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
 {
     UiTestTextTarget("set_password_new") { start_state.newPasswordInput = it }
     UiTestTextTarget("set_password_confirm") { start_state.confirmPasswordInput = it }
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = { /* Block UI; prevent clicking outside */ },
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier
@@ -64,45 +62,45 @@ fun SetPasswordDialog(start_state: ToxStartState)
             .wrapContentHeight()
             .widthIn(max = 500.dp)
     ) {
-        androidx.compose.material3.Surface(
+        Surface(
             shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier.padding(24.dp)
             ) {
                 // Modern Two-Tier Header Layout
                 Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                    androidx.compose.material3.Text(
+                    Text(
                         text = "Set Password",
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
-                    androidx.compose.material3.Text(
+                    Text(
                         text = "This is a fresh start. Please set a password to encrypt your data on disk.",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                        style = MaterialTheme.typography.bodyLarge,
                         fontSize = AppTheme.text.subtitle, // Explicitly larger text
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 // New Password Field
-                androidx.compose.material3.OutlinedTextField(
+                OutlinedTextField(
                     value = start_state.newPasswordInput,
                     onValueChange = { start_state.newPasswordInput = it; start_state.passwordError = "" },
-                    label = { androidx.compose.material3.Text("New Password") },
+                    label = { Text("New Password") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
                     )
                 )
 
@@ -111,27 +109,27 @@ fun SetPasswordDialog(start_state: ToxStartState)
                 // Confirm Password Field
                 val passwordsMatch = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput
                 val confirmBorderColor = if (start_state.confirmPasswordInput.isEmpty()) {
-                    androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant
+                    MaterialTheme.colorScheme.outlineVariant
                 } else if (passwordsMatch) {
                     AppTheme.colors.base.ok
                 } else {
-                    androidx.compose.material3.MaterialTheme.colorScheme.error // Red
+                    MaterialTheme.colorScheme.error // Red
                 }
 
-                androidx.compose.material3.OutlinedTextField(
+                OutlinedTextField(
                     value = start_state.confirmPasswordInput,
                     onValueChange = { start_state.confirmPasswordInput = it; start_state.passwordError = "" },
-                    label = { androidx.compose.material3.Text("Confirm Password") },
+                    label = { Text("Confirm Password") },
                     singleLine = true,
                     visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
                     shape = AppTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth(),
                     isError = start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch,
-                    colors = androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+                    colors = OutlinedTextFieldDefaults.colors(
                         focusedBorderColor = confirmBorderColor,
                         unfocusedBorderColor = confirmBorderColor,
-                        focusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
-                        unfocusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                        focusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+                        unfocusedTextColor = if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
                     )
                 )
 
@@ -139,17 +137,17 @@ fun SetPasswordDialog(start_state: ToxStartState)
                 if (start_state.confirmPasswordInput.isNotEmpty() && !passwordsMatch) {
                     Spacer(modifier = Modifier.height(8.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(
+                        Icon(
                             Icons.Filled.Error,
                             contentDescription = null,
-                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        androidx.compose.material3.Text(
+                        Text(
                             "Passwords do not match",
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -159,17 +157,17 @@ fun SetPasswordDialog(start_state: ToxStartState)
                 if (start_state.passwordError.isNotEmpty()) {
                     Spacer(modifier = Modifier.height(12.dp))
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        androidx.compose.material3.Icon(
+                        Icon(
                             Icons.Filled.Error,
                             contentDescription = null,
-                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
-                        androidx.compose.material3.Text(
+                        Text(
                             start_state.passwordError,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -183,24 +181,23 @@ fun SetPasswordDialog(start_state: ToxStartState)
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.TextButton(
+                    AppTextButton(
                         onClick = ui_test_clickable("set_password_skip") {
                             // Trigger the warning dialog instead of skipping immediately
                             start_state.showSkipWarningDialog = true
                         }
                     ) {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = "Skip Password",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    androidx.compose.material3.Button(
+                    AppButton(
                         enabled = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput,
-                        shape = AppTheme.shapes.pill,
                         onClick = ui_test_clickable("set_password_ok") {
                             if (start_state.newPasswordInput.isEmpty()) {
                                 start_state.passwordError = "Password cannot be empty"
@@ -212,9 +209,9 @@ fun SetPasswordDialog(start_state: ToxStartState)
                             }
                         }
                     ) {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = "Set Password",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -228,7 +225,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
 @Composable
 fun SkipPasswordWarningDialog(start_state: ToxStartState)
 {
-    androidx.compose.material3.AlertDialog(
+    AlertDialog(
         onDismissRequest = { start_state.showSkipWarningDialog = false },
         properties = DialogProperties(usePlatformDefaultWidth = false),
         modifier = Modifier
@@ -236,10 +233,10 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
             .wrapContentHeight()
             .widthIn(max = 500.dp)
     ) {
-        androidx.compose.material3.Surface(
+        Surface(
             shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(modifier = Modifier.padding(24.dp)) {
                 // Warning Header
@@ -247,34 +244,34 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
                     verticalAlignment = Alignment.CenterVertically,
                     modifier = Modifier.padding(bottom = 16.dp)
                 ) {
-                    androidx.compose.material3.Icon(
+                    Icon(
                         imageVector = Icons.Filled.Warning,
                         contentDescription = "Warning",
-                        tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(32.dp)
                     )
                     Spacer(modifier = Modifier.width(12.dp))
-                    androidx.compose.material3.Text(
+                    Text(
                         text = "Security Warning",
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.error
+                        color = MaterialTheme.colorScheme.error
                     )
                 }
 
-                androidx.compose.material3.Text(
+                Text(
                     text = "You are about to skip setting a password. This means your Tox save file and database will NOT be encrypted on disk.",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyLarge,
+                    style = MaterialTheme.typography.bodyLarge,
                     fontWeight = FontWeight.Medium,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface
                 )
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                androidx.compose.material3.Text(
+                Text(
                     text = "Anyone with physical or remote access to your files will be able to read your messages, contacts, and profile data in plain text. Are you sure you want to continue without encryption?",
-                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     fontSize = AppTheme.text.body_large
                 )
 
@@ -285,32 +282,30 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    androidx.compose.material3.TextButton(
+                    AppTextButton(
                         onClick = { start_state.showSkipWarningDialog = false }
                     ) {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = "Go Back",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
 
                     Spacer(modifier = Modifier.width(8.dp))
 
-                    androidx.compose.material3.Button(
-                        shape = AppTheme.shapes.pill,
-                        colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error
-                        ),
+                    AppButton(
                         onClick = ui_test_clickable("skip_warning_continue") {
                             start_state.showSkipWarningDialog = false
                             start_state.showSetPasswordDialog = false
                             start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
                         }
+                    ,
+                        danger = true
                     ) {
-                        androidx.compose.material3.Text(
+                        Text(
                             text = "Continue Unencrypted",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }
@@ -336,7 +331,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
         Surface(
             shape = AppTheme.shapes.dialog,
             tonalElevation = 6.dp,
-            color = androidx.compose.material3.MaterialTheme.colorScheme.surface
+            color = MaterialTheme.colorScheme.surface
         ) {
             Column(
                 modifier = Modifier.padding(24.dp)
@@ -345,15 +340,15 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                 Column(modifier = Modifier.padding(bottom = 16.dp)) {
                     Text(
                         text = "Unlock Database",
-                        style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                        style = MaterialTheme.typography.headlineSmall,
                         fontWeight = FontWeight.SemiBold,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                        color = MaterialTheme.colorScheme.onSurface
                     )
                     Spacer(modifier = Modifier.height(4.dp))
                     Text(
                         text = "Your database is encrypted. Please enter your password to continue.",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
 
@@ -370,12 +365,12 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                     modifier = Modifier.fillMaxWidth(),
                     isError = start_state.passwordError.isNotEmpty(),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.outlineVariant,
-                        errorBorderColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        errorCursorColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        focusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.primary,
-                        unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) androidx.compose.material3.MaterialTheme.colorScheme.error else androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+                        errorBorderColor = MaterialTheme.colorScheme.error,
+                        errorCursorColor = MaterialTheme.colorScheme.error,
+                        focusedLabelColor = if (start_state.passwordError.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                        unfocusedLabelColor = if (start_state.passwordError.isNotEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 )
 
@@ -386,14 +381,14 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                         Icon(
                             Icons.Filled.Error,
                             contentDescription = null,
-                            tint = androidx.compose.material3.MaterialTheme.colorScheme.error,
+                            tint = MaterialTheme.colorScheme.error,
                             modifier = Modifier.size(20.dp)
                         )
                         Spacer(Modifier.width(8.dp))
                         Text(
                             start_state.passwordError,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.Medium
                         )
                     }
@@ -407,9 +402,8 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                     horizontalArrangement = Arrangement.End,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Button(
+                    AppButton(
                         enabled = start_state.passwordInput.isNotEmpty(),
-                        shape = AppTheme.shapes.pill,
                         onClick = ui_test_clickable("unlock_ok") {
                             if (start_state.passwordInput.isEmpty()) {
                                 start_state.passwordError = "Password cannot be empty"
@@ -428,7 +422,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                     ) {
                         Text(
                             text = "Unlock",
-                            style = androidx.compose.material3.MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge,
                             fontWeight = FontWeight.SemiBold
                         )
                     }

@@ -1,5 +1,8 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,21 +21,15 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.material.AlertDialog
-import androidx.compose.material.Button
-import androidx.compose.material.Icon
-import androidx.compose.material.IconButton
-import androidx.compose.material.MaterialTheme
-import androidx.compose.material.Surface
-import androidx.compose.material.Text
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowCircleUp
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -183,7 +180,7 @@ inline fun ChatMessage(isMyMessage: Boolean,
                                 Text(
                                     fontFamily = DefaultFont,
                                     text = message.user.name,
-                                    style = MaterialTheme.typography.body1.copy(
+                                    style = MaterialTheme.typography.bodyLarge.copy(
                                         fontWeight = FontWeight.SemiBold,
                                         lineHeight = TextUnit.Unspecified,
                                         letterSpacing = 0.sp,
@@ -326,7 +323,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                 }
             } else
             {
-                IconButton(
+                AppIconButton(
                     modifier = Modifier.size(AppTheme.sizes.message_checkmarks_container_size)
                         .background(Color.Transparent, CircleShape),
                     icon = Icons.Filled.Check,
@@ -339,7 +336,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
             }
         } else if (message.sent_push == 1)
         {
-            IconButton(
+            AppIconButton(
                 modifier = Modifier.size(AppTheme.sizes.message_checkmarks_container_size)
                     .background(Color.Transparent, CircleShape),
                 icon = Icons.Filled.ArrowCircleUp,
@@ -605,7 +602,7 @@ fun message_timestamp_and_info(message: UIMessage, msg_version_int: Int, text_co
             modifier = Modifier.padding(all = 0.dp),
             text = timeToString(message.timeMs),
             textAlign = TextAlign.End,
-            style = MaterialTheme.typography.subtitle1.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            style = MaterialTheme.typography.titleMedium.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
             color = text_color
         )
     }
@@ -635,15 +632,15 @@ fun show_open_link_dialog(
                 .padding(24.dp)
                 .widthIn(max = 420.dp),
             shape = AppTheme.shapes.dialog,
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 6.dp,
 
             title = {
                 Text(
                     text = "Open this URL ?",
-                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
+                    style = MaterialTheme.typography.headlineSmall,
                     fontWeight = FontWeight.Bold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
 
@@ -653,7 +650,7 @@ fun show_open_link_dialog(
                     // Highly Visual Warning Banner
                     Surface(
                         shape = AppTheme.shapes.large,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.errorContainer,
+                        color = MaterialTheme.colorScheme.errorContainer,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -664,13 +661,13 @@ fun show_open_link_dialog(
                             Icon(
                                 imageVector = Icons.Filled.Warning,
                                 contentDescription = "Warning",
-                                tint = androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer
+                                tint = MaterialTheme.colorScheme.onErrorContainer
                             )
                             Text(
                                 text = "This could be potentially dangerous!",
-                                style = androidx.compose.material3.MaterialTheme.typography.titleMedium,
+                                style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
-                                color = androidx.compose.material3.MaterialTheme.colorScheme.onErrorContainer
+                                color = MaterialTheme.colorScheme.onErrorContainer
                             )
                         }
                     }
@@ -678,7 +675,7 @@ fun show_open_link_dialog(
                     // Stylish Link Item Box
                     Surface(
                         shape = AppTheme.shapes.extra_large,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -688,8 +685,8 @@ fun show_open_link_dialog(
                             SelectionContainer {
                                 Text(
                                     text = link_str1,
-                                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
                                     fontWeight = FontWeight.SemiBold
                                 )
                             }
@@ -699,16 +696,12 @@ fun show_open_link_dialog(
             },
 
             confirmButton = {
-                Button(
+                AppButton(
                     onClick = {
                         open_webpage(link_str1)
                         closeDialog()
                     },
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
-                    ),
-                    shape = AppTheme.shapes.large
+                    danger = true
                 ) {
                     Text("Yes", fontWeight = FontWeight.SemiBold)
                 }
@@ -716,18 +709,16 @@ fun show_open_link_dialog(
 
             dismissButton = {
                 Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    TextButton(
-                        onClick = closeDialog,
-                        shape = AppTheme.shapes.large
+                    AppTextButton(
+                        onClick = closeDialog
                     ) {
                         Text("No", fontWeight = FontWeight.SemiBold)
                     }
-                    TextButton(
+                    AppTextButton(
                         onClick = {
                             clipboardManager.setText(AnnotatedString(link_str1))
                             closeDialog()
-                        },
-                        shape = AppTheme.shapes.large
+                        }
                     ) {
                         Text("copy URL", fontWeight = FontWeight.SemiBold)
                     }
@@ -785,7 +776,7 @@ fun message_text_block(message: UIMessage, ui_scale: Float, setLinkVars: (Boolea
         UrlHighlightTextView(
             text = message_text_string,
             modifier = Modifier.randomDebugBorder(),
-            style = MaterialTheme.typography.body1.copy(
+            style = MaterialTheme.typography.bodyLarge.copy(
                 fontSize = ((msg_fontsize * ui_scale).toDouble()).sp,
                 fontFamily = if (text_is_only_emoji) NotoEmojiFont else DefaultFont,
                 lineHeight = TextUnit.Unspecified,
@@ -806,7 +797,7 @@ fun UrlHighlightTextView(
     style: TextStyle,
     onClick: (String) -> Unit
 ) {
-    val colorScheme = MaterialTheme.colors
+    val colorScheme = MaterialTheme.colorScheme
     val textStyle = SpanStyle(color = colorScheme.onBackground)
     val urlStyle = SpanStyle(color = AppTheme.colors.base.link_text)
 
