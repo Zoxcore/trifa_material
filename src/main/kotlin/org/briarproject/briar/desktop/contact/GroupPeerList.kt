@@ -51,9 +51,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.is_self_group_role_moderator
 import com.zoffcc.applications.trifa.StateGroupPeers
 import com.zoffcc.applications.trifa.ToxVars
 import kotlinx.coroutines.DelicateCoroutinesApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.GlobalScope
-import kotlinx.coroutines.launch
+import org.briarproject.briar.desktop.ui.ConfirmDialog
 import org.briarproject.briar.desktop.ui.ListItemView
 import org.briarproject.briar.desktop.ui.VerticallyScrollableArea
 import org.briarproject.briar.desktop.utils.InternationalizationUtils.i18n
@@ -78,201 +76,38 @@ fun GroupPeerList(
     width(if(peercollapsed) GROUP_COLLAPSED_PEER_COLUMN_WIDTH else GROUP_PEER_COLUMN_WIDTH).
     background(Color.Transparent)
 ) {
-    var showPmDialog by remember { mutableStateOf(false) }
-    var pmTextMessage by remember { mutableStateOf("") }
+    // HINT: each of these is null while its dialog is closed
     var activePmPeer by remember { mutableStateOf<GroupPeerItem?>(null) }
-
-    var showKickDialog by remember { mutableStateOf(false) }
     var kickPeer by remember { mutableStateOf<GroupPeerItem?>(null) }
 
-    if (showKickDialog) {
-        val kickPeerSnapshot = kickPeer!!
-        androidx.compose.material3.AlertDialog(
-            onDismissRequest = { showKickDialog = false },
-            modifier = Modifier
-                .padding(24.dp)
-                .widthIn(max = 420.dp),
-            shape = androidx.compose.foundation.shape.RoundedCornerShape(28.dp),
-            containerColor = androidx.compose.material3.MaterialTheme.colorScheme.surface,
-            tonalElevation = 6.dp,
-            title = {
-                androidx.compose.material3.Text(
-                    text = "Kick Peer",
-                    style = androidx.compose.material3.MaterialTheme.typography.headlineSmall,
-                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
-                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurface
-                )
+    val kick_peer_item = kickPeer
+    if (kick_peer_item != null)
+    {
+        KickPeerDialog(
+            peer = kick_peer_item,
+            onConfirm = {
+                kickPeer = null
+                GroupActions.kick_peer_in_background(kick_peer_item.groupID, kick_peer_item.pubkey)
             },
-            text = {
-                androidx.compose.foundation.layout.Column(verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(12.dp)) {
-                    androidx.compose.material3.Text(
-                        text = "Are you sure you want to kick this peer out of the group?",
-                        style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    androidx.compose.material3.Surface(
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
-                        color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
-                        modifier = androidx.compose.ui.Modifier.fillMaxWidth()
-                    ) {
-                        androidx.compose.material3.Text(
-                            text = "${PeerPubkeyShort(kickPeerSnapshot.pubkey)} / ${kickPeerSnapshot.name.take(20)}",
-                            style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
-                            color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
-                            modifier = androidx.compose.ui.Modifier.padding(12.dp),
-                            maxLines = 1,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                androidx.compose.material3.Button(
-                    onClick = {
-                        showKickDialog = false
-                        GlobalScope.launch(Dispatchers.IO) {
-                            try
-                            {
-                                GroupActions.kick_peer(kickPeerSnapshot.groupID, kickPeerSnapshot.pubkey)
-                            } catch (_: Exception)
-                            {
-                            }
-                            kickPeer = null
-                        }
-                        // kick a peer
-                    },
-                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                        containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error,
-                        contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onError
-                    ),
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    androidx.compose.material3.Text("Kick", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
-            },
-            dismissButton = {
-                androidx.compose.material3.TextButton(
-                    onClick = { kickPeer = null; showKickDialog = false },
-                    shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
-                ) {
-                    androidx.compose.material3.Text("Cancel", fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold)
-                }
+            onDismiss = {
+                kickPeer = null
             }
         )
     }
 
-    if (showPmDialog && activePmPeer != null) {
-        val peerSnapshot = activePmPeer!!
-        val focusRequester = remember { FocusRequester() }
-        LaunchedEffect(Unit) {
-            focusRequester.requestFocus()
-        }
-        AlertDialog(
-            onDismissRequest = {
-                showPmDialog = false // Close on clicking outside
+    val pm_peer_item = activePmPeer
+    if (pm_peer_item != null)
+    {
+        PrivateMessageDialog(
+            peer = pm_peer_item,
+            onSend = { text ->
                 activePmPeer = null
+                send_private_group_message(pm_peer_item.groupID, pm_peer_item.pubkey, text)
             },
-            properties = DialogProperties(usePlatformDefaultWidth = false),
-            modifier = Modifier
-                .padding(24.dp)
-                .wrapContentHeight()
-                .widthIn(max = 1200.dp)
-        ) {
-            Surface(
-                shape = RoundedCornerShape(28.dp),
-                tonalElevation = 6.dp,
-                color = MaterialTheme.colorScheme.surface
-            ) {
-                Column(
-                    modifier = Modifier.padding(24.dp)
-                ) {
-                    // Modern Two-Tier Header Layout
-                    Column(modifier = Modifier.padding(bottom = 16.dp)) {
-                        Text(
-                            text = "Private Message",
-                            style = MaterialTheme.typography.headlineSmall,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Spacer(modifier = Modifier.height(2.dp))
-                        Text(
-                            text = "To: ${PeerPubkeyShort(peerSnapshot.pubkey)} / ${peerSnapshot.name.take(20)}",
-                            style = MaterialTheme.typography.bodyLarge,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-
-                    // Beautifully Styled Text Field Container
-                    OutlinedTextField(
-                        value = pmTextMessage,
-                        onValueChange = { pmTextMessage = it },
-                        textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
-                        label = { Text("Your Message") },
-                        shape = RoundedCornerShape(12.dp),
-                        singleLine = false,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(130.dp)
-                            .focusRequester(focusRequester),
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedBorderColor = MaterialTheme.colorScheme.primary,
-                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
-                        )
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-
-                    // Modern Action Buttons Layer
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.End,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        TextButton(
-                            onClick = {
-                                pmTextMessage = "" // Clear text
-                                showPmDialog = false // Close dialog
-                                activePmPeer = null
-                            }
-                        ) {
-                            Text(
-                                text = "Cancel",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(8.dp))
-
-                        Button(
-                            enabled = pmTextMessage.isNotBlank(), // UX Improvement: Disables when input is empty
-                            shape = RoundedCornerShape(100.dp),
-                            onClick = {
-                                if (pmTextMessage.isNotBlank()) {
-                                    if (peerSnapshot.groupID != null) {
-                                        send_private_group_message(peerSnapshot.groupID!!, peerSnapshot.pubkey, pmTextMessage)
-                                    }
-
-                                    // Clear text and close dialog
-                                    pmTextMessage = ""
-                                    activePmPeer = null
-                                    showPmDialog = false
-                                }
-                            }
-                        ) {
-                            Text(
-                                text = "Send",
-                                style = MaterialTheme.typography.labelLarge,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                }
+            onDismiss = {
+                activePmPeer = null
             }
-        }
+        )
     }
 
     VerticallyScrollableArea(modifier = Modifier.randomDebugBorder().fillMaxSize()) { scrollState ->
@@ -316,74 +151,15 @@ fun GroupPeerList(
                         .padding(vertical = 8.dp)
                         .padding(start = if(peercollapsed) 2.dp else 3.dp, end = if(peercollapsed) 0.dp else 3.dp)
                     ContextMenuArea(items = {
-                        val is_admin = is_self_group_role_founder(get_self_group_role(item.groupID))
-                        val is_mod = is_self_group_role_moderator(get_self_group_role(item.groupID))
-                        val is_self = is_peer_self(item.groupID, item.pubkey)
-                        var menu_items_list = mutableListOf<ContextMenuItem>()
-                        if ((is_admin || is_mod) && (!is_self))
-                        {
-                            menu_items_list.add(ContextMenuItem("kick") {
-                                showKickDialog = true
+                        peer_context_menu_items(
+                            item = item,
+                            onKick = {
                                 kickPeer = item
-                            })
-                        }
-
-                        if ((is_admin || is_mod) && (!is_self))
-                        {
-                            menu_items_list.add(ContextMenuItem("make observer") {
-                                GlobalScope.launch(Dispatchers.IO) {
-                                    try
-                                    {
-                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
-                                    } catch (_: Exception)
-                                    {
-                                    }
-                                }
-                            })
-                        }
-
-                        if ((is_admin || is_mod) && (!is_self))
-                        {
-                            menu_items_list.add(ContextMenuItem("make normal user") {
-                                GlobalScope.launch(Dispatchers.IO) {
-                                    try
-                                    {
-                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value)
-                                    } catch (_: Exception)
-                                    {
-                                    }
-                                }
-                            })
-                        }
-
-                        if ((is_admin) && (!is_self))
-                        {
-                            menu_items_list.add(ContextMenuItem("make moderator") {
-                                GlobalScope.launch(Dispatchers.IO) {
-                                    try
-                                    {
-                                        GroupActions.set_peer_role(item.groupID, item.pubkey, ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
-                                    } catch (_: Exception)
-                                    {
-                                    }
-                                }
-                            })
-                        }
-
-                        if (!is_self)
-                        {
-                            menu_items_list.add(ContextMenuItem("start private chat") {
-                                // HINT: all messages of this group go to this peer until the lock is opened
-                                GroupPrivateLock.lock(item.groupID, item.pubkey)
-                            })
-                            menu_items_list.add(ContextMenuItem("send private message (one message)") {
+                            },
+                            onSendOnePrivateMessage = {
                                 activePmPeer = item.copy()
-                                pmTextMessage = ""
-                                showPmDialog = true
-                            })
-                        }
-                        val a: List<ContextMenuItem> = menu_items_list.toList()
-                        a
+                            }
+                        )
                     }) {
                         GrouppeerItemView(
                             grouppeerItem = item,
@@ -415,12 +191,192 @@ fun GroupPeerListBgColor(item: GroupPeerItem): Color
     }
 }
 
-private fun darkenColor(color: Int, fraction: Double): Int
+/**
+ * The entries of the right click menu of a peer. Which entries there are
+ * depends on our own role in the group: moderators and the founder can
+ * kick and change roles, only the founder can make a moderator.
+ * There is no entry that acts on ourselves.
+ */
+fun peer_context_menu_items(item: GroupPeerItem,
+                            onKick: () -> Unit,
+                            onSendOnePrivateMessage: () -> Unit): List<ContextMenuItem>
 {
-    return max(color - color * fraction, 0.0).toInt()
+    val is_admin = is_self_group_role_founder(get_self_group_role(item.groupID))
+    val is_mod = is_self_group_role_moderator(get_self_group_role(item.groupID))
+    val is_self = is_peer_self(item.groupID, item.pubkey)
+    val menu_items_list = mutableListOf<ContextMenuItem>()
+    if (is_self)
+    {
+        return menu_items_list
+    }
+    if (is_admin || is_mod)
+    {
+        menu_items_list.add(ContextMenuItem("kick") {
+            onKick()
+        })
+        menu_items_list.add(ContextMenuItem("make observer") {
+            GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
+                ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
+        })
+        menu_items_list.add(ContextMenuItem("make normal user") {
+            GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
+                ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value)
+        })
+    }
+    if (is_admin)
+    {
+        menu_items_list.add(ContextMenuItem("make moderator") {
+            GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
+                ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
+        })
+    }
+    menu_items_list.add(ContextMenuItem("start private chat") {
+        // HINT: all messages of this group go to this peer until the lock is opened
+        GroupPrivateLock.lock(item.groupID, item.pubkey)
+    })
+    menu_items_list.add(ContextMenuItem("send private message (one message)") {
+        onSendOnePrivateMessage()
+    })
+    return menu_items_list
 }
 
-private fun lightenColor(color: Int, fraction: Double): Int
+private val KICK_DIALOG_CONTENT_SPACING = 12.dp
+
+/**
+ * Asks if the peer should really be kicked out of the group.
+ */
+@Composable
+fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> Unit)
 {
-    return min(color + color * fraction, 255.0).toInt()
+    ConfirmDialog(
+        title = "Kick Peer",
+        question = "Are you sure you want to kick this peer out of the group?",
+        confirm_label = "Kick",
+        destructive = true,
+        onConfirm = onConfirm,
+        onDismiss = onDismiss,
+        content_spacing = KICK_DIALOG_CONTENT_SPACING
+    ) {
+            androidx.compose.material3.Surface(
+                shape = androidx.compose.foundation.shape.RoundedCornerShape(12.dp),
+                color = androidx.compose.material3.MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.6f),
+                modifier = androidx.compose.ui.Modifier.fillMaxWidth()
+            ) {
+                androidx.compose.material3.Text(
+                    text = "${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
+                    style = androidx.compose.material3.MaterialTheme.typography.bodyMedium,
+                    fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold,
+                    color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = androidx.compose.ui.Modifier.padding(12.dp),
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                )
+            }
+    }
+}
+
+/**
+ * A dialog to write one private message to [peer]. [onSend] gets the
+ * text when the user presses Send. Nothing is sent here.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismiss: () -> Unit)
+{
+    var pmTextMessage by remember { mutableStateOf("") }
+    val focusRequester = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+        modifier = Modifier
+            .padding(24.dp)
+            .wrapContentHeight()
+            .widthIn(max = 1200.dp)
+    ) {
+        Surface(
+            shape = RoundedCornerShape(28.dp),
+            tonalElevation = 6.dp,
+            color = MaterialTheme.colorScheme.surface
+        ) {
+            Column(
+                modifier = Modifier.padding(24.dp)
+            ) {
+                // Modern Two-Tier Header Layout
+                Column(modifier = Modifier.padding(bottom = 16.dp)) {
+                    Text(
+                        text = "Private Message",
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                // Beautifully Styled Text Field Container
+                OutlinedTextField(
+                    value = pmTextMessage,
+                    onValueChange = { pmTextMessage = it },
+                    textStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Normal),
+                    label = { Text("Your Message") },
+                    shape = RoundedCornerShape(12.dp),
+                    singleLine = false,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(130.dp)
+                        .focusRequester(focusRequester),
+                    colors = OutlinedTextFieldDefaults.colors(
+                        focusedBorderColor = MaterialTheme.colorScheme.primary,
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // Modern Action Buttons Layer
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(
+                        onClick = onDismiss
+                    ) {
+                        Text(
+                            text = "Cancel",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(8.dp))
+
+                    Button(
+                        enabled = pmTextMessage.isNotBlank(), // UX Improvement: Disables when input is empty
+                        shape = RoundedCornerShape(100.dp),
+                        onClick = {
+                            if (pmTextMessage.isNotBlank())
+                            {
+                                onSend(pmTextMessage)
+                            }
+                        }
+                    ) {
+                        Text(
+                            text = "Send",
+                            style = MaterialTheme.typography.labelLarge,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
