@@ -232,26 +232,7 @@ fun App()
                                         {
                                             if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
                                             {
-                                                TrifaToxService.stop_me = false
-                                                start_state.tox_running_state = "starting ..."
-                                                start_state.start_button_text = start_state.tox_running_state
-                                                tox_running_state_wrapper = start_state.tox_running_state
-                                                start_button_text_wrapper = start_state.start_button_text
-                                                Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
-                                                Thread {
-                                                    Log.i(TAG, "waiting to startup ...")
-                                                    while (tox_running_state_wrapper != "running")
-                                                    {
-                                                        Thread.sleep(100)
-                                                        Log.i(TAG, "waiting ...")
-                                                    }
-                                                    Log.i(TAG, "is started now")
-                                                    start_state.tox_running_state = tox_running_state_wrapper
-                                                    start_state.start_button_text = i18n("ui.start_button.stop")
-                                                }.start()
-                                                TrifaToxService.stop_me = false
-                                                savepathstore.createPathDirectories()
-                                                main_init()
+                                                start_tox_core(start_state)
                                             }
                                         }
                                     }
@@ -259,63 +240,11 @@ fun App()
                                     Button(modifier = Modifier.width(140.dp), onClick = { // start/stop tox button
                                         if (start_state.tox_running_state == "running")
                                         {
-                                            if (avstatestore.state.call_with_friend_pubkey_get() != null)
-                                            {
-                                                val fnum = tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get())
-                                                if (fnum != -1L)
-                                                {
-                                                    MainActivity.shutdown_av_call(fnum)
-                                                }
-                                            }
-                                            start_state.tox_running_state = "stopping ..."
-                                            start_state.start_button_text = start_state.tox_running_state
-                                            tox_running_state_wrapper = start_state.tox_running_state
-                                            start_button_text_wrapper = start_state.start_button_text
-                                            Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
-                                            Thread {
-                                                Log.i(TAG, "waiting to stop ...")
-                                                while (tox_running_state_wrapper != "stopped")
-                                                {
-                                                    Thread.sleep(100)
-                                                    Log.i(TAG, "waiting ...")
-                                                }
-                                                Log.i(TAG, "is stopped now")
-                                                start_state.tox_running_state = tox_running_state_wrapper
-                                                start_state.start_button_text = "start"
-                                                // reset passwords to default -----------
-                                                MainActivity.password_hash = password_hash_unencrypted_default
-                                                MainActivity.db_password = db_password_unencrypted_default
-                                                // reset passwords to default -----------
-                                            }.start()
-                                            TrifaToxService.stop_me = true
-                                        } else if (start_state.tox_running_state == "stopped")
+                                            stop_tox(start_state)
+                                        }
+                                        else if (start_state.tox_running_state == "stopped")
                                         {
-                                            if (BuildConfig.SQLCIPHER_ENABLED) {
-                                                val toxFile = java.io.File(savepathstore.state.savePath + java.io.File.separator + "savedata.tox")
-                                                val dbFile = java.io.File(MainActivity.PREF__database_files_dir + java.io.File.separator + "main.db")
-
-                                                if (!toxFile.exists() && !dbFile.exists()) {
-                                                    // Fresh start
-                                                    start_state.passwordError = ""
-                                                    start_state.newPasswordInput = ""
-                                                    start_state.confirmPasswordInput = ""
-                                                    start_state.showSetPasswordDialog = true
-                                                } else {
-                                                    // Normal startup
-                                                    val isUnencryptedOrEmptyPassword = testDatabasePassword(db_password_unencrypted_default)
-                                                    if (isUnencryptedOrEmptyPassword) {
-                                                        // No password needed
-                                                        start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
-                                                    } else {
-                                                        // Need password
-                                                        start_state.passwordInput = ""
-                                                        start_state.passwordError = ""
-                                                        start_state.showUnlockDialog = true
-                                                    }
-                                                }
-                                            } else {
-                                                start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
-                                            }
+                                            start_tox_or_ask_for_password(start_state)
                                         }
                                     }) {
                                         Text(start_state.start_button_text)

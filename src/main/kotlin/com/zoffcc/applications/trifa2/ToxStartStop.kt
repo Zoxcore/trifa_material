@@ -5,6 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
+import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
+import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
+import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.main_init
 import com.zoffcc.applications.trifa.TrifaToxService
@@ -47,6 +51,24 @@ fun start_tox(start_state: ToxStartState, pwd_hash: String, db_pwd: String)
         MainActivity.password_hash = pwd_hash
         MainActivity.db_password = db_pwd
 
+    start_tox_core(start_state)
+        if (DEBUG_SET_FAKE_WEBCAM) {
+            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
+            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
+            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
+            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
+            avstatestore.state.video_in_device_set("video4linux2,v4l2")
+            avstatestore.state.video_in_source_set("/dev/video10")
+        }
+}
+
+/**
+ * The part of starting Tox that is the same with and without a password.
+ * It shows "starting ..." on the start button, waits in a thread until the
+ * Tox core runs, and then makes the button say "stop".
+ */
+fun start_tox_core(start_state: ToxStartState)
+{
         TrifaToxService.stop_me = false
         start_state.tox_running_state = "starting ..."
         start_state.start_button_text = start_state.tox_running_state
@@ -66,12 +88,75 @@ fun start_tox(start_state: ToxStartState, pwd_hash: String, db_pwd: String)
         TrifaToxService.stop_me = false
         savepathstore.createPathDirectories()
         main_init()
-        if (DEBUG_SET_FAKE_WEBCAM) {
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            avstatestore.state.video_in_device_set("video4linux2,v4l2")
-            avstatestore.state.video_in_source_set("/dev/video10")
+}
+
+/**
+ * Ends a running call, then stops the Tox core. A thread waits until Tox has
+ * stopped, sets the button back to "start" and forgets the password.
+ */
+fun stop_tox(start_state: ToxStartState)
+{
+    if (avstatestore.state.call_with_friend_pubkey_get() != null)
+    {
+        val fnum = tox_friend_by_public_key(avstatestore.state.call_with_friend_pubkey_get())
+        if (fnum != -1L)
+        {
+            MainActivity.shutdown_av_call(fnum)
         }
+    }
+    start_state.tox_running_state = "stopping ..."
+    start_state.start_button_text = start_state.tox_running_state
+    tox_running_state_wrapper = start_state.tox_running_state
+    start_button_text_wrapper = start_state.start_button_text
+    Log.i(TAG, "----> tox_running_state = $tox_running_state_wrapper")
+    Thread {
+        Log.i(TAG, "waiting to stop ...")
+        while (tox_running_state_wrapper != "stopped")
+        {
+            Thread.sleep(100)
+            Log.i(TAG, "waiting ...")
+        }
+        Log.i(TAG, "is stopped now")
+        start_state.tox_running_state = tox_running_state_wrapper
+        start_state.start_button_text = "start"
+        // reset passwords to default -----------
+        MainActivity.password_hash = password_hash_unencrypted_default
+        MainActivity.db_password = db_password_unencrypted_default
+        // reset passwords to default -----------
+    }.start()
+    TrifaToxService.stop_me = true
+}
+
+/**
+ * Starts Tox. With an encrypted database (or on the very first start) this
+ * opens a password dialog first, and the dialog starts Tox later.
+ */
+fun start_tox_or_ask_for_password(start_state: ToxStartState)
+{
+    if (BuildConfig.SQLCIPHER_ENABLED) {
+        val toxFile = java.io.File(savepathstore.state.savePath + java.io.File.separator + "savedata.tox")
+        val dbFile = java.io.File(MainActivity.PREF__database_files_dir + java.io.File.separator + "main.db")
+
+        if (!toxFile.exists() && !dbFile.exists()) {
+            // Fresh start
+            start_state.passwordError = ""
+            start_state.newPasswordInput = ""
+            start_state.confirmPasswordInput = ""
+            start_state.showSetPasswordDialog = true
+        } else {
+            // Normal startup
+            val isUnencryptedOrEmptyPassword = testDatabasePassword(db_password_unencrypted_default)
+            if (isUnencryptedOrEmptyPassword) {
+                // No password needed
+                start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
+            } else {
+                // Need password
+                start_state.passwordInput = ""
+                start_state.passwordError = ""
+                start_state.showUnlockDialog = true
+            }
+        }
+    } else {
+        start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
+    }
 }
