@@ -4,15 +4,12 @@
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.Icon
@@ -41,15 +38,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draganddrop.DragAndDropEvent
-import androidx.compose.ui.draganddrop.DragAndDropTarget
-import androidx.compose.ui.draganddrop.DragData
-import androidx.compose.ui.draganddrop.dragData
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -89,10 +81,6 @@ import kotlinx.coroutines.launch
 import org.briarproject.briar.desktop.ui.Tooltip
 import org.briarproject.briar.desktop.utils.FilePicker.pickFileUsingDialog
 import org.jetbrains.compose.resources.ExperimentalResourceApi
-import java.net.URI
-import java.nio.file.LinkOption
-import kotlin.io.path.exists
-import kotlin.io.path.toPath
 
 /*
  * The chat area for a friend (ChatApp...) and for a group (GroupApp...):
@@ -291,117 +279,35 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
             Box(modifier = Modifier.fillMaxSize().randomDebugBorder()) {
                 Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(), contentDescription = null, contentScale = ContentScale.Crop)
                 Column(modifier = Modifier.fillMaxSize()) {
-                    var isDragging by remember { mutableStateOf(false) }
-                    val dragAndDropTarget = remember(selectedContactPubkey) {
-                        object: DragAndDropTarget
-                        {
-                            override fun onExited(event: DragAndDropEvent)
-                            {
-                                // println("======> onExited:" + event)
-                                isDragging = false
-                            }
-
-                            override fun onEntered(event: DragAndDropEvent)
-                            {
-                                isDragging = true
-                                // println("======> onEntered:" + event)
-                            }
-
-                            override fun onChanged(event: DragAndDropEvent)
-                            {
-                                // println("======> onChanged:" + event)
-                            }
-
-                            override fun onStarted(event: DragAndDropEvent) {
-                                // println("======> onStarted:" + event + " " + event.dragData())
-                            }
-                            override fun onEnded(event: DragAndDropEvent) {
-                                isDragging = false
-                                // println("======> onEnded:" + event)
-                            }
-                            override fun onDrop(event: DragAndDropEvent): Boolean {
-                                isDragging = false
-                                // println("======> onDrop:" + event + " " + event.dragData())
-                                if (event.dragData() is DragData.FilesList)
-                                {
-                                    // println("======> onDrop:" + event)
-                                    val newFiles = (event.dragData() as DragData.FilesList).readFiles().mapNotNull { it1: String ->
-                                        URI(it1).toPath().takeIf { it.exists(LinkOption.NOFOLLOW_LINKS) }
-                                    }
-                                    newFiles.forEach {
-                                        if (it.toAbsolutePath().toString().isNotEmpty()) {
-                                            // Log.i(TAG," " + it.toAbsolutePath().parent.toString() + " "
-                                            //        + it.toAbsolutePath().fileName.toString() + " " + selectedContactPubkey)
-                                            add_outgoing_file(it.toAbsolutePath().parent.toString(),
-                                                it.toAbsolutePath().fileName.toString(),
-                                                selectedContactPubkey)
-                                        }
-                                    }
-                                }
-                                else if (event.dragData() is DragData.Image)
-                                {
-                                    // println("======> onDrop:iiiii " + event + " " + (event.dragData() as DragData.Image).toString())
-                                }
-                                else if (event.dragData() is DragData.Text)
-                                {
-                                    // println("======> onDrop:ttttt " + event + " " + (event.dragData() as DragData.Text).readText())
-                                }
-                                else
-                                {
-                                    // println("======> onDrop:uuuuu " + event + " " + event.dragData())
-                                }
-                                isDragging = false
-                                return true
-                            }
-                        }
-                    }
-
                     var activeReplyTarget by remember { mutableStateOf<UIMessage?>(null) }
                     var activeEmojiTarget by remember { mutableStateOf<UIMessage?>(null) }
                     var activeEmojiText by remember { mutableStateOf<String?>(null) }
 
-                    Box(Modifier.weight(1f)
-                        .background(color = if (isDragging) Color.LightGray else Color.Transparent)
-                        .dragAndDropTarget(
-                            shouldStartDragAndDrop = { true },
-                            target = dragAndDropTarget
-                        )) {
-                        if (isDragging)
-                        {
-                            val scope = rememberCoroutineScope()
-                            Column(modifier = Modifier.fillMaxSize()
-                                .padding(all = 10.dp)
-                                .dashedBorder(color = if (isDragging) DragAndDropColors.active else Color.Transparent,
-                                    strokeWidth = if (isDragging) 5.dp else 0.dp,
-                                    cornerRadiusDp = if (isDragging) 25.dp else 0.dp)) {
-                                Spacer(modifier = Modifier.weight(0.6f))
-                                DragAndDropDescription(
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                    color = DragAndDropColors.active
-                                )
-                                Spacer(modifier = Modifier.weight(0.6f))
-                            }
+                    FileDropArea(
+                        key = selectedContactPubkey,
+                        mayDrop = {
+                            true
+                        },
+                        onFileDropped = { dir, file ->
+                            add_outgoing_file(dir, file, selectedContactPubkey)
                         }
-                        else
-                        {
-                            val scope = rememberCoroutineScope()
-                            Messages(ui_scale = ui_scale, selectedContactPubkey = selectedContactPubkey,
-                                onReplySelected = { chosenMessage ->
-                                    activeReplyTarget = chosenMessage
-                                },
-                                onDeleteSelected = { chosenMessage ->
-                                    messagestore.remove(chosenMessage.id)
-                                    GlobalScope.launch(context = Dispatchers.IO, block = {
-                                        // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
-                                        MessageRepository.delete_friend_message(selectedContactPubkey, chosenMessage.id)
-                                    })
-                                },
-                                onEmojiSelected = { chosenMessage, emoji_text ->
-                                    activeEmojiTarget = chosenMessage
-                                    activeEmojiText = emoji_text
-                                },
-                            )
-                        }
+                    ) {
+                        Messages(ui_scale = ui_scale, selectedContactPubkey = selectedContactPubkey,
+                            onReplySelected = { chosenMessage ->
+                                activeReplyTarget = chosenMessage
+                            },
+                            onDeleteSelected = { chosenMessage ->
+                                messagestore.remove(chosenMessage.id)
+                                GlobalScope.launch(context = Dispatchers.IO, block = {
+                                    // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
+                                    MessageRepository.delete_friend_message(selectedContactPubkey, chosenMessage.id)
+                                })
+                            },
+                            onEmojiSelected = { chosenMessage, emoji_text ->
+                                activeEmojiTarget = chosenMessage
+                                activeEmojiText = emoji_text
+                            },
+                        )
                     }
                     Row(modifier = Modifier.fillMaxWidth()) {
                         if (displayTextField)
@@ -471,121 +377,35 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                 Image(painterResource("background.jpg"), modifier = Modifier.fillMaxSize(),
                     contentDescription = null, contentScale = ContentScale.Crop)
                 Column(modifier = Modifier.fillMaxSize()) {
-                    var isDragging by remember { mutableStateOf(false) }
-
-                    val dragAndDropTarget = remember(selectedGroupId) {
-                        object: DragAndDropTarget
-                        {
-                            override fun onExited(event: DragAndDropEvent)
-                            {
-                                // println("======> onExited:" + event)
-                                isDragging = false
-                            }
-
-                            override fun onEntered(event: DragAndDropEvent)
-                            {
-                                isDragging = true
-                                // println("======> onEntered:" + event)
-                            }
-
-                            override fun onChanged(event: DragAndDropEvent)
-                            {
-                                // println("======> onChanged:" + event)
-                            }
-
-                            override fun onStarted(event: DragAndDropEvent) {
-                                // println("======> onStarted:" + event + " " + event.dragData())
-                            }
-                            override fun onEnded(event: DragAndDropEvent) {
-                                isDragging = false
-                                // println("======> onEnded:" + event)
-                            }
-                            override fun onDrop(event: DragAndDropEvent): Boolean {
-                                isDragging = false
-                                // HINT: files can not be sent privately, so they must not go out while the group is locked
-                                if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
-                                {
-                                    SnackBarToast("Files go to the whole group. Unlock the private chat first")
-                                    return true
-                                }
-                                if (event.dragData() is DragData.FilesList)
-                                {
-                                    val newFiles = (event.dragData() as DragData.FilesList).readFiles().mapNotNull { it1: String ->
-                                        URI(it1).toPath().takeIf { it.exists(LinkOption.NOFOLLOW_LINKS) }
-                                    }
-                                    newFiles.forEach {
-                                        // Log.i(TAG, "dropped file: " + it.toAbsolutePath() + " " + it.parent.normalize().name + " " + it.fileName.name)
-                                        if (it.toAbsolutePath().toString().isNotEmpty()) {
-                                            // Log.i(TAG," " + it.toAbsolutePath().parent.toString() + " "
-                                            //      + it.toAbsolutePath().fileName.toString() + " " + selectedGroupId)
-                                            add_ngc_outgoing_file(it.toAbsolutePath().parent.toString(),
-                                                it.toAbsolutePath().fileName.toString(), selectedGroupId)
-                                        }
-                                    }
-                                }
-                                else if (event.dragData() is DragData.Image)
-                                {
-                                    // println("======> onDrop:iiiii " + event + " " + (event.dragData() as DragData.Image).toString())
-                                }
-                                else if (event.dragData() is DragData.Text)
-                                {
-                                    // println("======> onDrop:ttttt " + event + " " + (event.dragData() as DragData.Text).readText())
-                                }
-                                else
-                                {
-                                    // println("======> onDrop:uuuuu " + event + " " + event.dragData())
-                                }
-                                isDragging = false
-                                return true
-                            }
-                        }
-                    }
-
                     var activeReplyTarget by remember { mutableStateOf<UIGroupMessage?>(null) }
                     var activeEmojiTarget by remember { mutableStateOf<UIGroupMessage?>(null) }
                     var activeEmojiText by remember { mutableStateOf<String?>(null) }
 
-                    Box(Modifier.weight(1f)
-                        .background(color = if (isDragging) Color.LightGray else Color.Transparent)
-                        .dragAndDropTarget(
-                            shouldStartDragAndDrop = { true },
-                            target = dragAndDropTarget
-                        )) {
-                        if (isDragging)
-                        {
-                            Column(modifier = Modifier.fillMaxSize()
-                                .padding(all = 10.dp)
-                                .dashedBorder(color = if (isDragging) DragAndDropColors.active else Color.Transparent,
-                                    strokeWidth = if (isDragging) 5.dp else 0.dp,
-                                    cornerRadiusDp = if (isDragging) 25.dp else 0.dp)) {
-                                Spacer(modifier = Modifier.weight(0.6f))
-                                DragAndDropDescription(
-                                    modifier = Modifier.align(Alignment.CenterHorizontally),
-                                    color = DragAndDropColors.active
-                                )
-                                Spacer(modifier = Modifier.weight(0.6f))
-                            }
+                    FileDropArea(
+                        key = selectedGroupId,
+                        mayDrop = {
+                            group_files_allowed(selectedGroupId)
+                        },
+                        onFileDropped = { dir, file ->
+                            add_ngc_outgoing_file(dir, file, selectedGroupId)
                         }
-                        else
-                        {
-                            val scope = rememberCoroutineScope()
-                            GroupMessages(ui_scale = ui_scale, selectedGroupId = selectedGroupId,
-                                onReplySelected = { chosenMessage ->
-                                    activeReplyTarget = chosenMessage
-                                },
-                                onDeleteSelected = { chosenMessage ->
-                                    groupmessagestore.remove(chosenMessage.id)
-                                    GlobalScope.launch(context = Dispatchers.IO, block = {
-                                        // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
-                                        MessageRepository.delete_group_message(selectedGroupId, chosenMessage.id)
-                                    })
-                                },
-                                onEmojiSelected = { chosenMessage, emoji_text ->
-                                    activeEmojiTarget = chosenMessage
-                                    activeEmojiText = emoji_text
-                                },
-                            )
-                        }
+                    ) {
+                        GroupMessages(ui_scale = ui_scale, selectedGroupId = selectedGroupId,
+                            onReplySelected = { chosenMessage ->
+                                activeReplyTarget = chosenMessage
+                            },
+                            onDeleteSelected = { chosenMessage ->
+                                groupmessagestore.remove(chosenMessage.id)
+                                GlobalScope.launch(context = Dispatchers.IO, block = {
+                                    // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
+                                    MessageRepository.delete_group_message(selectedGroupId, chosenMessage.id)
+                                })
+                            },
+                            onEmojiSelected = { chosenMessage, emoji_text ->
+                                activeEmojiTarget = chosenMessage
+                                activeEmojiText = emoji_text
+                            },
+                        )
                     }
                     val attach_file_button: @Composable () -> Unit = {
                         Box(Modifier.width(40.dp).height(MESSAGE_INPUT_LINE_HEIGHT).
@@ -598,12 +418,7 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     modifier = Modifier.width(40.dp),
                                     contentDescription = "send File",
                                     onClick = {
-                                        // HINT: files can not be sent privately, so they must not go out while the group is locked
-                                        if (GroupPrivateLock.get_locked_peer(selectedGroupId) != null)
-                                        {
-                                            SnackBarToast("Files go to the whole group. Unlock the private chat first")
-                                        }
-                                        else
+                                        if (group_files_allowed(selectedGroupId))
                                         {
                                             pickFileUsingDialog(onCloseRequest = { dir, file ->
                                                 // Log.i(TAG, "pickFileUsingDialog:result=" + dir + "::" + File.separator + "::" + file )
@@ -642,6 +457,21 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
             }
         }
     }
+}
+
+/**
+ * Files can not be sent privately, so they must not go out while the
+ * group is locked to one peer. Returns true if files may be sent to
+ * the group now. If not, the user is told why.
+ */
+fun group_files_allowed(group_id: String?): Boolean
+{
+    if (GroupPrivateLock.get_locked_peer(group_id) != null)
+    {
+        SnackBarToast("Files go to the whole group. Unlock the private chat first")
+        return false
+    }
+    return true
 }
 
 @Composable
