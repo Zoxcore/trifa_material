@@ -192,13 +192,13 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                         }
                         val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
                         Tooltip(text = "start an Audio or Video Call") {
-                            IconButton(onClick = {
+                            IconButton(onClick = ui_test_clickable("friend_video_call") {
                                 // video call button pressed
                                 val friendpubkey = contactList.selectedContactPubkey
                                 if (avstatestore.state.calling_state_get() == AVState.CALL_STATUS.CALL_STATUS_INCOMING)
                                 {
                                     println("toxav: we have an unanswered incoming call. ret 007")
-                                    return@IconButton
+                                    return@ui_test_clickable
                                 }
                                 val friendnum = tox_friend_by_public_key(friendpubkey)
                                 if (avstatestore.state.calling_state_get() == AVState.CALL_STATUS.CALL_STATUS_CALLING)
@@ -208,7 +208,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                                     toxav_call_control(friendnum, ToxVars.TOXAV_CALL_CONTROL.TOXAV_CALL_CONTROL_CANCEL.value)
                                     on_call_ended_actions()
                                     println("toxav: ret 001")
-                                    return@IconButton
+                                    return@ui_test_clickable
                                 }
                                 val call_res = toxav_call(friendnum, TRIFAGlobals.GLOBAL_AUDIO_BITRATE.toLong(), TRIFAGlobals.GLOBAL_VIDEO_BITRATE.toLong())
                                 println("toxav call_res: $call_res")
@@ -216,7 +216,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                                 {
                                     on_call_ended_actions()
                                     println("toxav: ret 002")
-                                    return@IconButton
+                                    return@ui_test_clickable
                                 }
                                 avstatestore.state.calling_state_set(AVState.CALL_STATUS.CALL_STATUS_CALLING)
                                 avstatestore.state.call_with_friend_pubkey_set(friendpubkey)

@@ -435,6 +435,9 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
         // ------- set UI look and feel to "system" for java AWT ----------
         init_system_tray(RESOURCESDIR.canonicalPath + File.separator + "icon-linux.png")
 
+        // HINT: does nothing in normal builds, see UiTestAutomation.kt
+        UiTestAutomation.start()
+
         MainAppStart()
     }
 }
@@ -582,7 +585,7 @@ private fun MainAppStart()
                 @OptIn(ExperimentalComposeUiApi::class)
                 window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
                 Column(Modifier.fillMaxSize()) {
-                    Button(onClick = {
+                    Button(onClick = ui_test_clickable("intro_start") {
                         global_prefs.putBoolean("main.show_intro_screen", false)
                         showIntroScreen = false
                         isOpen = false

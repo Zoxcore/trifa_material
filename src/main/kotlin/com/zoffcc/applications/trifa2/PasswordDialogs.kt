@@ -56,6 +56,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencr
 @Composable
 fun SetPasswordDialog(start_state: ToxStartState)
 {
+    UiTestTextTarget("set_password_new") { start_state.newPasswordInput = it }
+    UiTestTextTarget("set_password_confirm") { start_state.confirmPasswordInput = it }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = { /* Block UI; prevent clicking outside */ },
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -184,7 +186,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     androidx.compose.material3.TextButton(
-                        onClick = {
+                        onClick = ui_test_clickable("set_password_skip") {
                             // Trigger the warning dialog instead of skipping immediately
                             start_state.showSkipWarningDialog = true
                         }
@@ -201,7 +203,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
                     androidx.compose.material3.Button(
                         enabled = start_state.newPasswordInput.isNotEmpty() && start_state.newPasswordInput == start_state.confirmPasswordInput,
                         shape = RoundedCornerShape(100.dp),
-                        onClick = {
+                        onClick = ui_test_clickable("set_password_ok") {
                             if (start_state.newPasswordInput.isEmpty()) {
                                 start_state.passwordError = "Password cannot be empty"
                             } else if (start_state.newPasswordInput != start_state.confirmPasswordInput) {
@@ -302,7 +304,7 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
                         colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                             containerColor = androidx.compose.material3.MaterialTheme.colorScheme.error
                         ),
-                        onClick = {
+                        onClick = ui_test_clickable("skip_warning_continue") {
                             start_state.showSkipWarningDialog = false
                             start_state.showSetPasswordDialog = false
                             start_tox(start_state, password_hash_unencrypted_default, db_password_unencrypted_default)
@@ -324,6 +326,7 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
 @Composable
 fun UnlockDatabaseDialog(start_state: ToxStartState)
 {
+    UiTestTextTarget("unlock_password") { start_state.passwordInput = it }
     AlertDialog(
         onDismissRequest = { /* Block UI; prevent clicking outside */ },
         properties = DialogProperties(usePlatformDefaultWidth = false),
@@ -409,7 +412,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                     Button(
                         enabled = start_state.passwordInput.isNotEmpty(),
                         shape = RoundedCornerShape(100.dp),
-                        onClick = {
+                        onClick = ui_test_clickable("unlock_ok") {
                             if (start_state.passwordInput.isEmpty()) {
                                 start_state.passwordError = "Password cannot be empty"
                             } else {

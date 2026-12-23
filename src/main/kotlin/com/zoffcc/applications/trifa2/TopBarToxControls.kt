@@ -70,7 +70,7 @@ fun ToxControlRow(start_state: ToxStartState)
             }
         }
 
-        Button(modifier = Modifier.width(140.dp), onClick = { // start/stop tox button
+        Button(modifier = Modifier.width(140.dp), onClick = ui_test_clickable("tox_start_stop") { // start/stop tox button
             if (start_state.tox_running_state == "running")
             {
                 stop_tox(start_state)

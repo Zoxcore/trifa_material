@@ -94,6 +94,15 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         val textFieldValue = TextFieldValue(text = "")
         mutableStateOf(textFieldValue)
     }
+    // HINT: names for automated tests. They do nothing in normal builds, see UiTestAutomation.kt
+    UiTestTextTarget("friend_message_input") { inputTextV = TextFieldValue(text = it) }
+    ui_test_clickable("friend_message_send") {
+        if (inputTextV.text.isNotEmpty())
+        {
+            sendMessage(inputTextV.text)
+            inputTextV = TextFieldValue(text = "")
+        }
+    }
     LaunchedEffect(selectedContactPubkey)
     {
         // Log.i(TAG, "selected friend changed, reset input text")
