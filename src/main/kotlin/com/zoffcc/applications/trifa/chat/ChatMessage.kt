@@ -67,7 +67,7 @@ fun ChatMessage(isMyMessage: Boolean,
         message_text = message.text,
         ui_scale = ui_scale,
         modifier = modifier,
-        avatar = { UserPic(message.user, ui_scale) },
+        avatar = { UserPic(message.user, friend_name_color(), ui_scale) },
         onReply = { onReplySelected(message) },
         onDelete = { onDeleteSelected(message) },
         onEmoji = { emoji -> onEmojiSelected(message, emoji) },
@@ -86,7 +86,7 @@ fun ChatMessage(isMyMessage: Boolean,
         // HINT: the name is only shown on the first bubble of a cluster
         if (!isMyMessage && isFirstInCluster)
         {
-            SenderNameText(message.user.name, message.user.color, ui_scale)
+            SenderNameText(message.user.name, friend_name_color(), ui_scale)
         }
 
         if (is_file_message)

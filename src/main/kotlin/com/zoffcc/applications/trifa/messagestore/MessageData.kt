@@ -85,22 +85,30 @@ data class UIMessage private constructor(
     )
 }
 
+/**
+ * The sender of a message. The color of the name is not kept here, it
+ * is chosen when the message is drawn, so that it follows the look of
+ * the app (see friend_name_color() and peer_name_color()).
+ */
 data class User(
     val name: String,
-    val color: Color = ColorProvider.getColor(),
     val picture: String?,
     var toxpk: String
 )
 
-object ColorProvider {
-    fun getColor(isGroupPeer: Boolean = false, peer_pubkey : String? = null): Color {
-        return when(isGroupPeer)
-        {
-            false -> AppTheme.colors.lists.friend_name_in_chat
-            true ->
-            {
-                AppTheme.colors.peers.color_for(peer_pubkey)
-            }
-        }
-    }
+/**
+ * The color of the name of a friend in a friend chat.
+ */
+fun friend_name_color(): Color
+{
+    return AppTheme.colors.lists.friend_name_in_chat
+}
+
+/**
+ * The color of the name of a group peer. The same public key always
+ * gives the same color of the current look.
+ */
+fun peer_name_color(peer_pubkey: String?): Color
+{
+    return AppTheme.colors.peers.color_for(peer_pubkey)
 }

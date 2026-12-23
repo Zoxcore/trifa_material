@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import androidx.compose.ui.graphics.Color
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -58,7 +59,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
 }
 
 @Composable
-fun PeerPic(user: User, ui_scale: Float) {
+fun PeerPic(user: User, color: Color, ui_scale: Float) {
     val imageSize = calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale)
 
     val painter = user.picture?.let {
@@ -67,7 +68,7 @@ fun PeerPic(user: User, ui_scale: Float) {
         override val intrinsicSize: Size = Size(imageSize, imageSize)
 
         override fun DrawScope.onDraw() {
-            drawRect(user.color, size = Size(imageSize * 4, imageSize * 4))
+            drawRect(color, size = Size(imageSize * 4, imageSize * 4))
         }
     }
 
@@ -78,6 +79,6 @@ fun PeerPic(user: User, ui_scale: Float) {
         contentScale = ContentScale.Crop,
         painter = painter,
         contentDescription = "Peer picture",
-        colorFilter = ColorFilter.tint(user.color, BlendMode.Modulate)
+        colorFilter = ColorFilter.tint(color, BlendMode.Modulate)
     )
 }

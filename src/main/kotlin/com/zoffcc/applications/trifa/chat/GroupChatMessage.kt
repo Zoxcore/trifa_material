@@ -68,7 +68,7 @@ fun GroupChatMessage(isMyMessage: Boolean,
         message_text = groupmessage.text,
         ui_scale = ui_scale,
         modifier = modifier,
-        avatar = { PeerPic(groupmessage.user, ui_scale) },
+        avatar = { PeerPic(groupmessage.user, peer_name_color(groupmessage.user.toxpk), ui_scale) },
         onReply = { onReplySelected(groupmessage) },
         onDelete = { onDeleteSelected(groupmessage) },
         onEmoji = { emoji -> onEmojiSelected(groupmessage, emoji) },
@@ -112,7 +112,7 @@ fun group_sender_line(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_sca
         // HINT: the name and the role are only shown on the first bubble of a cluster
         if (!isMyMessage && isFirstInCluster)
         {
-            SenderNameText(groupmessage.user.name, groupmessage.user.color, ui_scale)
+            SenderNameText(groupmessage.user.name, peer_name_color(groupmessage.user.toxpk), ui_scale)
             Spacer(modifier = Modifier.width(SENDER_LINE_GAP * ui_scale))
         }
         if (isFirstInCluster)

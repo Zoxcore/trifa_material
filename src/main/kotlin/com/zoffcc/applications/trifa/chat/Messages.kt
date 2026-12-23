@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import androidx.compose.ui.graphics.Color
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
@@ -64,14 +65,14 @@ fun calc_avatar_size(avatar_size: Float): Float
 }
 
 @Composable
-fun UserPic(user: User, ui_scale: Float) {
+fun UserPic(user: User, color: Color, ui_scale: Float) {
     val imageSize = (calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale))
     val painter = user.picture?.let {
         painterResource(it)
     } ?: object : Painter() {
         override val intrinsicSize: Size = Size(imageSize, imageSize)
         override fun DrawScope.onDraw() {
-            drawRect(user.color, size = Size(imageSize * 4, imageSize * 4))
+            drawRect(color, size = Size(imageSize * 4, imageSize * 4))
         }
     }
     Image(
