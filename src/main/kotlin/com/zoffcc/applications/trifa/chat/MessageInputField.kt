@@ -1,6 +1,6 @@
 
 
-import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.TextFieldDefaults
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
@@ -274,7 +274,7 @@ fun MessageInputField(focusRequester: FocusRequester,
     AppTextField(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(horizontal = AppTheme.spacing.small, vertical = AppTheme.spacing.hairline)
+            .padding(AppTheme.spacing.hairline)
             .focusRequester(focusRequester)
             .onPreviewKeyEvent {
                 when {
@@ -325,14 +325,13 @@ fun MessageInputField(focusRequester: FocusRequester,
                     else -> false
                 }
             },
-        // HINT: the input line has rounder corners than the other text fields
-        shape = AppTheme.shapes.sheet,
-        colors = OutlinedTextFieldDefaults.colors(
+        // HINT: the input line is a plain filled field without a border,
+        //       that fits the bars around it better than a box
+        filled = true,
+        colors = TextFieldDefaults.colors(
             focusedContainerColor = style.background,
             unfocusedContainerColor = style.background,
-            disabledContainerColor = style.background,
-            focusedBorderColor = MaterialTheme.colorScheme.primary,
-            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
+            disabledContainerColor = style.background
         ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,

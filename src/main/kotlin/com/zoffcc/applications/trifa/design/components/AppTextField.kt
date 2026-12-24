@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.material3.TextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
@@ -90,7 +92,9 @@ fun AppTextField(value: String,
 }
 
 /**
- * The same field for code that needs the cursor position (the message input).
+ * The same field for code that needs the cursor position (the message
+ * input). With [filled] it is a plain filled field with square corners
+ * and no border; then give it TextFieldDefaults.colors as [colors].
  */
 @Composable
 fun AppTextField(value: TextFieldValue,
@@ -104,9 +108,30 @@ fun AppTextField(value: TextFieldValue,
                  isError: Boolean = false,
                  keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
                  singleLine: Boolean = false,
-                 shape: Shape = AppTheme.shapes.field,
+                 filled: Boolean = false,
                  colors: TextFieldColors = app_text_field_colors())
 {
+    if (filled)
+    {
+        // HINT: a plain filled field with square corners and no border,
+        //       for the message input line of a chat
+        TextField(
+            value = value,
+            onValueChange = onValueChange,
+            modifier = modifier,
+            enabled = enabled,
+            readOnly = readOnly,
+            textStyle = textStyle,
+            placeholder = placeholder,
+            trailingIcon = trailingIcon,
+            isError = isError,
+            keyboardOptions = keyboardOptions,
+            singleLine = singleLine,
+            shape = RectangleShape,
+            colors = colors
+        )
+        return
+    }
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
@@ -119,7 +144,7 @@ fun AppTextField(value: TextFieldValue,
         isError = isError,
         keyboardOptions = keyboardOptions,
         singleLine = singleLine,
-        shape = shape,
+        shape = AppTheme.shapes.field,
         colors = colors
     )
 }
