@@ -2,6 +2,9 @@
 
 package com.zoffcc.applications.trifa.chat
 
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.CancellationException
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
@@ -43,6 +46,10 @@ private const val SETTLE_HIDDEN_MIN_DISTANCE_PX = 40f
 private const val SETTLE_HIDDEN_MAX_DISTANCE_PX = 450f
 // used when the height of a message can not be measured
 private const val FALLBACK_ITEM_HEIGHT_PX = 120f
+// after a programmatic scroll: wait until the list has come to rest, but
+// never longer than this, and then a little longer
+private const val SCROLL_REST_MAX_WAIT_MS = 2000
+private const val SCROLL_REST_EXTRA_MS = 50
 
 class ChatScrollManager(
     val listState: LazyListState,
@@ -182,31 +189,56 @@ class ChatScrollManager(
         }
     }
 
+    // -------------------------------------------------------------------
+    // HINT: runs one programmatic scroll and counts it in
+    //       programmaticScrollDepth while it runs.
+    //
+    // IMPORTANT: the count MUST go down again in every case, also when the
+    // coroutine is cancelled. Before, the wait for the end of the scroll
+    // stood in the "finally" block. When the coroutine was cancelled during
+    // that wait (a LaunchedEffect starts again with every new message and
+    // on every room switch), the line that counts down was never reached.
+    // The count then stayed above 0 for as long as the chat was open:
+    //   - the bottom monitor and the watchdog did nothing anymore
+    //   - the list did not follow when the input field grew
+    //   - scrolling back to the bottom by hand did not attach again, so
+    //     new messages did not pull the list down
+    // Now the "finally" block has no suspending call, so it always runs
+    // to its end.
+    // -------------------------------------------------------------------
     suspend fun safeProgrammaticScroll(block: suspend () -> Unit) {
         programmaticScrollDepth++
         scrollDebugState.programmaticScrollActive = true
-        var interrupted = false
 
         try {
             block()
-        } catch (e: Exception) {
-            if (e::class.simpleName?.contains("CancellationException") == true) {
-                interrupted = true
-            }
 
+            // Wait until the list has come to rest, so that the bottom monitor
+            // does not take the last frames of this scroll for a user scroll.
+            withTimeoutOrNull(SCROLL_REST_MAX_WAIT_MS.milliseconds) {
+                snapshotFlow { listState.isScrollInProgress }.first { !it }
+            }
+            delay(SCROLL_REST_EXTRA_MS.milliseconds)
+        } catch (e: CancellationException) {
+            // Either this coroutine was cancelled, or another scroll (the
+            // user, or another follower) took over the list. Both are normal.
+            if (DEBUG_MESSAGE_SCROLLING) {
+                println("[PROGRAMMATIC SCROLL] Stopped early: ${e::class.simpleName}")
+            }
+        } catch (e: Exception) {
             if (DEBUG_MESSAGE_SCROLLING) {
                 println("[PROGRAMMATIC SCROLL] Exception: ${e.message}")
             }
+            IgnoredErrors.log("ChatScrollManager.kt:safeProgrammaticScroll", e)
         } finally {
-            if (!interrupted) {
-                snapshotFlow { listState.isScrollInProgress }.first { !it }
-                delay(50.milliseconds)
-            }
-
-            // HINT: only the LAST programmatic scroll re-enables detection.
+            // HINT: no suspending call in here (see above).
+            //       Only the LAST programmatic scroll re-enables detection.
             programmaticScrollDepth = (programmaticScrollDepth - 1).coerceAtLeast(0)
             scrollDebugState.programmaticScrollActive = programmaticScrollDepth > 0
         }
+
+        // If this coroutine itself was cancelled, stop here (this throws again).
+        currentCoroutineContext().ensureActive()
     }
 
     suspend fun smoothScrollToBottom(minimumDbCount: Int, force: Boolean = false) {
@@ -457,7 +489,17 @@ class ChatScrollManager(
                 // "at bottom" while one more message was already below the fold.
                 val atBottom = !listState.canScrollForward
 
-                listOf(isScrolling, firstVisible, firstOffset, atBottom, scrollbarDragging)
+                // HINT: also watch the end of the programmatic scrolls. While one
+                // runs, the code below returns early. If the user reached the
+                // bottom (or the list moved) in that time and nothing changed
+                // afterwards, there was no further event: the list stayed
+                // detached although it stood at the bottom, and new messages
+                // did not pull it down. With this value in the list, the end
+                // of the last programmatic scroll is an event of its own and
+                // the position is looked at once more.
+                val detectionSuppressed = suppressScrollDetection
+
+                listOf(isScrolling, firstVisible, firstOffset, atBottom, scrollbarDragging, detectionSuppressed)
             }.collect { state ->
                 val isScrolling = state[0] as Boolean
                 val firstVisible = state[1] as Int
