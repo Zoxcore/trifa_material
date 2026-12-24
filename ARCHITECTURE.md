@@ -211,6 +211,11 @@ language has its own file next to it (`..._de.properties`). A key that a
 language does not have is shown in English. The translations are done on
 Weblate, see `README.md`.
 
+The app uses the language of the operating system. The user can pick
+another one in the settings ("Language"); `utils/AppLanguage.kt` has the
+list of languages and saves the choice as `main.language`. The current
+language is a Compose state, so all texts change at once.
+
 To add a text: add the key with the English text to
 `trifa_material.properties` and use `i18n()` in the code. If the text sits
 in a small place (a button with a fixed width, a label in the top bar),
