@@ -19,6 +19,9 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.utils.APP_LANGUAGES
+import com.zoffcc.applications.trifa.utils.choose_language
+import com.zoffcc.applications.trifa.utils.chosen_language
 import com.zoffcc.applications.trifa.design.AppLook
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.ALL_LOOKS
@@ -412,6 +415,30 @@ private fun general_settings()
         )
     }
     // ---- look (theme) ----
+
+    // ---- language ----
+    // HINT: the first entry of the list is "follow the operating system"
+    val chosen = chosen_language()
+    var language_index by remember { mutableStateOf(APP_LANGUAGES.indexOf(chosen) + 1) }
+    DetailItem(label = i18n("ui.setting.language"),
+        description = i18n("ui.setting.language")) {
+        AppDropdownSelector(
+            options = listOf(i18n("ui.setting.language_system")) + APP_LANGUAGES.map { it.own_name },
+            selected_index = language_index,
+            onSelect = {
+                language_index = it
+                if (it == 0)
+                {
+                    choose_language(null)
+                }
+                else
+                {
+                    choose_language(APP_LANGUAGES[it - 1])
+                }
+            }
+        )
+    }
+    // ---- language ----
 
     PrefSwitchSetting(label = i18n("ui.setting.auto_connect_tox_with_default_profile"),
         pref_key = "main.auto_connect_tox_with_default_profile", default_value = false)

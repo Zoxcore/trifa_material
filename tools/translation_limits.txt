@@ -117,3 +117,7 @@ ui.profiler.run_in_background = 28
 # the welcome window
 ui.intro.start = 30
 ui.intro.choose_name = 40
+
+# the language selector of the settings
+ui.setting.language = 60
+ui.setting.language_system = 22
