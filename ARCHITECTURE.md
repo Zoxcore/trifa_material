@@ -202,6 +202,27 @@ ContactRowLayout(state)              only draws it
 
 What still mixes both is listed in "Open points".
 
+## Texts and translations
+
+The UI reads a text with `i18n("some.key")` (or `i18nF("key", value)` for a
+text with `{0}` in it). The English texts are in
+`src/main/resources/strings/trifa_material.properties`, each other
+language has its own file next to it (`..._de.properties`). A key that a
+language does not have is shown in English. The translations are done on
+Weblate, see `README.md`.
+
+To add a text: add the key with the English text to
+`trifa_material.properties` and use `i18n()` in the code. If the text sits
+in a small place (a button with a fixed width, a label in the top bar),
+also add its widest allowed width to `tools/translation_limits.txt`.
+
+`tools/check_translations.py` checks all language files: unknown keys,
+double keys, wrong `{0}` marks and texts that are too wide for their
+place. Run it after changing a translation.
+
+Not translated: tooltips with technical data (public keys, message
+hashes), the packet names of the Tox profiler, and log output.
+
 ## Threads
 
 | Thread | Started in | What it does |
