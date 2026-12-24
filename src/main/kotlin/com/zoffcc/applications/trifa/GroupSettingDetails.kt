@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.settings.SettingsGroup
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import GroupActions
@@ -98,6 +99,8 @@ fun GroupSettingDetails(selectedGroupId: String?)
         val self_name_in_group = GroupActions.own_name(selectedGroupId)
         var tox_own_name_in_group by remember { mutableStateOf(self_name_in_group) }
 
+        SettingsGroup("") {
+
         if (!selectedGroupId.isNullOrEmpty())
         {
             InfoSettingRow(selectable_text = true,
@@ -168,7 +171,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
 
         // ---- change own name for this group ----
         SettingsTextFieldRow(value = tox_own_name_in_group, onValueChange = { tox_own_name_in_group = it }) {
-            SettingsRowButton(text = i18n("ui.group_settings.update_peer_name"), is_first = true, onClick = {
+            SettingsRowButton(text = i18n("ui.group_settings.update_peer_name"), onClick = {
                 if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
                 {
                     SnackBarToast(i18n("ui.group_settings.peer_name_changed"))
@@ -183,6 +186,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
         SettingsButton(text = "DEBUG: Dump saved offline peers to logfile", onClick = {
             dump_saved_offline_peers_to_log(selectedGroupId)
         })
+        }
     }
 }
 

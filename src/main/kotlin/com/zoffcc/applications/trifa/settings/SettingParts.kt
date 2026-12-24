@@ -2,6 +2,14 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +23,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -24,7 +31,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -47,6 +53,7 @@ import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
  *     InfoSettingRow        a DetailItem that only shows a text
  *     SettingsInfoBlock     some lines of text without a card
  *     SwitchSettingRow      a DetailItem with a switch
+ *     SettingsGroup         a card with a small title that holds settings
  *     SettingsButton        a wide button on a line of its own
  *     SettingsTextFieldRow  a text field with one or two buttons next to it
  *     SettingsRowButton     a button of a SettingsTextFieldRow
@@ -58,22 +65,27 @@ import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 private val SETTINGS_PAGE_HEADER_PADDING = 16.dp
 val SETTINGS_START_PADDING = 15.dp
 private val SETTINGS_BUTTON_WIDTH = 400.dp
-private val SETTINGS_ROW_BUTTON_WIDTH = 300.dp
-private val SETTINGS_ROW_BUTTON_GAP = 20.dp
-val SETTINGS_NOSPAM_BLOCK_HEIGHT = 90.dp
-// HINT: free space between two groups of settings
-val SETTINGS_SECTION_GAP = 60.dp
+private val SETTINGS_ROW_BUTTON_WIDTH = 280.dp
+private val SETTINGS_ROW_BUTTON_GAP = 8.dp
+// HINT: a row with a text field and buttons needs this width to stand in
+//       one line. In a smaller window the buttons go below the field
+private val SETTINGS_FIELD_ROW_MIN_WIDTH = 760.dp
+private val SETTINGS_FIELD_ROW_PADDING_VERTICAL = 6.dp
+private val SETTINGS_FIELD_LABEL_PADDING = 4.dp
+// HINT: free space below a group of settings
+private val SETTINGS_GROUP_GAP = 20.dp
+private val SETTINGS_GROUP_END_PADDING = 22.dp
+private val SETTINGS_GROUP_TITLE_PADDING_START = 4.dp
+private val SETTINGS_GROUP_TITLE_PADDING_BOTTOM = 6.dp
+private val SETTINGS_GROUP_INNER_PADDING = 4.dp
 // HINT: free space between two settings that belong together
 val SETTINGS_ITEM_GAP = 5.dp
 private val SETTINGS_ERROR_TEXT_TOP_PADDING = 3.dp
 private val SETTINGS_ERROR_TEXT_START_PADDING = 20.dp
 private val SETTINGS_INFO_BLOCK_PADDING = 10.dp
-private val DETAIL_ITEM_END_PADDING = 22.dp
-private val DETAIL_ITEM_TOP_PADDING = 5.dp
-private val DETAIL_ITEM_BOTTOM_PADDING = 2.dp
-private val DETAIL_ITEM_SHADOW = 4.dp
 private val DETAIL_ITEM_INNER_PADDING = 16.dp
 private val DETAIL_ITEM_WRAPPED_LABEL_PADDING = 8.dp
+private val DETAIL_ITEM_LABEL_END_PADDING = 12.dp
 
 /**
  * A settings page: [header] at the top, [content] below it in a list
@@ -99,11 +111,42 @@ fun SettingDetail(header: String, content: @Composable (ColumnScope.() -> Unit))
 }
 
 /**
- * One setting: a card with [label] on the left and the control
- * [setting] on the right. [description] is read by screen readers.
+ * A group of settings that belong together: a small [title] and below
+ * it a card with a thin border that holds the rows of [content]. With
+ * an empty [title] only the card is drawn.
+ */
+@Composable
+fun SettingsGroup(title: String, content: @Composable ColumnScope.() -> Unit)
+{
+    Column(Modifier.fillMaxWidth().padding(start = SETTINGS_START_PADDING, end = SETTINGS_GROUP_END_PADDING, bottom = SETTINGS_GROUP_GAP)) {
+        if (title.isNotEmpty())
+        {
+            AppText(
+                text = title,
+                style = AppTheme.type.body_small,
+                fontWeight = FontWeight.SemiBold,
+                color = AppTheme.colors.base.text_soft,
+                modifier = Modifier.padding(start = SETTINGS_GROUP_TITLE_PADDING_START, bottom = SETTINGS_GROUP_TITLE_PADDING_BOTTOM)
+            )
+        }
+        Column(
+            modifier = Modifier.fillMaxWidth()
+                .clip(AppTheme.shapes.card)
+                .background(AppTheme.colors.base.panel_background)
+                .border(AppTheme.sizes.border_thin, AppTheme.colors.base.field_border, AppTheme.shapes.card)
+                .padding(vertical = SETTINGS_GROUP_INNER_PADDING),
+            content = content
+        )
+    }
+}
+
+/**
+ * One setting: a row with [label] on the left and the control
+ * [setting] on the right. Put it into a SettingsGroup.
+ * [description] is read by screen readers.
  * With [selectable_label] the user can mark and copy the label text.
  * With [label_may_wrap] a long label goes on in the next line and the
- * card grows with it (use it only when [setting] is small or empty,
+ * row grows with it (use it only when [setting] is small or empty,
  * because the label then takes all the width that [setting] leaves).
  */
 @Composable
@@ -115,14 +158,9 @@ fun DetailItem(
     setting: @Composable (RowScope.() -> Unit),
 )
 {
-    Box(modifier = Modifier.padding(start = SETTINGS_START_PADDING, end = DETAIL_ITEM_END_PADDING,
-        top = DETAIL_ITEM_TOP_PADDING, bottom = DETAIL_ITEM_BOTTOM_PADDING)) {
-        Box(
-            modifier = Modifier
-                .shadow(elevation = DETAIL_ITEM_SHADOW, shape = AppTheme.shapes.medium)
-                .background(AppTheme.colors.base.panel_background),
-            contentAlignment = Alignment.Center
-        ) {
+    // HINT: the two Box are kept so that the code below did not have to move
+    Box {
+        Box(contentAlignment = Alignment.Center) {
             var row_modifier = Modifier.fillMaxWidth()
             if (label_may_wrap)
             {
@@ -143,7 +181,7 @@ fun DetailItem(
                 var label_modifier: Modifier = Modifier
                 if (label_may_wrap)
                 {
-                    label_modifier = Modifier.weight(1f)
+                    label_modifier = Modifier.weight(1f).padding(end = DETAIL_ITEM_LABEL_END_PADDING)
                 }
                 if (selectable_label)
                 {
@@ -195,7 +233,8 @@ fun SettingsInfoBlock(text: String)
 @Composable
 fun SwitchSettingRow(label: String, description: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit)
 {
-    DetailItem(label = label, description = description) {
+    // HINT: the label may wrap, so that it is not cut off in a small window
+    DetailItem(label = label, description = description, label_may_wrap = true) {
         AppSwitch(
             checked = checked,
             onCheckedChange = onCheckedChange,
@@ -204,13 +243,16 @@ fun SwitchSettingRow(label: String, description: String, checked: Boolean, onChe
 }
 
 /**
- * A wide button on a line of its own.
+ * A wide button on a line of its own. It has the soft fill, because a
+ * settings page has many of them below each other.
  */
 @Composable
 fun SettingsButton(text: String, enabled: Boolean = true, onClick: () -> Unit)
 {
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = SETTINGS_START_PADDING)) {
-        AppButton(modifier = Modifier.width(SETTINGS_BUTTON_WIDTH),
+    Row(Modifier.wrapContentHeight().fillMaxWidth()
+        .padding(horizontal = DETAIL_ITEM_INNER_PADDING, vertical = SETTINGS_FIELD_ROW_PADDING_VERTICAL)) {
+        // HINT: not wider than the window
+        AppTextButton(modifier = Modifier.widthIn(max = SETTINGS_BUTTON_WIDTH).fillMaxWidth(),
             enabled = enabled,
             onClick = onClick)
         {
@@ -221,15 +263,18 @@ fun SettingsButton(text: String, enabled: Boolean = true, onClick: () -> Unit)
 
 /**
  * A text field that takes all the free width, with [buttons] on its
- * right side (use SettingsRowButton for them). [placeholder] is shown
- * while the field is empty.
+ * right side (use SettingsRowButton for them). In a small window the
+ * buttons go below the field. [label] is a small text above the field,
+ * [placeholder] is shown while the field is empty.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SettingsTextFieldRow(value: String,
                          onValueChange: (String) -> Unit,
                          is_error: Boolean = false,
+                         label: String = "",
                          placeholder: String = "",
-                         buttons: @Composable RowScope.() -> Unit)
+                         buttons: @Composable () -> Unit)
 {
     // HINT: no placeholder at all when there is no text for it
     var placeholder_content: (@Composable () -> Unit)? = null
@@ -237,10 +282,10 @@ fun SettingsTextFieldRow(value: String,
     {
         placeholder_content = { AppText(placeholder) }
     }
-    Row(Modifier.wrapContentHeight().fillMaxWidth().padding(start = SETTINGS_START_PADDING)) {
+    val text_field: @Composable (Modifier) -> Unit = { field_modifier ->
         AppTextField(enabled = true, singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
-            modifier = Modifier.weight(1.0f),
+            modifier = field_modifier,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,
@@ -249,27 +294,63 @@ fun SettingsTextFieldRow(value: String,
             isError = is_error,
             placeholder = placeholder_content,
             onValueChange = onValueChange)
-        buttons()
+    }
+    Column(Modifier.fillMaxWidth()
+        .padding(horizontal = DETAIL_ITEM_INNER_PADDING, vertical = SETTINGS_FIELD_ROW_PADDING_VERTICAL)) {
+        if (label.isNotEmpty())
+        {
+            AppText(
+                text = label,
+                style = AppTheme.type.body_small,
+                color = AppTheme.colors.base.text_soft,
+                modifier = Modifier.padding(bottom = SETTINGS_FIELD_LABEL_PADDING)
+            )
+        }
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= SETTINGS_FIELD_ROW_MIN_WIDTH)
+            {
+                Row(verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(SETTINGS_ROW_BUTTON_GAP)) {
+                    text_field(Modifier.weight(1.0f))
+                    buttons()
+                }
+            }
+            else
+            {
+                // HINT: a small window: the field takes the whole width, the
+                //       buttons stand below it and wrap when they must
+                Column(verticalArrangement = Arrangement.spacedBy(SETTINGS_ROW_BUTTON_GAP)) {
+                    text_field(Modifier.fillMaxWidth())
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(SETTINGS_ROW_BUTTON_GAP),
+                        verticalArrangement = Arrangement.spacedBy(SETTINGS_ROW_BUTTON_GAP)) {
+                        buttons()
+                    }
+                }
+            }
+        }
     }
 }
 
 /**
- * A button on the right of a SettingsTextFieldRow. [is_first] is true
- * for the button next to the text field.
+ * A button of a SettingsTextFieldRow. With [second_choice] it gets the
+ * soft fill, for the less important button of a row with two buttons.
  */
 @Composable
-fun SettingsRowButton(text: String, is_first: Boolean, onClick: () -> Unit)
+fun SettingsRowButton(text: String, second_choice: Boolean = false, onClick: () -> Unit)
 {
-    var start_padding = 0.dp
-    if (is_first)
+    // HINT: not wider than the window
+    val button_modifier = Modifier.widthIn(max = SETTINGS_ROW_BUTTON_WIDTH)
+    if (second_choice)
     {
-        start_padding = SETTINGS_ROW_BUTTON_GAP
+        AppTextButton(modifier = button_modifier, enabled = true, onClick = onClick) {
+            AppText(text)
+        }
     }
-    AppButton(modifier = Modifier.width(SETTINGS_ROW_BUTTON_WIDTH).padding(start = start_padding, end = SETTINGS_ROW_BUTTON_GAP),
-        enabled = true,
-        onClick = onClick)
+    else
     {
-        AppText(text)
+        AppButton(modifier = button_modifier, enabled = true, onClick = onClick) {
+            AppText(text)
+        }
     }
 }
 
@@ -285,7 +366,8 @@ fun SettingsErrorText(text: String)
             text = text,
             color = AppTheme.colors.base.error_text,
             style = AppTheme.type.body_small,
-            modifier = Modifier.padding(top = SETTINGS_ERROR_TEXT_TOP_PADDING, start = SETTINGS_ERROR_TEXT_START_PADDING)
+            modifier = Modifier.padding(top = SETTINGS_ERROR_TEXT_TOP_PADDING, start = SETTINGS_ERROR_TEXT_START_PADDING,
+                bottom = SETTINGS_FIELD_ROW_PADDING_VERTICAL)
         )
     }
 }
