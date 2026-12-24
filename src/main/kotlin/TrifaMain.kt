@@ -1,6 +1,10 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.AVState
+import com.zoffcc.applications.trifa.mainwindow.save_top_bar_hidden_pref
+import com.zoffcc.applications.trifa.mainwindow.top_bar_hidden_pref
+import com.zoffcc.applications.trifa.mainwindow.TopBarHideButton
 import androidx.compose.foundation.background
 import com.zoffcc.applications.trifa.utils.use_chosen_language
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -159,8 +163,13 @@ fun App()
             Column() {
                 Row(modifier = Modifier.randomDebugBorder().weight(0.999f)) {
                     var uiMode by remember { mutableStateOf(UiMode.CONTACTS) }
+                    // HINT: the user can hide most of the top bar. While a call is
+                    //       running or coming in it is always shown, the call buttons are in it
+                    var top_bar_hidden by remember { mutableStateOf(top_bar_hidden_pref()) }
+                    val current_call_state by avstatestorecallstate.stateFlow.collectAsState()
+                    val call_is_active = (current_call_state.call_state != AVState.CALL_STATUS.CALL_STATUS_NONE)
                     // HINT: the network profiler needs the space, so it gets a smaller top bar
-                    val show_full_top_bar = (uiMode != UiMode.NETPROFILER)
+                    val show_full_top_bar = (uiMode != UiMode.NETPROFILER) && (call_is_active || !top_bar_hidden)
                     var top_bar_height = AppTheme.sizes.main_top_tab_mapmode_height
                     if (show_full_top_bar)
                     {
@@ -176,7 +185,21 @@ fun App()
                         Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
                             .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small)) {
                             Column(modifier = Modifier.randomDebugBorder()) {
-                                ToxControlRow(start_state = start_state)
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    ToxControlRow(start_state = start_state)
+                                    if (uiMode != UiMode.NETPROFILER)
+                                    {
+                                        TopBarHideButton(
+                                            hidden = !show_full_top_bar,
+                                            // HINT: no hiding while a call is active
+                                            enabled = !call_is_active,
+                                            onToggle = {
+                                                top_bar_hidden = !top_bar_hidden
+                                                save_top_bar_hidden_pref(top_bar_hidden)
+                                            }
+                                        )
+                                    }
+                                }
                                 if (show_full_top_bar)
                                 {
                                     Row(verticalAlignment = Alignment.Bottom) {
