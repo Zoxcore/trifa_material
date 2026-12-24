@@ -2,7 +2,6 @@
 
 package com.zoffcc.applications.trifa.settings
 
-import com.zoffcc.applications.trifa.design.components.AppTextButton
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.border
@@ -243,8 +242,7 @@ fun SwitchSettingRow(label: String, description: String, checked: Boolean, onChe
 }
 
 /**
- * A wide button on a line of its own. It has the soft fill, because a
- * settings page has many of them below each other.
+ * A wide button on a line of its own.
  */
 @Composable
 fun SettingsButton(text: String, enabled: Boolean = true, onClick: () -> Unit)
@@ -252,7 +250,7 @@ fun SettingsButton(text: String, enabled: Boolean = true, onClick: () -> Unit)
     Row(Modifier.wrapContentHeight().fillMaxWidth()
         .padding(horizontal = DETAIL_ITEM_INNER_PADDING, vertical = SETTINGS_FIELD_ROW_PADDING_VERTICAL)) {
         // HINT: not wider than the window
-        AppTextButton(modifier = Modifier.widthIn(max = SETTINGS_BUTTON_WIDTH).fillMaxWidth(),
+        AppButton(modifier = Modifier.widthIn(max = SETTINGS_BUTTON_WIDTH).fillMaxWidth(),
             enabled = enabled,
             onClick = onClick)
         {
@@ -332,25 +330,14 @@ fun SettingsTextFieldRow(value: String,
 }
 
 /**
- * A button of a SettingsTextFieldRow. With [second_choice] it gets the
- * soft fill, for the less important button of a row with two buttons.
+ * A button of a SettingsTextFieldRow.
  */
 @Composable
-fun SettingsRowButton(text: String, second_choice: Boolean = false, onClick: () -> Unit)
+fun SettingsRowButton(text: String, onClick: () -> Unit)
 {
     // HINT: not wider than the window
-    val button_modifier = Modifier.widthIn(max = SETTINGS_ROW_BUTTON_WIDTH)
-    if (second_choice)
-    {
-        AppTextButton(modifier = button_modifier, enabled = true, onClick = onClick) {
-            AppText(text)
-        }
-    }
-    else
-    {
-        AppButton(modifier = button_modifier, enabled = true, onClick = onClick) {
-            AppText(text)
-        }
+    AppButton(modifier = Modifier.widthIn(max = SETTINGS_ROW_BUTTON_WIDTH), enabled = true, onClick = onClick) {
+        AppText(text)
     }
 }
 

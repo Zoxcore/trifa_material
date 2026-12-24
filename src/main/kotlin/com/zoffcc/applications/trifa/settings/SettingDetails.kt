@@ -733,7 +733,7 @@ private fun set_own_nospam()
                     IgnoredErrors.log("SettingDetails.kt:set_own_nospam", e)
                 }
             })
-            SettingsRowButton(text = i18n("ui.setting.update_random_nospam"), second_choice = true, onClick = {
+            SettingsRowButton(text = i18n("ui.setting.update_random_nospam"), onClick = {
                 try
                 {
                     val rnd_value = Random.nextUInt()
