@@ -218,7 +218,8 @@ also add its widest allowed width to `tools/translation_limits.txt`.
 
 `tools/check_translations.py` checks all language files: unknown keys,
 double keys, wrong `{0}` marks and texts that are too wide for their
-place. Run it after changing a translation.
+place. Run it after changing a translation. The CI job
+`check_translations.yml` runs it on every push and pull request.
 
 Not translated: tooltips with technical data (public keys, message
 hashes), the packet names of the Tox profiler, and log output.
