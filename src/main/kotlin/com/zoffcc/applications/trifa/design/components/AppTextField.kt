@@ -7,9 +7,7 @@ import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -22,22 +20,29 @@ import com.zoffcc.applications.trifa.design.AppTheme
  * The text fields of the app. Every screen uses these, so the look of
  * all text fields can be changed here.
  *
- *   AppTextField          a filled field with a line below it (most fields)
- *   AppOutlinedTextField  a field with a border and a label (dialogs)
+ *   AppTextField          a box with a thin border (most fields)
+ *   AppOutlinedTextField  the same box with a label inside it (dialogs)
+ *
+ * Both have the same shape (AppTheme.shapes.field) and the same border
+ * colors, so a field looks the same on every screen.
  */
 
 /**
- * The colors of every filled text field of the app.
+ * The colors of every AppTextField: a filled box, the border gets the
+ * main color while the user types in it.
  */
 @Composable
 fun app_text_field_colors(): TextFieldColors
 {
     val background = AppTheme.colors.base.text_field_background
-    return TextFieldDefaults.colors(
+    return OutlinedTextFieldDefaults.colors(
         focusedContainerColor = background,
         unfocusedContainerColor = background,
         disabledContainerColor = background,
-        errorContainerColor = background
+        errorContainerColor = background,
+        focusedBorderColor = MaterialTheme.colorScheme.primary,
+        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant,
+        disabledBorderColor = MaterialTheme.colorScheme.outlineVariant
     )
 }
 
@@ -67,7 +72,7 @@ fun AppTextField(value: String,
                  singleLine: Boolean = false,
                  colors: TextFieldColors = app_text_field_colors())
 {
-    TextField(
+    OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
@@ -79,6 +84,7 @@ fun AppTextField(value: String,
         isError = isError,
         keyboardOptions = keyboardOptions,
         singleLine = singleLine,
+        shape = AppTheme.shapes.field,
         colors = colors
     )
 }
@@ -100,7 +106,7 @@ fun AppTextField(value: TextFieldValue,
                  singleLine: Boolean = false,
                  colors: TextFieldColors = app_text_field_colors())
 {
-    TextField(
+    OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
@@ -112,6 +118,7 @@ fun AppTextField(value: TextFieldValue,
         isError = isError,
         keyboardOptions = keyboardOptions,
         singleLine = singleLine,
+        shape = AppTheme.shapes.field,
         colors = colors
     )
 }
