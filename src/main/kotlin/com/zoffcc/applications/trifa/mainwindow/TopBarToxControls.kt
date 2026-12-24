@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.ui.Alignment
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -11,12 +12,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -29,7 +27,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,7 +40,6 @@ import kotlinx.coroutines.isActive
 import com.zoffcc.applications.trifa.ui.Tooltip
 
 // HINT: sizes that only this file uses
-private val HEALTH_BUTTON_MIN_HEIGHT = 36.dp
 private val HEALTH_BUTTON_WIDTH = 35.dp
 
 /*
@@ -159,7 +155,8 @@ private val NOISE_BORDER_WIDTH = 3.dp
 @Composable
 fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
 {
-    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(AppTheme.spacing.extra_small_plus)) {
+    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(AppTheme.spacing.extra_small_plus),
+        verticalAlignment = Alignment.CenterVertically) {
         AppButton(modifier = Modifier.width(START_BUTTON_WIDTH), onClick = onStartStop) {
             AppText(state.start_button_text)
         }
@@ -188,55 +185,17 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
         }
 
         Tooltip(text = "Tox Health: Net=" + state.network_health_text + " | Group=" + state.group_health_text) {
-        Button(
-            modifier = Modifier.width(HEALTH_BUTTON_WIDTH), // No explicit height, just like the original
-            shape = AppTheme.shapes.button,
-            onClick = {},
-            // Transparent so our inner Row handles the colors edge-to-edge
-            colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent),
-            // Remove default padding so the colors touch the edges of the button
-            contentPadding = PaddingValues(0.dp),
-            enabled = true
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    // Ensure it respects the standard Material button minimum height
-                    .heightIn(min = HEALTH_BUTTON_MIN_HEIGHT)
-                    // Clip to the button's rounded corners so colors don't poke out
-                    .clip(AppTheme.shapes.button)
-            ) {
-                // 1. The split colors: matches the exact size of the content Box below
-                Row(modifier = Modifier.matchParentSize()) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .background(health_color(state.network_health))
-                    )
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .background(health_color(state.group_health))
-                    )
-                }
-                // 2. The invisible content: defines the natural height exactly like your original code
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(modifier = Modifier.weight(1f)) {
-                        val dummyNet = state.network_health_text
-                        AppText(text = dummyNet.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
-                    }
-                    Box(modifier = Modifier.weight(1f)) {
-                        val dummyGc = state.group_health_text
-                        AppText(text = dummyGc.take(0), fontSize = AppTheme.text.micro, color = Color.Transparent)
-                    }
-                }
+            // HINT: a plain box and not a Button. A Button draws a shadow and
+            //       a highlight under the mouse, which looked broken on the
+            //       two colors. A click on it does nothing anyway
+            Row(modifier = Modifier.width(HEALTH_BUTTON_WIDTH)
+                .height(AppTheme.sizes.button_height)
+                .clip(AppTheme.shapes.button)) {
+                // left half: the health of the Tox network
+                Box(modifier = Modifier.weight(1f).fillMaxHeight().background(health_color(state.network_health)))
+                // right half: the health of the groups
+                Box(modifier = Modifier.weight(1f).fillMaxHeight().background(health_color(state.group_health)))
             }
-        }
         }
     }
 }
