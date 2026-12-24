@@ -41,11 +41,21 @@ class BaseColors(
     // the Material theme of the whole app is made from these (see AppThemeRoot.kt)
     val primary: Color = Color(0xFF6200EE),
     val on_primary: Color = Color.White,
-    val window_background: Color = Color(0xFFE7E7E7),
-    val text_field_background: Color = Color(0xFFE7E7E7),
+    val window_background: Color = Color(0xFFF3F2F8),
+    val text_field_background: Color = Color.White,
     val panel_background: Color = Color.White,
 
-    val text: Color = Color.Black,
+    val text: Color = Color(0xFF1C1B22),
+    // less important text: labels above fields, hints, the second line of a row
+    val text_soft: Color = Color(0xFF5F5C6B),
+    // the thin line around text fields, selectors and cards
+    val field_border: Color = Color(0xFFD9D6E6),
+    // a soft fill in the main color: the button of the second choice,
+    // the selected row of a list, the selected button of the sidebar
+    val tonal_background: Color = Color(0xFFE9DDFF),
+    val tonal_text: Color = Color(0xFF4A12C4),
+    // the track of a switch that is off, a button that can not be clicked
+    val inactive_background: Color = Color(0xFFE4E2EE),
     val tooltip_text: Color = Color.Black,
     val error_text: Color = Color.Red,
     val link_text: Color = Color(0xFF223DDC),
@@ -56,11 +66,11 @@ class BaseColors(
 
     val outline: Color = Color.Black,
     val outline_soft: Color = Color.Gray,
-    val divider: Color = Color.LightGray,
+    val divider: Color = Color(0xFFE3E1EC),
 
     val ok: Color = Color(0xFF4CAF50),
     val danger: Color = Color(0xFFF44336),
-    val danger_dark: Color = Color(0xFFD32F2F),
+    val danger_dark: Color = Color(0xFFB3261E),
     val neutral: Color = Color(0xFF9E9E9E),
 
     // the bar of a scrollbar, and the same while the mouse is over it
@@ -118,7 +128,7 @@ class StatusColors(
  */
 class ListColors(
     // the row of the friend or group whose chat is open
-    val selected_row_background: Color = Color(0x33CC00FF),
+    val selected_row_background: Color = Color(0xFFE9DDFF),
     val relay_row_background: Color = Color(0x448ABEB9),
     val own_relay_row_background: Color = Color(0x44FFFFB9),
     val self_peer_row_background: Color = Color(0x12FF00FF),
