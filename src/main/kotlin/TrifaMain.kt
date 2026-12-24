@@ -174,7 +174,7 @@ fun App()
                         // HINT: the top bar is a panel of its own, like the sidebar
                         Column(Modifier.fillMaxWidth().background(AppTheme.colors.base.panel_background)) {
                         Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
-                            .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.extra_small)) {
+                            .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small)) {
                             Column(modifier = Modifier.randomDebugBorder()) {
                                 ToxControlRow(start_state = start_state)
                                 if (show_full_top_bar)
@@ -190,7 +190,7 @@ fun App()
                             }
                             if (show_full_top_bar)
                             {
-                                Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small_plus))
+                                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
                                 CallPanel(videoInProcessor = videoInProcessor)
                                 AvDeviceSelectors()
                             }
