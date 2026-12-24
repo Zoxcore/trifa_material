@@ -18,6 +18,9 @@
 
 package com.zoffcc.applications.trifa.utils
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import com.zoffcc.applications.trifa.Log
 import java.text.MessageFormat
 import java.util.Locale
@@ -37,8 +40,12 @@ object InternationalizationUtils {
     /**
      * The current [Locale] to be used for translations.
      * Will be set during startup according to the user settings.
+     *
+     * HINT: it is kept in a Compose state. Every part of the UI that
+     *       calls i18n() while it is drawn reads this state, so it is
+     *       drawn again when the language changes (see AppLanguage.kt)
      */
-    var locale: Locale = Locale.getDefault()
+    var locale: Locale by mutableStateOf(Locale.getDefault())
 
     /**
      * Returns the translated text of the string identified with `key`
