@@ -215,7 +215,11 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                             },
                         )
                     }
-                    Row(modifier = Modifier.fillMaxWidth()) {
+                    // HINT: the row has the background color and the buttons stand at its
+                    //       bottom. Without that the chat wallpaper showed below the buttons
+                    //       when the input field had more than one line
+                    Row(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background),
+                        verticalAlignment = Alignment.Bottom) {
                         if (displayTextField)
                         {
                             Box(Modifier.weight(1f)) {
