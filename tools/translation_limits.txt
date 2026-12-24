@@ -1,0 +1,119 @@
+# How wide a translated text may be, for texts that sit in a small place.
+#
+#   key = widest allowed text
+#
+# The width is counted in "letters": a Latin letter is 1, a Cyrillic
+# letter 1.1, a Tamil letter 1.5, a Chinese or Japanese sign 2.
+# tools/check_translations.py reads this file. A text that is not listed
+# here has room (it may wrap, or it is a tooltip).
+
+# the start button in the top bar
+ui.start_button.start = 13
+ui.start_button.starting = 13
+ui.start_button.stopping = 13
+ui.start_button.stop = 13
+
+# the label next to the text scale slider
+ui.ui_textscale = 24
+
+# the small text fields in the top bar
+ui.topbar.my_toxid = 16
+ui.topbar.save_path = 20
+
+# the six device selectors in the top bar
+ui.av.audio_device = 15
+ui.av.video_device = 15
+ui.av.resolution = 15
+ui.av.audio_source = 15
+ui.av.video_source = 15
+ui.av.capture_fps = 15
+ui.av.default = 14
+ui.av.none = 14
+
+# the message input and the private chat bar
+ui.send = 8
+ui.lock.change = 12
+ui.lock.unlock = 12
+ui.lock.online = 14
+ui.lock.offline = 14
+ui.lock.private_chat_with = 30
+ui.lock.search_peer = 24
+ui.chat.type_message = 40
+ui.chat.type_group_message = 40
+ui.chat.load_older = 40
+
+# inside a chat bubble
+ui.role.founder = 12
+ui.role.moderator = 12
+ui.bubble.private = 12
+ui.bubble.you = 8
+ui.bubble.synced = 14
+ui.file.send = 12
+ui.audio.cannot_play = 16
+ui.audio.no_preview = 16
+ui.bubble.copy = 14
+ui.bubble.reply = 14
+
+# buttons of dialogs
+ui.yes = 8
+ui.no = 8
+ui.cancel = 10
+ui.save = 12
+ui.delete = 14
+ui.contact.delete_all = 24
+ui.contact.invite = 24
+ui.peer.kick = 24
+ui.link.copy = 24
+ui.password.skip = 28
+ui.password.set_title = 28
+ui.password.unlock = 28
+ui.password.go_back = 28
+ui.password.continue_unencrypted = 28
+ui.password.change_title = 28
+ui.setting.peerlist_enable = 28
+
+# the buttons of the settings (they have a fixed width, a text may take 2 lines)
+ui.setting.open_data = 90
+ui.setting.export_tox_save = 90
+ui.setting.test_notification = 90
+ui.setting.update_bootstrap = 90
+ui.setting.change_tox_and_db_pass = 90
+ui.setting.update_name = 64
+ui.setting.update_tox_nospam = 64
+ui.setting.update_random_nospam = 64
+ui.setting.add_toxproxy = 64
+ui.group_settings.update_peer_name = 64
+ui.about.report_bug = 40
+
+# headlines
+ui.settings_headline = 30
+ui.friend_settings_headline = 30
+ui.group_settings_headline = 30
+ui.profiler.title = 30
+
+# one line labels of the settings cards
+ui.setting.peerlist_label = 100
+ui.setting.custom_font = 100
+ui.setting.av_status_info = 100
+ui.setting.look = 60
+ui.setting.auto_connect_tox_with_default_profile = 100
+ui.setting.udp_mode = 100
+ui.setting.lan_discovery = 100
+ui.setting.tor_proxy = 100
+ui.setting.enable_notifications = 100
+ui.setting.push_notifications = 100
+ui.setting.toxproxies = 100
+ui.group_settings.notification_silent = 100
+ui.group_settings.voice_state = 60
+ui.look.light = 20
+ui.look.dark = 20
+
+# the Tox profiler
+ui.profiler.total_sent = 18
+ui.profiler.total_received = 18
+ui.profiler.uptime = 18
+ui.profiler.run_in_background = 28
+
+# the welcome window
+ui.intro.start = 30
+ui.intro.choose_name = 40
