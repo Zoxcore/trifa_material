@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import androidx.compose.ui.Alignment.Companion.BottomEnd
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.HelperGeneric.FriendPubkeyShort
@@ -59,7 +60,8 @@ private val CONTACT_ROW_AVATAR_SIZE = 45.dp
 private val CONTACT_ROW_AVATAR_TEXT_GAP = 6.dp
 private val CONTACT_ROW_INDICATOR_GAP = 8.dp
 private val CONTACT_ROW_INDICATOR_SIZE = 16.dp
-private val CONTACT_ROW_INDICATOR_END_PADDING = 5.dp
+private val CONTACT_ROW_INDICATOR_OFFSET = 2.dp
+private val CONTACT_ROW_START_PADDING = 6.dp
 private val CONTACT_ROW_BADGE_OFFSET_X = 6.dp
 private val CONTACT_ROW_BADGE_OFFSET_Y = (-6).dp
 
@@ -158,8 +160,8 @@ fun ContactItemView(
 }
 
 /**
- * Draws the row of one friend: avatar with the unread badge, name, IP
- * address and the connection dot. It only uses its parameters.
+ * Draws the row of one friend: avatar with the unread badge and the
+ * connection dot on it, name and IP address. It only uses its parameters.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -190,13 +192,20 @@ fun ContactRowLayout(state: ContactRowState, modifier: Modifier = Modifier)
     ) {
         Row(
             verticalAlignment = CenterVertically,
-            modifier = Modifier.weight(1f, fill = true),
+            modifier = Modifier.weight(1f, fill = true).padding(start = CONTACT_ROW_START_PADDING),
         ) {
             Box(Modifier.align(Top)) {
                 ProfileCircle(CONTACT_ROW_AVATAR_SIZE, state.contact)
                 NumberBadge(
                     num = state.unread_count,
                     modifier = Modifier.align(TopEnd).offset(CONTACT_ROW_BADGE_OFFSET_X, CONTACT_ROW_BADGE_OFFSET_Y)
+                )
+                // HINT: the connection dot sits on the lower right edge of the avatar
+                ConnectionIndicator(
+                    modifier = Modifier.align(BottomEnd)
+                        .offset(CONTACT_ROW_INDICATOR_OFFSET, CONTACT_ROW_INDICATOR_OFFSET)
+                        .requiredSize(CONTACT_ROW_INDICATOR_SIZE),
+                    isConnected = state.connection_status
                 )
             }
             Column(
@@ -221,9 +230,5 @@ fun ContactRowLayout(state: ContactRowState, modifier: Modifier = Modifier)
                 }
             }
         }
-        ConnectionIndicator(
-            modifier = Modifier.padding(end = CONTACT_ROW_INDICATOR_END_PADDING).requiredSize(CONTACT_ROW_INDICATOR_SIZE),
-            isConnected = state.connection_status
-        )
     }
 }

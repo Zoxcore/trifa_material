@@ -95,9 +95,9 @@ class BaseColors(
  */
 class StatusColors(
     // the round "online" button in the top bar
-    val self_offline: Color = Color.White,
-    val self_online_udp: Color = Color.Green,
-    val self_online_tcp: Color = Color.Yellow,
+    val self_offline: Color = Color(0xFF9A9AA8),
+    val self_online_udp: Color = Color(0xFF1FA64A),
+    val self_online_tcp: Color = Color(0xFFE0B400),
     val self_online_tcp_tor: Color = Color.Magenta,
     val self_online_unknown: Color = Color.Red,
 
@@ -111,11 +111,11 @@ class StatusColors(
     val health_none: Color = Color(0xFF616161),
 
     // the dot next to a friend, a group or a peer
-    val connected_udp: Color = Color.Green,
-    val connected_tcp: Color = Color.Yellow,
+    val connected_udp: Color = Color(0xFF1FA64A),
+    val connected_tcp: Color = Color(0xFFE0B400),
 
     // the button around the "online" dot in the top bar
-    val state_button_background: Color = Color(0xFFA9B8F0),
+    val state_button_background: Color = Color(0xFFE4E2EE),
     val state_button_noise_border: Color = Color.Red,
 
     // the database icon in the status bar
