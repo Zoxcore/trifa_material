@@ -80,7 +80,8 @@ import com.zoffcc.applications.trifa.ui.Tooltip
 private const val TAG = "trifa.CallPanel"
 
 private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
-private val CALL_OPTION_BAR_PADDING = 3.dp
+private val CALL_OPTION_BAR_PADDING = 5.dp
+private val CALL_OPTION_ICON_GAP = 5.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
 
@@ -491,7 +492,9 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
         .clip(AppTheme.shapes.medium_plus)
         .background(AppTheme.colors.base.window_background)
         .padding(vertical = CALL_OPTION_BAR_PADDING)) {
-        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
+        // HINT: both columns start at the top with the same gaps, so the
+        //       icons of the two columns stand in the same lines
+        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(CALL_OPTION_ICON_GAP)) {
             CallOptionIcon(tooltip = i18n("ui.call.option_large_video"), icon = Icons.Default.Fullscreen,
                 onClick = { onOption(CallOption.LARGE_INCOMING_VIDEO) })
             CallOptionIcon(tooltip = i18n("ui.call.option_noise"), icon = Icons.Default.NoiseAware,
@@ -507,7 +510,7 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
                 tint = video_bitrate_mode_colors()[state.video_bitrate_mode.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)],
                 onClick = { onOption(CallOption.VIDEO_QUALITY) })
         }
-        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
+        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(CALL_OPTION_ICON_GAP)) {
             // HINT: next to the icon for the incoming video, with a similar icon
             CallOptionIcon(tooltip = i18n("ui.call.option_large_own_video"), icon = Icons.Default.OpenInFull,
                 onClick = { onOption(CallOption.LARGE_OWN_VIDEO) })
