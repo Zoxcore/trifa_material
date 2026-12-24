@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -175,6 +176,9 @@ fun bug_report_url(): String
     return url
 }
 
+// HINT: shown instead of a version that only the open database can tell
+private const val ABOUT_DATABASE_NOT_OPEN_TEXT = "database not open"
+
 /**
  * The lines of the about screen. The message and friend counters need the
  * database ([orma_running]), the group counter needs Tox ([tox_running]).
@@ -311,15 +315,27 @@ fun about_entries(orma_running: Boolean, tox_running: Boolean): List<AboutEntryD
             jninotifications_version = "JNI lib not loaded"
         }
         add(AboutEntryData(i18n("about.jninotifications_version"), jninotifications_version))
-        add(AboutEntryData(i18n("about.sqlitejdbc"), get_current_sqlite_version())) //SQLiteJDBCLoader.getVersion()))
+        // HINT: the two versions below are asked from the open database. Before
+        //       the start button was pressed there is no open database, and
+        //       asking anyway wrote an error with a stack trace into the log
+        val database_is_open = DatabasePassword.is_database_open()
+        var sqlite_version: String? = ABOUT_DATABASE_NOT_OPEN_TEXT
+        if (database_is_open)
+        {
+            sqlite_version = get_current_sqlite_version() //SQLiteJDBCLoader.getVersion()))
+        }
+        add(AboutEntryData(i18n("about.sqlitejdbc"), sqlite_version ?: ""))
 
         var debug__cipher_version: String? = "unknown"
-        try
+        if (database_is_open)
         {
-            debug__cipher_version = OrmaDatabase.run_query_for_single_result("PRAGMA cipher_version")
-        } catch (e: java.lang.Exception)
-        {
-            e.printStackTrace()
+            try
+            {
+                debug__cipher_version = OrmaDatabase.run_query_for_single_result("PRAGMA cipher_version")
+            } catch (e: java.lang.Exception)
+            {
+                e.printStackTrace()
+            }
         }
         if (!debug__cipher_version.isNullOrEmpty())
         {
