@@ -499,6 +499,7 @@ private fun MainAppStart()
             // ------------ incoming video popup window ------------
             // ------------ incoming video popup window ------------
             IncomingVideoPopoutWindow(appIcon)
+            OwnVideoPopoutWindow(appIcon)
             // ------------ incoming video popup window ------------
             // ------------ incoming video popup window ------------
         }
@@ -594,28 +595,70 @@ private fun load_app_fonts()
     }
 }
 
-@OptIn(ExperimentalComposeUiApi::class)
+/**
+ * The window that shows the incoming video while "large incoming video"
+ * is switched on in the call options.
+ */
 @Composable
 private fun IncomingVideoPopoutWindow(appIcon: Painter)
 {
     val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
     if (current_callstate.video_in_popout)
     {
-        val video_in_popout_window_state = rememberWindowState()
-        Window(onCloseRequest = { avstatestorecallstate.video_in_popout_update(false) },
-            focusable = true,
-            state = video_in_popout_window_state,
-            onKeyEvent = { fullscreen_key_pressed(it, video_in_popout_window_state) },
+        VideoPopoutWindow(
             title = i18n("ui.incoming_video"),
-            icon = appIcon) {
-            Column(Modifier.randomDebugBorder().fillMaxSize()) {
-                VideoManager.incomingProcessor?.let {
-                    VideoBox(
-                        processor = it,
-                        backgroundColor = Color(AppTheme.colors.call.video_box_background.red, AppTheme.colors.call.video_box_background.green, AppTheme.colors.call.video_box_background.blue),
-                        modifier = Modifier.randomDebugBorder().fillMaxSize()
-                    )
-                }
+            appIcon = appIcon,
+            processor = VideoManager.incomingProcessor,
+            onClose = { avstatestorecallstate.video_in_popout_update(false) }
+        )
+    }
+}
+
+/**
+ * The window that shows our own video while "large own video" is
+ * switched on in the call options.
+ */
+@Composable
+private fun OwnVideoPopoutWindow(appIcon: Painter)
+{
+    val current_callstate by avstatestorecallstate.stateFlow.collectAsState()
+    if (current_callstate.video_out_popout)
+    {
+        VideoPopoutWindow(
+            title = i18n("ui.call.own_video"),
+            appIcon = appIcon,
+            processor = VideoManager.outgoingProcessor,
+            onClose = { avstatestorecallstate.video_out_popout_update(false) }
+        )
+    }
+}
+
+/**
+ * A window of its own that shows one video. The key for full screen
+ * works in it. Closing the window calls [onClose]. [processor] is null
+ * when there is no video, then the window is empty.
+ */
+@OptIn(ExperimentalComposeUiApi::class)
+@Composable
+private fun VideoPopoutWindow(title: String, appIcon: Painter, processor: VideoStreamProcessor?, onClose: () -> Unit)
+{
+    val popout_window_state = rememberWindowState()
+    val background = AppTheme.colors.call.video_box_background
+    Window(onCloseRequest = onClose,
+        focusable = true,
+        state = popout_window_state,
+        onKeyEvent = { fullscreen_key_pressed(it, popout_window_state) },
+        title = title,
+        icon = appIcon) {
+        Column(Modifier.randomDebugBorder().fillMaxSize()) {
+            if (processor != null)
+            {
+                VideoBox(
+                    processor = processor,
+                    // HINT: the same color, but not transparent
+                    backgroundColor = Color(background.red, background.green, background.blue),
+                    modifier = Modifier.randomDebugBorder().fillMaxSize()
+                )
             }
         }
     }
