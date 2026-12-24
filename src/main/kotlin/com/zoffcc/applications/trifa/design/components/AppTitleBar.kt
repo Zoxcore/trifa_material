@@ -17,7 +17,6 @@ import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.design.AppTheme
 
 private val TITLE_BAR_HEIGHT = 40.dp
-private val TITLE_BAR_SHADOW = 4.dp
 private val TITLE_BAR_PADDING_START = 16.dp
 private val TITLE_BAR_PADDING_END = 4.dp
 
@@ -28,8 +27,8 @@ private val TITLE_BAR_PADDING_END = 4.dp
 fun AppTitleBar(title: String, actions: @Composable RowScope.() -> Unit)
 {
     Surface(
+        // HINT: no shadow, it drew a hard dark line at the left and top edge of the chat
         color = AppTheme.colors.base.window_background,
-        shadowElevation = TITLE_BAR_SHADOW,
         modifier = Modifier.fillMaxWidth().height(TITLE_BAR_HEIGHT)
     ) {
         Row(
