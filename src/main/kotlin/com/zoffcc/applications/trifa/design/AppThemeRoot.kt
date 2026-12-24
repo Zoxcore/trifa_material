@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.design
 
+import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.LocalScrollbarStyle
 import androidx.compose.foundation.defaultScrollbarStyle
 import androidx.compose.runtime.CompositionLocalProvider
@@ -32,18 +33,41 @@ fun material3_colors_from(colors: AppColors, is_light: Boolean): ColorScheme
 {
     if (is_light)
     {
-        return lightColorScheme(
-            primary = colors.base.primary,
-            onPrimary = colors.base.on_primary,
-            background = colors.base.window_background,
-            onBackground = colors.base.text
-        )
+        return with_look_colors(lightColorScheme(), colors)
     }
-    return darkColorScheme(
-        primary = colors.base.primary,
-        onPrimary = colors.base.on_primary,
-        background = colors.base.window_background,
-        onBackground = colors.base.text
+    return with_look_colors(darkColorScheme(), colors)
+}
+
+/**
+ * Puts the colors of a look into the Material 3 colors [standard]. So
+ * buttons, switches, text fields, menus and dialogs get the colors of
+ * the look without naming them at every place.
+ */
+private fun with_look_colors(standard: ColorScheme, colors: AppColors): ColorScheme
+{
+    val base = colors.base
+    return standard.copy(
+        primary = base.primary,
+        onPrimary = base.on_primary,
+        background = base.window_background,
+        onBackground = base.text,
+        // cards, menus and dialogs
+        surface = base.panel_background,
+        onSurface = base.text,
+        onSurfaceVariant = base.text_soft,
+        surfaceContainerLowest = base.panel_background,
+        surfaceContainerLow = base.panel_background,
+        surfaceContainer = base.panel_background,
+        surfaceContainerHigh = base.panel_background,
+        surfaceContainerHighest = base.inactive_background,
+        // the button of the second choice
+        secondaryContainer = base.tonal_background,
+        onSecondaryContainer = base.tonal_text,
+        // borders of fields and of a switch that is off
+        outline = base.field_border,
+        outlineVariant = base.field_border,
+        error = base.danger_dark,
+        onError = Color.White
     )
 }
 
