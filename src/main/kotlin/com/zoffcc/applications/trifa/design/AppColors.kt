@@ -52,7 +52,7 @@ class BaseColors(
     // less important text: labels above fields, hints, the second line of a row
     val text_soft: Color = Color(0xFF5F5C6B),
     // the thin line around text fields, selectors and cards
-    val field_border: Color = Color(0xFFD9D6E6),
+    val field_border: Color = Color(0xFFBDBDC4),
     // a soft fill in the main color: the button of the second choice,
     // the selected row of a list, the selected button of the sidebar
     val tonal_background: Color = Color(0xFFE2B9EC),
@@ -69,7 +69,7 @@ class BaseColors(
 
     val outline: Color = Color.Black,
     val outline_soft: Color = Color.Gray,
-    val divider: Color = Color(0xFFE3E1EC),
+    val divider: Color = Color(0xFFBDBDC4),
 
     val ok: Color = Color(0xFF4CAF50),
     val danger: Color = Color(0xFFF44336),
