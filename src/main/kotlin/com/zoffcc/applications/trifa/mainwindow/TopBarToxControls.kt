@@ -136,6 +136,10 @@ fun start_button_display_text(state_text: String): String
     {
         return i18n("ui.start_button.starting")
     }
+    if (state_text == "stop")
+    {
+        return i18n("ui.start_button.stop")
+    }
     if (state_text == "stopping ...")
     {
         return i18n("ui.start_button.stopping")

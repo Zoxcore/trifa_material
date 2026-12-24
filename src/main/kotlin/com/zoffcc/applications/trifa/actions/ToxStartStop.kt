@@ -12,7 +12,6 @@ import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_SET_FAKE_WEBCAM
 import com.zoffcc.applications.trifa.MainActivity.Companion.main_init
 import com.zoffcc.applications.trifa.TrifaToxService
-import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * Starting and stopping the Tox core from the UI.
@@ -86,7 +85,8 @@ fun start_tox_core(start_state: ToxStartState)
             }
             Log.i(TAG, "is started now")
             start_state.tox_running_state = tox_running_state_wrapper
-            start_state.start_button_text = i18n("ui.start_button.stop")
+            // HINT: the English word, TopBarToxControls.kt shows it in the language of the user
+            start_state.start_button_text = "stop"
         }.start()
         TrifaToxService.stop_me = false
         savepathstore.createPathDirectories()
