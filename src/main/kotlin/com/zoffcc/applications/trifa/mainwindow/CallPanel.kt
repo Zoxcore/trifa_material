@@ -85,13 +85,12 @@ private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
 
 private val INCOMING_CALL_BOX_WIDTH = 400.dp
-private val INCOMING_CALL_BOX_PADDING = 10.dp
 private val INCOMING_CALL_BORDER_WIDTH = 5.dp
 private val INCOMING_CALL_BORDER_CORNER_RADIUS = 25.dp
 private val INCOMING_CALL_ROW_PADDING = 15.dp
+private val INCOMING_CALL_ROW_PADDING_VERTICAL = 4.dp
 private val INCOMING_CALL_BUTTON_SIDE_GAP = 70.dp
 private val INCOMING_CALL_BUTTON_ICON_SIZE = 30.dp
-private val INCOMING_CALL_BOTTOM_GAP = 10.dp
 private const val INCOMING_CALL_SPACER_WEIGHT = 0.3f
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -160,12 +159,13 @@ private fun IncomingCallBox()
 fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Unit)
 {
     Row {
-        Column(modifier = Modifier.fillMaxHeight(1.0f).width(INCOMING_CALL_BOX_WIDTH)
-            .padding(INCOMING_CALL_BOX_PADDING)
+        // HINT: as high as the video boxes and the selectors next to it
+        Column(modifier = Modifier.height(AppTheme.sizes.top_bar_media_height).width(INCOMING_CALL_BOX_WIDTH)
             .dashedBorder(color = AppTheme.colors.call.incoming_call_border,
                 strokeWidth = INCOMING_CALL_BORDER_WIDTH,
-                cornerRadiusDp = INCOMING_CALL_BORDER_CORNER_RADIUS)) {
-            Row(modifier = Modifier.padding(INCOMING_CALL_ROW_PADDING)) {
+                cornerRadiusDp = INCOMING_CALL_BORDER_CORNER_RADIUS),
+            verticalArrangement = Arrangement.Center) {
+            Row(modifier = Modifier.padding(horizontal = INCOMING_CALL_ROW_PADDING, vertical = INCOMING_CALL_ROW_PADDING_VERTICAL)) {
                 Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
                 AppText(modifier = Modifier.align(Alignment.CenterVertically),
                     fontSize = AppTheme.text.title_small,
@@ -173,7 +173,7 @@ fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Uni
                     text = title)
                 Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
             }
-            Row(modifier = Modifier.padding(INCOMING_CALL_ROW_PADDING)) {
+            Row(modifier = Modifier.padding(horizontal = INCOMING_CALL_ROW_PADDING, vertical = INCOMING_CALL_ROW_PADDING_VERTICAL)) {
                 Spacer(Modifier.width(INCOMING_CALL_BUTTON_SIDE_GAP))
                 AppIconButton(
                     icon = Icons.Filled.Check,
@@ -192,7 +192,6 @@ fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Uni
                 )
                 Spacer(Modifier.width(INCOMING_CALL_BUTTON_SIDE_GAP))
             }
-            Spacer(Modifier.size(INCOMING_CALL_BOTTOM_GAP))
         }
     }
 }
