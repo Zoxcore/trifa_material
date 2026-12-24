@@ -18,9 +18,9 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import androidx.compose.foundation.layout.padding
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -32,6 +32,10 @@ import com.zoffcc.applications.trifa.ToxVars.TOX_CONNECTION
 
 val notConnectedColor: Color = Color.Transparent
 
+// HINT: a ring in the color of the list around the dot, so the dot is
+//       easy to see when it sits on the edge of an avatar
+private val CONNECTION_DOT_RING_WIDTH = 2.dp
+
 @Composable
 fun ConnectionIndicator(
     modifier: Modifier = Modifier.size(16.dp),
@@ -42,7 +46,8 @@ fun ConnectionIndicator(
             .background(getConnectionColor(isConnected), CircleShape)
          else
              modifier
-            .border(AppTheme.sizes.border_thin, AppTheme.colors.base.outline, CircleShape)
+            .background(AppTheme.colors.base.panel_background, CircleShape)
+            .padding(CONNECTION_DOT_RING_WIDTH)
             .background(getConnectionColor(isConnected), CircleShape)
 )
 

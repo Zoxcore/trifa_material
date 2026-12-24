@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -32,16 +33,22 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
+// HINT: the highlight of the selected row does not touch the edges of the list
+private val LIST_ROW_HIGHLIGHT_PADDING_HORIZONTAL = 4.dp
+private val LIST_ROW_HIGHLIGHT_PADDING_VERTICAL = 1.dp
+
+/**
+ * One row of a list (friends, groups, peers). The selected row gets a
+ * highlight with round corners. There are no lines between the rows.
+ */
 @Composable
 fun ListItemView(
     selected: Boolean? = null,
     onSelect: () -> Unit = {},
-    dividerOffsetFromStart: Dp = 0.dp,
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) = Column(modifier.fillMaxWidth()) {
@@ -54,6 +61,8 @@ fun ListItemView(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
+            .padding(horizontal = LIST_ROW_HIGHLIGHT_PADDING_HORIZONTAL, vertical = LIST_ROW_HIGHLIGHT_PADDING_VERTICAL)
+            .clip(AppTheme.shapes.large)
             .background(bgColor)
             .then(
                 if (selected != null) {
@@ -69,5 +78,4 @@ fun ListItemView(
     ) {
         content()
     }
-    HorizontalDivider(Modifier.padding(start = dividerOffsetFromStart))
 }
