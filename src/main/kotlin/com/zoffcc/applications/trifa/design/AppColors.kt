@@ -41,9 +41,12 @@ class BaseColors(
     // the Material theme of the whole app is made from these (see AppThemeRoot.kt)
     val primary: Color = Color(0xFF6200EE),
     val on_primary: Color = Color.White,
-    val window_background: Color = Color(0xFFF3F2F8),
-    val text_field_background: Color = Color.White,
-    val panel_background: Color = Color.White,
+    // HINT: nothing is pure white, that is too bright on a large screen.
+    //       The panels are one step lighter than the window, the text
+    //       fields one step lighter than the panels
+    val window_background: Color = Color(0xFFE7E7E7),
+    val text_field_background: Color = Color(0xFFF6F6F6),
+    val panel_background: Color = Color(0xFFEFEFEF),
 
     val text: Color = Color(0xFF1C1B22),
     // less important text: labels above fields, hints, the second line of a row
@@ -55,7 +58,7 @@ class BaseColors(
     val tonal_background: Color = Color(0xFFE9DDFF),
     val tonal_text: Color = Color(0xFF4A12C4),
     // the track of a switch that is off, a button that can not be clicked
-    val inactive_background: Color = Color(0xFFE4E2EE),
+    val inactive_background: Color = Color(0xFFD9D9DE),
     val tooltip_text: Color = Color.Black,
     val error_text: Color = Color.Red,
     val link_text: Color = Color(0xFF223DDC),
