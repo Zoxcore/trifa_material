@@ -42,11 +42,11 @@ class BaseColors(
     val primary: Color = Color(0xFF6200EE),
     val on_primary: Color = Color.White,
     // HINT: nothing is pure white, that is too bright on a large screen.
-    //       The panels are one step lighter than the window, the text
-    //       fields one step lighter than the panels
+    //       Panels and cards have the same grey as the window (cards are
+    //       marked by their thin border), text fields are a little lighter
     val window_background: Color = Color(0xFFE7E7E7),
-    val text_field_background: Color = Color(0xFFF6F6F6),
-    val panel_background: Color = Color(0xFFEFEFEF),
+    val text_field_background: Color = Color(0xFFEEEEEE),
+    val panel_background: Color = Color(0xFFE7E7E7),
 
     val text: Color = Color(0xFF1C1B22),
     // less important text: labels above fields, hints, the second line of a row
@@ -55,8 +55,8 @@ class BaseColors(
     val field_border: Color = Color(0xFFD9D6E6),
     // a soft fill in the main color: the button of the second choice,
     // the selected row of a list, the selected button of the sidebar
-    val tonal_background: Color = Color(0xFFE9DDFF),
-    val tonal_text: Color = Color(0xFF4A12C4),
+    val tonal_background: Color = Color(0xFFE2B9EC),
+    val tonal_text: Color = Color(0xFF5B1070),
     // the track of a switch that is off, a button that can not be clicked
     val inactive_background: Color = Color(0xFFD9D9DE),
     val tooltip_text: Color = Color.Black,
@@ -131,7 +131,7 @@ class StatusColors(
  */
 class ListColors(
     // the row of the friend or group whose chat is open
-    val selected_row_background: Color = Color(0xFFE9DDFF),
+    val selected_row_background: Color = Color(0xFFE2B9EC),
     val relay_row_background: Color = Color(0x448ABEB9),
     val own_relay_row_background: Color = Color(0x44FFFFB9),
     val self_peer_row_background: Color = Color(0x12FF00FF),
