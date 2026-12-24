@@ -118,7 +118,8 @@ class StatusColors(
     val connected_tcp: Color = Color(0xFFE0B400),
 
     // the button around the "online" dot in the top bar
-    val state_button_background: Color = Color(0xFFE4E2EE),
+    // HINT: clearly darker than the top bar, or the button can not be seen
+    val state_button_background: Color = Color(0xFFC6C6CE),
     val state_button_noise_border: Color = Color.Red,
 
     // the database icon in the status bar
