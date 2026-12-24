@@ -35,12 +35,14 @@ private val SELECTOR_PADDING_VERTICAL = 8.dp
  * A box with a thin border that shows the chosen entry of [options] and
  * a small arrow. A click opens the list of all entries (as wide as the
  * box), a click on an entry calls [onSelect] with its position in [options].
+ * With [enabled] false the box only shows the chosen entry.
  */
 @Composable
 fun AppDropdownSelector(options: List<String>,
                         selected_index: Int,
                         onSelect: (Int) -> Unit,
-                        modifier: Modifier = Modifier)
+                        modifier: Modifier = Modifier,
+                        enabled: Boolean = true)
 {
     var list_is_open by remember { mutableStateOf(false) }
     var selected_text = ""
@@ -55,12 +57,15 @@ fun AppDropdownSelector(options: List<String>,
                 .clip(AppTheme.shapes.field)
                 .background(AppTheme.colors.base.text_field_background)
                 .border(AppTheme.sizes.border_thin, AppTheme.colors.base.field_border, AppTheme.shapes.field)
-                .clickable { list_is_open = true }
+                .clickable(enabled = enabled) { list_is_open = true }
                 .padding(horizontal = SELECTOR_PADDING_HORIZONTAL, vertical = SELECTOR_PADDING_VERTICAL),
             verticalAlignment = Alignment.CenterVertically
         ) {
             AppText(text = selected_text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            if (enabled)
+            {
+                Icon(Icons.Filled.ArrowDropDown, contentDescription = null)
+            }
         }
         DropdownMenu(
             expanded = list_is_open,

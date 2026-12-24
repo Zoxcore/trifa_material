@@ -2,19 +2,14 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppDropdownSelector
 import com.zoffcc.applications.trifa.settings.SettingsGroup
-import com.zoffcc.applications.trifa.design.components.AppText
-import com.zoffcc.applications.trifa.design.components.AppTextField
 import GroupActions
 import MessageRepository
 import com.zoffcc.applications.trifa.settings.SettingDetail
 import SnackBarToast
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExposedDropdownMenuBox
-import androidx.compose.material3.ExposedDropdownMenuDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -191,11 +186,10 @@ fun GroupSettingDetails(selectedGroupId: String?)
 }
 
 /**
- * Draws a field that shows [selected_option]. With [can_change] a click
- * opens a menu with [options], and a click on one of them calls [onSelect].
- * [option_text] gives the text that the user sees for an option.
+ * Draws a selector that shows [selected_option]. With [can_change] a
+ * click opens a list with [options], and a click on one of them calls
+ * [onSelect]. [option_text] gives the text that the user sees for an option.
  */
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupVoiceStateSelector(options: List<String>,
                             selected_option: String,
@@ -203,36 +197,16 @@ fun GroupVoiceStateSelector(options: List<String>,
                             can_change: Boolean,
                             onSelect: (String) -> Unit)
 {
-    var expanded by remember { mutableStateOf(false) }
-    ExposedDropdownMenuBox(
-        expanded = expanded,
-        onExpandedChange = {
-            if (can_change)
+    // HINT: the same selector as for the look and the language in the settings
+    AppDropdownSelector(
+        options = options.map { option_text(it) },
+        selected_index = options.indexOf(selected_option),
+        enabled = can_change,
+        onSelect = { index ->
+            if ((index >= 0) && (index < options.size))
             {
-                expanded = !expanded
+                onSelect(options[index])
             }
         }
-    ) {
-        AppTextField(
-            readOnly = true,
-            value = option_text(selected_option),
-            onValueChange = {},
-            colors = ExposedDropdownMenuDefaults.textFieldColors()
-        )
-        ExposedDropdownMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false }
-        ) {
-            for (option in options)
-            {
-                DropdownMenuItem(
-                    text = { AppText(option_text(option)) },
-                    onClick = {
-                        expanded = false
-                        onSelect(option)
-                    }
-                )
-            }
-        }
-    }
+    )
 }
