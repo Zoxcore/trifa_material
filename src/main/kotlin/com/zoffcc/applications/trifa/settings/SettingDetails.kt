@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import androidx.compose.foundation.layout.BoxWithConstraints
 import com.zoffcc.applications.trifa.utils.APP_LANGUAGES
 import com.zoffcc.applications.trifa.utils.choose_language
 import com.zoffcc.applications.trifa.utils.chosen_language
@@ -56,7 +57,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -111,6 +111,10 @@ private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
  * Tox settings, database, own name and nospam, own relay, passwords.
  */
 
+// HINT: a window at least this wide shows the groups of settings in two
+//       columns, a smaller window shows them one below the other
+private val SETTINGS_TWO_COLUMNS_MIN_WIDTH = 1100.dp
+
 @Composable
 fun SettingDetails()
 {
@@ -118,32 +122,40 @@ fun SettingDetails()
         val global_store by globalstore.stateFlow.collectAsState()
         if (global_store.toxRunning)
         {
-            set_own_name()
-            set_own_nospam()
-            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
+            SettingsGroup(i18n("ui.setting.group_profile")) {
+                set_own_name()
+                set_own_nospam()
+                if (global_store.ormaRunning)
+                {
+                    own_relay_settings()
+                }
+            }
         }
-        if ((global_store.toxRunning) && (global_store.ormaRunning))
-        {
-            own_relay_settings()
-            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        }
-        general_settings()
-        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        tox_settings()
-        ngc_middleware_settings()
-        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        if (global_store.ormaRunning)
-        {
-            database_settings()
-            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        }
-        button_settings()
-        Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
-        if ((global_store.toxRunning) && (global_store.ormaRunning))
-        {
-            change_tox_and_db_pass()
-            Spacer(modifier = Modifier.height(SETTINGS_SECTION_GAP))
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            if (maxWidth >= SETTINGS_TWO_COLUMNS_MIN_WIDTH)
+            {
+                Row(Modifier.fillMaxWidth()) {
+                    Column(Modifier.weight(1f)) {
+                        general_settings_group()
+                        tools_settings_group()
+                    }
+                    Column(Modifier.weight(1f)) {
+                        network_settings_group()
+                        database_settings_group(global_store.ormaRunning)
+                        security_settings_group(global_store.toxRunning && global_store.ormaRunning)
+                    }
+                }
+            }
+            else
+            {
+                Column(Modifier.fillMaxWidth()) {
+                    general_settings_group()
+                    network_settings_group()
+                    database_settings_group(global_store.ormaRunning)
+                    tools_settings_group()
+                    security_settings_group(global_store.toxRunning && global_store.ormaRunning)
+                }
+            }
         }
         //
         // --------------------------------------
@@ -152,6 +164,53 @@ fun SettingDetails()
         // Locale.setDefault(Locale.GERMAN)
         // ResourceBundle.clearCache()
         // --------------------------------------
+    }
+}
+
+@Composable
+private fun general_settings_group()
+{
+    SettingsGroup(i18n("ui.setting.group_general")) {
+        general_settings()
+    }
+}
+
+@Composable
+private fun network_settings_group()
+{
+    SettingsGroup(i18n("ui.setting.group_network")) {
+        tox_settings()
+        ngc_middleware_settings()
+    }
+}
+
+@Composable
+private fun database_settings_group(database_is_running: Boolean)
+{
+    if (database_is_running && DatabasePassword.is_database_open())
+    {
+        SettingsGroup(i18n("ui.setting.group_notifications")) {
+            database_settings()
+        }
+    }
+}
+
+@Composable
+private fun tools_settings_group()
+{
+    SettingsGroup(i18n("ui.setting.group_tools")) {
+        button_settings()
+    }
+}
+
+@Composable
+private fun security_settings_group(can_change_password: Boolean)
+{
+    if (can_change_password)
+    {
+        SettingsGroup(i18n("ui.setting.group_security")) {
+            change_tox_and_db_pass()
+        }
     }
 }
 
@@ -404,7 +463,7 @@ private fun general_settings()
     // ---- look (theme) ----
     var look_index by remember { mutableStateOf(ALL_LOOKS.indexOf(chosen_look())) }
     DetailItem(label = i18n("ui.setting.look"),
-        description = i18n("ui.setting.look")) {
+        description = i18n("ui.setting.look"), label_may_wrap = true) {
         AppDropdownSelector(
             options = ALL_LOOKS.map { look_display_name(it) },
             selected_index = look_index,
@@ -421,7 +480,7 @@ private fun general_settings()
     val chosen = chosen_language()
     var language_index by remember { mutableStateOf(APP_LANGUAGES.indexOf(chosen) + 1) }
     DetailItem(label = i18n("ui.setting.language"),
-        description = i18n("ui.setting.language")) {
+        description = i18n("ui.setting.language"), label_may_wrap = true) {
         AppDropdownSelector(
             options = listOf(i18n("ui.setting.language_system")) + APP_LANGUAGES.map { it.own_name },
             selected_index = language_index,
@@ -605,8 +664,8 @@ private fun set_own_name()
     val tox_self_name = SelfActions.own_name()
     var tox_own_name by remember { mutableStateOf(tox_self_name) }
 
-    SettingsTextFieldRow(value = tox_own_name, onValueChange = { tox_own_name = it }) {
-        SettingsRowButton(text = i18n("ui.setting.update_name"), is_first = true, onClick = {
+    SettingsTextFieldRow(value = tox_own_name, label = i18n("ui.setting.label_name"), onValueChange = { tox_own_name = it }) {
+        SettingsRowButton(text = i18n("ui.setting.update_name"), onClick = {
             if (SelfActions.set_own_name(tox_own_name))
             {
                 SnackBarToast(i18n("ui.setting.changed_name"))
@@ -641,9 +700,10 @@ private fun set_own_nospam()
     var errorMessage by remember { mutableStateOf("") }
     var tox_own_nospam by remember { mutableStateOf(tox_self_nospam) }
 
-    Column(modifier = Modifier.height(SETTINGS_NOSPAM_BLOCK_HEIGHT)) {
+    Column {
         SettingsTextFieldRow(
             value = tox_own_nospam,
+            label = i18n("ui.setting.label_nospam"),
             is_error = errorMessage.isNotEmpty(),
             placeholder = "no spam must be " + TOX_NOSPAM_HEX_LENGTH + " chars",
             onValueChange = {
@@ -654,7 +714,7 @@ private fun set_own_nospam()
                     errorMessage = i18n("ui.setting.nospam_invalid")
                 }
             }) {
-            SettingsRowButton(text = i18n("ui.setting.update_tox_nospam"), is_first = true, onClick = {
+            SettingsRowButton(text = i18n("ui.setting.update_tox_nospam"), onClick = {
                 try
                 {
                     if (is_valid_nospam_text(tox_own_nospam))
@@ -670,7 +730,7 @@ private fun set_own_nospam()
                     IgnoredErrors.log("SettingDetails.kt:set_own_nospam", e)
                 }
             })
-            SettingsRowButton(text = i18n("ui.setting.update_random_nospam"), is_first = false, onClick = {
+            SettingsRowButton(text = i18n("ui.setting.update_random_nospam"), second_choice = true, onClick = {
                 try
                 {
                     val rnd_value = Random.nextUInt()
@@ -709,8 +769,8 @@ private fun own_relay_settings()
 {
     var own_relay_toxid by remember { mutableStateOf(get_own_relay_pubkey() ?: "") }
 
-    SettingsTextFieldRow(value = own_relay_toxid, onValueChange = { own_relay_toxid = it }) {
-        SettingsRowButton(text = i18n("ui.setting.add_toxproxy"), is_first = true, onClick = {
+    SettingsTextFieldRow(value = own_relay_toxid, label = i18n("ui.setting.label_relay"), onValueChange = { own_relay_toxid = it }) {
+        SettingsRowButton(text = i18n("ui.setting.add_toxproxy"), onClick = {
             if (own_relay_toxid.isEmpty())
             {
                 remove_own_relay_in_db()

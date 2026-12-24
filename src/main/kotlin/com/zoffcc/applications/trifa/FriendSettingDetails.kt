@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.settings.SettingsGroup
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.settings.SettingsInfoBlock
 import com.zoffcc.applications.trifa.settings.InfoSettingRow
@@ -66,6 +67,7 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
             caps = TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(f.capabilities))
         }
 
+        SettingsGroup("") {
         SettingsInfoBlock(
             "Name: " + f_name + "\n" +
                     "Public Key: " + selectedContactPubkey + "\n" +
@@ -89,6 +91,7 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         if ((f != null) && (!f.push_url.isNullOrEmpty()))
         {
             InfoSettingRow(selectable_text = true, label = i18n("ui.friend_settings.push_url") + " " + f.push_url, description = "This friends Push URL for Notifications")
+        }
         }
     }
 }
