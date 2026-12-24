@@ -450,6 +450,7 @@ private fun MainAppStart()
             state = rememberWindowState(position = saved_placement.position, size = saved_placement.size)
         }
 
+        val bounds_keeper = remember { WindowBoundsKeeper() }
         if (isOpen)
         {
             var win_title_addon = "Unknown Version"
@@ -464,7 +465,7 @@ private fun MainAppStart()
                 title = "TRIfA - " + win_title_addon,
                 icon = appIcon, state = state,
                 focusable = true,
-                onKeyEvent = { fullscreen_key_pressed(it, state) }
+                onKeyEvent = { fullscreen_key_pressed(it, state, bounds_keeper) }
             ) {
                 @OptIn(ExperimentalComposeUiApi::class)
                 window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
@@ -643,11 +644,12 @@ private fun OwnVideoPopoutWindow(appIcon: Painter)
 private fun VideoPopoutWindow(title: String, appIcon: Painter, processor: VideoStreamProcessor?, onClose: () -> Unit)
 {
     val popout_window_state = rememberWindowState()
+    val bounds_keeper = remember { WindowBoundsKeeper() }
     val background = AppTheme.colors.call.video_box_background
     Window(onCloseRequest = onClose,
         focusable = true,
         state = popout_window_state,
-        onKeyEvent = { fullscreen_key_pressed(it, popout_window_state) },
+        onKeyEvent = { fullscreen_key_pressed(it, popout_window_state, bounds_keeper) },
         title = title,
         icon = appIcon) {
         Column(Modifier.randomDebugBorder().fillMaxSize()) {
@@ -707,10 +709,66 @@ private fun WindowStateWatchers(state: WindowState)
 }
 
 /**
+ * Remembers where a window was and how large it was before it went to
+ * fullscreen, so that it can be put back exactly like that.
+ */
+private class WindowBoundsKeeper
+{
+    var size: DpSize? = null
+    var position: WindowPosition? = null
+}
+
+// HINT: on Linux (X11) the window manager needs some time to leave
+//       fullscreen. After this time the window bounds are set once more
+private const val FULLSCREEN_RESTORE_DELAY_MS = 400
+
+private fun enter_fullscreen(window_state: WindowState, keeper: WindowBoundsKeeper)
+{
+    keeper.size = window_state.size
+    keeper.position = window_state.position
+    window_state.placement = WindowPlacement.Fullscreen
+}
+
+/**
+ * Leaves fullscreen and puts the window back where it was before.
+ * Without this the window gets a slightly different size every time
+ * on Linux (X11).
+ */
+private fun leave_fullscreen(window_state: WindowState, keeper: WindowBoundsKeeper)
+{
+    window_state.placement = WindowPlacement.Floating
+    restore_window_bounds(window_state, keeper)
+    val timer = javax.swing.Timer(FULLSCREEN_RESTORE_DELAY_MS) {
+        restore_window_bounds(window_state, keeper)
+    }
+    timer.isRepeats = false
+    timer.start()
+}
+
+private fun restore_window_bounds(window_state: WindowState, keeper: WindowBoundsKeeper)
+{
+    if (window_state.placement != WindowPlacement.Floating)
+    {
+        // the user switched to fullscreen again in the meantime
+        return
+    }
+    val size = keeper.size
+    if (size != null)
+    {
+        window_state.size = size
+    }
+    val position = keeper.position
+    if (position != null)
+    {
+        window_state.position = position
+    }
+}
+
+/**
  * The keys that every window of the app handles: F11 switches fullscreen
  * on and off, Escape leaves fullscreen. Returns true if the key was used.
  */
-private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState): Boolean
+private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState, keeper: WindowBoundsKeeper): Boolean
 {
     val no_modifier_key = !event.isMetaPressed && !event.isAltPressed && !event.isCtrlPressed && !event.isShiftPressed
     if ((!no_modifier_key) || (event.type != KeyEventType.KeyDown))
@@ -722,17 +780,17 @@ private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState): 
     {
         if (is_fullscreen)
         {
-            window_state.placement = WindowPlacement.Floating
+            leave_fullscreen(window_state, keeper)
         }
         else
         {
-            window_state.placement = WindowPlacement.Fullscreen
+            enter_fullscreen(window_state, keeper)
         }
         return true
     }
     if ((event.key == Key.Escape) && is_fullscreen)
     {
-        window_state.placement = WindowPlacement.Floating
+        leave_fullscreen(window_state, keeper)
         return true
     }
     return false
