@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection", "UnusedReceiverParameter", "LiftReturnOrAssignment", "CascadeIf", "SENSELESS_COMPARISON", "VARIABLE_WITH_REDUNDANT_INITIALIZER", "UNUSED_ANONYMOUS_PARAMETER", "REDUNDANT_ELSE_IN_WHEN", "ReplaceSizeCheckWithIsNotEmpty", "ReplaceRangeToWithRangeUntil", "ReplaceGetOrSet", "SimplifyBooleanWithConstants")
 
+import androidx.compose.foundation.background
 import com.zoffcc.applications.trifa.utils.use_chosen_language
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.use_chosen_look
@@ -170,7 +171,10 @@ fun App()
                     VerticalDivider()
                     Column(Modifier.randomDebugBorder()) {
                         // ---------- top bar ----------
-                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)) {
+                        // HINT: the top bar is a panel of its own, like the sidebar
+                        Column(Modifier.fillMaxWidth().background(AppTheme.colors.base.panel_background)) {
+                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
+                            .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.extra_small)) {
                             Column(modifier = Modifier.randomDebugBorder()) {
                                 ToxControlRow(start_state = start_state)
                                 if (show_full_top_bar)
@@ -202,6 +206,7 @@ fun App()
                                     Log.i(TAG, "updateUiScale:density: $ui_scale")
                                 }
                             )
+                        }
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
                         // ---------- the selected screen ----------

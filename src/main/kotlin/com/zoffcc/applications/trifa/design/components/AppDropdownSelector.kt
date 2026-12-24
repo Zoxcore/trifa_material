@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -13,7 +14,6 @@ import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -52,8 +52,9 @@ fun AppDropdownSelector(options: List<String>,
         Row(
             modifier = Modifier
                 .width(SELECTOR_WIDTH)
-                .clip(AppTheme.shapes.medium)
-                .border(AppTheme.sizes.border_thin, MaterialTheme.colorScheme.outline, AppTheme.shapes.medium)
+                .clip(AppTheme.shapes.field)
+                .background(AppTheme.colors.base.text_field_background)
+                .border(AppTheme.sizes.border_thin, AppTheme.colors.base.field_border, AppTheme.shapes.field)
                 .clickable { list_is_open = true }
                 .padding(horizontal = SELECTOR_PADDING_HORIZONTAL, vertical = SELECTOR_PADDING_VERTICAL),
             verticalAlignment = Alignment.CenterVertically

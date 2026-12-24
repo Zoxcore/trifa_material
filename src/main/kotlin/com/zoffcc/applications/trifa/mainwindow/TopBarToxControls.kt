@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -183,9 +182,8 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
                     disabledContainerColor = AppTheme.colors.status.state_button_background
                 ),
                 enabled = false) {
-                Box(modifier = Modifier.size(SELF_ONLINE_DOT_SIZE).border(AppTheme.sizes.border_thin,
-                    AppTheme.colors.base.outline,
-                    CircleShape).background(self_online_color(state.self_online), CircleShape))
+                Box(modifier = Modifier.size(SELF_ONLINE_DOT_SIZE)
+                    .background(self_online_color(state.self_online), CircleShape))
             }
         }
 
@@ -206,7 +204,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
                     // Ensure it respects the standard Material button minimum height
                     .heightIn(min = HEALTH_BUTTON_MIN_HEIGHT)
                     // Clip to the button's rounded corners so colors don't poke out
-                    .clip(MaterialTheme.shapes.small)
+                    .clip(AppTheme.shapes.button)
             ) {
                 // 1. The split colors: matches the exact size of the content Box below
                 Row(modifier = Modifier.matchParentSize()) {
