@@ -51,7 +51,14 @@ class AppSizes(
     val group_peer_height: Dp = 33.dp,
 
     // the top bar and the status bar
-    val main_top_tab_height: Dp = 160.dp,
+    val main_top_tab_height: Dp = 172.dp,
+    // HINT: the two video boxes, the bar with the call options and the
+    //       block of the six selectors all have this height, so that the
+    //       top bar looks tidy. It is the height of three selectors with
+    //       their two gaps (3 x 36 + 2 x 8)
+    val top_bar_media_height: Dp = 124.dp,
+    // the six selectors together are never wider than this
+    val av_selectors_max_width: Dp = 520.dp,
     val main_top_tab_mapmode_height: Dp = 50.dp,
     val main_status_bar_height: Dp = 18.dp,
     val uiscale_item_height: Dp = 30.dp,
@@ -62,10 +69,11 @@ class AppSizes(
     val settings_header_size: Dp = 56.dp,
 
     // the video boxes of a call
-    val video_in_box_width_fraction_small: Float = 0.3f,
+    // the incoming video box has a fixed size, it does not grow with the window
+    val video_in_box_width: Dp = 198.dp,
     val video_stats_text_height: Dp = 20.dp,
-    val video_out_box_width_small: Dp = 130.dp,
-    val video_out_box_height_small: Dp = 100.dp,
+    val video_out_box_width_small: Dp = 165.dp,
+    val video_out_box_height_small: Dp = 124.dp,
     val video_out_box_width_big: Dp = 500.dp,
     val video_out_box_height_big: Dp = 500.dp,
     val video_placeholder_alpha: Float = 0.2f,

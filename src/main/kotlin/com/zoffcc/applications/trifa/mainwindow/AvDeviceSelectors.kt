@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.ArrowDropDown
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
@@ -225,7 +226,10 @@ fun AvDeviceSelectors()
         fps_info_str = i18n("ui.av.default")
     }
 
-    Column(modifier = Modifier.randomDebugBorder()) {
+    // HINT: the selectors do not get wider than av_selectors_max_width in a wide window
+    Column(modifier = Modifier.randomDebugBorder()
+        .padding(start = AppTheme.spacing.small)
+        .widthIn(max = AppTheme.sizes.av_selectors_max_width)) {
         // 2-Column Grid Layout
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
             // LEFT COLUMN

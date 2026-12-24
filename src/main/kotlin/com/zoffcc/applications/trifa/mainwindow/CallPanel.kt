@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -81,13 +81,8 @@ private const val TAG = "trifa.CallPanel"
 
 private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
 private val CALL_OPTION_BAR_PADDING = 3.dp
-private val CALL_PANEL_PADDING = 3.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
-private val VIDEO_IN_BOX_PADDING = 5.dp
-// HINT: the incoming video takes all the height that the text line below it leaves
-private const val VIDEO_IN_BOX_WEIGHT = 80.0f
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
-private val OWN_VIDEO_TOP_GAP = 5.dp
 
 private val INCOMING_CALL_BOX_WIDTH = 400.dp
 private val INCOMING_CALL_BOX_PADDING = 10.dp
@@ -114,7 +109,9 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
         AVState.CALL_STATUS.CALL_STATUS_CALLING,
         AVState.CALL_STATUS.CALL_STATUS_ENDING ->
         {
-            Row(modifier = Modifier.randomDebugBorder().padding(CALL_PANEL_PADDING)) {
+            // HINT: the three parts stand side by side with the same height and the same top edge
+            Row(modifier = Modifier.randomDebugBorder(),
+                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
                 IncomingVideoBox(call_state = current_callstate2.call_state, videoInProcessor = videoInProcessor)
                 CallOptionIcons()
                 OwnVideoBox(call_state = current_callstate2.call_state,
@@ -251,10 +248,9 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
                            resolution_text: String,
                            video: @Composable (Modifier) -> Unit)
 {
-    Column(modifier = Modifier.fillMaxHeight(1.0f)) {
-        val box_modifier = Modifier.fillMaxWidth(AppTheme.sizes.video_in_box_width_fraction_small)
-            .padding(VIDEO_IN_BOX_PADDING)
-            .weight(VIDEO_IN_BOX_WEIGHT)
+    Column {
+        // HINT: a fixed size, the box does not grow when the window gets wider
+        val box_modifier = Modifier.size(AppTheme.sizes.video_in_box_width, AppTheme.sizes.top_bar_media_height)
         val framed_box_modifier = box_modifier
             .clip(AppTheme.shapes.medium_plus)
             .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
@@ -326,7 +322,6 @@ private fun VideoInfoText(text: String)
 // the small option icons between the two video boxes
 val CALL_OPTION_ICON_SIZE = 18.dp
 val CALL_OPTION_ICON_SIDE_PADDING = 5.dp
-val CALL_OPTION_ICON_TOP_PADDING = 3.dp
 val CALL_STOP_ICON_SIZE = 36.dp
 // the video quality has four steps: 0 (low) to 3 (super high)
 const val VIDEO_BITRATE_MODE_COUNT = 4
@@ -491,12 +486,13 @@ private fun switch_to_next_video_quality(): Int
 @Composable
 fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Unit)
 {
-    // HINT: all option icons sit together in one small bar with round corners
-    Row(modifier = Modifier.padding(top = OWN_VIDEO_TOP_GAP)
+    // HINT: all option icons sit together in one bar with round corners.
+    //       The bar is as high as the video boxes
+    Row(modifier = Modifier.height(AppTheme.sizes.top_bar_media_height)
         .clip(AppTheme.shapes.medium_plus)
         .background(AppTheme.colors.base.window_background)
-        .padding(bottom = CALL_OPTION_BAR_PADDING)) {
-        Column {
+        .padding(vertical = CALL_OPTION_BAR_PADDING)) {
+        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
             CallOptionIcon(tooltip = i18n("ui.call.option_large_video"), icon = Icons.Default.Fullscreen,
                 onClick = { onOption(CallOption.LARGE_INCOMING_VIDEO) })
             CallOptionIcon(tooltip = i18n("ui.call.option_noise"), icon = Icons.Default.NoiseAware,
@@ -511,6 +507,16 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
             CallOptionIcon(tooltip = i18n("ui.call.option_quality"), icon = Icons.Default.HighQuality,
                 tint = video_bitrate_mode_colors()[state.video_bitrate_mode.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)],
                 onClick = { onOption(CallOption.VIDEO_QUALITY) })
+        }
+        Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.SpaceEvenly) {
+            // HINT: next to the icon for the incoming video, with a similar icon
+            CallOptionIcon(tooltip = i18n("ui.call.option_large_own_video"), icon = Icons.Default.OpenInFull,
+                onClick = { onOption(CallOption.LARGE_OWN_VIDEO) })
+            CallOptionIcon(tooltip = i18n("ui.call.option_h265"), icon = Icons.Default.VideoLabel,
+                tint = call_option_color(state.h265_encoder_on),
+                onClick = { onOption(CallOption.H265_ENCODER) })
+            // HINT: the button to end a call is in the second column,
+            //       there is room for it below the two icons
             if (state.call_is_running)
             {
                 Icon(modifier = Modifier.size(CALL_STOP_ICON_SIZE)
@@ -520,14 +526,6 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
                     tint = AppTheme.colors.call.recording_indicator,
                     contentDescription = "stop Call")
             }
-        }
-        Column {
-            // HINT: next to the icon for the incoming video, with a similar icon
-            CallOptionIcon(tooltip = i18n("ui.call.option_large_own_video"), icon = Icons.Default.OpenInFull,
-                onClick = { onOption(CallOption.LARGE_OWN_VIDEO) })
-            CallOptionIcon(tooltip = i18n("ui.call.option_h265"), icon = Icons.Default.VideoLabel,
-                tint = call_option_color(state.h265_encoder_on),
-                onClick = { onOption(CallOption.H265_ENCODER) })
         }
     }
 }
@@ -543,7 +541,7 @@ private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = Loc
     Tooltip(text = tooltip) {
         Icon(
             modifier = Modifier
-                .padding(start = CALL_OPTION_ICON_SIDE_PADDING, end = CALL_OPTION_ICON_SIDE_PADDING, top = CALL_OPTION_ICON_TOP_PADDING)
+                .padding(horizontal = CALL_OPTION_ICON_SIDE_PADDING)
                 .size(CALL_OPTION_ICON_SIZE)
                 .combinedClickable(onClick = onClick),
             imageVector = icon,
@@ -616,7 +614,6 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
         box_height = AppTheme.sizes.video_out_box_height_big
     }
     Column {
-        Spacer(modifier = Modifier.height(OWN_VIDEO_TOP_GAP))
         if (show_placeholder)
         {
             Tooltip(text = i18n("ui.call.own_video")) {
