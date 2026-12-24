@@ -58,9 +58,9 @@ fun GroupList(
     if (delete_item != null)
     {
         ConfirmDialog(
-            title = "Delete Group",
-            question = "Are you sure you want to delete this group and all associated messages?",
-            confirm_label = "Delete",
+            title = i18n("ui.group.delete_title"),
+            question = i18n("ui.group.delete_question"),
+            confirm_label = i18n("ui.delete"),
             destructive = true,
             onConfirm = {
                 itemToDelete = null
@@ -128,12 +128,12 @@ fun GroupList(
                         .padding(start = if(peercollapsed) AppTheme.spacing.tiny else AppTheme.spacing.tiny_plus, end = if(peercollapsed) 0.dp else AppTheme.spacing.tiny_plus)
                     ContextMenuArea(items = {
                         listOf(
-                            ContextMenuItem("reconnect") {
+                            ContextMenuItem(i18n("ui.group.menu_reconnect")) {
                                 GlobalScope.launch {
                                     GroupActions.reconnect(item.groupId)
                                 }
                             },
-                            ContextMenuItem("delete") {
+                            ContextMenuItem(i18n("ui.contact.menu_delete")) {
                                 itemToDelete = item
                             },
                         )

@@ -1,5 +1,6 @@
 
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppIconButton
@@ -101,7 +102,7 @@ private const val TAG = "trifa.MessageInput"
 class MessageInputStyle(
     val background: Color,
     val placeholder: String,
-    val send_label: String = "Send",
+    val send_label: String = i18n("ui.send"),
     val send_icon_color: Color? = null,
     val send_text_color: Color = Color.Unspecified
 )
@@ -357,7 +358,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                         ) {
                         Icon(
                             imageVector = Icons.Default.Send,
-                            contentDescription = "Send",
+                            contentDescription = i18n("ui.send"),
                             tint = style.send_icon_color ?: MaterialTheme.colorScheme.primary
                         )
                         AppText(style.send_label, color = style.send_text_color)

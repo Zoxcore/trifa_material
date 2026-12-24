@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.material3.Switch
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -249,19 +250,19 @@ fun GroupPeerRoleAsStringLong(peerRole: Int) : String
 {
     if (peerRole == 0) // Founder
     {
-        return "Founder"
+        return i18n("ui.role.founder")
     }
     else if (peerRole == 1) // Moderator
     {
-        return "Moderator"
+        return i18n("ui.role.moderator")
     }
     else if (peerRole == 2) // User
     {
-        return "User"
+        return i18n("ui.role.user")
     }
     else // Observer (muted)
     {
-        return "Observer (muted)"
+        return i18n("ui.role.observer")
     }
 }
 

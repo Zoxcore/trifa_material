@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -125,7 +127,7 @@ fun InviteTargetGroupCard(group_id: String, group_name: String)
             verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.extra_small)
         ) {
             AppText(
-                text = "To the group",
+                text = i18n("ui.contact.to_the_group"),
                 style = AppTheme.type.button,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontWeight = FontWeight.SemiBold
@@ -158,14 +160,14 @@ fun InviteToGroupDialog(contact: ContactItem,
         ) {
             // Header Title
             AppText(
-                text = "Invite to Group",
+                text = i18n("ui.contact.invite_to_group"),
                 style = AppTheme.type.dialog_title,
                 fontWeight = FontWeight.Bold,
                 color = MaterialTheme.colorScheme.onSurface,
             )
 
             AppText(
-                text = "Select a group to invite ${FriendPubkeyShort(contact.pubkey)} / ${contact.name.take(20)} to:",
+                text = i18nF("ui.contact.select_group_for", FriendPubkeyShort(contact.pubkey) + " / " + contact.name.take(20)),
                 style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = AppTheme.spacing.small, bottom = AppTheme.spacing.large)
@@ -185,7 +187,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                         contentAlignment = Alignment.Center
                     ) {
                         AppText(
-                            text = "No groups available",
+                            text = i18n("ui.contact.no_groups"),
                             style = AppTheme.type.body_large,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -260,7 +262,7 @@ fun InviteToGroupDialog(contact: ContactItem,
                     onClick = onDismiss
                 ) {
                     AppText(
-                        text = "Cancel",
+                        text = i18n("ui.cancel"),
                         style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )

@@ -61,9 +61,9 @@ fun ContactList(
     if (delete_item != null)
     {
         ConfirmContactDialog(
-            title = "Delete Contact",
-            question = "Are you sure you want to delete this contact and all associated messages and files?",
-            confirm_label = "Delete",
+            title = i18n("ui.contact.delete_title"),
+            question = i18n("ui.contact.delete_question"),
+            confirm_label = i18n("ui.delete"),
             destructive = true,
             contact = delete_item,
             onConfirm = {
@@ -80,9 +80,9 @@ fun ContactList(
     if (delete_messages_item != null)
     {
         ConfirmContactDialog(
-            title = "Delete All Messages and Files",
-            question = "Are you sure you want to delete all messages and files for this contact? The contact itself will remain",
-            confirm_label = "Delete All",
+            title = i18n("ui.contact.delete_all_title"),
+            question = i18n("ui.contact.delete_all_question"),
+            confirm_label = i18n("ui.contact.delete_all"),
             destructive = true,
             contact = delete_messages_item,
             onConfirm = {
@@ -99,9 +99,9 @@ fun ContactList(
     if (invite != null)
     {
         ConfirmContactDialog(
-            title = "Confirm Invitation",
-            question = "You are about to invite the following contact:",
-            confirm_label = "Invite",
+            title = i18n("ui.contact.invite_title"),
+            question = i18n("ui.contact.invite_question"),
+            confirm_label = i18n("ui.contact.invite"),
             destructive = false,
             contact = invite.contact,
             onConfirm = {
@@ -179,13 +179,13 @@ fun ContactList(
                         .padding(start = AppTheme.spacing.large, end = AppTheme.spacing.extra_small)
                     ContextMenuArea(items = {
                         listOf(
-                            ContextMenuItem("invite to group") {
+                            ContextMenuItem(i18n("ui.contact.menu_invite")) {
                                 contactToPickGroupFor = item
                             },
-                            ContextMenuItem("delete") {
+                            ContextMenuItem(i18n("ui.contact.menu_delete")) {
                                 itemToDelete = item
                             },
-                            ContextMenuItem("delete all messages and files") {
+                            ContextMenuItem(i18n("ui.contact.menu_delete_all")) {
                                 itemToDeleteAllMessages = item
                             },
                         )

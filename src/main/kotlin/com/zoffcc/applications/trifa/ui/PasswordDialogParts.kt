@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -31,7 +32,7 @@ import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
  * The parts that the password dialogs share:
  *
  *     PasswordDialogHeader      title and explanation
- *     NewPasswordFields         "New Password" + "Confirm Password"
+ *     NewPasswordFields         i18n("ui.password.new") + i18n("ui.password.confirm")
  *     PasswordDialogErrorLine   a red line with an error icon
  *     PasswordDialogButtonRow   the buttons at the bottom, on the right
  *
@@ -118,7 +119,7 @@ fun NewPasswordFields(new_password: String,
     AppOutlinedTextField(
         value = new_password,
         onValueChange = onNewPasswordChange,
-        label = { AppText("New Password") },
+        label = { AppText(i18n("ui.password.new")) },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth()
@@ -129,7 +130,7 @@ fun NewPasswordFields(new_password: String,
     AppOutlinedTextField(
         value = confirm_password,
         onValueChange = onConfirmPasswordChange,
-        label = { AppText("Confirm Password") },
+        label = { AppText(i18n("ui.password.confirm")) },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth(),
@@ -145,7 +146,7 @@ fun NewPasswordFields(new_password: String,
     if (show_mismatch)
     {
         Spacer(modifier = Modifier.height(PASSWORD_MISMATCH_LINE_GAP))
-        PasswordDialogErrorLine("Passwords do not match")
+        PasswordDialogErrorLine(i18n("ui.password.mismatch"))
     }
 }
 

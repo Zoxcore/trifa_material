@@ -157,26 +157,26 @@ fun SidebarLayout(state: SidebarState,
         Spacer(Modifier.height(AppTheme.spacing.extra_small))
         ModeButton(UiMode.CONTACTS, messageCount = state.unread_friend_messages)
         ModeButton(UiMode.GROUPS, messageCount = state.unread_group_messages)
-        Tooltip(text = "Settings") {
+        Tooltip(text = i18n("ui.settings_headline")) {
             ModeButton(UiMode.SETTINGS)
         }
-        Tooltip(text = "Add Friend") {
+        Tooltip(text = i18n("ui.sidebar.add_friend")) {
             ModeButton(UiMode.ADDFRIEND)
         }
-        Tooltip(text = "Add Group") {
+        Tooltip(text = i18n("ui.sidebar.add_group")) {
             ModeButton(UiMode.ADDGROUP)
         }
-        Tooltip(text = "Tox Profiler") {
+        Tooltip(text = i18n("ui.profiler.title")) {
             ModeButton(UiMode.NETPROFILER)
         }
         ModeButton(UiMode.ABOUT)
         if (state.show_collapse_button)
         {
-            var collapse_tooltip = "collapse"
+            var collapse_tooltip = i18n("ui.sidebar.collapse")
             var collapse_icon = Icons.AutoMirrored.Filled.ArrowBack
             if (state.lists_collapsed)
             {
-                collapse_tooltip = "expand"
+                collapse_tooltip = i18n("ui.sidebar.expand")
                 collapse_icon = Icons.AutoMirrored.Filled.ArrowForward
             }
             SidebarButton(

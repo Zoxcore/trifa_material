@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import GroupActions
@@ -153,11 +154,11 @@ fun GroupItemView(
 fun GroupRowLayout(state: GroupRowState, modifier: Modifier = Modifier)
 {
     var icon = Icons.Filled.Public
-    var icon_description = "Public Group"
+    var icon_description = i18n("ui.group.public")
     if (state.is_private)
     {
         icon = Icons.Filled.LockPerson
-        icon_description = "Private Group"
+        icon_description = i18n("ui.group.private")
     }
     var icon_height = GROUP_ROW_ICON_HEIGHT
     var indicator_gap = GROUP_ROW_INDICATOR_GAP

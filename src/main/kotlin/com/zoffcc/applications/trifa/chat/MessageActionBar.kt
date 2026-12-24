@@ -1,5 +1,6 @@
 @file:Suppress("unused", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.BorderStroke
@@ -170,7 +171,7 @@ fun MessageActionBar(
 
             // --- COPY ACTION BUTTON ---
             TooltipArea(
-                tooltip = { ActionTooltip(text = "Copy", ui_scale = ui_scale) },
+                tooltip = { ActionTooltip(text = i18n("ui.bubble.copy"), ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
                     offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
@@ -183,7 +184,7 @@ fun MessageActionBar(
                 ) {
                     Icon(
                         imageVector = Icons.Default.ContentCopy,
-                        contentDescription = "Copy",
+                        contentDescription = i18n("ui.bubble.copy"),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
                     )
@@ -192,7 +193,7 @@ fun MessageActionBar(
 
             // --- REPLY ACTION BUTTON ---
             TooltipArea(
-                tooltip = { ActionTooltip(text = "Reply", ui_scale = ui_scale) },
+                tooltip = { ActionTooltip(text = i18n("ui.bubble.reply"), ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
                     offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
@@ -205,7 +206,7 @@ fun MessageActionBar(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.Reply,
-                        contentDescription = "Reply",
+                        contentDescription = i18n("ui.bubble.reply"),
                         tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
                         modifier = Modifier
                             .size((ACTION_ICON_SIZE * ui_scale).dp)
@@ -218,7 +219,7 @@ fun MessageActionBar(
 
             // --- DELETE ACTION BUTTON ---
             TooltipArea(
-                tooltip = { ActionTooltip(text = "Delete", ui_scale = ui_scale) },
+                tooltip = { ActionTooltip(text = i18n("ui.delete"), ui_scale = ui_scale) },
                 tooltipPlacement = TooltipPlacement.CursorPoint(
                     alignment = Alignment.BottomCenter,
                     offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
@@ -231,7 +232,7 @@ fun MessageActionBar(
                 ) {
                     Icon(
                         imageVector = Icons.Default.Delete,
-                        contentDescription = "Delete",
+                        contentDescription = i18n("ui.delete"),
                         tint = MaterialTheme.colorScheme.error.copy(alpha = 0.8f),
                         modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
                     )

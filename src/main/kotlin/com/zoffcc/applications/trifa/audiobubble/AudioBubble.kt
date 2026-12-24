@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
@@ -221,7 +222,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             Spacer(Modifier.weight(1f))
             if (has_error)
             {
-                AudioChip(text = "cannot play", ui_scale = ui_scale)
+                AudioChip(text = i18n("ui.audio.cannot_play"), ui_scale = ui_scale)
             }
             else if (is_active)
             {
@@ -235,7 +236,7 @@ fun AudioBubble(fullpath: String, ui_scale: Float)
             }
             else if (peaks == null)
             {
-                AudioChip(text = "no preview", ui_scale = ui_scale)
+                AudioChip(text = i18n("ui.audio.no_preview"), ui_scale = ui_scale)
             }
         }
 

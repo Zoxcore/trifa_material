@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -99,7 +100,7 @@ fun ToxIDTextField()
     val toxdata by toxdatastore.stateFlow.collectAsState()
     TopBarTextFieldLayout(
         value = toxdata.mytoxid,
-        placeholder = "my ToxID ...",
+        placeholder = i18n("ui.topbar.my_toxid"),
         enabled = true,
         read_only = true,
         width = AppTheme.sizes.mytoxid_width,
@@ -114,7 +115,7 @@ fun SaveDataPath()
     val savepathdata by savepathstore.stateFlow.collectAsState()
     TopBarTextFieldLayout(
         value = savepathdata.savePath,
-        placeholder = "save file path ...",
+        placeholder = i18n("ui.topbar.save_path"),
         enabled = savepathdata.savePathEnabled,
         read_only = false,
         width = AppTheme.sizes.savedata_path_width,

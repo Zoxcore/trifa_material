@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -46,7 +47,7 @@ private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
  * The scrolling list of messages of a chat. The friend chat (Messages) and
  * the group chat (GroupMessages) both use it.
  *
- * It has: the "Load Older Messages" button, the messages, the scrollbar
+ * It has: the i18n("ui.chat.load_older") button, the messages, the scrollbar
  * and the "jump to bottom" button. The scrolling rules are in ChatScrollManager.
  */
 
@@ -226,7 +227,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                                 onLoadFullHistory()
                             }
                         ) {
-                            AppText("Load Older Messages")
+                            AppText(i18n("ui.chat.load_older"))
                         }
                     }
                 }

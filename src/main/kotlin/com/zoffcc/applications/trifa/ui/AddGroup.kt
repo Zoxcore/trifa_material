@@ -88,7 +88,7 @@ fun AddGroup()
             }
             else
             {
-                SnackBarToast("Error creating new public Group")
+                SnackBarToast(i18n("ui.group.error_creating"))
             }
         }
     )
@@ -129,7 +129,7 @@ fun AddGroupLayout(join_group_id: String,
         Spacer(modifier = Modifier.height(AppTheme.spacing.extra_large_plus))
         Row {
             Spacer(modifier = Modifier.width(ADD_GROUP_OR_TEXT_INDENT))
-            AppText("or")
+            AppText(i18n("ui.group.or"))
         }
         Spacer(modifier = Modifier.height(AppTheme.spacing.extra_large_plus))
         Row {
@@ -152,7 +152,7 @@ fun AddGroupLayout(join_group_id: String,
         Spacer(modifier = Modifier.height(AppTheme.spacing.extra_large_plus))
         Row {
             Spacer(modifier = Modifier.width(ADD_GROUP_OR_TEXT_INDENT))
-            AppText("or")
+            AppText(i18n("ui.group.or"))
         }
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))

@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -128,7 +129,7 @@ class NetprofHistory
 
 /**
  * The profiler data that stays alive when the user leaves the profiler
- * screen. It is only filled while "Run in background" is switched on.
+ * screen. It is only filled while i18n("ui.profiler.run_in_background") is switched on.
  */
 object ProfilerState
 {
@@ -423,7 +424,7 @@ fun NetworkChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppText("Network Traffic (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
+            AppText(i18n("ui.profiler.network_traffic"), fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(sentColor).clip(AppTheme.shapes.tiny))
@@ -591,7 +592,7 @@ fun IterationChart(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            AppText("Tox Timing (Last 5 Minutes)", fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
+            AppText(i18n("ui.profiler.timing"), fontWeight = FontWeight.Bold, fontSize = AppTheme.text.body, color = MaterialTheme.colorScheme.onSurface)
             Row(horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.large)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Box(modifier = Modifier.width(NETPROF_LEGEND_LINE_WIDTH).height(NETPROF_LEGEND_LINE_HEIGHT).background(iterColor).clip(AppTheme.shapes.tiny))
@@ -854,7 +855,7 @@ fun NetprofScreenLayout(data: NetprofData?,
         if (data == null)
         {
             Box(modifier = Modifier.fillMaxSize(), contentAlignment = Center) {
-                AppText("Loading network statistics...", style = AppTheme.type.section_title)
+                AppText(i18n("ui.profiler.loading"), style = AppTheme.type.section_title)
             }
         }
         else
@@ -1075,7 +1076,7 @@ private fun NetprofSummaryRow(data: NetprofData)
         verticalAlignment = Alignment.Top // Align to top since card heights vary now
     ) {
         SummaryCard(
-            "Total Sent",
+            i18n("ui.profiler.total_sent"),
             formatBytes(data.totalSentBytes),
             data.totalSentCount.toString(),
             formatRate(data.sentBytesPerSec),
@@ -1084,7 +1085,7 @@ private fun NetprofSummaryRow(data: NetprofData)
             formatBytes(data.udpSentBytes)
         )
         SummaryCard(
-            "Total Received",
+            i18n("ui.profiler.total_received"),
             formatBytes(data.totalRecvBytes),
             data.totalRecvCount.toString(),
             formatRate(data.recvBytesPerSec),
@@ -1102,7 +1103,7 @@ private fun NetprofSummaryRow(data: NetprofData)
         val estimate24hBytes = if (data.uptimeMillis > 0) ((totalNetBytes.toDouble() / data.uptimeMillis) * 86400000.0).toLong() else 0L
 
         UptimeCard(
-            title = "Tox Uptime",
+            title = i18n("ui.profiler.uptime"),
             uptime = formatUptime(data.uptimeMillis),
             avgSendRate = formatRate(avgSentBps),
             avgRecvRate = formatRate(avgRecvBps),
@@ -1122,12 +1123,12 @@ private fun NetprofHeader(background_enabled: Boolean, onBackgroundEnabledChange
         verticalAlignment = Alignment.CenterVertically
     ) {
         AppText(
-            text = "Tox Profiler",
+            text = i18n("ui.profiler.title"),
             style = AppTheme.type.page_title,
             fontWeight = FontWeight.Bold,
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
-            AppText("Run in background", fontSize = AppTheme.text.body)
+            AppText(i18n("ui.profiler.run_in_background"), fontSize = AppTheme.text.body)
             Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             AppSwitch(checked = background_enabled, onCheckedChange = onBackgroundEnabledChange)
         }

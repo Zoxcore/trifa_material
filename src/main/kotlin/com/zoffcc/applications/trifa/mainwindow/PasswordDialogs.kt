@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
@@ -87,11 +88,11 @@ fun SetPasswordDialog(start_state: ToxStartState)
         onSetPassword = ui_test_clickable("set_password_ok") {
             if (start_state.newPasswordInput.isEmpty())
             {
-                start_state.passwordError = "Password cannot be empty"
+                start_state.passwordError = i18n("ui.password.empty")
             }
             else if (start_state.newPasswordInput != start_state.confirmPasswordInput)
             {
-                start_state.passwordError = "Passwords do not match"
+                start_state.passwordError = i18n("ui.password.mismatch")
             }
             else
             {
@@ -103,7 +104,7 @@ fun SetPasswordDialog(start_state: ToxStartState)
 }
 
 /**
- * Draws the "Set Password" dialog. It only uses its parameters.
+ * Draws the i18n("ui.password.set_title") dialog. It only uses its parameters.
  */
 @Composable
 fun SetPasswordDialogLayout(new_password: String,
@@ -117,8 +118,8 @@ fun SetPasswordDialogLayout(new_password: String,
     AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
         Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
             PasswordDialogHeader(
-                title = "Set Password",
-                explanation = "This is a fresh start. Please set a password to encrypt your data on disk.",
+                title = i18n("ui.password.set_title"),
+                explanation = i18n("ui.password.set_explanation"),
                 large_explanation = true
             )
 
@@ -141,7 +142,7 @@ fun SetPasswordDialogLayout(new_password: String,
 
             PasswordDialogButtonRow {
                 AppTextButton(onClick = onSkip) {
-                    PasswordDialogButtonText("Skip Password")
+                    PasswordDialogButtonText(i18n("ui.password.skip"))
                 }
 
                 Spacer(modifier = Modifier.width(PASSWORD_DIALOG_BUTTON_GAP))
@@ -150,7 +151,7 @@ fun SetPasswordDialogLayout(new_password: String,
                     enabled = new_passwords_match(new_password, confirm_password),
                     onClick = onSetPassword
                 ) {
-                    PasswordDialogButtonText("Set Password")
+                    PasswordDialogButtonText(i18n("ui.password.set_title"))
                 }
             }
         }
@@ -171,7 +172,7 @@ fun SkipPasswordWarningDialog(start_state: ToxStartState)
 }
 
 /**
- * Draws the "Security Warning" dialog. It only uses its parameters.
+ * Draws the i18n("ui.password.warning_title") dialog. It only uses its parameters.
  */
 @Composable
 fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
@@ -191,7 +192,7 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
                 )
                 Spacer(modifier = Modifier.width(SKIP_WARNING_ICON_GAP))
                 AppText(
-                    text = "Security Warning",
+                    text = i18n("ui.password.warning_title"),
                     style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.error
@@ -199,7 +200,7 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
             }
 
             AppText(
-                text = "You are about to skip setting a password. This means your Tox save file and database will NOT be encrypted on disk.",
+                text = i18n("ui.password.warning_text1"),
                 style = AppTheme.type.body_large,
                 fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface
@@ -208,7 +209,7 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
             Spacer(modifier = Modifier.height(SKIP_WARNING_TEXT_GAP))
 
             AppText(
-                text = "Anyone with physical or remote access to your files will be able to read your messages, contacts, and profile data in plain text. Are you sure you want to continue without encryption?",
+                text = i18n("ui.password.warning_text2"),
                 style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = AppTheme.text.body_large
@@ -218,7 +219,7 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
 
             PasswordDialogButtonRow {
                 AppTextButton(onClick = onGoBack) {
-                    PasswordDialogButtonText("Go Back")
+                    PasswordDialogButtonText(i18n("ui.password.go_back"))
                 }
 
                 Spacer(modifier = Modifier.width(PASSWORD_DIALOG_BUTTON_GAP))
@@ -227,7 +228,7 @@ fun SkipPasswordWarningDialogLayout(onGoBack: () -> Unit,
                     onClick = onContinueUnencrypted,
                     danger = true
                 ) {
-                    PasswordDialogButtonText("Continue Unencrypted")
+                    PasswordDialogButtonText(i18n("ui.password.continue_unencrypted"))
                 }
             }
         }
@@ -248,7 +249,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
         onUnlock = ui_test_clickable("unlock_ok") {
             if (start_state.passwordInput.isEmpty())
             {
-                start_state.passwordError = "Password cannot be empty"
+                start_state.passwordError = i18n("ui.password.empty")
             }
             else
             {
@@ -261,7 +262,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
                 }
                 else
                 {
-                    start_state.passwordError = "Wrong password or database could not be opened. Please try again."
+                    start_state.passwordError = i18n("ui.password.wrong")
                     start_state.passwordInput = ""
                 }
             }
@@ -270,7 +271,7 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
 }
 
 /**
- * Draws the "Unlock Database" dialog. It only uses its parameters.
+ * Draws the i18n("ui.password.unlock_title") dialog. It only uses its parameters.
  */
 @Composable
 fun UnlockDatabaseDialogLayout(password: String,
@@ -290,8 +291,8 @@ fun UnlockDatabaseDialogLayout(password: String,
     AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
         Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
             PasswordDialogHeader(
-                title = "Unlock Database",
-                explanation = "Your database is encrypted. Please enter your password to continue.",
+                title = i18n("ui.password.unlock_title"),
+                explanation = i18n("ui.password.unlock_explanation"),
                 large_explanation = false
             )
 
@@ -300,7 +301,7 @@ fun UnlockDatabaseDialogLayout(password: String,
             AppOutlinedTextField(
                 value = password,
                 onValueChange = onPasswordChange,
-                label = { AppText("Password") },
+                label = { AppText(i18n("ui.password.password")) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 modifier = Modifier.fillMaxWidth(),
@@ -328,7 +329,7 @@ fun UnlockDatabaseDialogLayout(password: String,
                     enabled = password.isNotEmpty(),
                     onClick = onUnlock
                 ) {
-                    PasswordDialogButtonText("Unlock")
+                    PasswordDialogButtonText(i18n("ui.password.unlock"))
                 }
             }
         }

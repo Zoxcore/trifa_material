@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -221,7 +222,7 @@ fun AvDeviceSelectors()
     var fps_info_str = "" + fps_int
     if (fps_int == AV_CAPTURE_FPS_DEFAULT)
     {
-        fps_info_str = "Default"
+        fps_info_str = i18n("ui.av.default")
     }
 
     Column(modifier = Modifier.randomDebugBorder()) {
@@ -229,7 +230,7 @@ fun AvDeviceSelectors()
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
             // LEFT COLUMN
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
-                CompactSelectorRow(icon = Icons.Filled.Mic, title = "Audio Device", value = avstatestore.state.audio_in_device_get()) {
+                CompactSelectorRow(icon = Icons.Filled.Mic, title = i18n("ui.av.audio_device"), value = avstatestore.state.audio_in_device_get()) {
                     avstatestore.state.ffmpeg_init_do()
                     val audio_in_devices_get = AVActivity.ffmpegav_get_audio_in_devices_wrapper()
                     println("ffmpeg audio in devices: " + audio_in_devices_get.size)
@@ -237,7 +238,7 @@ fun AvDeviceSelectors()
                     audio_in_devices.addAll(audio_in_devices_get)
                     open_selector = AvSelector.AUDIO_DEVICE
                 }
-                CompactSelectorRow(icon = Icons.Filled.Videocam, title = "Video Device", value = avstatestore.state.video_in_device_get()) {
+                CompactSelectorRow(icon = Icons.Filled.Videocam, title = i18n("ui.av.video_device"), value = avstatestore.state.video_in_device_get()) {
                     avstatestore.state.ffmpeg_init_do()
                     val video_in_devices_get = AVActivity.ffmpegav_get_video_in_devices()
                     println("ffmpeg video in devices: " + video_in_devices_get.size)
@@ -245,13 +246,13 @@ fun AvDeviceSelectors()
                     video_in_devices.addAll(video_in_devices_get)
                     open_selector = AvSelector.VIDEO_DEVICE
                 }
-                CompactSelectorRow(icon = Icons.Filled.AspectRatio, title = "Resolution", value = avstatestore.state.video_in_resolution_get()) {
+                CompactSelectorRow(icon = Icons.Filled.AspectRatio, title = i18n("ui.av.resolution"), value = avstatestore.state.video_in_resolution_get()) {
                     open_selector = AvSelector.RESOLUTION
                 }
             }
             // RIGHT COLUMN
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
-                CompactSelectorRow(icon = Icons.Filled.MusicNote, title = "Audio Source", value = audio_source_display) {
+                CompactSelectorRow(icon = Icons.Filled.MusicNote, title = i18n("ui.av.audio_source"), value = audio_source_display) {
                     val audio_device = avstatestore.state.audio_in_device_get()
                     if ((audio_device != null) && (audio_device != ""))
                     {
@@ -267,7 +268,7 @@ fun AvDeviceSelectors()
                         }
                     }
                 }
-                CompactSelectorRow(icon = Icons.Filled.Camera, title = "Video Source", value = video_source_display) {
+                CompactSelectorRow(icon = Icons.Filled.Camera, title = i18n("ui.av.video_source"), value = video_source_display) {
                     val video_device = avstatestore.state.video_in_device_get()
                     if ((video_device != null) && (video_device != ""))
                     {
@@ -283,7 +284,7 @@ fun AvDeviceSelectors()
                         }
                     }
                 }
-                CompactSelectorRow(icon = Icons.Filled.Timer, title = "Capture FPS", value = fps_info_str) {
+                CompactSelectorRow(icon = Icons.Filled.Timer, title = i18n("ui.av.capture_fps"), value = fps_info_str) {
                     open_selector = AvSelector.CAPTURE_FPS
                 }
             }
@@ -315,7 +316,7 @@ fun AvDeviceSelectors()
                     audio_in_sources.clear()
                     avstatestore.state.audio_in_device_set("")
                 }))
-                AvSelectionDialog(title = "Select Audio Device", hint = "Choose an audio input device from the list below:",
+                AvSelectionDialog(title = i18n("ui.av.select_audio_device"), hint = i18n("ui.av.select_audio_device_hint"),
                     options = options, onDismiss = close_dialog)
             }
             AvSelector.AUDIO_SOURCE ->
@@ -329,7 +330,7 @@ fun AvDeviceSelectors()
                 options.add(AvSelectionOption(text = AV_NONE_TEXT, single_line = true, onPick = {
                     avstatestore.state.audio_in_source_set("")
                 }))
-                AvSelectionDialog(title = "Select Audio Source", hint = "Choose an audio source for the selected device:",
+                AvSelectionDialog(title = i18n("ui.av.select_audio_source"), hint = i18n("ui.av.select_audio_source_hint"),
                     options = options, onDismiss = close_dialog)
             }
             AvSelector.VIDEO_DEVICE ->
@@ -351,7 +352,7 @@ fun AvDeviceSelectors()
                     video_in_sources.clear()
                     avstatestore.state.video_in_device_set("")
                 }))
-                AvSelectionDialog(title = "Select Video Device", hint = "Choose a video input device from the list below:",
+                AvSelectionDialog(title = i18n("ui.av.select_video_device"), hint = i18n("ui.av.select_video_device_hint"),
                     options = options, onDismiss = close_dialog)
             }
             AvSelector.VIDEO_SOURCE ->
@@ -365,7 +366,7 @@ fun AvDeviceSelectors()
                 options.add(AvSelectionOption(text = AV_NONE_TEXT, single_line = true, onPick = {
                     avstatestore.state.video_in_source_set("")
                 }))
-                AvSelectionDialog(title = "Select Video Source", hint = "Choose a video source for the selected device:",
+                AvSelectionDialog(title = i18n("ui.av.select_video_source"), hint = i18n("ui.av.select_video_source_hint"),
                     options = options, onDismiss = close_dialog)
             }
             AvSelector.RESOLUTION ->
@@ -379,11 +380,11 @@ fun AvDeviceSelectors()
                         }
                         else
                         {
-                            SnackBarToast("Resolution change is only allowed when no call is active")
+                            SnackBarToast(i18n("ui.av.resolution_only_without_call"))
                         }
                     }))
                 }
-                AvSelectionDialog(title = "Select Resolution", hint = "Choose the video capture resolution:",
+                AvSelectionDialog(title = i18n("ui.av.select_resolution"), hint = i18n("ui.av.select_resolution_hint"),
                     options = options, onDismiss = close_dialog)
             }
             AvSelector.CAPTURE_FPS ->
@@ -393,7 +394,7 @@ fun AvDeviceSelectors()
                     var fps_text = "" + fps
                     if (fps == AV_CAPTURE_FPS_DEFAULT)
                     {
-                        fps_text = "Default"
+                        fps_text = i18n("ui.av.default")
                     }
                     options.add(AvSelectionOption(text = fps_text, single_line = true, onPick = {
                         try
@@ -406,7 +407,7 @@ fun AvDeviceSelectors()
                         }
                     }))
                 }
-                AvSelectionDialog(title = "Select Capture FPS", hint = "Choose the video capture frame rate:",
+                AvSelectionDialog(title = i18n("ui.av.select_fps"), hint = i18n("ui.av.select_fps_hint"),
                     options = options, onDismiss = close_dialog)
             }
         }
@@ -441,7 +442,7 @@ private fun AvSelectionDialog(title: String, hint: String, options: List<AvSelec
             Spacer(modifier = Modifier.height(AppTheme.spacing.large_plus))
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 AppTextButton(onClick = onDismiss) {
-                    AppText(text = "Cancel", style = AppTheme.type.button, fontWeight = FontWeight.SemiBold)
+                    AppText(text = i18n("ui.cancel"), style = AppTheme.type.button, fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -487,7 +488,7 @@ private fun CompactSelectorRow(
     onClick: () -> Unit
 )
 {
-    Tooltip(text = (value ?: "").ifEmpty { "None" })
+    Tooltip(text = (value ?: "").ifEmpty { i18n("ui.av.none") })
     {
         Row(
             modifier = Modifier
@@ -518,7 +519,7 @@ private fun CompactSelectorRow(
                     fontSize = AppTheme.text.very_small
                 )
                 AppText(
-                    text = (value ?: "").ifEmpty { "None" },
+                    text = (value ?: "").ifEmpty { i18n("ui.av.none") },
                     style = AppTheme.type.body_small,
                     color = MaterialTheme.colorScheme.onSurface,
                     fontWeight = FontWeight.Bold,

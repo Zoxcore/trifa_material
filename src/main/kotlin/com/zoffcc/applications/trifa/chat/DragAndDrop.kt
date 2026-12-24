@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -39,7 +40,7 @@ import kotlin.io.path.toPath
 fun DragAndDropDescription(modifier: Modifier, color: Color) {
     val modifier2 = modifier.padding(vertical = AppTheme.spacing.tiny)
     AppText(
-        "Drag & drop files here",
+        i18n("ui.chat.drop_files"),
         fontSize = AppTheme.text.title_small,
         modifier = modifier2,
         color = color

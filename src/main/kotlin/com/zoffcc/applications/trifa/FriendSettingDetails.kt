@@ -83,12 +83,12 @@ fun FriendSettingDetails(selectedContactPubkey: String?)
         {
             num_messages = "" + saved_message_count
         }
-        InfoSettingRow(selectable_text = true, label = "Number of Messages: " + num_messages, description = "Number of Messages in this chat")
+        InfoSettingRow(selectable_text = true, label = i18n("ui.friend_settings.messages") + " " + num_messages, description = "Number of Messages in this chat")
 
         Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
         if ((f != null) && (!f.push_url.isNullOrEmpty()))
         {
-            InfoSettingRow(selectable_text = true, label = "Push URL: " + f.push_url, description = "This friends Push URL for Notifications")
+            InfoSettingRow(selectable_text = true, label = i18n("ui.friend_settings.push_url") + " " + f.push_url, description = "This friends Push URL for Notifications")
         }
     }
 }
@@ -130,13 +130,13 @@ fun FriendAliasSettingLayout(alias_text: String, onAliasChange: (String) -> Unit
             value = alias_text,
             onValueChange = onAliasChange,
             singleLine = true,
-            label = { AppText("Alias name") },
-            placeholder = { AppText("shown instead of the friend's own name") },
+            label = { AppText(i18n("ui.friend_settings.alias")) },
+            placeholder = { AppText(i18n("ui.friend_settings.alias_hint")) },
             modifier = Modifier.weight(1f)
         )
         Spacer(modifier = Modifier.width(FRIEND_ALIAS_BUTTON_GAP))
         AppButton(onClick = onSave) {
-            AppText("Save")
+            AppText(i18n("ui.save"))
         }
     }
 }
@@ -155,7 +155,7 @@ fun save_friend_alias(friend_pubkey: String?, alias_text: String)
     val saved = FriendAlias.set_alias(friend_pubkey, alias_text)
     if (!saved)
     {
-        SnackBarToast("Saving the alias failed")
+        SnackBarToast(i18n("ui.friend_settings.alias_failed"))
         return
     }
 
@@ -185,10 +185,10 @@ fun save_friend_alias(friend_pubkey: String?, alias_text: String)
 
     if (FriendAlias.get_alias(friend_pubkey).isEmpty())
     {
-        SnackBarToast("Alias removed")
+        SnackBarToast(i18n("ui.friend_settings.alias_removed"))
     }
     else
     {
-        SnackBarToast("Alias saved")
+        SnackBarToast(i18n("ui.friend_settings.alias_saved"))
     }
 }

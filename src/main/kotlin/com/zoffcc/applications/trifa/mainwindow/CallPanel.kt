@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -127,10 +128,10 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
 private fun IncomingCallBox()
 {
     val caller_name: String? = CallActions.calling_friend_display_name()
-    var title = "incoming Call"
+    var title = i18n("ui.call.incoming")
     if ((caller_name != null) && (caller_name != ""))
     {
-        title = "incoming Call from: " + caller_name
+        title = i18n("ui.call.incoming_from") + " " + caller_name
     }
     IncomingCallLayout(
         title = title,
@@ -255,13 +256,13 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
             .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
         if (kind == IncomingVideoKind.PLACEHOLDER)
         {
-            Tooltip(text = "incoming Video") {
+            Tooltip(text = i18n("ui.incoming_video")) {
                 Image(
                     modifier = framed_box_modifier,
                     alpha = AppTheme.sizes.video_placeholder_alpha,
                     contentScale = ContentScale.Crop,
                     painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
-                    contentDescription = "incoming Video"
+                    contentDescription = i18n("ui.incoming_video")
                 )
             }
         }
@@ -466,18 +467,18 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
 {
     Row {
         Column {
-            CallOptionIcon(tooltip = "toggle large incoming video size", icon = Icons.Default.Fullscreen,
+            CallOptionIcon(tooltip = i18n("ui.call.option_large_video"), icon = Icons.Default.Fullscreen,
                 onClick = { onOption(CallOption.LARGE_INCOMING_VIDEO) })
-            CallOptionIcon(tooltip = "enable Noise Suppresion on audio capture", icon = Icons.Default.NoiseAware,
+            CallOptionIcon(tooltip = i18n("ui.call.option_noise"), icon = Icons.Default.NoiseAware,
                 tint = call_option_color(state.noise_suppression_on),
                 onClick = { onOption(CallOption.NOISE_SUPPRESSION) })
-            CallOptionIcon(tooltip = "force MJPEG on video capture", icon = Icons.Default.RawOff,
+            CallOptionIcon(tooltip = i18n("ui.call.option_mjpeg"), icon = Icons.Default.RawOff,
                 tint = call_option_color(state.force_mjpeg_on),
                 onClick = { onOption(CallOption.FORCE_MJPEG) })
-            CallOptionIcon(tooltip = "force AV sync OFF", icon = Icons.Default.LinkOff,
+            CallOptionIcon(tooltip = i18n("ui.call.option_av_sync"), icon = Icons.Default.LinkOff,
                 tint = call_option_color(state.av_sync_off),
                 onClick = { onOption(CallOption.AV_SYNC_OFF) })
-            CallOptionIcon(tooltip = "toggle video capture quality", icon = Icons.Default.HighQuality,
+            CallOptionIcon(tooltip = i18n("ui.call.option_quality"), icon = Icons.Default.HighQuality,
                 tint = video_bitrate_mode_colors()[state.video_bitrate_mode.coerceIn(0, VIDEO_BITRATE_MODE_COUNT - 1)],
                 onClick = { onOption(CallOption.VIDEO_QUALITY) })
             if (state.call_is_running)
@@ -491,7 +492,7 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
             }
         }
         Column {
-            CallOptionIcon(tooltip = "toggle H265 video encoder", icon = Icons.Default.VideoLabel,
+            CallOptionIcon(tooltip = i18n("ui.call.option_h265"), icon = Icons.Default.VideoLabel,
                 tint = call_option_color(state.h265_encoder_on),
                 onClick = { onOption(CallOption.H265_ENCODER) })
         }
@@ -582,7 +583,7 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
         Spacer(modifier = Modifier.height(OWN_VIDEO_TOP_GAP))
         if (show_placeholder)
         {
-            Tooltip(text = "own Video") {
+            Tooltip(text = i18n("ui.call.own_video")) {
                 Image(
                     modifier = Modifier.size(box_width, box_height)
                         .clip(AppTheme.shapes.medium_plus)
@@ -590,7 +591,7 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
                     alpha = AppTheme.sizes.video_placeholder_alpha,
                     contentScale = ContentScale.Crop,
                     painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
-                    contentDescription = "own Video"
+                    contentDescription = i18n("ui.call.own_video")
                 )
             }
         }

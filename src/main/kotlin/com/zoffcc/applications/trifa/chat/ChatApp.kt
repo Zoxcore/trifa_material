@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppChatBackground
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppThemeRoot
@@ -110,7 +111,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 title = chat_title,
                 filter_active = contactList.messageFilterActive,
                 filter_text = contactList.messageFilterString,
-                settings_tooltip = "Friend Settings and Info",
+                settings_tooltip = i18n("ui.chat.friend_settings_tooltip"),
                 show_call_buttons = true,
                 call_active = (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
             ),
@@ -151,7 +152,7 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 title = chat_title,
                 filter_active = groupList.groupmessageFilterActive,
                 filter_text = groupList.groupmessageFilterString,
-                settings_tooltip = "Group Settings and Info",
+                settings_tooltip = i18n("ui.chat.group_settings_tooltip"),
                 show_call_buttons = false,
                 call_active = false
             ),
@@ -230,7 +231,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     {
                                         if (!send_message_onclick(text, selectedContactPubkey))
                                         {
-                                            SnackBarToast("Sending Message failed")
+                                            SnackBarToast(i18n("ui.chat.sending_failed"))
                                         }
                                     }
                                 }
@@ -369,7 +370,7 @@ fun group_files_allowed(group_id: String?): Boolean
 {
     if (GroupPrivateLock.get_locked_peer(group_id) != null)
     {
-        SnackBarToast("Files go to the whole group. Unlock the private chat first")
+        SnackBarToast(i18n("ui.chat.files_go_to_group"))
         return false
     }
     return true

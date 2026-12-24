@@ -275,7 +275,7 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                 Column {
                     Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
                     AppText(
-                        text = "TRIfA is already running",
+                        text = i18n("ui.already_running"),
                         style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.title,
                         ),
@@ -285,7 +285,7 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
                         jump_single_instance = true
                         isOpenSingleInstance = false
                     }) {
-                        AppText("Start TRIfA anyway (in case of Error)")
+                        AppText(i18n("ui.start_anyway"))
                     }
                     if (isAskingToCloseSingleInstance)
                     {
@@ -604,7 +604,7 @@ private fun IncomingVideoPopoutWindow(appIcon: Painter)
             focusable = true,
             state = video_in_popout_window_state,
             onKeyEvent = { fullscreen_key_pressed(it, video_in_popout_window_state) },
-            title = "incoming Video",
+            title = i18n("ui.incoming_video"),
             icon = appIcon) {
             Column(Modifier.randomDebugBorder().fillMaxSize()) {
                 VideoManager.incomingProcessor?.let {
@@ -721,7 +721,7 @@ private fun saved_window_placement(): SavedWindowPlacement?
 
 /**
  * The window of the first start: a welcome text, the field for the own
- * name and the "Start TRIfA" button. [onStart] is called when the button
+ * name and the i18n("ui.intro.start") button. [onStart] is called when the button
  * is pressed.
  */
 @OptIn(ExperimentalComposeUiApi::class)
@@ -743,17 +743,17 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         isOpen = false
                         onStart()
                     }) {
-                        AppText("Start TRIfA")
+                        AppText(i18n("ui.intro.start"))
                     }
                     AppText(
-                        text = "\n    Welcome to TRIfA Material \n\n    A Tox Client for Desktop",
+                        text = "\n    " + i18n("ui.intro.welcome") + " \n\n    " + i18n("ui.intro.subtitle"),
                         style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.title,
                         ),
                     )
                     AppText(
                         modifier = Modifier.padding(top = INTRO_NAME_LABEL_TOP_PADDING).align(Alignment.CenterHorizontally).width(AppTheme.sizes.form_field_width),
-                        text = "Choose a Name:",
+                        text = i18n("ui.intro.choose_name"),
                         style = AppTheme.type.body_large.copy(
                             fontSize = AppTheme.text.body_plus,
                         ),
