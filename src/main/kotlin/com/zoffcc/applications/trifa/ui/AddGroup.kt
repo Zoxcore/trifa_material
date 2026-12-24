@@ -1,5 +1,6 @@
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.settings.SettingsGroup
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -8,7 +9,6 @@ import UiTestTextTarget
 import ui_test_clickable
 import GroupActions
 import SnackBarToast
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -107,8 +107,10 @@ fun AddGroupLayout(join_group_id: String,
                    onJoinGroup: () -> Unit,
                    onJoinPublicInfoGroup: () -> Unit,
                    onNewGroupNameChange: (String) -> Unit,
-                   onCreateGroup: () -> Unit) = Box {
-    Column {
+                   onCreateGroup: () -> Unit) = Column(Modifier.padding(top = AppTheme.spacing.large)) {
+    // HINT: the form sits in a card with a title, like a group of settings
+    SettingsGroup(i18n("ui.sidebar.add_group")) {
+        Spacer(modifier = Modifier.height(AppTheme.spacing.large))
         Row(modifier = Modifier.fillMaxWidth()) {
             Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))
             AppTextField(singleLine = true,
