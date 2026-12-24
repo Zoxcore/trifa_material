@@ -37,11 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Alignment.Companion.Bottom
-import androidx.compose.ui.Alignment.Companion.BottomStart
 import androidx.compose.ui.Alignment.Companion.CenterVertically
-import androidx.compose.ui.Alignment.Companion.Start
-import androidx.compose.ui.Alignment.Companion.TopStart
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow.Companion.Ellipsis
@@ -69,11 +65,7 @@ private val GROUP_ROW_INDICATOR_SIZE = 16.dp
 private val GROUP_ROW_END_PADDING = 1.dp
 private val GROUP_ROW_ICON_HEIGHT = 20.dp
 private val GROUP_ROW_ICON_HEIGHT_COLLAPSED = 8.dp
-private val GROUP_ROW_ICON_NAME_GAP = 2.dp
-// HINT: free space above the name, the unread badge sits in it
-private val GROUP_ROW_SPACE_ABOVE_NAME = 16.dp
-private val GROUP_ROW_BADGE_OFFSET_X = 6.dp
-private val GROUP_ROW_BADGE_OFFSET_Y = (-3).dp
+private val GROUP_ROW_ICON_NAME_GAP = 6.dp
 private val PEER_COUNT_CIRCLE_SIZE = 28.dp
 private val PEER_COUNT_CIRCLE_SIZE_COLLAPSED = 13.dp
 private val PEER_COUNT_CIRCLE_BORDER_WIDTH = 1.dp
@@ -179,8 +171,9 @@ fun GroupRowLayout(state: GroupRowState, modifier: Modifier = Modifier)
         verticalAlignment = CenterVertically,
         modifier = modifier.height(IntrinsicSize.Min)
     ) {
+        // HINT: icon and name stand in the middle of the row height
         Row(
-            verticalAlignment = Bottom,
+            verticalAlignment = CenterVertically,
             modifier = Modifier.weight(1f, fill = true),
         ) {
             Tooltip(text = icon_description) {
@@ -191,29 +184,18 @@ fun GroupRowLayout(state: GroupRowState, modifier: Modifier = Modifier)
             {
                 Spacer(modifier = Modifier.randomDebugBorder().width(GROUP_ROW_ICON_NAME_GAP))
             }
-            Box {
-                Column(Modifier.align(BottomStart).randomDebugBorder()) {
-                    Spacer(modifier = Modifier.randomDebugBorder().height(GROUP_ROW_SPACE_ABOVE_NAME))
-                    Column(
-                        horizontalAlignment = Start,
-                        modifier = Modifier.randomDebugBorder()
-                    ) {
-                        Tooltip(text = state.tooltip) {
-                            AppText(
-                                text = state.name,
-                                style = name_style,
-                                maxLines = 1,
-                                overflow = Ellipsis,
-                            )
-                        }
-                    }
-                }
-                NumberBadge(
-                    num = state.unread_count,
-                    modifier = Modifier.align(TopStart).offset(GROUP_ROW_BADGE_OFFSET_X, GROUP_ROW_BADGE_OFFSET_Y)
+            Tooltip(text = state.tooltip) {
+                AppText(
+                    text = state.name,
+                    style = name_style,
+                    maxLines = 1,
+                    overflow = Ellipsis,
                 )
             }
         }
+        // HINT: the unread badge stands on the right, next to the connection
+        //       dot. It draws nothing when there are no unread messages
+        NumberBadge(num = state.unread_count)
         if (!state.collapsed)
         {
             // HINT: a group has no UDP or TCP state, "connected" is shown like UDP
