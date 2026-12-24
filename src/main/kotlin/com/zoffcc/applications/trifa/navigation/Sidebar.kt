@@ -18,12 +18,12 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import androidx.compose.foundation.clickable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.background
 import com.zoffcc.applications.trifa.design.components.AppText
-import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import ui_test_clickable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -247,6 +247,8 @@ fun SidebarButton(
     }
 }
 
+private val SIDEBAR_TILE_SIZE = 48.dp
+
 /**
  * The icon of a sidebar button. The button of the page that is open
  * gets a tile in a soft color behind its icon.
@@ -261,13 +263,21 @@ private fun SidebarIcon(selected: Boolean, icon: ImageVector, contentDescription
         tile_color = AppTheme.colors.base.tonal_background
         tint = AppTheme.colors.base.tonal_text
     }
-    Box(modifier = Modifier.clip(AppTheme.shapes.large).background(tile_color)) {
-        AppIconButton(
-            icon = icon,
-            iconSize = AppTheme.sizes.icon_sidebar,
-            iconTint = tint,
+    // HINT: clip before clickable, so the highlight under the mouse has
+    //       the same round corners as the tile (an icon button would
+    //       draw a circle there)
+    Box(
+        modifier = Modifier.size(SIDEBAR_TILE_SIZE)
+            .clip(AppTheme.shapes.large)
+            .background(tile_color)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            imageVector = icon,
             contentDescription = contentDescription,
-            onClick = onClick,
+            tint = tint,
+            modifier = Modifier.size(AppTheme.sizes.icon_sidebar)
         )
     }
 }
