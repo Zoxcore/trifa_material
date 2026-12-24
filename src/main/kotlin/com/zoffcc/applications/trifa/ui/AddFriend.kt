@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa.ui
 
+import androidx.compose.foundation.layout.Column
+import com.zoffcc.applications.trifa.settings.SettingsGroup
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -8,7 +10,6 @@ import UiTestTextTarget
 import ui_test_clickable
 import FriendActions
 import SnackBarToast
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -61,8 +62,10 @@ fun AddFriend()
 fun AddFriendLayout(toxid: String,
                     add_enabled: Boolean,
                     onToxidChange: (String) -> Unit,
-                    onAdd: () -> Unit) = Box {
-    Row(modifier = Modifier.fillMaxWidth()) {
+                    onAdd: () -> Unit) = Column(Modifier.padding(top = AppTheme.spacing.large)) {
+    // HINT: the form sits in a card with a title, like a group of settings
+    SettingsGroup(i18n("ui.sidebar.add_friend")) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = AppTheme.spacing.large)) {
         Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))
         AppTextField(singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body),
@@ -78,5 +81,6 @@ fun AddFriendLayout(toxid: String,
             onClick = onAdd, enabled = add_enabled) {
             AppText(i18n("ui.addfriend.invite_friend"))
         }
+    }
     }
 }
