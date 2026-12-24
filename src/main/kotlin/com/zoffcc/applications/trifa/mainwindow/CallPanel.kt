@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.material.icons.filled.OpenInFull
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppIconButton
@@ -114,7 +115,8 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
             Row(modifier = Modifier.randomDebugBorder().padding(CALL_PANEL_PADDING)) {
                 IncomingVideoBox(call_state = current_callstate2.call_state, videoInProcessor = videoInProcessor)
                 CallOptionIcons()
-                OwnVideoBox(call_state = current_callstate2.call_state)
+                OwnVideoBox(call_state = current_callstate2.call_state,
+                    in_popout_window = current_callstate2.video_out_popout)
             }
         }
     }
@@ -345,6 +347,7 @@ fun call_option_color(is_on: Boolean): Color
 enum class CallOption
 {
     LARGE_INCOMING_VIDEO,
+    LARGE_OWN_VIDEO,
     NOISE_SUPPRESSION,
     FORCE_MJPEG,
     AV_SYNC_OFF,
@@ -395,6 +398,10 @@ private fun CallOptionIcons()
             if (option == CallOption.LARGE_INCOMING_VIDEO)
             {
                 avstatestorecallstate.video_in_popout_update(!avstatestorecallstate.state.video_in_popout)
+            }
+            else if (option == CallOption.LARGE_OWN_VIDEO)
+            {
+                avstatestorecallstate.video_out_popout_update(!avstatestorecallstate.state.video_out_popout)
             }
             else if (option == CallOption.NOISE_SUPPRESSION)
             {
@@ -492,6 +499,9 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
             }
         }
         Column {
+            // HINT: next to the icon for the incoming video, with a similar icon
+            CallOptionIcon(tooltip = i18n("ui.call.option_large_own_video"), icon = Icons.Default.OpenInFull,
+                onClick = { onOption(CallOption.LARGE_OWN_VIDEO) })
             CallOptionIcon(tooltip = i18n("ui.call.option_h265"), icon = Icons.Default.VideoLabel,
                 tint = call_option_color(state.h265_encoder_on),
                 onClick = { onOption(CallOption.H265_ENCODER) })
@@ -526,7 +536,7 @@ private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = Loc
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
+private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boolean)
 {
     var show_big by remember { mutableStateOf(false) }
     // !! IMPORTANT !!
@@ -536,6 +546,7 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
     val video_box_background = AppTheme.colors.call.video_box_background
     OwnVideoBoxLayout(
         show_placeholder = (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE),
+        in_popout_window = in_popout_window,
         show_big = show_big,
         resolution_text = "" + current_vicfps_state.sourceResolution,
         format_text = "" + current_vicfps_state.sourceFormat,
@@ -563,10 +574,12 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS)
 /**
  * Draws the box of our own video with the resolution and the format
  * below it. [video] draws the running video, it gets the size of the box
- * as a Modifier.
+ * as a Modifier. With [in_popout_window] the video is shown in its own
+ * window, and the box only has a check mark.
  */
 @Composable
 fun OwnVideoBoxLayout(show_placeholder: Boolean,
+                      in_popout_window: Boolean,
                       show_big: Boolean,
                       resolution_text: String,
                       format_text: String,
@@ -594,6 +607,20 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
                     contentDescription = i18n("ui.call.own_video")
                 )
             }
+        }
+        else if (in_popout_window)
+        {
+            AppIconButton(
+                modifier = Modifier.size(box_width, box_height)
+                    .clip(AppTheme.shapes.medium_plus)
+                    .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
+                icon = Icons.Filled.Check,
+                iconTint = AppTheme.colors.chat.delivery_checkmark,
+                enabled = false,
+                iconSize = VIDEO_POPOUT_ICON_SIZE,
+                contentDescription = "Video in popout Window",
+                onClick = {}
+            )
         }
         else
         {
