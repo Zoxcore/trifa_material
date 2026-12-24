@@ -1,6 +1,6 @@
 # TRIfA Material
 
-<img src="https://github.com/zoff99/trifa_material/releases/download/nightly/promo-linux.png" width="90%">&nbsp;<img src="https://github.com/Zoxcore/trifa_material/releases/download/nightly/gallery_linux_009_group_private_chat.png" width="90%">
+<img src="https://github.com/Zoxcore/trifa_material/releases/download/nightly/promo-linux.png" width="90%">&nbsp;<img src="https://github.com/Zoxcore/trifa_material/releases/download/nightly/gallery_linux_009_group_private_chat.png" width="90%">
 
 Automated screenshots:<br>
 <img src="https://github.com/Zoxcore/trifa_material/releases/download/nightly/screenshot-macos-15arm.png" height="230"></a>
