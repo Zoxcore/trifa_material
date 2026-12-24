@@ -1,5 +1,6 @@
 @file:Suppress("KotlinConstantConditions", "LocalVariableName", "LiftReturnOrAssignment", "FunctionName", "CascadeIf")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
@@ -220,7 +221,7 @@ fun SyncedMark()
     )
     Spacer(modifier = Modifier.width(SYNCED_ICON_TEXT_GAP))
     AppText(
-        text = "Synced \u00B7 ",
+        text = i18n("ui.bubble.synced") + " \u00B7 ",
         fontFamily = DefaultFont,
         style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
         color = AppTheme.colors.chat.synced_text

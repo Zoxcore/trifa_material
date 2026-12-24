@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -190,7 +191,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
     val label_text = buildAnnotatedString {
         withStyle(SpanStyle(fontWeight = FontWeight.SemiBold))
         {
-            append("Private chat with ")
+            append(i18n("ui.lock.private_chat_with") + " ")
         }
         withStyle(SpanStyle(fontWeight = FontWeight.SemiBold, color = recipient_color))
         {
@@ -234,7 +235,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             )
             Spacer(modifier = Modifier.width(AppTheme.spacing.small))
             PrivateLockButton(
-                label = "Change",
+                label = i18n("ui.lock.change"),
                 icon = Icons.Filled.SwapHoriz,
                 background_color = AppTheme.colors.private_lock.change_button_background,
                 text_color = AppTheme.colors.chat.private_marker_text,
@@ -243,7 +244,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
             )
             Spacer(modifier = Modifier.width(AppTheme.spacing.small_minus))
             PrivateLockButton(
-                label = "Unlock",
+                label = i18n("ui.lock.unlock"),
                 icon = Icons.Filled.LockOpen,
                 background_color = AppTheme.colors.private_lock.unlock_button,
                 text_color = AppTheme.colors.private_lock.unlock_button_text,
@@ -333,13 +334,13 @@ fun PrivatePeerPickerRow(peer: GroupPeerItem, is_current: Boolean, onPick: () ->
     }
     row_modifier = row_modifier.padding(horizontal = AppTheme.spacing.medium)
 
-    var status_text = "Online"
+    var status_text = i18n("ui.lock.online")
     var status_color = AppTheme.colors.private_lock.notice_text
     var status_weight = FontWeight.SemiBold
     var name_weight = FontWeight.Medium
     if (!is_online)
     {
-        status_text = "Offline"
+        status_text = i18n("ui.lock.offline")
         status_color = MaterialTheme.colorScheme.onSurfaceVariant
         status_weight = FontWeight.Normal
         name_weight = FontWeight.Normal
@@ -419,7 +420,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
             Column(modifier = Modifier.width(PEER_PICKER_WIDTH).padding(AppTheme.spacing.large))
             {
                 AppText(
-                    text = "Private chat with",
+                    text = i18n("ui.lock.private_chat_with"),
                     color = MaterialTheme.colorScheme.onSurface,
                     style = AppTheme.type.subtitle,
                     modifier = Modifier.padding(start = AppTheme.spacing.extra_small, bottom = AppTheme.spacing.medium)
@@ -429,7 +430,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                     onValueChange = { search_text = it },
                     singleLine = true,
                     shape = CircleShape,
-                    placeholder = { AppText(text = "Search peer") },
+                    placeholder = { AppText(text = i18n("ui.lock.search_peer")) },
                     leadingIcon = {
                         Icon(
                             imageVector = Icons.Filled.Search,
@@ -442,7 +443,7 @@ fun PrivatePeerPicker(groupId: String, peers: List<GroupPeerItem>, current_pubke
                 if (shown_peers.isEmpty())
                 {
                     AppText(
-                        text = "No other peers",
+                        text = i18n("ui.lock.no_other_peers"),
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         style = AppTheme.type.body,
                         modifier = Modifier.padding(AppTheme.spacing.medium)

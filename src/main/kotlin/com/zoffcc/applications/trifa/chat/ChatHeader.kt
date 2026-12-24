@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -71,7 +72,7 @@ fun ChatHeaderLayout(state: ChatHeaderState,
                 autoCorrect = false,
             ),
             placeholder = {
-                AppText("type search text ...", fontSize = AppTheme.text.body_large)
+                AppText(i18n("ui.chat.search_placeholder"), fontSize = AppTheme.text.body_large)
             },
             value = filter_text,
             onValueChange = {
@@ -92,7 +93,7 @@ fun ChatHeaderLayout(state: ChatHeaderState,
     }
 
     AppTitleBar(title = state.title) {
-        Tooltip(text = "Filter Messages") {
+        Tooltip(text = i18n("ui.chat.filter_messages")) {
             IconButton(onClick = onToggleFilter) {
                 Icon(Icons.Filled.Search, null)
             }
@@ -104,13 +105,13 @@ fun ChatHeaderLayout(state: ChatHeaderState,
         }
         if (state.show_call_buttons)
         {
-            Tooltip(text = "use the Video Call Button") {
+            Tooltip(text = i18n("ui.chat.use_video_call_button")) {
                 // HINT: audio only calls are not built yet, this button does nothing
                 IconButton(onClick = { }) {
                     Icon(Icons.Filled.Call, null)
                 }
             }
-            Tooltip(text = "start an Audio or Video Call") {
+            Tooltip(text = i18n("ui.chat.start_call")) {
                 IconButton(onClick = onCall) {
                     var call_icon_color = LocalContentColor.current
                     if (state.call_active)

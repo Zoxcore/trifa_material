@@ -44,6 +44,22 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 private val GROUP_VOICE_STATE_OPTIONS = listOf("All", "Moderator", "Founder")
 
 /**
+ * What the user sees for one of the texts in GROUP_VOICE_STATE_OPTIONS.
+ */
+private fun group_voice_state_display_text(option: String): String
+{
+    if (option == "Founder")
+    {
+        return i18n("ui.role.founder")
+    }
+    if (option == "Moderator")
+    {
+        return i18n("ui.role.moderator")
+    }
+    return i18n("ui.group_settings.voice_all")
+}
+
+/**
  * The Tox value for one of the texts in GROUP_VOICE_STATE_OPTIONS.
  */
 private fun group_voice_state_value(option: String): Int
@@ -85,7 +101,7 @@ fun GroupSettingDetails(selectedGroupId: String?)
         if (!selectedGroupId.isNullOrEmpty())
         {
             InfoSettingRow(selectable_text = true,
-                label = "Group ID: " + selectedGroupId.lowercase(), description = "ID of this group")
+                label = i18n("ui.group_settings.group_id") + " " + selectedGroupId.lowercase(), description = "ID of this group")
             Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
         }
 
@@ -116,11 +132,12 @@ fun GroupSettingDetails(selectedGroupId: String?)
         }
         DetailItem(
             label = i18n("ui.group_settings.voice_state"),
-            description = selected_voice_state
+            description = group_voice_state_display_text(selected_voice_state)
         ) {
             GroupVoiceStateSelector(
                 options = GROUP_VOICE_STATE_OPTIONS,
                 selected_option = selected_voice_state,
+                option_text = { group_voice_state_display_text(it) },
                 can_change = is_self_founder_of_group(selectedGroupId),
                 onSelect = { option ->
                     try
@@ -146,19 +163,19 @@ fun GroupSettingDetails(selectedGroupId: String?)
         {
             num_messages = "" + saved_message_count
         }
-        InfoSettingRow(label = "Number of Messages: " + num_messages, description = "Number of Messages in this group")
+        InfoSettingRow(label = i18n("ui.friend_settings.messages") + " " + num_messages, description = "Number of Messages in this group")
         Spacer(modifier = Modifier.height(SETTINGS_ITEM_GAP))
 
         // ---- change own name for this group ----
         SettingsTextFieldRow(value = tox_own_name_in_group, onValueChange = { tox_own_name_in_group = it }) {
-            SettingsRowButton(text = "Update your Peer Name", is_first = true, onClick = {
+            SettingsRowButton(text = i18n("ui.group_settings.update_peer_name"), is_first = true, onClick = {
                 if (GroupActions.set_own_name(selectedGroupId, tox_own_name_in_group))
                 {
-                    SnackBarToast("You have changed your own peer name")
+                    SnackBarToast(i18n("ui.group_settings.peer_name_changed"))
                 }
                 else
                 {
-                    SnackBarToast("Error while trying to set your own peer name")
+                    SnackBarToast(i18n("ui.group_settings.peer_name_error"))
                 }
             })
         }
@@ -172,11 +189,13 @@ fun GroupSettingDetails(selectedGroupId: String?)
 /**
  * Draws a field that shows [selected_option]. With [can_change] a click
  * opens a menu with [options], and a click on one of them calls [onSelect].
+ * [option_text] gives the text that the user sees for an option.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun GroupVoiceStateSelector(options: List<String>,
                             selected_option: String,
+                            option_text: (String) -> String,
                             can_change: Boolean,
                             onSelect: (String) -> Unit)
 {
@@ -192,7 +211,7 @@ fun GroupVoiceStateSelector(options: List<String>,
     ) {
         AppTextField(
             readOnly = true,
-            value = selected_option,
+            value = option_text(selected_option),
             onValueChange = {},
             colors = ExposedDropdownMenuDefaults.textFieldColors()
         )
@@ -203,7 +222,7 @@ fun GroupVoiceStateSelector(options: List<String>,
             for (option in options)
             {
                 DropdownMenuItem(
-                    text = { AppText(option) },
+                    text = { AppText(option_text(option)) },
                     onClick = {
                         expanded = false
                         onSelect(option)

@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppTextButton
@@ -85,7 +86,7 @@ fun ConfirmDialog(title: String,
             AppTextButton(
                 onClick = onDismiss
             ) {
-                AppText("Cancel", fontWeight = FontWeight.SemiBold)
+                AppText(i18n("ui.cancel"), fontWeight = FontWeight.SemiBold)
             }
         }
     )

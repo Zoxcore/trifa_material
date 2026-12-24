@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.ui
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -32,7 +33,7 @@ import com.zoffcc.applications.trifa.design.components.AppTextButton
 private val OPEN_LINK_DIALOG_MAX_WIDTH = 420.dp
 
 /*
- * The "Open this URL ?" dialog. It is shown before the app opens a link
+ * The i18n("ui.link.title") dialog. It is shown before the app opens a link
  * from a chat message or from the about page in the web browser, because
  * a link in a message can be dangerous.
  */
@@ -66,7 +67,7 @@ fun show_open_link_dialog(
 
             title = {
                 AppText(
-                    text = "Open this URL ?",
+                    text = i18n("ui.link.title"),
                     style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -93,7 +94,7 @@ fun show_open_link_dialog(
                                 tint = MaterialTheme.colorScheme.onErrorContainer
                             )
                             AppText(
-                                text = "This could be potentially dangerous!",
+                                text = i18n("ui.link.warning"),
                                 style = AppTheme.type.subtitle,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onErrorContainer
@@ -132,7 +133,7 @@ fun show_open_link_dialog(
                     },
                     danger = true
                 ) {
-                    AppText("Yes", fontWeight = FontWeight.SemiBold)
+                    AppText(i18n("ui.yes"), fontWeight = FontWeight.SemiBold)
                 }
             },
 
@@ -141,7 +142,7 @@ fun show_open_link_dialog(
                     AppTextButton(
                         onClick = closeDialog
                     ) {
-                        AppText("No", fontWeight = FontWeight.SemiBold)
+                        AppText(i18n("ui.no"), fontWeight = FontWeight.SemiBold)
                     }
                     AppTextButton(
                         onClick = {
@@ -149,7 +150,7 @@ fun show_open_link_dialog(
                             closeDialog()
                         }
                     ) {
-                        AppText("copy URL", fontWeight = FontWeight.SemiBold)
+                        AppText(i18n("ui.link.copy"), fontWeight = FontWeight.SemiBold)
                     }
                 }
             }

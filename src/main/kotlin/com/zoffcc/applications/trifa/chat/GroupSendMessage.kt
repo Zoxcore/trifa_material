@@ -1,4 +1,6 @@
 import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -82,7 +84,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         }
         if ((old_pubkey != null) && (locked_pubkey != null) && (old_pubkey.uppercase() != locked_pubkey.uppercase()))
         {
-            val message = "Private chat switched to " + (new_name ?: "unknown peer")
+            val message = i18nF("ui.chat.private_switched_to", new_name ?: i18n("ui.bubble.unknown_peer"))
             switch_text = message
             switch_counter = switch_counter + 1
             SnackBarToast(message, 5000L)
@@ -147,7 +149,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                 onChange = { show_peer_picker = true },
                 onUnlock = ui_test_clickable("group_private_unlock") {
                     show_peer_picker = false
-                    GroupPrivateLock.unlock(selectedGroupId, "Unlocked. Messages go to the whole group again", false)
+                    GroupPrivateLock.unlock(selectedGroupId, i18n("ui.chat.unlocked_notice"), false)
                 }
             )
             if (show_peer_picker)
@@ -171,15 +173,15 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         val private_send_blocked = !peer_online && (private_to != null)
         // HINT: a locked group has a tinted input bar and says that the message is private
         var input_bg_color = AppTheme.colors.base.text_field_background
-        var placeholder_text = "Type Group Message..."
-        var send_label = "Send"
+        var placeholder_text = i18n("ui.chat.type_group_message")
+        var send_label = i18n("ui.send")
         var send_icon_color: Color? = null
         var send_text_color = Color.Unspecified
         if (private_to != null)
         {
             input_bg_color = AppTheme.colors.private_lock.input_background
-            placeholder_text = "Private message to " + private_to + "..."
-            send_label = "Send"
+            placeholder_text = i18nF("ui.chat.private_message_to", private_to)
+            send_label = i18n("ui.send")
             send_icon_color = AppTheme.colors.private_lock.send_text
             send_text_color = AppTheme.colors.private_lock.send_text
             if (private_send_blocked)

@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "SimplifyBooleanWithConstants", "LiftReturnOrAssignment")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
@@ -38,7 +39,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         chatKey = selectedContactPubkey,
         style = MessageInputStyle(
             background = AppTheme.colors.base.text_field_background,
-            placeholder = "Type message..."
+            placeholder = i18n("ui.chat.type_message")
         ),
         testNamePrefix = "friend",
         replyingTo = replyingTo,

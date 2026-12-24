@@ -205,30 +205,30 @@ fun peer_context_menu_items(item: GroupPeerItem,
     }
     if (is_admin || is_mod)
     {
-        menu_items_list.add(ContextMenuItem("kick") {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_kick")) {
             onKick()
         })
-        menu_items_list.add(ContextMenuItem("make observer") {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_observer")) {
             GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
                 ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_OBSERVER.value)
         })
-        menu_items_list.add(ContextMenuItem("make normal user") {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_user")) {
             GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
                 ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value)
         })
     }
     if (is_admin)
     {
-        menu_items_list.add(ContextMenuItem("make moderator") {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_moderator")) {
             GroupActions.set_peer_role_in_background(item.groupID, item.pubkey,
                 ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
         })
     }
-    menu_items_list.add(ContextMenuItem("start private chat") {
+    menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_private_chat")) {
         // HINT: all messages of this group go to this peer until the lock is opened
         GroupPrivateLock.lock(item.groupID, item.pubkey)
     })
-    menu_items_list.add(ContextMenuItem("send private message (one message)") {
+    menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_private_message")) {
         onSendOnePrivateMessage()
     })
     return menu_items_list
@@ -243,9 +243,9 @@ private val KICK_DIALOG_CONTENT_SPACING = 12.dp
 fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> Unit)
 {
     ConfirmDialog(
-        title = "Kick Peer",
-        question = "Are you sure you want to kick this peer out of the group?",
-        confirm_label = "Kick",
+        title = i18n("ui.peer.kick_title"),
+        question = i18n("ui.peer.kick_question"),
+        confirm_label = i18n("ui.peer.kick"),
         destructive = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss,
@@ -289,14 +289,14 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
             // Modern Two-Tier Header Layout
             Column(modifier = Modifier.padding(bottom = AppTheme.spacing.large)) {
                 AppText(
-                    text = "Private Message",
+                    text = i18n("ui.peer.private_message_title"),
                     style = AppTheme.type.dialog_title,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.height(AppTheme.spacing.tiny))
                 AppText(
-                    text = "To: ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
+                    text = i18n("ui.peer.to") + " ${PeerPubkeyShort(peer.pubkey)} / ${peer.name.take(20)}",
                     style = AppTheme.type.body_large,
                     fontWeight = FontWeight.SemiBold,
                     color = MaterialTheme.colorScheme.onSurface
@@ -308,7 +308,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                 value = pmTextMessage,
                 onValueChange = { pmTextMessage = it },
                 textStyle = AppTheme.type.body_large.copy(fontWeight = FontWeight.Normal),
-                label = { AppText("Your Message") },
+                label = { AppText(i18n("ui.peer.your_message")) },
                 singleLine = false,
                 modifier = Modifier
                     .fillMaxWidth()
@@ -328,7 +328,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     onClick = onDismiss
                 ) {
                     AppText(
-                        text = "Cancel",
+                        text = i18n("ui.cancel"),
                         style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )
@@ -346,7 +346,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     }
                 ) {
                     AppText(
-                        text = "Send",
+                        text = i18n("ui.send"),
                         style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )

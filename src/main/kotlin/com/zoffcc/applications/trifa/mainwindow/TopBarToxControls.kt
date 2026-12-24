@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -96,7 +97,7 @@ fun ToxControlRow(start_state: ToxStartState)
     // HINT: the Tox threads write these values (see ToxStatus.kt). They are plain
     //       variables, so the UI has to look at them again and again.
     val state = ToxControlRowState(
-        start_button_text = start_state.start_button_text,
+        start_button_text = start_button_display_text(start_state.start_button_text),
         self_online = rememberPolledValue { self_online_kind_wrapper },
         self_online_text = getOnlineButtonText(rememberPolledValue { online_button_text_wrapper }),
         noise_enabled = (MainActivity.PREF__toxnoise_enabled_to_int_used_for_init == 1),
@@ -119,6 +120,27 @@ fun ToxControlRow(start_state: ToxStartState)
             }
         }
     )
+}
+
+/**
+ * The text on the start button in the language of the user. The start
+ * state itself keeps the English words, other code compares them.
+ */
+fun start_button_display_text(state_text: String): String
+{
+    if (state_text == "start")
+    {
+        return i18n("ui.start_button.start")
+    }
+    if (state_text == "starting ...")
+    {
+        return i18n("ui.start_button.starting")
+    }
+    if (state_text == "stopping ...")
+    {
+        return i18n("ui.start_button.stopping")
+    }
+    return state_text
 }
 
 private val START_BUTTON_WIDTH = 140.dp

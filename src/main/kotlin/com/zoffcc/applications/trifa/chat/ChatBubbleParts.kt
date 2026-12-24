@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppLazyImage
 import com.zoffcc.applications.trifa.design.components.picture_cache_key
@@ -80,8 +81,8 @@ private val PRIVATE_RECIPIENT_NAME_MAX_WIDTH = 220.dp
 // ---------------------------------------------------------------------------
 
 /**
- * A small label that tells the role of a group member: "Founder" or
- * "Moderator". For every other role nothing is drawn.
+ * A small label that tells the role of a group member: i18n("ui.role.founder") or
+ * i18n("ui.role.moderator"). For every other role nothing is drawn.
  */
 @Composable
 fun RoleBadge(peer_role: Int, ui_scale: Float)
@@ -93,14 +94,14 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
 
     if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_FOUNDER.value)
     {
-        label = "Founder"
+        label = i18n("ui.role.founder")
         icon = Icons.Filled.Star
         back_color = AppTheme.colors.roles.founder_badge_background
         text_color = AppTheme.colors.roles.founder_badge_text
     }
     else if (peer_role == ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_MODERATOR.value)
     {
-        label = "Moderator"
+        label = i18n("ui.role.moderator")
         icon = Icons.Filled.Security
         back_color = AppTheme.colors.roles.moderator_badge_background
         text_color = AppTheme.colors.roles.moderator_badge_text
@@ -134,14 +135,14 @@ fun RoleBadge(peer_role: Int, ui_scale: Float)
 }
 
 /**
- * The orange dot with the word "Private". It marks a group message that was
+ * The orange dot with the word i18n("ui.bubble.private"). It marks a group message that was
  * sent to one peer only.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun PrivateMarker(ui_scale: Float)
 {
-    Tooltip(text = "private Message") {
+    Tooltip(text = i18n("ui.bubble.private_message")) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 modifier = Modifier
@@ -151,7 +152,7 @@ fun PrivateMarker(ui_scale: Float)
             )
             Spacer(modifier = Modifier.width(AppTheme.spacing.extra_small_plus * ui_scale))
             AppText(
-                text = "Private",
+                text = i18n("ui.bubble.private"),
                 color = AppTheme.colors.chat.private_marker_text,
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
@@ -164,19 +165,19 @@ fun PrivateMarker(ui_scale: Float)
 /**
  * The text after "Private ->". Every private message must name its
  * recipient, so this never returns an empty text:
- * - received message: "You"
+ * - received message: i18n("ui.bubble.you")
  * - sent message: "name / KEY", or only the short key if the name is unknown
- * - sent message without a stored key: "unknown peer"
+ * - sent message without a stored key: i18n("ui.bubble.unknown_peer")
  */
 fun private_recipient_text(isMyMessage: Boolean, recipient_pubkey: String?, peer_name: String?): String
 {
     if (!isMyMessage)
     {
-        return "You"
+        return i18n("ui.bubble.you")
     }
     if (recipient_pubkey.isNullOrEmpty())
     {
-        return "unknown peer"
+        return i18n("ui.bubble.unknown_peer")
     }
     val short_key = PeerPubkeyShort(recipient_pubkey)
     if (peer_name.isNullOrEmpty())
@@ -209,7 +210,7 @@ fun private_recipient_find_name(groupId: String, recipient_pubkey: String?): Str
 
 /**
  * The color of the recipient name. A known peer gets the same color as in
- * the sender line, everything else gets the color of the "Private" label.
+ * the sender line, everything else gets the color of the i18n("ui.bubble.private") label.
  */
 fun private_recipient_color(isMyMessage: Boolean, recipient_pubkey: String?): Color
 {
@@ -343,7 +344,7 @@ fun FileExtensionTile(extension: String, is_missing: Boolean, ui_scale: Float)
         {
             Icon(
                 imageVector = Icons.Filled.BrokenImage,
-                contentDescription = "File not available",
+                contentDescription = i18n("ui.file.not_available"),
                 tint = AppTheme.colors.file.error_text,
                 modifier = Modifier.size(AppTheme.sizes.icon_medium_plus * ui_scale)
             )
@@ -484,7 +485,7 @@ fun FinishedFileCard(fullpath: String?, fallback_name: String, ui_scale: Float)
     {
         FileCard(
             file_name = name,
-            sub_text = "File not available",
+            sub_text = i18n("ui.file.not_available"),
             ui_scale = ui_scale,
             sub_color = AppTheme.colors.file.error_text,
             is_missing = true
@@ -564,7 +565,7 @@ fun FileActionButton(label: String,
 
 /**
  * An outgoing file that waits for the user: a file card with the buttons
- * "Send file" and "Cancel" below it.
+ * i18n("ui.file.send") and i18n("ui.cancel") below it.
  */
 @Composable
 fun WaitingFileCard(fullpath: String,
@@ -573,7 +574,7 @@ fun WaitingFileCard(fullpath: String,
                     on_start: () -> Unit,
                     on_cancel: () -> Unit)
 {
-    var sub_text = "Waiting for your OK"
+    var sub_text = i18n("ui.file.waiting")
     val size_text = file_card_size_text(fullpath)
     if (size_text.isNotEmpty())
     {
@@ -587,9 +588,9 @@ fun WaitingFileCard(fullpath: String,
         )
         Spacer(modifier = Modifier.height(AppTheme.spacing.small * ui_scale))
         Row {
-            FileActionButton("Send file", Icons.Filled.Check, AppTheme.colors.file.send_button, true, ui_scale, on_start)
+            FileActionButton(i18n("ui.file.send"), Icons.Filled.Check, AppTheme.colors.file.send_button, true, ui_scale, on_start)
             Spacer(modifier = Modifier.width(AppTheme.spacing.small * ui_scale))
-            FileActionButton("Cancel", Icons.Filled.Close, AppTheme.colors.file.cancel_button, false, ui_scale, on_cancel)
+            FileActionButton(i18n("ui.cancel"), Icons.Filled.Close, AppTheme.colors.file.cancel_button, false, ui_scale, on_cancel)
         }
     }
 }
@@ -730,9 +731,9 @@ private const val MESSAGE_ACTION_BAR_ANIMATION_SCALE = 0.9f
 fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: () -> Unit)
 {
     ConfirmDialog(
-        title = "Delete Message",
-        question = "Are you sure you want to delete this message?",
-        confirm_label = "Delete",
+        title = i18n("ui.bubble.delete_title"),
+        question = i18n("ui.bubble.delete_question"),
+        confirm_label = i18n("ui.delete"),
         destructive = true,
         onConfirm = onConfirm,
         onDismiss = onDismiss,

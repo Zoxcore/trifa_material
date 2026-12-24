@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import SnackBarToast
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -102,14 +103,14 @@ fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
                                onCancel: () -> Unit,
                                onChangePassword: () -> Unit)
 {
-    var title = "Change Password"
-    var explanation = "Update your encryption password for the database and Tox save file."
-    var button_text = "Change Password"
+    var title = i18n("ui.password.change_title")
+    var explanation = i18n("ui.password.change_explanation")
+    var button_text = i18n("ui.password.change_title")
     if (is_currently_unencrypted)
     {
-        title = "Set New Password"
-        explanation = "Your data is currently unencrypted.\nSet a password to encrypt your database and Tox save file on disk."
-        button_text = "Set Password"
+        title = i18n("ui.password.set_new_title")
+        explanation = i18n("ui.password.set_new_explanation")
+        button_text = i18n("ui.password.set_title")
     }
 
     AppDialog(onDismiss = {
@@ -143,7 +144,7 @@ fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
                     onClick = onCancel,
                     enabled = !is_working
                 ) {
-                    PasswordDialogButtonText("Cancel")
+                    PasswordDialogButtonText(i18n("ui.cancel"))
                 }
 
                 Spacer(modifier = Modifier.width(CHANGE_PASSWORD_BUTTON_GAP))
@@ -184,7 +185,7 @@ private fun set_or_change_password(new_password: String, is_currently_unencrypte
         try
         {
             DatabasePassword.encrypt_unencrypted_database(new_password)
-            SnackBarToast("Database encrypted successfully")
+            SnackBarToast(i18n("ui.password.encrypted_ok"))
             return ""
         }
         catch (e: Exception)
@@ -208,7 +209,7 @@ private fun set_or_change_password(new_password: String, is_currently_unencrypte
     try
     {
         DatabasePassword.use_new_password(new_password)
-        SnackBarToast("Password changed successfully")
+        SnackBarToast(i18n("ui.password.changed_ok"))
         return ""
     }
     catch (e: Exception)

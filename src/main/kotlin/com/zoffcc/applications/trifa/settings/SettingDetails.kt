@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.design.AppLook
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.ALL_LOOKS
 import com.zoffcc.applications.trifa.design.chosen_look
@@ -159,8 +160,8 @@ private fun ngc_middleware_settings()
     var showWarningDialog by remember { mutableStateOf(false) }
 
     SwitchSettingRow(
-        label = "Persistent Peerlist (NGC Middleware). this needs an app restart !!",
-        description = "Shows group members even when they are offline. In exchange, the group receives verifiable notices of when you are online.",
+        label = i18n("ui.setting.peerlist_label"),
+        description = i18n("ui.setting.peerlist_description"),
         checked = persistent_peerlist,
         onCheckedChange = { isChecked ->
             if (isChecked)
@@ -196,7 +197,7 @@ private fun ngc_middleware_settings()
 fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { AppText("Persistent Peerlist") },
+        title = { AppText(i18n("ui.setting.peerlist_title")) },
         text = {
             val scrollState = rememberScrollState()
 
@@ -208,38 +209,38 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                         .padding(end = AppTheme.spacing.medium) // Prevents text from hiding under the scrollbar
                 ) {
                     AppText(
-                        text = "⚠️  Privacy Warning",
+                        text = "⚠️  " + i18n("ui.setting.peerlist_privacy_warning"),
                         style = AppTheme.type.section_title,
                         color = AppTheme.colors.base.danger_dark,
                         modifier = Modifier.padding(bottom = AppTheme.spacing.medium)
                     )
                     AppText(
-                        text = "Enabling the Persistent Peerlist makes your presence in NGC groups CRYPTOGRAPHICALLY PROVABLE and PERSISTENT (30-day cache) instead of ephemeral and deniable.",
+                        text = i18n("ui.setting.peerlist_intro"),
                         style = AppTheme.type.body_large,
                         modifier = Modifier.padding(bottom = AppTheme.spacing.large)
                     )
 
                     WarningScenarioItem(
                         color = AppTheme.colors.base.ok,
-                        title = "Everyday use: friends, family, hobby groups",
-                        likelihood = "Negligible",
-                        effect = "This feature provides undeniable proof that your PeerID was in the group. Without it, someone can only say 'I saw them there'. With it, they have proof they can show to others. For most people, this changes nothing."
+                        title = i18n("ui.setting.peerlist_case1_title"),
+                        likelihood = i18n("ui.setting.peerlist_case1_likelihood"),
+                        effect = i18n("ui.setting.peerlist_case1_effect")
                     )
                     WarningScenarioItem(
                         color = AppTheme.colors.base.danger,
-                        title = "Activism, journalism, support group",
-                        likelihood = "Think carefully",
-                        effect = "In sensitive groups, the danger is someone reporting on you. Normally, an infiltrator can only say 'I saw them in the chat' (which you can deny). With this feature, they get a mathematical proof they can hand to others: 'Here is undeniable proof this PeerID was in this group.'"
+                        title = i18n("ui.setting.peerlist_case2_title"),
+                        likelihood = i18n("ui.setting.peerlist_case2_likelihood"),
+                        effect = i18n("ui.setting.peerlist_case2_effect")
                     )
                     WarningScenarioItem(
                         color = AppTheme.colors.base.neutral,
-                        title = "State actor or high-risk target",
-                        likelihood = "Changes nothing",
-                        effect = "If a powerful adversary is targeting you, they don't need this feature to prove your PeerID is in a group. They likely already have spyware on your phone, can read your screen, and can see your messages. This feature doesn't make you safer, but it also doesn't give them anything they didn't already have."
+                        title = i18n("ui.setting.peerlist_case3_title"),
+                        likelihood = i18n("ui.setting.peerlist_case3_likelihood"),
+                        effect = i18n("ui.setting.peerlist_case3_effect")
                     )
 
                     AppText(
-                        text = "Do you understand these trade-offs and still want to enable the Persistent Peerlist?",
+                        text = i18n("ui.setting.peerlist_question"),
                         style = AppTheme.type.body_large.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(top = AppTheme.spacing.large_plus, bottom = AppTheme.spacing.small)
                     )
@@ -254,12 +255,12 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
         },
         confirmButton = {
             AppButton(onClick = onConfirm) {
-                AppText("I Understand & Enable")
+                AppText(i18n("ui.setting.peerlist_enable"))
             }
         },
         dismissButton = {
             AppButton(onClick = onDismiss) {
-                AppText("Cancel")
+                AppText(i18n("ui.cancel"))
             }
         }
     )
@@ -289,7 +290,7 @@ fun WarningScenarioItem(color: Color, title: String, likelihood: String, effect:
             )
             Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small))
             AppText(
-                text = "Likelihood: $likelihood",
+                text = i18n("ui.setting.peerlist_likelihood") + " " + likelihood,
                 style = AppTheme.type.body.copy(fontWeight = FontWeight.Bold),
                 color = color
             )
@@ -314,7 +315,7 @@ private fun button_settings()
             show_containing_dir_in_explorer(MainActivity.PREF__tox_savefile_dir + File.separator + ".")
         })
 
-        SettingsButton(text = "Export Tox Save", onClick = {
+        SettingsButton(text = i18n("ui.setting.export_tox_save"), onClick = {
             saveFileUsingDialog(onCloseRequest = { dir, file ->
                 if (dir != null && file != null)
                 {
@@ -323,11 +324,11 @@ private fun button_settings()
                         try
                         {
                             MainActivity.export_savedata_file_unsecure(password_hash ?: "", exportPath)
-                            SnackBarToast("Tox save exported successfully")
+                            SnackBarToast(i18n("ui.setting.export_ok"))
                         }
                         catch (e: Exception)
                         {
-                            SnackBarToast("Error exporting Tox save: ${e.message}")
+                            SnackBarToast(i18n("ui.setting.export_error") + " ${e.message}")
                         }
                     }
                 }
@@ -338,7 +339,7 @@ private fun button_settings()
     SettingsButton(text = i18n("ui.setting.test_notification"), onClick = {
         GlobalScope.launch {
             HelperNotification.displayNotification_with_force_option("test notification öäüß{}?°^!_;:,.-_|<>'1234567890", true)
-            SnackBarToast("Notification triggered")
+            SnackBarToast(i18n("ui.setting.notification_triggered"))
         }
     })
 
@@ -390,19 +391,19 @@ private fun database_settings()
 private fun general_settings()
 {
     // HINT: the custom font has color emoji AND normal text
-    PrefSwitchSetting(label = i18n("use custom font with color emojis for text. this needs an app restart !!"),
+    PrefSwitchSetting(label = i18n("ui.setting.custom_font"),
         pref_key = "main.use_custom_font_with_color_emoji", default_value = true)
 
-    PrefSwitchSetting(label = i18n("display status info for AV calls. WARNING: this will make the UI slow down"),
+    PrefSwitchSetting(label = i18n("ui.setting.av_status_info"),
         pref_key = "main.display_status_info_for_av_calls", default_value = false,
         onChanged = { avstatestorecallstate.display_av_stats(it) })
 
     // ---- look (theme) ----
     var look_index by remember { mutableStateOf(ALL_LOOKS.indexOf(chosen_look())) }
-    DetailItem(label = "Look of the app",
-        description = "Look of the app") {
+    DetailItem(label = i18n("ui.setting.look"),
+        description = i18n("ui.setting.look")) {
         AppDropdownSelector(
-            options = ALL_LOOKS.map { it.display_name },
+            options = ALL_LOOKS.map { look_display_name(it) },
             selected_index = look_index,
             onSelect = {
                 look_index = it
@@ -441,20 +442,35 @@ private fun general_settings()
 
 }
 
+/**
+ * The name of a look in the language of the user (key "ui.look." + the
+ * name of the look). A look without a translation shows its own name.
+ */
+private fun look_display_name(look: AppLook): String
+{
+    val key = "ui.look." + look.name
+    val translated = i18n(key)
+    if (translated == key)
+    {
+        return look.display_name
+    }
+    return translated
+}
+
 @Composable
 private fun tox_settings()
 {
     PrefSwitchSetting(label = i18n("ui.setting.udp_mode"),
         pref_key = "tox.settings.udp", default_value = true,
-        text_on = i18n("UDP mode enabled"), text_off = i18n("UDP mode disabled"))
+        text_on = i18n("ui.setting.udp_enabled"), text_off = i18n("ui.setting.udp_disabled"))
 
     PrefSwitchSetting(label = i18n("ui.setting.lan_discovery"),
         pref_key = "tox.settings.local_lan_discovery", default_value = true,
-        text_on = i18n("Local LAN discovery enabled"), text_off = i18n("Local LAN discovery disabled"))
+        text_on = i18n("ui.setting.lan_enabled"), text_off = i18n("ui.setting.lan_disabled"))
 
-    PrefSwitchSetting(label = i18n("IPv6"),
+    PrefSwitchSetting(label = i18n("ui.setting.ipv6"),
         pref_key = "tox.settings.ipv6", default_value = true,
-        text_on = i18n("IPv6 enabled"), text_off = i18n("IPv6 disabled"))
+        text_on = i18n("ui.setting.ipv6_enabled"), text_off = i18n("ui.setting.ipv6_disabled"))
 
     PrefSwitchSetting(label = i18n("ui.setting.tor_proxy"),
         pref_key = "tox.settings.tor_proxy", default_value = false)
@@ -486,8 +502,8 @@ private fun read_boolean_pref(pref_key: String, default_value: Boolean): Boolean
 private fun PrefSwitchSetting(label: String,
                               pref_key: String,
                               default_value: Boolean,
-                              text_on: String = i18n("enabled"),
-                              text_off: String = i18n("disabled"),
+                              text_on: String = i18n("ui.setting.enabled"),
+                              text_off: String = i18n("ui.setting.disabled"),
                               onChanged: (Boolean) -> Unit = {})
 {
     var checked by remember { mutableStateOf(read_boolean_pref(pref_key, default_value)) }
@@ -542,10 +558,10 @@ private fun DbSwitchSetting(label: String,
                             onChanged: (Boolean) -> Unit)
 {
     var checked by remember { mutableStateOf(read_boolean_db_option(option_key, default_value)) }
-    var description = i18n("disabled")
+    var description = i18n("ui.setting.disabled")
     if (checked)
     {
-        description = i18n("enabled")
+        description = i18n("ui.setting.enabled")
     }
     SwitchSettingRow(label = label, description = description, checked = checked, onCheckedChange = {
         set_g_opts(option_key, it.toString().lowercase())
@@ -608,7 +624,7 @@ private fun set_own_nospam()
                 errorMessage = ""
                 if (!is_valid_nospam_text(it))
                 {
-                    errorMessage = "Please enter a valid 8 char hex string."
+                    errorMessage = i18n("ui.setting.nospam_invalid")
                 }
             }) {
             SettingsRowButton(text = i18n("ui.setting.update_tox_nospam"), is_first = true, onClick = {
