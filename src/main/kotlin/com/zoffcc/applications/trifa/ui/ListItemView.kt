@@ -38,7 +38,10 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 // HINT: the highlight of the selected row does not touch the edges of the list
-private val LIST_ROW_HIGHLIGHT_PADDING_HORIZONTAL = 4.dp
+private val LIST_ROW_HIGHLIGHT_PADDING_START = 4.dp
+// HINT: room for the scrollbar of the list (it is 10 wide), so that it
+//       does not lie on top of the rows
+private val LIST_ROW_HIGHLIGHT_PADDING_END = 13.dp
 private val LIST_ROW_HIGHLIGHT_PADDING_VERTICAL = 1.dp
 
 /**
@@ -61,7 +64,8 @@ fun ListItemView(
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = LIST_ROW_HIGHLIGHT_PADDING_HORIZONTAL, vertical = LIST_ROW_HIGHLIGHT_PADDING_VERTICAL)
+            .padding(start = LIST_ROW_HIGHLIGHT_PADDING_START, end = LIST_ROW_HIGHLIGHT_PADDING_END,
+                top = LIST_ROW_HIGHLIGHT_PADDING_VERTICAL, bottom = LIST_ROW_HIGHLIGHT_PADDING_VERTICAL)
             .clip(AppTheme.shapes.large)
             .background(bgColor)
             .then(
