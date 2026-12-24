@@ -11,6 +11,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -23,12 +24,10 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Camera
-import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
@@ -496,6 +495,8 @@ private fun CompactSelectorRow(
                 .height(AV_SELECTOR_CONTROL_SIZE)
                 .clip(AppTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                // HINT: the whole row opens the list: icon, texts and arrow
+                .clickable(onClick = onClick)
                 .padding(start = AppTheme.spacing.small_plus),
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -529,9 +530,9 @@ private fun CompactSelectorRow(
                     fontSize = AppTheme.text.caption
                 )
             }
-            IconButton(
-                onClick = onClick,
-                modifier = Modifier.size(AV_SELECTOR_CONTROL_SIZE)
+            Box(
+                modifier = Modifier.size(AV_SELECTOR_CONTROL_SIZE),
+                contentAlignment = Alignment.Center
             ) {
                 Icon(
                     imageVector = Icons.Filled.KeyboardArrowDown,
