@@ -1,5 +1,12 @@
 package com.zoffcc.applications.trifa.ui
 
+import androidx.compose.material.icons.automirrored.filled.Chat
+import androidx.compose.material.icons.Icons
+import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.Box
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.AppThemeRoot
@@ -28,6 +35,8 @@ fun ExplainerInfoIsRelay(selectedContact: ContactItem?)
 }
 
 val PARAGRAPH_WIDTH = 540.dp
+private val EXPLAINER_TILE_SIZE = 64.dp
+private val EXPLAINER_ICON_SIZE = 30.dp
 
 @Composable
 fun ExplainerToxNotRunning() =
@@ -41,6 +50,18 @@ fun Explainer(headline: String, text: String, content: @Composable () -> Unit = 
         verticalArrangement = Arrangement.Center,
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // HINT: a soft tile with an icon, so that the empty page does not look broken
+        Box(modifier = Modifier.size(EXPLAINER_TILE_SIZE)
+            .clip(AppTheme.shapes.extra_large)
+            .background(AppTheme.colors.base.tonal_background),
+            contentAlignment = Alignment.Center) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.Chat,
+                contentDescription = null,
+                tint = AppTheme.colors.base.tonal_text,
+                modifier = Modifier.size(EXPLAINER_ICON_SIZE)
+            )
+        }
         AppText(
             text = headline,
             modifier = Modifier.padding(top = AppTheme.spacing.large, bottom = AppTheme.spacing.extra_small),
