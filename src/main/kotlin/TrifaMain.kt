@@ -724,16 +724,58 @@ private class WindowBoundsKeeper
 {
     var size: DpSize? = null
     var position: WindowPosition? = null
+
+    // true from leaving fullscreen until the window bounds were set for
+    // the last time. In that time the window bounds are not to be trusted
+    var restore_pending = false
+
+    // when a fullscreen key was last pressed (in milliseconds)
+    var last_key_ms = 0L
 }
 
 // HINT: on Linux (X11) the window manager needs some time to leave
 //       fullscreen. After this time the window bounds are set once more
 private const val FULLSCREEN_RESTORE_DELAY_MS = 400
 
+// HINT: a fullscreen key only works if no fullscreen key was pressed in
+//       this time before it. A held down F11 key sends many key presses,
+//       so only the first one switches. Without the pause the window would
+//       flicker and end up with a wrong size.
+//       must be longer than FULLSCREEN_RESTORE_DELAY_MS
+private const val FULLSCREEN_TOGGLE_PAUSE_MS = 700L
+private const val NANOSECONDS_PER_MILLISECOND = 1000000L
+
+private fun now_ms(): Long
+{
+    return System.nanoTime() / NANOSECONDS_PER_MILLISECOND
+}
+
+/**
+ * Returns true if a fullscreen key was pressed a short time ago, then
+ * this key press must be ignored. Every key press starts the pause again,
+ * so a held down key is ignored until it is released.
+ */
+private fun fullscreen_toggle_too_soon(keeper: WindowBoundsKeeper): Boolean
+{
+    val now = now_ms()
+    val last_key_ms = keeper.last_key_ms
+    keeper.last_key_ms = now
+    if ((last_key_ms != 0L) && ((now - last_key_ms) < FULLSCREEN_TOGGLE_PAUSE_MS))
+    {
+        return true
+    }
+    return false
+}
+
 private fun enter_fullscreen(window_state: WindowState, keeper: WindowBoundsKeeper)
 {
-    keeper.size = window_state.size
-    keeper.position = window_state.position
+    if (!keeper.restore_pending)
+    {
+        // only remember the bounds of a window that is really back in
+        // its normal state
+        keeper.size = window_state.size
+        keeper.position = window_state.position
+    }
     window_state.placement = WindowPlacement.Fullscreen
 }
 
@@ -745,9 +787,11 @@ private fun enter_fullscreen(window_state: WindowState, keeper: WindowBoundsKeep
 private fun leave_fullscreen(window_state: WindowState, keeper: WindowBoundsKeeper)
 {
     window_state.placement = WindowPlacement.Floating
+    keeper.restore_pending = true
     restore_window_bounds(window_state, keeper)
     val timer = javax.swing.Timer(FULLSCREEN_RESTORE_DELAY_MS) {
         restore_window_bounds(window_state, keeper)
+        keeper.restore_pending = false
     }
     timer.isRepeats = false
     timer.start()
@@ -786,6 +830,11 @@ private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState, k
     val is_fullscreen = (window_state.placement == WindowPlacement.Fullscreen)
     if (event.key == Key.F11)
     {
+        if (fullscreen_toggle_too_soon(keeper))
+        {
+            // the key is used up, but nothing happens
+            return true
+        }
         if (is_fullscreen)
         {
             leave_fullscreen(window_state, keeper)
@@ -798,6 +847,10 @@ private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState, k
     }
     if ((event.key == Key.Escape) && is_fullscreen)
     {
+        if (fullscreen_toggle_too_soon(keeper))
+        {
+            return true
+        }
         leave_fullscreen(window_state, keeper)
         return true
     }
