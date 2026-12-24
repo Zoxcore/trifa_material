@@ -40,7 +40,7 @@ private const val CAPTURE_FPS_DEFAULT = -1
 private const val CAPTURE_FPS_UPPER_LIMIT = 120
 private const val AUDIO_CAPTURE_BUFFER_BYTES = 50000
 
-data class AVStateCallState(val call_state: AVState.CALL_STATUS = AVState.CALL_STATUS.CALL_STATUS_NONE, val video_in_popout: Boolean = false, val display_av_stats: Boolean = false)
+data class AVStateCallState(val call_state: AVState.CALL_STATUS = AVState.CALL_STATUS.CALL_STATUS_NONE, val video_in_popout: Boolean = false, val video_out_popout: Boolean = false, val display_av_stats: Boolean = false)
 data class AVStateVideoCaptureFpsState(val videocapfps_state: Int = 0, val videocap_enc_bitrate: Int = 0, val sourceResolution: String = "", val sourceFormat: String = "")
 data class AVStateVideoPlayFpsState(val videoplayfps_state: Int = 0, val videocap_dec_bitrate: Int = 0, val incomingResolution: String = "", val network_rtt: Int = 0, val play_delay: Int = 0)
 
@@ -287,6 +287,7 @@ data class AVState(val a: Int)
         if (value != CALL_STATUS.CALL_STATUS_CALLING)
         {
             avstatestorecallstate.video_in_popout_update(video_in_popout = false)
+            avstatestorecallstate.video_out_popout_update(video_out_popout = false)
         }
         avstatestorecallstate.update(status = value)
         Log.i(TAG, "calling_state_set:" + value)
@@ -898,6 +899,7 @@ interface AVStateStoreCallState
     val state get() = stateFlow.value
     fun update(status: AVState.CALL_STATUS)
     fun video_in_popout_update(video_in_popout: Boolean)
+    fun video_out_popout_update(video_out_popout: Boolean)
     fun display_av_stats(value: Boolean)
 }
 
@@ -930,6 +932,25 @@ fun CoroutineScope.createAVStateStoreCallState(): AVStateStoreCallState
                 Log.i(TAG, "video_in_popout = " + value)
             }
         }
+        // HINT: our own video in its own window. Like the incoming video,
+        //       it can only be switched on while a call is running
+        override fun video_out_popout_update(value: Boolean)
+        {
+            if (value == true)
+            {
+                if (state.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
+                {
+                    mutableStateFlow.value = state.copy(video_out_popout = value)
+                    Log.i(TAG, "video_out_popout = " + value)
+                }
+            }
+            else
+            {
+                mutableStateFlow.value = state.copy(video_out_popout = value)
+                Log.i(TAG, "video_out_popout = " + value)
+            }
+        }
+
         override fun display_av_stats(value: Boolean)
         {
             mutableStateFlow.value = state.copy(display_av_stats = value)
