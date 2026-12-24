@@ -496,12 +496,12 @@ private fun MainAppStart()
                 }
             }
 
-            // ------------ incoming video popup window ------------
-            // ------------ incoming video popup window ------------
+            // ------------ video popout windows (incoming and own) ------------
+            // ------------ video popout windows (incoming and own) ------------
             IncomingVideoPopoutWindow(appIcon)
             OwnVideoPopoutWindow(appIcon)
-            // ------------ incoming video popup window ------------
-            // ------------ incoming video popup window ------------
+            // ------------ video popout windows (incoming and own) ------------
+            // ------------ video popout windows (incoming and own) ------------
         }
         // ----------- main app screen -----------
         // ----------- main app screen -----------
