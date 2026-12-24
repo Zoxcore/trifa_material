@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -28,9 +27,7 @@ import androidx.compose.ui.unit.dp
 
 private val CONFIRM_DIALOG_MAX_WIDTH = 420.dp
 private val CONFIRM_DIALOG_OUTER_PADDING = 24.dp
-private val CONFIRM_DIALOG_CORNER_RADIUS = 28.dp
 private val CONFIRM_DIALOG_BUTTON_CORNER_RADIUS = 12.dp
-private val CONFIRM_DIALOG_ELEVATION = 6.dp
 val CONFIRM_DIALOG_CONTENT_SPACING = 16.dp
 
 /**
@@ -53,9 +50,10 @@ fun ConfirmDialog(title: String,
         modifier = Modifier
             .padding(CONFIRM_DIALOG_OUTER_PADDING)
             .widthIn(max = CONFIRM_DIALOG_MAX_WIDTH),
-        shape = RoundedCornerShape(CONFIRM_DIALOG_CORNER_RADIUS),
+        shape = AppTheme.shapes.dialog,
         containerColor = MaterialTheme.colorScheme.surface,
-        tonalElevation = CONFIRM_DIALOG_ELEVATION,
+        // HINT: no tint from the main color, the dialog is a plain card
+        tonalElevation = 0.dp,
         title = {
             AppText(
                 text = title,

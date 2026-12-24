@@ -21,7 +21,7 @@ class AppShapes(
     val corner_large: Dp = 12.dp,
     val corner_extra_large: Dp = 16.dp,
     val corner_sheet: Dp = 24.dp,
-    val corner_dialog: Dp = 28.dp
+    val corner_dialog: Dp = 16.dp
 )
 {
     // small marks and bars
