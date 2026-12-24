@@ -18,6 +18,10 @@
 
 package com.zoffcc.applications.trifa.navigation
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -150,7 +154,7 @@ fun SidebarLayout(state: SidebarState,
 
     Column(
         modifier = Modifier.randomDebugBorder().width(SIDEBAR_WIDTH)
-            .fillMaxHeight().padding(vertical = AppTheme.spacing.extra_small).selectableGroup(),
+            .fillMaxHeight().background(AppTheme.colors.base.panel_background).padding(vertical = AppTheme.spacing.extra_small).selectableGroup(),
         verticalArrangement = spacedBy(AppTheme.spacing.extra_small),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
@@ -231,9 +235,33 @@ fun SidebarButton(
         }
     },
 ) {
-    val tint = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface
     if (tooltip.isNullOrEmpty())
     {
+        SidebarIcon(selected = selected, icon = icon, contentDescription = contentDescription, onClick = onClick)
+    }
+    else
+    {
+        Tooltip(text = tooltip, textcolor = AppTheme.colors.base.tooltip_text) {
+            SidebarIcon(selected = selected, icon = icon, contentDescription = contentDescription, onClick = onClick)
+        }
+    }
+}
+
+/**
+ * The icon of a sidebar button. The button of the page that is open
+ * gets a tile in a soft color behind its icon.
+ */
+@Composable
+private fun SidebarIcon(selected: Boolean, icon: ImageVector, contentDescription: String, onClick: () -> Unit)
+{
+    var tile_color = Color.Transparent
+    var tint = MaterialTheme.colorScheme.onSurface
+    if (selected)
+    {
+        tile_color = AppTheme.colors.base.tonal_background
+        tint = AppTheme.colors.base.tonal_text
+    }
+    Box(modifier = Modifier.clip(AppTheme.shapes.large).background(tile_color)) {
         AppIconButton(
             icon = icon,
             iconSize = AppTheme.sizes.icon_sidebar,
@@ -241,17 +269,5 @@ fun SidebarButton(
             contentDescription = contentDescription,
             onClick = onClick,
         )
-    }
-    else
-    {
-        Tooltip(text = tooltip, textcolor = AppTheme.colors.base.tooltip_text) {
-            AppIconButton(
-                icon = icon,
-                iconSize = AppTheme.sizes.icon_sidebar,
-                iconTint = tint,
-                contentDescription = contentDescription,
-                onClick = onClick,
-            )
-        }
     }
 }
