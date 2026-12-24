@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Box
@@ -82,6 +83,7 @@ private const val TAG = "trifa.CallPanel"
 private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
 private val CALL_OPTION_BAR_PADDING = 5.dp
 private val CALL_OPTION_ICON_GAP = 5.dp
+private val CALL_OPTION_OWN_VIDEO_ICON_INNER_PADDING = 2.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
 
@@ -512,7 +514,10 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
         }
         Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(CALL_OPTION_ICON_GAP)) {
             // HINT: next to the icon for the incoming video, with a similar icon
+            // HINT: this icon fills more of its square than the icon for the
+            //       incoming video, so it is drawn a little smaller
             CallOptionIcon(tooltip = i18n("ui.call.option_large_own_video"), icon = Icons.Default.OpenInFull,
+                inner_padding = CALL_OPTION_OWN_VIDEO_ICON_INNER_PADDING,
                 onClick = { onOption(CallOption.LARGE_OWN_VIDEO) })
             CallOptionIcon(tooltip = i18n("ui.call.option_h265"), icon = Icons.Default.VideoLabel,
                 tint = call_option_color(state.h265_encoder_on),
@@ -535,17 +540,21 @@ fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Uni
 /**
  * One small clickable option icon with a tooltip.
  * Without [tint] the icon has the normal icon color.
+ * [inner_padding] makes the drawn icon smaller. The square that reacts
+ * to the mouse keeps its size.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = LocalContentColor.current, onClick: () -> Unit)
+private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = LocalContentColor.current,
+                           inner_padding: Dp = 0.dp, onClick: () -> Unit)
 {
     Tooltip(text = tooltip) {
         Icon(
             modifier = Modifier
                 .padding(horizontal = CALL_OPTION_ICON_SIDE_PADDING)
                 .size(CALL_OPTION_ICON_SIZE)
-                .combinedClickable(onClick = onClick),
+                .combinedClickable(onClick = onClick)
+                .padding(inner_padding),
             imageVector = icon,
             contentDescription = tooltip,
             tint = tint
