@@ -26,6 +26,8 @@ class AppSizes(
     val icon_sidebar: Dp = 30.dp,
     // the thin line around circles, cards and boxes
     val border_thin: Dp = 1.dp,
+    // every AppButton and AppTextButton is at least this high
+    val button_height: Dp = 40.dp,
     // how far a part is lifted from what is behind it (its shadow), from lowest to highest
     val elevation_low: Dp = 2.dp,
     val elevation_medium: Dp = 4.dp,
