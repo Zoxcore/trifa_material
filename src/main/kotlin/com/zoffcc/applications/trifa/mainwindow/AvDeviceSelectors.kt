@@ -1,6 +1,8 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.foundation.border
+import androidx.compose.material.icons.filled.ArrowDropDown
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
@@ -28,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AspectRatio
 import androidx.compose.material.icons.filled.Camera
-import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.Mic
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Timer
@@ -493,8 +494,10 @@ private fun CompactSelectorRow(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(AV_SELECTOR_CONTROL_SIZE)
-                .clip(AppTheme.shapes.medium)
-                .background(MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.3f))
+                // HINT: the same box as AppDropdownSelector and the text fields
+                .clip(AppTheme.shapes.field)
+                .background(AppTheme.colors.base.text_field_background)
+                .border(AppTheme.sizes.border_thin, AppTheme.colors.base.field_border, AppTheme.shapes.field)
                 // HINT: the whole row opens the list: icon, texts and arrow
                 .clickable(onClick = onClick)
                 .padding(start = AppTheme.spacing.small_plus),
@@ -535,9 +538,9 @@ private fun CompactSelectorRow(
                 contentAlignment = Alignment.Center
             ) {
                 Icon(
-                    imageVector = Icons.Filled.KeyboardArrowDown,
+                    imageVector = Icons.Filled.ArrowDropDown,
                     contentDescription = "Select",
-                    tint = MaterialTheme.colorScheme.primary,
+                    tint = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.size(AppTheme.sizes.icon_large)
                 )
             }

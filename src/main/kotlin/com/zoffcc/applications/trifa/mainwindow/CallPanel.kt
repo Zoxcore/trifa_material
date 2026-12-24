@@ -1,6 +1,10 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.background
+import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.OpenInFull
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -10,7 +14,6 @@ import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -44,8 +47,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -78,7 +79,8 @@ import com.zoffcc.applications.trifa.ui.Tooltip
 
 private const val TAG = "trifa.CallPanel"
 
-private const val VIDEO_PLACEHOLDER_PICTURE = "Tv-test-pattern-146649_640.png"
+private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
+private val CALL_OPTION_BAR_PADDING = 3.dp
 private val CALL_PANEL_PADDING = 3.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_IN_BOX_PADDING = 5.dp
@@ -258,13 +260,13 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
             .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
         if (kind == IncomingVideoKind.PLACEHOLDER)
         {
-            Tooltip(text = i18n("ui.incoming_video")) {
-                Image(
-                    modifier = framed_box_modifier,
-                    alpha = AppTheme.sizes.video_placeholder_alpha,
-                    contentScale = ContentScale.Crop,
-                    painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
-                    contentDescription = i18n("ui.incoming_video")
+            // HINT: the Tooltip gets the size of the video box, the tile fills it
+            Tooltip(text = i18n("ui.incoming_video"), modifier = box_modifier) {
+                VideoPlaceholderTile(
+                    modifier = Modifier.fillMaxSize()
+                        .clip(AppTheme.shapes.medium_plus)
+                        .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
+                    description = i18n("ui.incoming_video")
                 )
             }
         }
@@ -285,6 +287,23 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
             video(box_modifier)
         }
         VideoInfoText(resolution_text)
+    }
+}
+
+/**
+ * A calm tile with a camera icon. It is shown in a video box while
+ * there is no call.
+ */
+@Composable
+private fun VideoPlaceholderTile(modifier: Modifier, description: String)
+{
+    Box(modifier = modifier.background(AppTheme.colors.base.inactive_background), contentAlignment = Alignment.Center) {
+        Icon(
+            modifier = Modifier.size(VIDEO_PLACEHOLDER_ICON_SIZE),
+            imageVector = Icons.Default.Videocam,
+            tint = AppTheme.colors.base.text_soft,
+            contentDescription = description
+        )
     }
 }
 
@@ -472,7 +491,11 @@ private fun switch_to_next_video_quality(): Int
 @Composable
 fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Unit)
 {
-    Row {
+    // HINT: all option icons sit together in one small bar with round corners
+    Row(modifier = Modifier.padding(top = OWN_VIDEO_TOP_GAP)
+        .clip(AppTheme.shapes.medium_plus)
+        .background(AppTheme.colors.base.window_background)
+        .padding(bottom = CALL_OPTION_BAR_PADDING)) {
         Column {
             CallOptionIcon(tooltip = i18n("ui.call.option_large_video"), icon = Icons.Default.Fullscreen,
                 onClick = { onOption(CallOption.LARGE_INCOMING_VIDEO) })
@@ -597,14 +620,11 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
         if (show_placeholder)
         {
             Tooltip(text = i18n("ui.call.own_video")) {
-                Image(
+                VideoPlaceholderTile(
                     modifier = Modifier.size(box_width, box_height)
                         .clip(AppTheme.shapes.medium_plus)
                         .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus),
-                    alpha = AppTheme.sizes.video_placeholder_alpha,
-                    contentScale = ContentScale.Crop,
-                    painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
-                    contentDescription = i18n("ui.call.own_video")
+                    description = i18n("ui.call.own_video")
                 )
             }
         }
