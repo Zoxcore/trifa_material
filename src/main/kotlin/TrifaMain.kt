@@ -692,7 +692,12 @@ private fun WindowStateWatchers(state: WindowState)
                 WindowPlacement.Floating -> "NORMAL WINDOW"
             }
             //DEBUG_WINDOW_SIZE_LOG//println("[LOG SIZE] Mode: $modeStr | Size: ${size.width.value}x${size.height.value}")
-            onWindowResize(size)
+            // HINT: the fullscreen size is not saved, or the app would
+            //       start that large the next time
+            if (state.placement != WindowPlacement.Fullscreen)
+            {
+                onWindowResize(size)
+            }
         }.launchIn(this)
 
         // 3. Log every single position change across all modes
@@ -703,7 +708,10 @@ private fun WindowStateWatchers(state: WindowState)
                 WindowPlacement.Floating -> "NORMAL WINDOW"
             }
             //DEBUG_WINDOW_SIZE_LOG//println("[LOG POS] Mode: $modeStr | Position: X=${position.x.value}, Y=${position.y.value}")
-            onWindowRelocate(position)
+            if (state.placement != WindowPlacement.Fullscreen)
+            {
+                onWindowRelocate(position)
+            }
         }.launchIn(this)
     }
 }
