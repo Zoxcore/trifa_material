@@ -44,7 +44,7 @@ fun AppDialog(onDismiss: () -> Unit,
     ) {
         Surface(
             shape = AppTheme.shapes.dialog,
-            tonalElevation = APP_DIALOG_ELEVATION,
+            shadowElevation = APP_DIALOG_ELEVATION,
             color = MaterialTheme.colorScheme.surface,
             content = content
         )

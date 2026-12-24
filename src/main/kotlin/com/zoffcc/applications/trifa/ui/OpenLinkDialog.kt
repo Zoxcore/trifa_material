@@ -63,7 +63,8 @@ fun show_open_link_dialog(
                 .widthIn(max = OPEN_LINK_DIALOG_MAX_WIDTH),
             shape = AppTheme.shapes.dialog,
             containerColor = MaterialTheme.colorScheme.surface,
-            tonalElevation = AppTheme.sizes.elevation_high,
+            // HINT: no tint from the main color, the dialog is a plain card
+            tonalElevation = 0.dp,
 
             title = {
                 AppText(
