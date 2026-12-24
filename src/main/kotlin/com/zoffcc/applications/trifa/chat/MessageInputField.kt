@@ -1,5 +1,6 @@
 
 
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
@@ -32,7 +33,6 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.InsertEmoticon
 import androidx.compose.material.icons.filled.Send
@@ -274,7 +274,7 @@ fun MessageInputField(focusRequester: FocusRequester,
     AppTextField(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
-            .padding(AppTheme.spacing.hairline)
+            .padding(horizontal = AppTheme.spacing.small, vertical = AppTheme.spacing.hairline)
             .focusRequester(focusRequester)
             .onPreviewKeyEvent {
                 when {
@@ -325,10 +325,14 @@ fun MessageInputField(focusRequester: FocusRequester,
                     else -> false
                 }
             },
-        colors = TextFieldDefaults.colors(
+        // HINT: the input line has rounder corners than the other text fields
+        shape = AppTheme.shapes.sheet,
+        colors = OutlinedTextFieldDefaults.colors(
             focusedContainerColor = style.background,
             unfocusedContainerColor = style.background,
-            disabledContainerColor = style.background
+            disabledContainerColor = style.background,
+            focusedBorderColor = MaterialTheme.colorScheme.primary,
+            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant
         ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,

@@ -104,6 +104,7 @@ fun AppTextField(value: TextFieldValue,
                  isError: Boolean = false,
                  keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
                  singleLine: Boolean = false,
+                 shape: Shape = AppTheme.shapes.field,
                  colors: TextFieldColors = app_text_field_colors())
 {
     OutlinedTextField(
@@ -118,7 +119,7 @@ fun AppTextField(value: TextFieldValue,
         isError = isError,
         keyboardOptions = keyboardOptions,
         singleLine = singleLine,
-        shape = AppTheme.shapes.field,
+        shape = shape,
         colors = colors
     )
 }
