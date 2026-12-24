@@ -1,5 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
+import androidx.compose.foundation.border
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
@@ -43,8 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -80,7 +79,7 @@ private val PRIVATE_LOCK_BAR_MIN_HEIGHT = 44.dp
 private val PRIVATE_LOCK_CHIP_CORNER_RADIUS = 14.dp
 private val PRIVATE_LOCK_CHIP_HEIGHT = 28.dp
 private val PRIVATE_LOCK_NOTICE_HEIGHT = 32.dp
-private val PRIVATE_LOCK_SIDE_LINE_WIDTH = 3.dp
+private val PRIVATE_LOCK_SIDE_LINE_WIDTH = 2.dp
 private val PRIVATE_LOCK_TOP_LINE_HEIGHT = 2.dp
 private val PRIVATE_LOCK_UNLOCK_BAR_HEIGHT = 40.dp
 
@@ -118,8 +117,10 @@ fun private_lock_short_name(peer_pubkey: String, peer_name: String?): String
 }
 
 /**
- * Draws the orange line at the left edge of the peer list row of the
- * locked peer. Does nothing for all other rows.
+ * Draws an orange line around the peer list row of the locked peer.
+ * Does nothing for all other rows.
+ * HINT: the line follows the round corners of a list row. A straight
+ *       line at the left edge would be cut off by them.
  */
 fun Modifier.privateLockLine(is_locked: Boolean): Modifier
 {
@@ -127,9 +128,7 @@ fun Modifier.privateLockLine(is_locked: Boolean): Modifier
     {
         return this
     }
-    return this.drawBehind {
-        drawRect(color = AppTheme.colors.private_lock.line, size = Size(PRIVATE_LOCK_SIDE_LINE_WIDTH.toPx(), size.height))
-    }
+    return this.border(PRIVATE_LOCK_SIDE_LINE_WIDTH, AppTheme.colors.private_lock.line, AppTheme.shapes.large)
 }
 
 /**
@@ -139,11 +138,13 @@ fun Modifier.privateLockLine(is_locked: Boolean): Modifier
 fun PrivateLockButton(label: String, icon: ImageVector, background_color: Color,
                       text_color: Color, border_color: Color, onClick: () -> Unit)
 {
+    val chip_shape = RoundedCornerShape(PRIVATE_LOCK_CHIP_CORNER_RADIUS)
     Surface(
-        shape = RoundedCornerShape(PRIVATE_LOCK_CHIP_CORNER_RADIUS),
+        shape = chip_shape,
         color = background_color,
         border = BorderStroke(AppTheme.sizes.border_thin, border_color),
-        modifier = Modifier.height(PRIVATE_LOCK_CHIP_HEIGHT).clickable { onClick() }
+        // HINT: clip before clickable, so that the highlight under the mouse is round too
+        modifier = Modifier.height(PRIVATE_LOCK_CHIP_HEIGHT).clip(chip_shape).clickable { onClick() }
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
