@@ -2,13 +2,14 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
@@ -20,8 +21,10 @@ import com.zoffcc.applications.trifa.design.AppTheme
  * AppTheme.sizes.button_height, fill color: "primary" in AppColors.kt).
  *
  *   AppButton      the main action, filled with the main color
- *   AppTextButton  the second choice, with a soft fill ("Cancel")
+ *   AppTextButton  the second choice, with a border and no fill ("Cancel")
  */
+
+private val SECOND_CHOICE_BORDER_WIDTH = 1.5.dp
 
 /**
  * A filled button. [danger] makes it red, for actions that delete something.
@@ -61,8 +64,9 @@ fun AppButton(onClick: () -> Unit,
 }
 
 /**
- * A button with a soft fill and a thin border, for the less important
- * choice (for example "Cancel"). Same shape and height as AppButton.
+ * A button with a border in the main color and no fill, for the less
+ * important choice (for example "Cancel"). Same shape and height as
+ * AppButton.
  */
 @Composable
 fun AppTextButton(onClick: () -> Unit,
@@ -70,12 +74,18 @@ fun AppTextButton(onClick: () -> Unit,
                   enabled: Boolean = true,
                   content: @Composable RowScope.() -> Unit)
 {
-    FilledTonalButton(
+    // HINT: a button that can not be clicked gets a grey border
+    var border_color = MaterialTheme.colorScheme.primary
+    if (!enabled)
+    {
+        border_color = MaterialTheme.colorScheme.outlineVariant
+    }
+    OutlinedButton(
         onClick = onClick,
         modifier = modifier.defaultMinSize(minHeight = AppTheme.sizes.button_height),
         enabled = enabled,
         shape = AppTheme.shapes.button,
-        border = BorderStroke(AppTheme.sizes.border_thin, MaterialTheme.colorScheme.outlineVariant),
+        border = BorderStroke(SECOND_CHOICE_BORDER_WIDTH, border_color),
         content = content
     )
 }
