@@ -1,0 +1,285 @@
+name: Promo Image
+
+# Makes the promo image of the app (promo-linux.png) and puts it on the
+# nightly release.
+#
+# The run is a copy of the job "linux-tor-test" in nightly.yml: the app is
+# started on Linux with Tor, a tester sends messages and files, and a video
+# call is started. The differences to that job:
+#   - before the last screenshot the mouse is moved to an empty place, so
+#     that no tooltip covers the chat
+#   - the app window is saved alone, without the window manager frame
+#   - tools/make_promo_image.sh makes the promo image from that screenshot
+# The normal screenshot-linux-tor.png is made by nightly.yml and is not
+# touched here.
+
+on:
+  push:
+    paths-ignore:
+     - 'README.md'
+     - 'CHANGELOG.md'
+  pull_request:
+    paths-ignore:
+     - 'README.md'
+     - 'CHANGELOG.md'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: dummy
+        default: dummy
+
+jobs:
+  promo-image:
+    runs-on: ubuntu-24.04
+    if: ${{ true }}
+    permissions:
+      contents: write
+    steps:
+        - uses: actions/checkout@v7
+        - name: os version
+          run:  uname -a
+
+#        - name: install deps
+#          run: |
+#               echo "deb http://ubuntu.com $(lsb_release -cs)-proposed main restricted universe multiverse" | sudo tee /etc/apt/sources.list.d/ubuntu-proposed.list
+
+        - name: install deps
+          run: |
+               sudo apt-get update
+               sudo apt-get install openjdk-17-jdk-headless openjdk-17-jdk
+               sudo apt-get install imagemagick
+               sudo apt-get install libv4l-0 libv4l-dev
+               sudo apt-get install xdotool xclip
+               sudo apt-get install x11-apps x11-utils
+               sudo apt-get install lwm fvwm
+               sudo apt-get install xvfb
+               sudo apt-get install libpulse0 libnotify4
+               sudo apt-get install tor
+
+        - name: Add Proposed Repository and Install Modules
+          run: |
+               echo "deb http://archive.ubuntu.com/ubuntu $(lsb_release -cs)-proposed main restricted universe multiverse" | sudo tee /etc/apt/sources.list.d/ubuntu-proposed.list
+               sudo apt-get update
+
+        - name: install deps for fake webcam
+          run: |
+            kernel="$(uname -r)"
+            if (( ${kernel%%.*} < 7 )); then
+             sudo apt-get update
+              sudo apt-get install --yes "linux-modules-extra-${kernel}"
+            fi
+
+        - name: install deps for fake webcam
+          run: |
+               sudo apt-get install v4l2loopback-utils ffmpeg
+
+        - name: start fake webcam
+          run: |
+               pwd
+               git clone https://github.com/whokilleddb/Fake-Stream
+               cd Fake-Stream/
+               ls -al
+               pwd
+               sudo modprobe v4l2loopback card_label="My Fake Webcam" video_nr=10 devices=1 exclusive_caps=1
+               sleep 2
+               ls -al /dev/video*
+               sudo ffmpeg -stream_loop -1 -re -i ./test.mp4 -vcodec rawvideo -threads 0 -f v4l2 /dev/video10 &
+               sleep 10
+               sudo chmod a+rw /dev/video*
+               ls -al /dev/video*
+
+        - name: show installed font packages
+          run: |
+               dpkg -l|grep font
+
+        - name: install fonts
+          run: |
+               sudo apt-get install xfonts-utils xfonts-scalable xfonts-encodings xfonts-base xfonts-75dpi xfonts-100dpi
+               sudo apt-get install fonts-noto-color-emoji
+               sudo apt-get install fonts-dejavu fonts-dejavu-core fonts-freefont-ttf
+               sudo apt-get install xfonts-wqy \
+               xfonts-efont-unicode xfonts-efont-unicode-ib xfonts-intl-chinese xfonts-intl-chinese-big \
+               xfonts-intl-asian xfonts-intl-arabic xfonts-intl-european xfonts-unifont \
+                fonts-dejavu-core \
+                fonts-dejavu-extra \
+                fonts-droid-fallback \
+                fonts-guru \
+                fonts-guru-extra \
+                fonts-horai-umefont \
+                fonts-kacst \
+                fonts-kacst-one \
+                fonts-khmeros-core \
+                fonts-lao \
+                fonts-liberation \
+                fonts-lklug-sinhala \
+                fonts-lohit-guru \
+                fonts-nanum \
+                fonts-noto-cjk \
+                fonts-opensymbol \
+                fonts-roboto \
+                fonts-roboto-hinted \
+                fonts-sil-abyssinica \
+                fonts-sil-padauk \
+                fonts-stix \
+                fonts-symbola \
+                fonts-takao-pgothic \
+                fonts-thai-tlwg \
+                fonts-tibetan-machine \
+                fonts-tlwg-garuda \
+                fonts-tlwg-kinnari \
+                fonts-tlwg-laksaman \
+                fonts-tlwg-loma \
+                fonts-tlwg-mono \
+                fonts-tlwg-norasi \
+                fonts-tlwg-purisa \
+                fonts-tlwg-sawasdee \
+                fonts-tlwg-typewriter \
+                fonts-tlwg-typist \
+                fonts-tlwg-typo \
+                fonts-tlwg-umpush \
+                fonts-tlwg-waree \
+                fonts-unfonts-core
+
+        - name: download tester
+          shell: bash
+          run: |
+               curl -L https://github.com/zoff99/java_tox_tester/archive/refs/heads/master.zip -o master.zip
+               unzip master.zip
+               ls -al java_tox_tester-master/
+               java -version
+               javac -version
+
+        - name: create runscript
+          run: |
+               printf '#!/bin/bash\n' > /tmp/a.sh
+               printf 'xclock -digital -geometry 300x45+100+688 &\n' >> /tmp/a.sh
+               printf '/home/runner/work/trifa_material/trifa_material/gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64/ run &\n' >> /tmp/a.sh
+               printf 'sleep 20\n' >> /tmp/a.sh
+               printf 'xwininfo -id $(xdotool getactivewindow)\n' >> /tmp/a.sh
+               printf 'import -window root /tmp/screenshot-linux_001.png\n' >> /tmp/a.sh
+               printf 'echo "click intro_start" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 2\n' >> /tmp/a.sh
+               printf 'sleep 20\n' >> /tmp/a.sh
+               printf 'import -window root /tmp/screenshot-linux_002.png\n' >> /tmp/a.sh
+               printf 'echo "click tox_start_stop" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'pwd\n' >> /tmp/a.sh
+               printf 'sleep 10\n' >> /tmp/a.sh
+               #######################
+               # press "skip password"
+               printf 'echo "click set_password_skip" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 4\n' >> /tmp/a.sh
+               printf 'import -window root /tmp/screenshot-linux_003.png\n' >> /tmp/a.sh
+               # press "confirm warning"
+               printf 'echo "click skip_warning_continue" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 4\n' >> /tmp/a.sh
+               printf 'import -window root /tmp/screenshot-linux_003a.png\n' >> /tmp/a.sh
+               #######################
+               printf 'sleep 5\n' >> /tmp/a.sh
+               printf 'sleep 60\n' >> /tmp/a.sh
+               printf 'ls -ratl\n' >> /tmp/a.sh
+               printf 'cat /home/runner/work/trifa_material/trifa_material/toxid.txt;echo\n' >> /tmp/a.sh
+               printf 'cd /home/runner/work/trifa_material/trifa_material/java_tox_tester-master/\n' >> /tmp/a.sh
+               printf './do_run.sh $(cat /home/runner/work/trifa_material/trifa_material/toxid.txt) >/home/runner/work/trifa_material/trifa_material/tester.log 2>&1 &\n' >> /tmp/a.sh
+               printf 'sleep 220\n' >> /tmp/a.sh
+               printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 4\n' >> /tmp/a.sh
+               printf 'import -window root /tmp/screenshot-linux_004.png\n' >> /tmp/a.sh
+               printf 'echo "click friend_emoji_toggle" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 2\n' >> /tmp/a.sh
+               printf 'sleep 40\n' >> /tmp/a.sh
+               printf 'fvwm2 &' >> /tmp/a.sh
+               printf 'sleep 20\n' >> /tmp/a.sh
+               printf 'echo "click friend_video_call" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf 'sleep 90\n' >> /tmp/a.sh
+               # HINT: move the mouse to an empty place inside the app window, so that
+               #       no tooltip covers the chat (the emoji picker stays open)
+               printf 'xdotool mousemove 200 560\n' >> /tmp/a.sh
+               printf 'sleep 5\n' >> /tmp/a.sh
+               # the whole screen (only to look at when something went wrong)
+               printf 'import -window root /tmp/promo-screen.png\n' >> /tmp/a.sh
+               # the app window alone, without the frame of the window manager
+               printf 'import -window "$(xdotool search --onlyvisible --name "TRIfA - " | tail -1)" /tmp/promo-window.png\n' >> /tmp/a.sh
+               cat /tmp/a.sh
+               chmod a+rx /tmp/a.sh
+
+        - name: patch-app-fake-webcam
+          run: |
+               pwd
+               ls -al
+               sed -i -e 's#DEBUG_SET_FAKE_WEBCAM = false#DEBUG_SET_FAKE_WEBCAM = true#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               sed -i -e 's#UI_TEST_AUTOMATION_ENABLED = false#UI_TEST_AUTOMATION_ENABLED = true#' src/main/kotlin/com/zoffcc/applications/trifa/uitest/UiTestAutomation.kt
+               git diff||echo "NO ERR"
+
+        - name: patch-app1
+          run: |
+               pwd
+               ls -al
+               sed -i -e 's#PREF__udp_enabled = udp_mode_int#PREF__udp_enabled = 0#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               git diff||echo "NO ERR"
+
+        - name: patch-app2
+          run: |
+               pwd
+               ls -al
+               sed -i -e 's#PREF__local_discovery_enabled = local_discovery_int#PREF__local_discovery_enabled = 0#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               git diff||echo "NO ERR"
+
+        - name: patch-app3
+          run: |
+               pwd
+               ls -al
+               sed -i -e 's#PREF__orbot_enabled_to_int = tox_tor_proxy_int#PREF__orbot_enabled_to_int = 1#' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+               git diff||echo "NO ERR"
+
+        - name: startup-app
+          run: |
+               pwd
+               ls -al
+               ./gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64/ assemble
+               xvfb-run --server-args="-screen 0 1024x768x24" --auto-servernum /tmp/a.sh
+               echo "++++++++++++++++++"
+               echo "++++++++++++++++++"
+               cat /home/runner/work/trifa_material/trifa_material/trifa.log||echo "NO ERR"
+               echo "++++++++++++++++++"
+               echo "++++++++++++++++++"
+               cat /home/runner/work/trifa_material/trifa_material/tester.log||echo "NO ERR"
+
+        - name: make promo image
+          run: |
+               ls -al /tmp/promo-screen.png /tmp/promo-window.png || echo "NO ERR"
+               # HINT: if the app window could not be found, use the whole screen
+               if [ ! -s /tmp/promo-window.png ]; then
+                 echo "app window screenshot is missing, using the whole screen"
+                 cp -av /tmp/promo-screen.png /tmp/promo-window.png
+               fi
+               tools/make_promo_image.sh /tmp/promo-window.png promo-linux.png
+               ls -al promo-linux.png
+
+        - name: upload promo image
+          uses: actions/upload-artifact@v7
+          with:
+            name: promo-linux
+            path: promo-linux.png
+
+        - name: upload screenshots of the run
+          if: always()
+          uses: actions/upload-artifact@v7
+          with:
+            name: promo-run-screenshots
+            path: |
+              /tmp/promo-screen.png
+              /tmp/promo-window.png
+              /tmp/screenshot-linux*.png
+
+        - name: Upload to nightly release
+          uses: ncipollo/release-action@v1
+          if: github.ref == 'refs/heads/master'
+          with:
+            allowUpdates: true
+            tag: nightly
+            omitBodyDuringUpdate: true
+            omitNameDuringUpdate: true
+            prerelease: true
+            replacesArtifacts: true
+            token: ${{ secrets.GITHUB_TOKEN }}
+            artifacts: "promo-linux.png"
