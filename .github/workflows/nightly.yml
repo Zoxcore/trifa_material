@@ -862,6 +862,10 @@ jobs:
                printf '  if grep -q "video_receive_frame_cb_method:11:1" /tmp/app.log; then break; fi\n' >> /tmp/a.sh
                printf 'done\n' >> /tmp/a.sh
                printf 'sleep 30\n' >> /tmp/a.sh
+               # HINT: move the mouse to an empty place inside the app window, so that
+               #       no tooltip covers the chat (the emoji list stays open)
+               printf 'xdotool mousemove 200 560\n' >> /tmp/a.sh
+               printf 'sleep 5\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux.png\n' >> /tmp/a.sh
                cat /tmp/a.sh
                chmod a+rx /tmp/a.sh
@@ -1157,6 +1161,10 @@ jobs:
                printf '  if grep -q "video_receive_frame_cb_method:11:1" /tmp/app.log; then break; fi\n' >> /tmp/a.sh
                printf 'done\n' >> /tmp/a.sh
                printf 'sleep 30\n' >> /tmp/a.sh
+               # HINT: move the mouse to an empty place inside the app window, so that
+               #       no tooltip covers the chat (the emoji list stays open)
+               printf 'xdotool mousemove 200 560\n' >> /tmp/a.sh
+               printf 'sleep 5\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux-tor.png\n' >> /tmp/a.sh
                cat /tmp/a.sh
                chmod a+rx /tmp/a.sh
