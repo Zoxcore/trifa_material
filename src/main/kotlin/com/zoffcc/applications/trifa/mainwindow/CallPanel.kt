@@ -64,6 +64,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.set_toxav_video_send
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.VideoBox
 import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.mainwindow.TopBarCard
+import androidx.compose.ui.text.style.TextOverflow
 
 /*
  * The call area in the top bar.
@@ -79,8 +81,15 @@ import com.zoffcc.applications.trifa.ui.Tooltip
 private const val TAG = "trifa.CallPanel"
 
 private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
-private val CALL_OPTION_BAR_PADDING = 5.dp
-private val CALL_OPTION_ICON_GAP = 5.dp
+// HINT: the space between the edge of the call card and its parts.
+//       The card is 124 high, so 106 are left inside: a video box (88),
+//       a gap (4) and the info text (14). Five option icons (18 each)
+//       with four gaps (4 each) are 106 too
+private val CALL_CARD_PADDING = 9.dp
+private val CALL_OPTION_ICON_GAP = 4.dp
+private val VIDEO_INFO_TEXT_GAP = 4.dp
+// between the two parts of an info text: a dot in the middle of the line
+private const val VIDEO_INFO_TEXT_SEPARATOR = " \u00B7 "
 private val CALL_OPTION_OWN_VIDEO_ICON_INNER_PADDING = 2.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
@@ -109,13 +118,22 @@ fun CallPanel(videoInProcessor: VideoStreamProcessor)
         AVState.CALL_STATUS.CALL_STATUS_CALLING,
         AVState.CALL_STATUS.CALL_STATUS_ENDING ->
         {
-            // HINT: the three parts stand side by side with the same height and the same top edge
-            Row(modifier = Modifier.randomDebugBorder(),
-                horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
-                IncomingVideoBox(call_state = current_callstate2.call_state, videoInProcessor = videoInProcessor)
-                CallOptionIcons()
-                OwnVideoBox(call_state = current_callstate2.call_state,
-                    in_popout_window = current_callstate2.video_out_popout)
+            // HINT: the level bars are only drawn while there is audio to show
+            val show_audio_levels = !no_call_and_no_group_video(current_callstate2.call_state)
+            // HINT: one card. The parts stand side by side with the same top edge:
+            //       level bar | incoming video | call options | own video | level bar
+            TopBarCard(modifier = Modifier.randomDebugBorder().height(AppTheme.sizes.top_bar_media_height)) {
+                Row(modifier = Modifier.padding(CALL_CARD_PADDING),
+                    horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
+                    AudioLevelBarUpright(kind = AudioLevelKind.HEARD,
+                        height = AppTheme.sizes.top_bar_video_height, active = show_audio_levels)
+                    IncomingVideoBox(call_state = current_callstate2.call_state, videoInProcessor = videoInProcessor)
+                    CallOptionIcons()
+                    OwnVideoBox(call_state = current_callstate2.call_state,
+                        in_popout_window = current_callstate2.video_out_popout)
+                    AudioLevelBarUpright(kind = AudioLevelKind.SENT,
+                        height = AppTheme.sizes.top_bar_video_height, active = show_audio_levels)
+                }
             }
         }
     }
@@ -232,7 +250,7 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
     val current_vplayfps_state by avstatestorevplayfpsstate.stateFlow.collectAsState()
     IncomingVideoBoxLayout(
         kind = kind,
-        resolution_text = " " + current_vplayfps_state.incomingResolution,
+        resolution_text = "" + current_vplayfps_state.incomingResolution,
         video = { video_modifier ->
             VideoBox(processor = videoInProcessor, modifier = video_modifier)
         }
@@ -250,7 +268,7 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
 {
     Column {
         // HINT: a fixed size, the box does not grow when the window gets wider
-        val box_modifier = Modifier.size(AppTheme.sizes.video_in_box_width, AppTheme.sizes.top_bar_media_height)
+        val box_modifier = Modifier.size(AppTheme.sizes.video_in_box_width, AppTheme.sizes.top_bar_video_height)
         val framed_box_modifier = box_modifier
             .clip(AppTheme.shapes.medium_plus)
             .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
@@ -282,7 +300,13 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
         {
             video(box_modifier)
         }
-        VideoInfoText(resolution_text)
+        var info_text = resolution_text
+        if (kind == IncomingVideoKind.PLACEHOLDER)
+        {
+            // HINT: no call, so there is nothing to tell
+            info_text = ""
+        }
+        VideoInfoText(text = info_text, width = AppTheme.sizes.video_in_box_width)
     }
 }
 
@@ -304,15 +328,39 @@ private fun VideoPlaceholderTile(modifier: Modifier, description: String)
 }
 
 /**
- * One small line of text below a video box (resolution, format).
+ * One small line of text below a video box (resolution, format). It is
+ * as wide as the box and keeps its height with an empty [text], so
+ * nothing moves when a call starts.
  */
 @Composable
-private fun VideoInfoText(text: String)
+private fun VideoInfoText(text: String, width: Dp)
 {
     AppText(text,
-        fontSize = AppTheme.text.small,
-        modifier = Modifier.height(AppTheme.sizes.video_stats_text_height),
+        fontSize = AppTheme.text.very_small,
+        lineHeight = AppTheme.text.caption,
+        color = AppTheme.colors.base.text_soft,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.padding(top = VIDEO_INFO_TEXT_GAP)
+            .size(width, AppTheme.sizes.video_stats_text_height),
+        overflow = TextOverflow.Ellipsis,
         maxLines = 1)
+}
+
+/**
+ * Joins the two parts of an info text with a dot between them.
+ * An empty part is left out.
+ */
+fun video_info_text(first: String, second: String): String
+{
+    if (first.isEmpty())
+    {
+        return second
+    }
+    if (second.isEmpty())
+    {
+        return first
+    }
+    return first + VIDEO_INFO_TEXT_SEPARATOR + second
 }
 
 // ---------------------------------------------------------------------
@@ -486,12 +534,9 @@ private fun switch_to_next_video_quality(): Int
 @Composable
 fun CallOptionIconsLayout(state: CallOptionsState, onOption: (CallOption) -> Unit)
 {
-    // HINT: all option icons sit together in one bar with round corners.
-    //       The bar is as high as the video boxes
-    Row(modifier = Modifier.height(AppTheme.sizes.top_bar_media_height)
-        .clip(AppTheme.shapes.medium_plus)
-        .background(AppTheme.colors.base.window_background)
-        .padding(vertical = CALL_OPTION_BAR_PADDING)) {
+    // HINT: the option icons stand in two columns between the video
+    //       boxes. They use the full height inside the call card
+    Row(modifier = Modifier.fillMaxHeight()) {
         // HINT: both columns start at the top with the same gaps, so the
         //       icons of the two columns stand in the same lines
         Column(modifier = Modifier.fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(CALL_OPTION_ICON_GAP)) {
@@ -636,8 +681,13 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
         {
             video(Modifier.size(box_width, box_height))
         }
-        VideoInfoText(resolution_text)
-        VideoInfoText(format_text)
+        var info_text = video_info_text(resolution_text, format_text)
+        if (show_placeholder)
+        {
+            // HINT: no call, so there is nothing to tell
+            info_text = ""
+        }
+        VideoInfoText(text = info_text, width = box_width)
     }
 }
 
