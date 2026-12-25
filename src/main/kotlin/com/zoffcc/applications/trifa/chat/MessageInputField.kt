@@ -6,7 +6,6 @@ import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
-import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
@@ -66,7 +65,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupProperties
-import com.vanniktech.emoji.search.SearchEmojiManager
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.Tooltip
@@ -205,58 +203,20 @@ fun MessageInputField(focusRequester: FocusRequester,
                     .background(MaterialTheme.colorScheme.background)
             )
             {
-                var li = -1
-                try {
-                    li = inputTextV.text.lastIndexOf(string = ":", ignoreCase = true)
-                } catch(e: Exception)
+                val emoji_query = find_emoji_query(inputTextV)
+                if (emoji_query != null)
                 {
-                    IgnoredErrors.log("MessageInputField.kt:MessageInputField", e)
-                }
-                if (li != -1)
-                {
-                    var emoji_search_str = ""
-                    try {
-                        if ((inputTextV.text.length - li) <= MAX_EMOJI_POP_SEARCH_LEN)
-                        {
-                            emoji_search_str = inputTextV.text.takeLast(inputTextV.text.length - li - 1)
-                        }
-                    } catch(e: Exception)
-                    {
-                        IgnoredErrors.log("MessageInputField.kt:MessageInputField#2", e)
-                    }
-                    SearchEmojiManager().search(query = emoji_search_str).take(MAX_EMOJI_POP_RESULT)
+                    search_emojis(emoji_query.name)
                         .forEach {
                             Row(modifier = Modifier.fillMaxWidth().height(EMOJI_BUTTON_SIZE).randomDebugBorder()) {
-                                val emojistr = it.emoji.unicode
+                                val emojistr = it.emoji
                                 val placeholder = "?"
                                 var curtext by remember { mutableStateOf(placeholder) }
                                 val scope = rememberCoroutineScope()
-                                Tooltip(text = it.shortcode) {
+                                Tooltip(text = it.name) {
                                     IconButton(modifier = Modifier.width(EMOJI_BUTTON_SIZE).height(EMOJI_BUTTON_SIZE),
                                         onClick = {
-                                            var li2 = -1
-                                            try
-                                            {
-                                                li2 = inputTextV.text.lastIndexOf(string = ":", ignoreCase = true)
-                                            } catch (e: Exception)
-                                            {
-                                                IgnoredErrors.log("MessageInputField.kt:MessageInputField#3", e)
-                                            }
-                                            if (li2 != -1)
-                                            {
-                                                try
-                                                {
-                                                    if ((inputTextV.text.length - li2) <= MAX_EMOJI_POP_SEARCH_LEN)
-                                                    {
-                                                        val new_input_text = inputTextV.text.take(li2) + emojistr
-                                                        val new_selection = TextRange(new_input_text.length)
-                                                        inputTextV = TextFieldValue(text = new_input_text, selection = new_selection)
-                                                    }
-                                                } catch (e: Exception)
-                                                {
-                                                    IgnoredErrors.log("MessageInputField.kt:MessageInputField#4", e)
-                                                }
-                                            }
+                                            inputTextV = insert_emoji(inputTextV, emoji_query, emojistr)
                                         }) {
                                         AppText(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
                                         scope.launch {
