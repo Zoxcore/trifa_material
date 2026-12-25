@@ -51,7 +51,9 @@ class AppSizes(
     val group_peer_height: Dp = 33.dp,
 
     // the top bar and the status bar
-    val main_top_tab_height: Dp = 172.dp,
+    // HINT: the full top bar: the space above the cards (8), the cards
+    //       (top_bar_media_height) and the same space below them (8)
+    val main_top_tab_height: Dp = 140.dp,
     // HINT: the three cards of the top bar (Tox controls, call area,
     //       device selectors) all have this height, so that the top bar
     //       looks tidy
