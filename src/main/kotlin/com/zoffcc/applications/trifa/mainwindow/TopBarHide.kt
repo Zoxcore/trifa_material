@@ -9,7 +9,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.design.AppTheme
-import com.zoffcc.applications.trifa.design.components.AppIconButton
+import com.zoffcc.applications.trifa.ui.Tooltip
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.size
+import androidx.compose.material3.Icon
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import global_prefs
 
@@ -66,6 +74,7 @@ fun save_top_bar_hidden_pref(hidden: Boolean)
  * With [enabled] false (a call is active) a click does nothing.
  * It only uses its parameters.
  */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun TopBarHideButton(hidden: Boolean, enabled: Boolean, onToggle: () -> Unit)
 {
@@ -76,13 +85,22 @@ fun TopBarHideButton(hidden: Boolean, enabled: Boolean, onToggle: () -> Unit)
         tooltip = i18n("ui.topbar.show")
         icon = Icons.Filled.KeyboardArrowDown
     }
-    // HINT: AppIconButton shows [contentDescription] as its tooltip
-    AppIconButton(
-        icon = icon,
-        iconSize = AppTheme.sizes.icon_button,
-        iconTint = AppTheme.colors.base.icon,
-        enabled = enabled,
-        contentDescription = tooltip,
-        onClick = onToggle
-    )
+    var icon_tint = AppTheme.colors.base.icon
+    if (!enabled)
+    {
+        icon_tint = AppTheme.colors.base.text_soft
+    }
+    // HINT: a square box as high as the buttons next to it
+    Tooltip(text = tooltip) {
+        Box(modifier = Modifier.size(TOP_BAR_CARD_CONTROL_HEIGHT)
+            .clip(AppTheme.shapes.button)
+            .clickable(enabled = enabled, onClick = onToggle),
+            contentAlignment = Alignment.Center) {
+            Icon(
+                modifier = Modifier.size(AppTheme.sizes.icon_button),
+                imageVector = icon,
+                tint = icon_tint,
+                contentDescription = tooltip)
+        }
+    }
 }
