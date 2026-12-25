@@ -6,6 +6,8 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
+import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_CARD_CONTROL_HEIGHT
+import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_CARD_PADDING
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -40,7 +42,7 @@ import kotlinx.coroutines.isActive
 import com.zoffcc.applications.trifa.ui.Tooltip
 
 // HINT: sizes that only this file uses
-private val HEALTH_BUTTON_WIDTH = 35.dp
+private val HEALTH_BUTTON_WIDTH = 36.dp
 
 /*
  * The first row of the top bar: the start/stop button, the online state
@@ -72,7 +74,7 @@ class ToxControlRowState(
  * function below only draws.
  */
 @Composable
-fun ToxControlRow(start_state: ToxStartState)
+fun ToxControlRow(start_state: ToxStartState, modifier: Modifier = Modifier)
 {
     if (globalstore.getApp_startup())
     {
@@ -103,6 +105,7 @@ fun ToxControlRow(start_state: ToxStartState)
     )
 
     ToxControlRowLayout(
+        modifier = modifier,
         state = state,
         onStartStop = ui_test_clickable("tox_start_stop") {
             if (start_state.tox_running_state == "running")
@@ -142,23 +145,23 @@ fun start_button_display_text(state_text: String): String
     return state_text
 }
 
-private val START_BUTTON_WIDTH = 140.dp
-private val SELF_ONLINE_BUTTON_WIDTH = 85.dp
-private val SELF_ONLINE_DOT_SIZE = 16.dp
+private val SELF_ONLINE_BUTTON_WIDTH = 64.dp
+private val SELF_ONLINE_DOT_SIZE = 12.dp
 private val NOISE_BORDER_WIDTH = 3.dp
 
 /**
  * Draws the start/stop button, the online state button and the health
- * button. It only uses [state] and [onStartStop], so its look can be
- * changed without touching any Tox code.
+ * button. All three have the same height. The start button takes the
+ * width that the other two leave free. It only uses its parameters, so
+ * its look can be changed without touching any Tox code.
  */
 @Composable
-fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
+fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit, modifier: Modifier = Modifier)
 {
-    Row(Modifier.wrapContentHeight(), Arrangement.spacedBy(AppTheme.spacing.extra_small_plus),
+    Row(modifier.wrapContentHeight(), Arrangement.spacedBy(TOP_BAR_CARD_PADDING),
         verticalAlignment = Alignment.CenterVertically) {
-        AppButton(modifier = Modifier.width(START_BUTTON_WIDTH), onClick = onStartStop) {
-            AppText(state.start_button_text)
+        AppButton(modifier = Modifier.weight(1f).height(TOP_BAR_CARD_CONTROL_HEIGHT), onClick = onStartStop) {
+            AppText(state.start_button_text, maxLines = 1)
         }
 
         var noise_border_width = 0.dp
@@ -171,7 +174,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
         Tooltip(text = state.self_online_text) {
             // HINT: the 2 buttons below only show a state, a click does nothing
             Button(
-                modifier = Modifier.width(SELF_ONLINE_BUTTON_WIDTH),
+                modifier = Modifier.width(SELF_ONLINE_BUTTON_WIDTH).height(TOP_BAR_CARD_CONTROL_HEIGHT),
                 shape = AppTheme.shapes.button,
                 onClick = {},
                 border = BorderStroke(noise_border_width, noise_border_color),
@@ -189,7 +192,7 @@ fun ToxControlRowLayout(state: ToxControlRowState, onStartStop: () -> Unit)
             //       a highlight under the mouse, which looked broken on the
             //       two colors. A click on it does nothing anyway
             Row(modifier = Modifier.width(HEALTH_BUTTON_WIDTH)
-                .height(AppTheme.sizes.button_height)
+                .height(TOP_BAR_CARD_CONTROL_HEIGHT)
                 .clip(AppTheme.shapes.button)) {
                 // left half: the health of the Tox network
                 Box(modifier = Modifier.weight(1f).fillMaxHeight().background(health_color(state.network_health)))
