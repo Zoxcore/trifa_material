@@ -3,7 +3,8 @@
 import androidx.compose.material3.TextFieldDefaults
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
-import com.zoffcc.applications.trifa.design.components.AppTextField
+import com.zoffcc.applications.trifa.design.components.AppMessageTextField
+import androidx.compose.foundation.text.input.TextFieldState
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -116,10 +117,10 @@ fun MessageInputField(focusRequester: FocusRequester,
                       onPasteImage: (() -> Boolean)? = null,
                       sendText: (String) -> Unit)
 {
-    var inputTextV by remember {
-        val textFieldValue = TextFieldValue(text = "")
-        mutableStateOf(textFieldValue)
-    }
+    // HINT: input_state holds the text, inputTextV is the simple way to use it
+    val input_state = remember { TextFieldState() }
+    val input_text = remember { MessageInputText(input_state) }
+    var inputTextV by input_text
     // HINT: names for automated tests. They do nothing in normal builds, see UiTestAutomation.kt
     UiTestTextTarget(testNamePrefix + "_message_input") { inputTextV = TextFieldValue(text = it) }
     ui_test_clickable(testNamePrefix + "_message_focus") { focusRequester.requestFocus() }
@@ -186,7 +187,20 @@ fun MessageInputField(focusRequester: FocusRequester,
         focusRequester.requestFocus()
     }
     EmojiSuggestionPopup(input = inputTextV, state = emoji_state, on_pick = pick_emoji)
-    AppTextField(
+    val input_transformation = remember {
+        message_input_transformation { old_input, typed_input ->
+            var new_input = typed_input
+            if (!emoji_state.closed)
+            {
+                new_input = finish_emoji_name(old_input, typed_input)
+            }
+            emoji_state.text_changed(new_input)
+            new_input
+        }
+    }
+    AppMessageTextField(
+        state = input_state,
+        inputTransformation = input_transformation,
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
             .padding(AppTheme.spacing.hairline)
@@ -244,9 +258,6 @@ fun MessageInputField(focusRequester: FocusRequester,
                     else -> false
                 }
             },
-        // HINT: the input line is a plain filled field without a border,
-        //       that fits the bars around it better than a box
-        filled = true,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = style.background,
             unfocusedContainerColor = style.background,
@@ -256,18 +267,8 @@ fun MessageInputField(focusRequester: FocusRequester,
             capitalization = KeyboardCapitalization.None,
             autoCorrect = false,
         ),
-        value = inputTextV,
         placeholder = {
             AppText(text = style.placeholder, fontSize = AppTheme.text.body)
-        },
-        onValueChange = {
-            var new_input = it
-            if (!emoji_state.closed)
-            {
-                new_input = finish_emoji_name(inputTextV, it)
-            }
-            inputTextV = new_input
-            emoji_state.text_changed(new_input)
         },
         trailingIcon = {
             if (inputTextV.text.isNotEmpty()) {

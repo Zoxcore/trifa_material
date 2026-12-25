@@ -2,6 +2,9 @@
 
 package com.zoffcc.applications.trifa.design.components
 
+import androidx.compose.foundation.text.input.InputTransformation
+import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.material3.TextField
 import androidx.compose.foundation.text.KeyboardOptions
@@ -14,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import com.zoffcc.applications.trifa.design.AppTheme
 
@@ -92,59 +94,30 @@ fun AppTextField(value: String,
 }
 
 /**
- * The same field for code that needs the cursor position (the message
- * input). With [filled] it is a plain filled field with square corners
- * and no border; then give it TextFieldDefaults.colors as [colors].
+ * The message input line of a chat: a plain filled field with square
+ * corners and no border.
+ *
+ * HINT: the text is kept in a TextFieldState. That is important here:
+ *       with a normal value a fast typed letter can bring back an old
+ *       text that the code has just changed or deleted.
  */
 @Composable
-fun AppTextField(value: TextFieldValue,
-                 onValueChange: (TextFieldValue) -> Unit,
-                 modifier: Modifier = Modifier,
-                 enabled: Boolean = true,
-                 readOnly: Boolean = false,
-                 textStyle: TextStyle = LocalTextStyle.current,
-                 placeholder: @Composable (() -> Unit)? = null,
-                 trailingIcon: @Composable (() -> Unit)? = null,
-                 isError: Boolean = false,
-                 keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
-                 singleLine: Boolean = false,
-                 filled: Boolean = false,
-                 colors: TextFieldColors = app_text_field_colors())
+fun AppMessageTextField(state: TextFieldState,
+                        inputTransformation: InputTransformation,
+                        modifier: Modifier = Modifier,
+                        placeholder: @Composable (() -> Unit)? = null,
+                        trailingIcon: @Composable (() -> Unit)? = null,
+                        keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+                        colors: TextFieldColors = TextFieldDefaults.colors())
 {
-    if (filled)
-    {
-        // HINT: a plain filled field with square corners and no border,
-        //       for the message input line of a chat
-        TextField(
-            value = value,
-            onValueChange = onValueChange,
-            modifier = modifier,
-            enabled = enabled,
-            readOnly = readOnly,
-            textStyle = textStyle,
-            placeholder = placeholder,
-            trailingIcon = trailingIcon,
-            isError = isError,
-            keyboardOptions = keyboardOptions,
-            singleLine = singleLine,
-            shape = RectangleShape,
-            colors = colors
-        )
-        return
-    }
-    OutlinedTextField(
-        value = value,
-        onValueChange = onValueChange,
+    TextField(
+        state = state,
+        inputTransformation = inputTransformation,
         modifier = modifier,
-        enabled = enabled,
-        readOnly = readOnly,
-        textStyle = textStyle,
-        placeholder = placeholder,
+        placeholder = { placeholder?.invoke() },
         trailingIcon = trailingIcon,
-        isError = isError,
         keyboardOptions = keyboardOptions,
-        singleLine = singleLine,
-        shape = AppTheme.shapes.field,
+        shape = RectangleShape,
         colors = colors
     )
 }
