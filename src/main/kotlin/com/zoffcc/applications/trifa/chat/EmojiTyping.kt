@@ -13,7 +13,7 @@ import com.zoffcc.applications.trifa.IgnoredErrors
  *     insert_emoji()       puts the emoji into the text
  *
  * Nothing in this file draws anything. The popup with the emojis is in
- * MessageInputField.kt.
+ * EmojiSuggestionPopup.kt.
  */
 
 // so many letters must follow the ":" before emojis are suggested

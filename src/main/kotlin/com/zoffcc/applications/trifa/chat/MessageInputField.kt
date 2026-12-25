@@ -27,7 +27,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -73,10 +71,6 @@ import com.zoffcc.applications.trifa.ui.Tooltip
 private val EMOJI_BOX_GAP_ABOVE_INPUT = 10.dp
 private val EMOJI_BUTTON_SIZE = 40.dp
 private val EMOJI_CATEGORY_BUTTON_SIZE = 30.dp
-private val EMOJI_TYPING_BOX_CORNER_RADIUS = 18.dp
-private val EMOJI_TYPING_BOX_HEIGHT = 40.dp
-private val EMOJI_TYPING_BOX_OFFSET_Y = 70.dp
-private val EMOJI_TYPING_BOX_WIDTH = 305.dp
 
 /*
  * The text input field at the bottom of a chat. The friend chat (SendMessage)
@@ -140,15 +134,7 @@ fun MessageInputField(focusRequester: FocusRequester,
     {
         inputTextV = TextFieldValue(text = "")
     }
-    val emoji_typing_box_offset_x_px_init = 2.dp.DpAsPx.toInt()
     var show_emoji_popup by remember { mutableStateOf(false) }
-    val show_typing_emoji_popup by remember { mutableStateOf(true) }
-    var emoji_typing_box_offset_x_px by remember { mutableStateOf(emoji_typing_box_offset_x_px_init) }
-    var emoji_typing_box_offset_y_px by remember { mutableStateOf(0) }
-    emoji_typing_box_offset_x_px = emoji_typing_box_offset_x_px_init
-    emoji_typing_box_offset_y_px = -(EMOJI_TYPING_BOX_OFFSET_Y).DpAsPx.toInt()
-    @Suppress("UNUSED_VARIABLE")
-    val single_letter = 5.dp.DpAsPx.toInt()
 
     LaunchedEffect(replyingTo) {
         if ((replyingTo != null) && (replyingToText != null)) {
@@ -188,49 +174,17 @@ fun MessageInputField(focusRequester: FocusRequester,
         }
     }
 
-    if (show_typing_emoji_popup)
-    {
-        Popup(alignment = Alignment.BottomStart,
-            properties = PopupProperties(focusable = false, dismissOnClickOutside = true),
-            onDismissRequest = {},
-            offset = IntOffset(emoji_typing_box_offset_x_px, emoji_typing_box_offset_y_px)) {
-            Row(
-                Modifier
-                    .size(EMOJI_TYPING_BOX_WIDTH, EMOJI_TYPING_BOX_HEIGHT)
-                    .randomDebugBorder()
-                    .padding(top = AppTheme.spacing.hairline, bottom = AppTheme.spacing.hairline)
-                    .clip(RoundedCornerShape(EMOJI_TYPING_BOX_CORNER_RADIUS, EMOJI_TYPING_BOX_CORNER_RADIUS, EMOJI_TYPING_BOX_CORNER_RADIUS, EMOJI_TYPING_BOX_CORNER_RADIUS))
-                    .background(MaterialTheme.colorScheme.background)
-            )
-            {
-                val emoji_query = find_emoji_query(inputTextV)
-                if (emoji_query != null)
-                {
-                    search_emojis(emoji_query.name)
-                        .forEach {
-                            Row(modifier = Modifier.fillMaxWidth().height(EMOJI_BUTTON_SIZE).randomDebugBorder()) {
-                                val emojistr = it.emoji
-                                val placeholder = "?"
-                                var curtext by remember { mutableStateOf(placeholder) }
-                                val scope = rememberCoroutineScope()
-                                Tooltip(text = it.name) {
-                                    IconButton(modifier = Modifier.width(EMOJI_BUTTON_SIZE).height(EMOJI_BUTTON_SIZE),
-                                        onClick = {
-                                            inputTextV = insert_emoji(inputTextV, emoji_query, emojistr)
-                                        }) {
-                                        AppText(text = curtext, fontFamily = NotoEmojiFont, color = AppTheme.colors.chat.emoji_text, fontSize = AppTheme.text.emoji, maxLines = 1)
-                                        scope.launch {
-                                            delay(EMOJI_GLYPH_SHOW_DELAY_MS)
-                                            curtext = emojistr
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                }
-            }
+    val emoji_state = remember { EmojiSuggestionState() }
+    val pick_emoji: (EmojiSuggestion) -> Unit = { suggestion ->
+        val emoji_query = find_emoji_query(inputTextV)
+        if (emoji_query != null)
+        {
+            inputTextV = insert_emoji(inputTextV, emoji_query, suggestion.emoji)
         }
+        // HINT: after a click with the mouse the user can go on typing
+        focusRequester.requestFocus()
     }
+    EmojiSuggestionPopup(input = inputTextV, state = emoji_state, on_pick = pick_emoji)
     AppTextField(
         modifier = Modifier.fillMaxWidth()
             .background(MaterialTheme.colorScheme.background)
@@ -238,6 +192,10 @@ fun MessageInputField(focusRequester: FocusRequester,
             .focusRequester(focusRequester)
             .onPreviewKeyEvent {
                 when {
+                    // HINT: first the keys of the emoji popup. If it is open, Enter
+                    //       takes the emoji and does not send the message
+                    handle_emoji_key(it, inputTextV, emoji_state, pick_emoji) -> true
+
                     ((onPasteImage != null) && it.isCtrlPressed && it.key == Key.V && it.type == KeyEventType.KeyDown) -> {
                         // HINT: true means a picture from the clipboard was sent, so the key is used up
                         onPasteImage()
@@ -303,6 +261,7 @@ fun MessageInputField(focusRequester: FocusRequester,
         },
         onValueChange = {
             inputTextV = it
+            emoji_state.text_changed(it)
         },
         trailingIcon = {
             if (inputTextV.text.isNotEmpty()) {
