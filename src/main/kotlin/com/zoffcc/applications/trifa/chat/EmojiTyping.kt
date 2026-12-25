@@ -90,8 +90,9 @@ private fun is_emoji_name_char(c: Char): Boolean
 
 /**
  * Returns the emojis that fit to [name], the best ones first: the emoji
- * with exactly this name, then the names that start with it, then all
- * others. Of equally good names the shorter one is first. Never throws.
+ * with exactly this name, then the emojis that the user picks most, then
+ * the names that start with it, then all others. Of equally good names
+ * the shorter one is first. Never throws.
  */
 fun search_emojis(name: String): List<EmojiSuggestion>
 {
@@ -100,8 +101,15 @@ fun search_emojis(name: String): List<EmojiSuggestion>
         val found: List<EmojiSuggestion> = SearchEmojiManager().search(query = name).map {
             EmojiSuggestion(emoji = it.emoji.unicode, name = it.shortcode)
         }
+        // HINT: these rules are tried from top to bottom. "false" comes before
+        //       "true", that is why there is a "!" in front of them
         return found
-            .sortedWith(compareBy({ emoji_match_rank(it, name) }, { it.name.length }))
+            .sortedWith(compareBy(
+                { !it.name.equals(name, ignoreCase = true) },
+                { -EmojiUsage.count(it.emoji) },
+                { !it.name.startsWith(name, ignoreCase = true) },
+                { it.name.length }
+            ))
             // HINT: an emoji can have more than one name, show it only once
             .distinctBy { it.emoji }
             .take(EMOJI_SUGGESTIONS_MAX)
@@ -111,20 +119,6 @@ fun search_emojis(name: String): List<EmojiSuggestion>
         IgnoredErrors.log("EmojiTyping.kt:search_emojis", e)
     }
     return emptyList()
-}
-
-// HINT: a smaller number is a better match
-private fun emoji_match_rank(suggestion: EmojiSuggestion, name: String): Int
-{
-    if (suggestion.name.equals(name, ignoreCase = true))
-    {
-        return 0
-    }
-    if (suggestion.name.startsWith(name, ignoreCase = true))
-    {
-        return 1
-    }
-    return 2
 }
 
 /**
@@ -172,6 +166,7 @@ fun finish_emoji_name(old_input: TextFieldValue, new_input: TextFieldValue): Tex
         // there is no emoji with exactly this name
         return new_input
     }
+    EmojiUsage.picked(best_match.emoji)
     // HINT: "end + 1" also removes the second ":"
     return insert_emoji(new_input, query.copy(end = query.end + 1), best_match.emoji)
 }
