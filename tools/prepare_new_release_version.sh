@@ -35,7 +35,17 @@ cur_m_version=$(cat "$f1" | grep 'version = "' | head -1 | \
 	sed -e 's#"$##')
 
 echo "$cur_m_version"
-next_m_version=$(echo "$cur_m_version"|awk -F. -v OFS=. 'NF==1{print ++$NF}; NF>1{if(length($NF+1)>length($NF))$(NF-1)++; $NF=sprintf("%0*d", length($NF), ($NF+1)%(10^length($NF))); print}')
+
+# only the last number is increased: 1.0.9 -> 1.0.10, 1.0.99 -> 1.0.100
+# the numbers before it are never changed here, only a human does that (in build.gradle.kts)
+if ! [[ "$cur_m_version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+	echo "ERROR: version must look like 1.2.3 but it is: ""$cur_m_version"
+	exit 1
+fi
+upper_version_numbers="${cur_m_version%.*}"
+last_version_number="${cur_m_version##*.}"
+# "10#" reads the number as decimal, also if it starts with 0
+next_m_version="$upper_version_numbers"".""$[ 10#$last_version_number + 1 ]"
 
 echo "$next_m_version"
 
@@ -49,7 +59,3 @@ tag_name='v'"$next_m_version"
 
 git commit -m "$commit_message" "$f1" "$f2"
 git tag -a "$tag_name" -m "$tag_name"
-
-
-
-
