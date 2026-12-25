@@ -187,7 +187,10 @@ fun App()
                         // HINT: the top bar is a panel of its own, like the sidebar
                         Column(Modifier.fillMaxWidth().background(AppTheme.colors.base.panel_background)) {
                         Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
-                            .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small)) {
+                            // HINT: the space at the end keeps the last card away from
+                            //       the edge of the window in a narrow window
+                            .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small,
+                                end = AppTheme.spacing.small)) {
                             // HINT: the first card: start button and states in the first
                             //       row, below it the data folder and our Tox ID
                             TopBarCard(modifier = Modifier.randomDebugBorder().width(TOP_BAR_CONTROL_CARD_WIDTH)) {
