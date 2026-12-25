@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 /*
@@ -63,7 +62,7 @@ fun PeerPic(user: User, color: Color, ui_scale: Float) {
     val imageSize = calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale)
 
     val painter = user.picture?.let {
-        painterResource(it)
+        avatar_picture_painter(it)
     } ?: object : Painter() {
         override val intrinsicSize: Size = Size(imageSize, imageSize)
 
