@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -45,7 +44,7 @@ fun AppDialog(onDismiss: () -> Unit,
         Surface(
             shape = AppTheme.shapes.dialog,
             shadowElevation = APP_DIALOG_ELEVATION,
-            color = MaterialTheme.colorScheme.surface,
+            color = AppTheme.colors.base.dialog_background,
             content = content
         )
     }

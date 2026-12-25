@@ -47,6 +47,9 @@ class BaseColors(
     val window_background: Color = Color(0xFFE7E7E7),
     val text_field_background: Color = Color(0xFFEEEEEE),
     val panel_background: Color = Color(0xFFE7E7E7),
+    // HINT: the background of dialogs has a little lilac in it. A pure
+    //       grey looked greenish to the eye next to the purple buttons
+    val dialog_background: Color = Color(0xFFEAE6EF),
 
     val text: Color = Color(0xFF1C1B22),
     // less important text: labels above fields, hints, the second line of a row
