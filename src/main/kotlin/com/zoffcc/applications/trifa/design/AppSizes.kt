@@ -61,10 +61,9 @@ class AppSizes(
     // the six selectors together are never wider than this
     val av_selectors_max_width: Dp = 520.dp,
     // HINT: the small top bar (top bar hidden, or the network profiler is
-    //       open). High enough for the row with the start button (48) and
-    //       the space above it (8), or that row would move when the top
-    //       bar is hidden and shown
-    val main_top_tab_mapmode_height: Dp = 58.dp,
+    //       open): the space above the card (8), the row with the start
+    //       button (48) and the same space below it (8)
+    val main_top_tab_mapmode_height: Dp = 64.dp,
     val main_status_bar_height: Dp = 18.dp,
     val uiscale_item_height: Dp = 30.dp,
     val settings_header_size: Dp = 56.dp,

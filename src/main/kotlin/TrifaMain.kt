@@ -197,9 +197,11 @@ fun App()
                             // HINT: while the bar closes, what does not fit is cut off
                             .clipToBounds()
                             // HINT: the space at the end keeps the last card away from
-                            //       the edge of the window in a narrow window
+                            //       the edge of the window in a narrow window. The space
+                            //       at the bottom is the same as at the top, also while
+                            //       the bar is hidden
                             .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small,
-                                end = AppTheme.spacing.small)) {
+                                end = AppTheme.spacing.small, bottom = AppTheme.spacing.small)) {
                             // HINT: the first card: start button and states in the first
                             //       row, below it the data folder and our Tox ID
                             TopBarCard(modifier = Modifier.randomDebugBorder().width(TOP_BAR_CONTROL_CARD_WIDTH)) {
