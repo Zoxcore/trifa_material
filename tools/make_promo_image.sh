@@ -4,12 +4,12 @@
 #
 #   usage: tools/make_promo_image.sh <window screenshot .png> <promo image .png>
 #
-# The picture is 1920x1080: on the left the app icon, the name, a short
+# The picture is 1920x1080: on the left the logo, the name, a short
 # text and the address of the project, on the right the app window with
 # round corners and a soft shadow, all on a pink to blue background.
 #
 # It only needs ImageMagick ("convert" and "identify"). The font and the
-# icon are taken from this repository.
+# logo are taken from this repository.
 #
 # The CI workflow .github/workflows/promo_image.yml runs this script.
 
@@ -28,7 +28,8 @@ promo_image="$2"
 # the directory of the repository (one above the directory of this script)
 repo_dir="$(cd "$(dirname "$0")/.." && pwd)"
 font_file="$repo_dir/src/main/resources/fonts/NotoSans-Regular.ttf"
-icon_file="$repo_dir/src/main/resources/icon-linux.png"
+# the logo alone, without a tile (made by tools/make_app_icons.sh)
+icon_file="$repo_dir/images/logo/trifa_logo.png"
 
 for needed_file in "$window_screenshot" "$font_file" "$icon_file"
 do
@@ -51,8 +52,9 @@ shadow_color="#3A2A6A"
 # shadow: darkness in percent, blur, x offset, y offset
 shadow_settings="45x34+0+26"
 text_left=64
-icon_size="132x132"
-icon_top=268
+# the logo is made to fit into this box, it keeps its shape
+icon_size="150x150"
+icon_top=250
 name_text="TRIfA"
 name_top=420
 name_font_size=88
