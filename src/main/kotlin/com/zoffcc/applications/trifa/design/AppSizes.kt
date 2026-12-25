@@ -66,10 +66,6 @@ class AppSizes(
     val main_top_tab_mapmode_height: Dp = 58.dp,
     val main_status_bar_height: Dp = 18.dp,
     val uiscale_item_height: Dp = 30.dp,
-    val savedata_path_width: Dp = 200.dp,
-    val savedata_path_height: Dp = 50.dp,
-    val mytoxid_width: Dp = 200.dp,
-    val mytoxid_height: Dp = 50.dp,
     val settings_header_size: Dp = 56.dp,
 
     // the video boxes of a call
