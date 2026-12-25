@@ -1,9 +1,9 @@
 @file:OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-import androidx.compose.animation.animateContentSize
+import com.zoffcc.applications.trifa.lists.CollapsibleListColumn
+import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -149,8 +149,12 @@ private fun GroupsScreen(ui_scale: Float)
     val grouppeers by grouppeerstore.stateFlow.collectAsState()
     val globalstore__ by globalstore.stateFlow.collectAsState()
     Row(modifier = Modifier.randomDebugBorder()) {
-        Box(modifier = Modifier.animateContentSize()) {
-            GroupList(groupList = groups, peercollapsed = globalstore__.peerListCollapse)
+        CollapsibleListColumn(
+            collapsed = globalstore__.peerListCollapse,
+            expanded_width = AppTheme.sizes.groups_column_width,
+            collapsed_width = AppTheme.sizes.groups_collapsed_column_width
+        ) { show_narrow_rows ->
+            GroupList(groupList = groups, peercollapsed = show_narrow_rows)
         }
         VerticalDivider()
         val groupsettings by groupsettingsstore.stateFlow.collectAsState()
@@ -179,8 +183,12 @@ private fun GroupsScreen(ui_scale: Float)
                     }
                 }
                 val GroupPeerListScope = rememberCoroutineScope()
-                Box(modifier = Modifier.animateContentSize()) {
-                    GroupPeerList(grouppeerList = grouppeers, peercollapsed = globalstore__.peerListCollapse)
+                CollapsibleListColumn(
+                    collapsed = globalstore__.peerListCollapse,
+                    expanded_width = AppTheme.sizes.group_peer_column_width,
+                    collapsed_width = AppTheme.sizes.group_collapsed_peer_column_width
+                ) { show_narrow_rows ->
+                    GroupPeerList(grouppeerList = grouppeers, peercollapsed = show_narrow_rows)
                 }
                 VerticalDivider()
                 load_groupmessages(groups.selectedGroupId, groups.fullHistoryActive)
