@@ -4,9 +4,6 @@
 import androidx.compose.ui.unit.Dp
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.background
-import androidx.compose.material.icons.filled.Videocam
 import androidx.compose.material.icons.filled.OpenInFull
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -64,6 +61,9 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.set_toxav_video_send
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.VideoBox
 import com.zoffcc.applications.trifa.ui.Tooltip
+import androidx.compose.foundation.Image
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import com.zoffcc.applications.trifa.mainwindow.TopBarCard
 import androidx.compose.ui.text.style.TextOverflow
 
@@ -80,7 +80,8 @@ import androidx.compose.ui.text.style.TextOverflow
 
 private const val TAG = "trifa.CallPanel"
 
-private val VIDEO_PLACEHOLDER_ICON_SIZE = 26.dp
+// the picture a video box shows while there is no call
+private const val VIDEO_PLACEHOLDER_PICTURE = "Tv-test-pattern-146649_640.png"
 // HINT: the space between the edge of the call card and its parts.
 //       The card is 124 high, so 106 are left inside: a video box (88),
 //       a gap (4) and the info text (14). Five option icons (18 each)
@@ -318,20 +319,19 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
 }
 
 /**
- * A calm tile with a camera icon. It is shown in a video box while
- * there is no call.
+ * The faint TV test picture. It is shown in a video box while there is
+ * no call.
  */
 @Composable
 private fun VideoPlaceholderTile(modifier: Modifier, description: String)
 {
-    Box(modifier = modifier.background(AppTheme.colors.base.inactive_background), contentAlignment = Alignment.Center) {
-        Icon(
-            modifier = Modifier.size(VIDEO_PLACEHOLDER_ICON_SIZE),
-            imageVector = Icons.Default.Videocam,
-            tint = AppTheme.colors.base.text_soft,
-            contentDescription = description
-        )
-    }
+    Image(
+        modifier = modifier,
+        alpha = AppTheme.sizes.video_placeholder_alpha,
+        contentScale = ContentScale.Crop,
+        painter = painterResource(VIDEO_PLACEHOLDER_PICTURE),
+        contentDescription = description
+    )
 }
 
 /**
