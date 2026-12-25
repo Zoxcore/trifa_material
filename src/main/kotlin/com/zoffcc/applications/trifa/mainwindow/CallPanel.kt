@@ -18,7 +18,6 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -55,7 +54,6 @@ import androidx.compose.ui.window.Window
 import com.zoffcc.applications.ffmpegav.AVActivity
 import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.HelperGeneric.ngc_video_frame_last_incoming_ts
-import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__audio_input_filter
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__do_not_sync_av
 import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__v4l2_capture_force_mjpeg
@@ -570,7 +568,6 @@ private fun CallOptionIcon(tooltip: String, icon: ImageVector, tint: Color = Loc
 @Composable
 private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boolean)
 {
-    var show_big by remember { mutableStateOf(false) }
     // !! IMPORTANT !!
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
@@ -579,7 +576,6 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boole
     OwnVideoBoxLayout(
         show_placeholder = (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE),
         in_popout_window = in_popout_window,
-        show_big = show_big,
         resolution_text = "" + current_vicfps_state.sourceResolution,
         format_text = "" + current_vicfps_state.sourceFormat,
         video = { video_modifier ->
@@ -589,14 +585,6 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boole
                     // HINT: the same color, but not transparent
                     backgroundColor = Color(video_box_background.red, video_box_background.green, video_box_background.blue),
                     modifier = video_modifier
-                        .combinedClickable(
-                            interactionSource = remember { MutableInteractionSource() },
-                            indication = null,
-                            onClick = {
-                                show_big = !show_big
-                                Log.i(TAG, "update1: " + !show_big)
-                            }
-                        )
                 )
             }
         }
@@ -612,18 +600,12 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boole
 @Composable
 fun OwnVideoBoxLayout(show_placeholder: Boolean,
                       in_popout_window: Boolean,
-                      show_big: Boolean,
                       resolution_text: String,
                       format_text: String,
                       video: @Composable (Modifier) -> Unit)
 {
-    var box_width = AppTheme.sizes.video_out_box_width_small
-    var box_height = AppTheme.sizes.video_out_box_height_small
-    if (show_big)
-    {
-        box_width = AppTheme.sizes.video_out_box_width_big
-        box_height = AppTheme.sizes.video_out_box_height_big
-    }
+    val box_width = AppTheme.sizes.video_out_box_width_small
+    val box_height = AppTheme.sizes.video_out_box_height_small
     Column {
         if (show_placeholder)
         {

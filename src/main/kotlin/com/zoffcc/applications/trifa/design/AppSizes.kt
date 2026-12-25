@@ -78,8 +78,6 @@ class AppSizes(
     val video_stats_text_height: Dp = 20.dp,
     val video_out_box_width_small: Dp = 165.dp,
     val video_out_box_height_small: Dp = 124.dp,
-    val video_out_box_width_big: Dp = 500.dp,
-    val video_out_box_height_big: Dp = 500.dp,
     val video_placeholder_alpha: Float = 0.2f,
 
     // a chat: the list of messages and the input line
