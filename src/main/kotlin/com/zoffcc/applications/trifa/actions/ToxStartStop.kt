@@ -3,7 +3,9 @@
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.Log
+import com.zoffcc.applications.trifa.OperatingSystem
 import com.zoffcc.applications.trifa.MainActivity
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
@@ -59,9 +61,45 @@ fun start_tox(start_state: ToxStartState, pwd_hash: String, db_pwd: String)
             Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
             Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
             Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")
-            avstatestore.state.video_in_device_set("video4linux2,v4l2")
-            avstatestore.state.video_in_source_set("/dev/video10")
+            select_fake_webcam()
         }
+}
+
+// HINT: the video source that test builds (CI) use in place of a camera.
+//       Linux: the CI makes a fake camera with the number 10 and plays
+//       a test video into it
+private const val FAKE_WEBCAM_LINUX_DEVICE = "video4linux2,v4l2"
+private const val FAKE_WEBCAM_LINUX_SOURCE = "/dev/video10"
+//       Windows has no fake camera. The screen is used instead, the
+//       video library can capture it without installing anything
+private const val FAKE_WEBCAM_WINDOWS_DEVICE = "gdigrab"
+private const val FAKE_WEBCAM_WINDOWS_SOURCE = "desktop"
+
+/**
+ * Selects the video source for test builds, see DEBUG_SET_FAKE_WEBCAM.
+ * Never throws. If the source does not work later, a call simply has
+ * no outgoing video, the same as with no camera selected.
+ */
+fun select_fake_webcam()
+{
+    try
+    {
+        val os = OperatingSystem.getCurrent()
+        if ((os == OperatingSystem.WINDOWS) || (os == OperatingSystem.WINDOWSARM))
+        {
+            avstatestore.state.video_in_device_set(FAKE_WEBCAM_WINDOWS_DEVICE)
+            avstatestore.state.video_in_source_set(FAKE_WEBCAM_WINDOWS_SOURCE)
+        }
+        else
+        {
+            avstatestore.state.video_in_device_set(FAKE_WEBCAM_LINUX_DEVICE)
+            avstatestore.state.video_in_source_set(FAKE_WEBCAM_LINUX_SOURCE)
+        }
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("ToxStartStop.kt:select_fake_webcam", e)
+    }
 }
 
 /**
