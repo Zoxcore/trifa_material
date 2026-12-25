@@ -5,6 +5,10 @@ import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.mainwindow.save_top_bar_hidden_pref
 import com.zoffcc.applications.trifa.mainwindow.top_bar_hidden_pref
 import com.zoffcc.applications.trifa.mainwindow.TopBarHideButton
+import com.zoffcc.applications.trifa.mainwindow.TopBarCard
+import com.zoffcc.applications.trifa.mainwindow.TopBarCardDivider
+import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_CARD_PADDING
+import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_CONTROL_CARD_WIDTH
 import androidx.compose.foundation.background
 import com.zoffcc.applications.trifa.utils.use_chosen_language
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -17,6 +21,7 @@ import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +34,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
-import androidx.compose.material.icons.filled.Error
 import androidx.compose.material.icons.filled.Fullscreen
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.runtime.Composable
@@ -184,30 +188,33 @@ fun App()
                         Column(Modifier.fillMaxWidth().background(AppTheme.colors.base.panel_background)) {
                         Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
                             .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small)) {
-                            Column(modifier = Modifier.randomDebugBorder()) {
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    ToxControlRow(start_state = start_state)
-                                    if (uiMode != UiMode.NETPROFILER)
-                                    {
-                                        TopBarHideButton(
-                                            hidden = !show_full_top_bar,
-                                            // HINT: no hiding while a call is active
-                                            enabled = !call_is_active,
-                                            onToggle = {
-                                                top_bar_hidden = !top_bar_hidden
-                                                save_top_bar_hidden_pref(top_bar_hidden)
-                                            }
-                                        )
-                                    }
-                                }
-                                if (show_full_top_bar)
-                                {
-                                    Row(verticalAlignment = Alignment.Bottom) {
-                                        Column {
-                                            SaveDataPath()
-                                            ToxIDTextField()
+                            // HINT: the first card: start button and states in the first
+                            //       row, below it the data folder and our Tox ID
+                            TopBarCard(modifier = Modifier.randomDebugBorder().width(TOP_BAR_CONTROL_CARD_WIDTH)) {
+                                Column {
+                                    Row(modifier = Modifier.padding(TOP_BAR_CARD_PADDING),
+                                        horizontalArrangement = Arrangement.spacedBy(TOP_BAR_CARD_PADDING),
+                                        verticalAlignment = Alignment.CenterVertically) {
+                                        ToxControlRow(start_state = start_state, modifier = Modifier.weight(1f))
+                                        if (uiMode != UiMode.NETPROFILER)
+                                        {
+                                            TopBarHideButton(
+                                                hidden = !show_full_top_bar,
+                                                // HINT: no hiding while a call is active
+                                                enabled = !call_is_active,
+                                                onToggle = {
+                                                    top_bar_hidden = !top_bar_hidden
+                                                    save_top_bar_hidden_pref(top_bar_hidden)
+                                                }
+                                            )
                                         }
-                                        ToxIDQRCode()
+                                    }
+                                    if (show_full_top_bar)
+                                    {
+                                        TopBarCardDivider()
+                                        SaveDataPath()
+                                        TopBarCardDivider()
+                                        ToxIDTextField()
                                     }
                                 }
                             }
