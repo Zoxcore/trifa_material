@@ -284,6 +284,32 @@ jobs:
               /tmp/promo-window.png
               /tmp/screenshot-linux*.png
 
+        # HINT: if this step fails the job is red and the step after it does
+        #       not run, so the last good promo image stays in the nightly
+        #       release. The screenshots are in the artifacts of the job
+        - name: check that the screenshot is good
+          run: |
+               results=/home/runner/work/trifa_material/trifa_material/ui_test_results.txt
+               cat "$results"
+               good=yes
+               if ! grep -q "^OK click select_first_contact" "$results"; then
+                 echo "BAD: the tester never showed up as a friend"
+                 good=no
+               fi
+               if ! grep -q "^OK click friend_emoji_toggle" "$results"; then
+                 echo "BAD: the emoji list was not opened"
+                 good=no
+               fi
+               if ! grep -q "video_receive_frame_cb_method:11:1" /tmp/app.log; then
+                 echo "BAD: no video came in from the tester"
+                 good=no
+               fi
+               if [ "$good" = "no" ]; then
+                 echo "the promo image is not uploaded to the nightly release"
+                 exit 1
+               fi
+               echo "the screenshot is good"
+
         - name: Upload to nightly release
           uses: ncipollo/release-action@v1
           if: github.ref == 'refs/heads/master'
