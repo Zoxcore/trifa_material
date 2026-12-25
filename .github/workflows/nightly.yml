@@ -561,6 +561,16 @@ jobs:
            sleep 68
            ls -al /Users/runner/work/trifa_material/trifa_material/
            cat /Users/runner/work/trifa_material/trifa_material/trifa.log
+           # HINT: macOS asks "Allow ... to find devices on local networks?"
+           #       in a window in the middle of the screen. It is clicked
+           #       away here, while no chat is open: a click that misses the
+           #       window then only hits the empty chat area. The position
+           #       of the "Allow" button was measured on a 1024x768 screen
+           cliclick -m verbose c:571,322
+           sleep 1
+           # the same button, where it was in an older macOS version
+           cliclick -m verbose c:599,351
+           sleep 1
            echo "click select_first_contact" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
            sleep 1
            echo "click friend_emoji_toggle" >> /Users/runner/work/trifa_material/trifa_material/ui_test_commands.txt
@@ -573,15 +583,14 @@ jobs:
            rm *.class
            javac jshowarch.java
            java jshowarch 885 76 165 110 15 1 &
-           sleep 90
+           sleep 60
+           # HINT: once more, in case the question came late. This must be
+           #       done before the final screenshot is taken (see the
+           #       "screencapture -T 248" above, the time is counted from there)
+           cliclick -m verbose c:571,322
+           sleep 30
            cliclick -m verbose c:367,623
-           sleep 5
-           # audio video popup
-           cliclick -m verbose c:507,368
-           sleep 1
-           # hosted compute popup
-           cliclick -m verbose c:599,351
-           sleep 119
+           sleep 125
            cat /Users/runner/work/trifa_material/trifa_material/tester.log
            pwd
            ls -al /Users/runner/
