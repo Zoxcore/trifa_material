@@ -251,14 +251,17 @@ run alice "click invite_first_contact_to_first_group"
 sleep "$WAIT_GROUP_JOIN_S"
 
 # ---- friend chat ----
+# HINT: the app gives every user a random name. "alice" and "bob" are
+#       only the names of the two copies in this script, so the messages
+#       must not use them: nobody in the pictures is called Alice or Bob
 for name in alice bob; do
     run "$name" "click sidebar_contacts"
     run "$name" "click select_first_contact"
 done
-run bob "type friend_message_input Hello Alice, this is Bob"
+run bob "type friend_message_input Hello, good to see you here"
 run bob "click friend_message_send"
 sleep "$WAIT_MESSAGE_S"
-run alice "type friend_message_input Hi Bob! Nice to see you here"
+run alice "type friend_message_input Hi! Nice to see you too"
 run alice "click friend_message_send"
 run bob "type friend_message_input Tox works without any server"
 run bob "click friend_message_send"
@@ -277,7 +280,7 @@ sleep "$WAIT_MESSAGE_S"
 run bob "type group_message_input Hello group"
 run bob "click group_message_send"
 sleep "$WAIT_MESSAGE_S"
-run alice "type group_message_input Welcome to the group, Bob"
+run alice "type group_message_input Welcome to the group"
 run alice "click group_message_send"
 sleep "$WAIT_MESSAGE_S"
 shot group_chat
