@@ -2,7 +2,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.border
 import androidx.compose.material.icons.filled.ArrowDropDown
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -55,9 +54,15 @@ import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.TAG
 import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.mainwindow.TopBarCard
+import com.zoffcc.applications.trifa.mainwindow.TopBarCardDivider
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 
 // HINT: sizes that only this file uses
-private val AV_SELECTOR_CONTROL_SIZE = 36.dp
+private val AV_SELECTOR_CELL_START_PADDING = 10.dp
+private val AV_SELECTOR_CELL_END_PADDING = 2.dp
+private val AV_SELECTOR_ARROW_SIZE = 20.dp
 
 /*
  * The six selectors at the top right: audio device and source, video device
@@ -230,11 +235,13 @@ fun AvDeviceSelectors()
     Column(modifier = Modifier.randomDebugBorder()
         .padding(start = AppTheme.spacing.small)
         .widthIn(max = AppTheme.sizes.av_selectors_max_width)) {
-        // 2-Column Grid Layout
-        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
+        // HINT: one card with six cells: two columns of three, with thin
+        //       lines between them
+        TopBarCard(modifier = Modifier.fillMaxWidth().height(AppTheme.sizes.top_bar_media_height)) {
+        Row(modifier = Modifier.fillMaxSize()) {
             // LEFT COLUMN
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
-                CompactSelectorRow(icon = Icons.Filled.Mic, title = i18n("ui.av.audio_device"), value = avstatestore.state.audio_in_device_get()) {
+            Column(modifier = Modifier.weight(1f)) {
+                CompactSelectorRow(icon = Icons.Filled.Mic, title = i18n("ui.av.audio_device"), value = avstatestore.state.audio_in_device_get(), modifier = Modifier.weight(1f)) {
                     avstatestore.state.ffmpeg_init_do()
                     val audio_in_devices_get = AVActivity.ffmpegav_get_audio_in_devices_wrapper()
                     println("ffmpeg audio in devices: " + audio_in_devices_get.size)
@@ -242,7 +249,8 @@ fun AvDeviceSelectors()
                     audio_in_devices.addAll(audio_in_devices_get)
                     open_selector = AvSelector.AUDIO_DEVICE
                 }
-                CompactSelectorRow(icon = Icons.Filled.Videocam, title = i18n("ui.av.video_device"), value = avstatestore.state.video_in_device_get()) {
+                TopBarCardDivider()
+                CompactSelectorRow(icon = Icons.Filled.Videocam, title = i18n("ui.av.video_device"), value = avstatestore.state.video_in_device_get(), modifier = Modifier.weight(1f)) {
                     avstatestore.state.ffmpeg_init_do()
                     val video_in_devices_get = AVActivity.ffmpegav_get_video_in_devices()
                     println("ffmpeg video in devices: " + video_in_devices_get.size)
@@ -250,13 +258,17 @@ fun AvDeviceSelectors()
                     video_in_devices.addAll(video_in_devices_get)
                     open_selector = AvSelector.VIDEO_DEVICE
                 }
-                CompactSelectorRow(icon = Icons.Filled.AspectRatio, title = i18n("ui.av.resolution"), value = avstatestore.state.video_in_resolution_get()) {
+                TopBarCardDivider()
+                CompactSelectorRow(icon = Icons.Filled.AspectRatio, title = i18n("ui.av.resolution"), value = avstatestore.state.video_in_resolution_get(), modifier = Modifier.weight(1f)) {
                     open_selector = AvSelector.RESOLUTION
                 }
             }
+            // the upright line between the two columns
+            Box(modifier = Modifier.fillMaxHeight().width(AppTheme.sizes.border_thin)
+                .background(AppTheme.colors.base.field_border))
             // RIGHT COLUMN
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.small)) {
-                CompactSelectorRow(icon = Icons.Filled.MusicNote, title = i18n("ui.av.audio_source"), value = audio_source_display) {
+            Column(modifier = Modifier.weight(1f)) {
+                CompactSelectorRow(icon = Icons.Filled.MusicNote, title = i18n("ui.av.audio_source"), value = audio_source_display, modifier = Modifier.weight(1f)) {
                     val audio_device = avstatestore.state.audio_in_device_get()
                     if ((audio_device != null) && (audio_device != ""))
                     {
@@ -272,7 +284,8 @@ fun AvDeviceSelectors()
                         }
                     }
                 }
-                CompactSelectorRow(icon = Icons.Filled.Camera, title = i18n("ui.av.video_source"), value = video_source_display) {
+                TopBarCardDivider()
+                CompactSelectorRow(icon = Icons.Filled.Camera, title = i18n("ui.av.video_source"), value = video_source_display, modifier = Modifier.weight(1f)) {
                     val video_device = avstatestore.state.video_in_device_get()
                     if ((video_device != null) && (video_device != ""))
                     {
@@ -288,10 +301,12 @@ fun AvDeviceSelectors()
                         }
                     }
                 }
-                CompactSelectorRow(icon = Icons.Filled.Timer, title = i18n("ui.av.capture_fps"), value = fps_info_str) {
+                TopBarCardDivider()
+                CompactSelectorRow(icon = Icons.Filled.Timer, title = i18n("ui.av.capture_fps"), value = fps_info_str, modifier = Modifier.weight(1f)) {
                     open_selector = AvSelector.CAPTURE_FPS
                 }
             }
+        }
         }
 
         // ================= the dialog of the open selector =================
@@ -480,8 +495,9 @@ private fun AvSelectionDialogLine(option: AvSelectionOption, onDismiss: () -> Un
 }
 
 /**
- * One selector in the top bar: an icon, a small title, the current value
- * and an arrow button that opens the dialog.
+ * One cell of the selector card: an icon, the title, the current value
+ * and an arrow. It has no box of its own, the card around it is the
+ * box. A click anywhere on it calls [onClick]. [modifier] sets its size.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -489,65 +505,55 @@ private fun CompactSelectorRow(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
     value: String?,
+    modifier: Modifier = Modifier,
     onClick: () -> Unit
 )
 {
-    Tooltip(text = (value ?: "").ifEmpty { i18n("ui.av.none") })
+    val value_text = (value ?: "").ifEmpty { i18n("ui.av.none") }
+    Tooltip(text = value_text, modifier = modifier)
     {
         Row(
             modifier = Modifier
-                .fillMaxWidth()
-                .height(AV_SELECTOR_CONTROL_SIZE)
-                // HINT: the same box as AppDropdownSelector and the text fields
-                .clip(AppTheme.shapes.field)
-                .background(AppTheme.colors.base.text_field_background)
-                .border(AppTheme.sizes.border_thin, AppTheme.colors.base.field_border, AppTheme.shapes.field)
-                // HINT: the whole row opens the list: icon, texts and arrow
+                .fillMaxSize()
+                // HINT: the whole cell opens the list: icon, texts and arrow
                 .clickable(onClick = onClick)
-                .padding(start = AppTheme.spacing.small_plus),
+                .padding(start = AV_SELECTOR_CELL_START_PADDING),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
+                tint = AppTheme.colors.base.text_soft,
                 modifier = Modifier.size(AppTheme.sizes.icon_medium)
             )
-            Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-            Column(
-                modifier = Modifier.weight(1f),
-                verticalArrangement = Arrangement.Center
-            ) {
+            Spacer(modifier = Modifier.width(AppTheme.spacing.small_minus))
+            // HINT: the value is measured first and takes the width it needs.
+            //       The title gets what is left, and is cut with "..." if
+            //       that is not enough
+            Row(modifier = Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
                 AppText(
                     text = title,
-                    style = AppTheme.type.badge,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    lineHeight = AppTheme.text.caption,
-                    fontSize = AppTheme.text.very_small
-                )
-                AppText(
-                    text = (value ?: "").ifEmpty { i18n("ui.av.none") },
-                    style = AppTheme.type.body_small,
-                    color = MaterialTheme.colorScheme.onSurface,
-                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f).padding(end = AppTheme.spacing.small_minus),
+                    color = AppTheme.colors.base.text_soft,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    lineHeight = AppTheme.text.body,
+                    fontSize = AppTheme.text.caption
+                )
+                AppText(
+                    text = value_text,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    fontWeight = FontWeight.SemiBold,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
                     fontSize = AppTheme.text.caption
                 )
             }
-            Box(
-                modifier = Modifier.size(AV_SELECTOR_CONTROL_SIZE),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ArrowDropDown,
-                    contentDescription = "Select",
-                    tint = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.size(AppTheme.sizes.icon_large)
-                )
-            }
+            Icon(
+                imageVector = Icons.Filled.ArrowDropDown,
+                contentDescription = "Select",
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.padding(end = AV_SELECTOR_CELL_END_PADDING).size(AV_SELECTOR_ARROW_SIZE)
+            )
         }
     }
 }
