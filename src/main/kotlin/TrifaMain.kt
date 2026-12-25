@@ -5,6 +5,10 @@ import com.zoffcc.applications.trifa.AVState
 import com.zoffcc.applications.trifa.mainwindow.save_top_bar_hidden_pref
 import com.zoffcc.applications.trifa.mainwindow.top_bar_hidden_pref
 import com.zoffcc.applications.trifa.mainwindow.TopBarHideButton
+import com.zoffcc.applications.trifa.mainwindow.animated_top_bar_open_state
+import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_MIN_ALPHA
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clipToBounds
 import com.zoffcc.applications.trifa.mainwindow.TopBarCard
 import com.zoffcc.applications.trifa.mainwindow.TopBarCardDivider
 import com.zoffcc.applications.trifa.mainwindow.TOP_BAR_CARD_PADDING
@@ -22,6 +26,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.desktop.ui.tooling.preview.Preview
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -174,11 +179,13 @@ fun App()
                     val call_is_active = (current_call_state.call_state != AVState.CALL_STATUS.CALL_STATUS_NONE)
                     // HINT: the network profiler needs the space, so it gets a smaller top bar
                     val show_full_top_bar = (uiMode != UiMode.NETPROFILER) && (call_is_active || !top_bar_hidden)
-                    var top_bar_height = AppTheme.sizes.main_top_tab_mapmode_height
-                    if (show_full_top_bar)
-                    {
-                        top_bar_height = AppTheme.sizes.main_top_tab_height
-                    }
+                    // HINT: hiding and showing is smooth: the height changes step by
+                    //       step, and the parts of the full bar stay while it closes
+                    val top_bar_open = animated_top_bar_open_state(
+                        show_full = show_full_top_bar,
+                        full_height = AppTheme.sizes.main_top_tab_height,
+                        small_height = AppTheme.sizes.main_top_tab_mapmode_height
+                    )
 
                     Sidebar(uiMode = uiMode, setUiMode = { uiMode = it })
                     VerticalDivider()
@@ -186,7 +193,9 @@ fun App()
                         // ---------- top bar ----------
                         // HINT: the top bar is a panel of its own, like the sidebar
                         Column(Modifier.fillMaxWidth().background(AppTheme.colors.base.panel_background)) {
-                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_height)
+                        Row(modifier = Modifier.randomDebugBorder().fillMaxWidth().height(top_bar_open.height)
+                            // HINT: while the bar closes, what does not fit is cut off
+                            .clipToBounds()
                             // HINT: the space at the end keeps the last card away from
                             //       the edge of the window in a narrow window
                             .padding(start = AppTheme.spacing.small, top = AppTheme.spacing.small,
@@ -212,7 +221,7 @@ fun App()
                                             )
                                         }
                                     }
-                                    if (show_full_top_bar)
+                                    if (top_bar_open.show_full_content)
                                     {
                                         TopBarCardDivider()
                                         SaveDataPath()
@@ -221,23 +230,35 @@ fun App()
                                     }
                                 }
                             }
-                            if (show_full_top_bar)
+                            if (top_bar_open.show_full_content)
                             {
-                                Spacer(modifier = Modifier.width(AppTheme.spacing.small))
-                                CallPanel(videoInProcessor = videoInProcessor)
-                                AvDeviceSelectors()
+                                // HINT: these two cards fade while the bar opens or closes.
+                                //       They are never fully invisible: that way they are
+                                //       painted once before the bar opens, and opening
+                                //       does not stutter
+                                Row(modifier = Modifier.alpha(top_bar_open.open_fraction.coerceAtLeast(TOP_BAR_MIN_ALPHA))) {
+                                    Spacer(modifier = Modifier.width(AppTheme.spacing.small))
+                                    CallPanel(videoInProcessor = videoInProcessor)
+                                    AvDeviceSelectors()
+                                }
                             }
                         }
-                        if (show_full_top_bar)
+                        if (top_bar_open.show_full_content)
                         {
-                            TextScaleSlider(
-                                ui_scale = ui_scale,
-                                onUiScaleChange = {
-                                    ui_scale = it
-                                    globalstore.updateUiScale(it)
-                                    Log.i(TAG, "updateUiScale:density: $ui_scale")
-                                }
-                            )
+                            // HINT: the row of the slider gets lower and fades with the bar
+                            Box(modifier = Modifier
+                                .height(AppTheme.sizes.uiscale_item_height * top_bar_open.open_fraction)
+                                .clipToBounds()
+                                .alpha(top_bar_open.open_fraction)) {
+                                TextScaleSlider(
+                                    ui_scale = ui_scale,
+                                    onUiScaleChange = {
+                                        ui_scale = it
+                                        globalstore.updateUiScale(it)
+                                        Log.i(TAG, "updateUiScale:density: $ui_scale")
+                                    }
+                                )
+                            }
                         }
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
