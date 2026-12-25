@@ -33,7 +33,8 @@ public class AudioBar extends JPanel
     public static AudioBar audio_out_bar = new AudioBar();
 
     private Color bg_color = Color.BLACK;
-    private int cur_value = 0;
+    // HINT: written by the audio threads and read by the UI
+    private volatile int cur_value = 0;
     private final int yellow_value = 75;
     private final int red_value = 85;
     private final int default_width = 400;
@@ -101,6 +102,18 @@ public class AudioBar extends JPanel
         {
             Log.i(TAG, "set_cur_value:EE01");
         }
+    }
+
+    /**
+     * Returns the level that was set last (0 to 100), or 0 without a bar.
+     */
+    public static int get_cur_value(AudioBar c)
+    {
+        if (c != null)
+        {
+            return c.cur_value;
+        }
+        return 0;
     }
 
     public static float audio_vu(byte[] data, int sample_count)
