@@ -38,6 +38,7 @@ val DARK_LOOK = AppLook(
             window_background = DARK_WINDOW,
             text_field_background = DARK_PANEL,
             panel_background = DARK_PANEL,
+            dialog_background = DARK_PANEL,
             text = DARK_TEXT,
             text_soft = DARK_TEXT_SOFT,
             field_border = Color(0xFF5F6368),

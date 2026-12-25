@@ -260,7 +260,7 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
     AlertDialog(
         onDismissRequest = onDismiss,
         shape = AppTheme.shapes.dialog,
-        containerColor = MaterialTheme.colorScheme.surface,
+        containerColor = AppTheme.colors.base.dialog_background,
         tonalElevation = 0.dp,
         title = { AppText(i18n("ui.setting.peerlist_title")) },
         text = {
