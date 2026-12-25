@@ -252,7 +252,11 @@ private fun IncomingVideoBox(call_state: AVState.CALL_STATUS, videoInProcessor: 
         kind = kind,
         resolution_text = "" + current_vplayfps_state.incomingResolution,
         video = { video_modifier ->
-            VideoBox(processor = videoInProcessor, modifier = video_modifier)
+            // HINT: round corners and the calm background of the placeholder,
+            //       so the box does not look broken before the first picture
+            VideoBox(processor = videoInProcessor,
+                backgroundColor = AppTheme.colors.base.inactive_background,
+                modifier = video_modifier.clip(AppTheme.shapes.medium_plus))
         }
     )
 }
@@ -617,7 +621,6 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boole
     // because for some reason the whole UI and all chat messages will repaint when this
     // element changes. i do not know why :-(
     val current_vicfps_state by avstatestorevcapfpsstate.stateFlow.collectAsState()
-    val video_box_background = AppTheme.colors.call.video_box_background
     OwnVideoBoxLayout(
         show_placeholder = (call_state == AVState.CALL_STATUS.CALL_STATUS_NONE),
         in_popout_window = in_popout_window,
@@ -627,9 +630,8 @@ private fun OwnVideoBox(call_state: AVState.CALL_STATUS, in_popout_window: Boole
             VideoManager.outgoingProcessor?.let {
                 VideoBox(
                     processor = it,
-                    // HINT: the same color, but not transparent
-                    backgroundColor = Color(video_box_background.red, video_box_background.green, video_box_background.blue),
-                    modifier = video_modifier
+                    backgroundColor = AppTheme.colors.base.inactive_background,
+                    modifier = video_modifier.clip(AppTheme.shapes.medium_plus)
                 )
             }
         }
