@@ -260,8 +260,13 @@ fun MessageInputField(focusRequester: FocusRequester,
             AppText(text = style.placeholder, fontSize = AppTheme.text.body)
         },
         onValueChange = {
-            inputTextV = it
-            emoji_state.text_changed(it)
+            var new_input = it
+            if (!emoji_state.closed)
+            {
+                new_input = finish_emoji_name(inputTextV, it)
+            }
+            inputTextV = new_input
+            emoji_state.text_changed(new_input)
         },
         trailingIcon = {
             if (inputTextV.text.isNotEmpty()) {

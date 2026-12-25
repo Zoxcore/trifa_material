@@ -11,6 +11,7 @@ import com.zoffcc.applications.trifa.IgnoredErrors
  *     find_emoji_query()   finds the name that is typed at the cursor
  *     search_emojis()      finds the emojis that fit to it
  *     insert_emoji()       puts the emoji into the text
+ *     finish_emoji_name()  turns a complete ":smile:" into its emoji
  *
  * Nothing in this file draws anything. The popup with the emojis is in
  * EmojiSuggestionPopup.kt.
@@ -137,4 +138,40 @@ fun insert_emoji(input: TextFieldValue, query: EmojiQuery, emoji: String): TextF
     val start = query.start.coerceIn(0, end)
     val new_text = input.text.substring(0, start) + emoji + input.text.substring(end)
     return TextFieldValue(text = new_text, selection = TextRange(start + emoji.length))
+}
+
+/**
+ * If the user has just typed the second ":" of a name like ":smile:",
+ * returns the text with the emoji in its place. In all other cases
+ * [new_input] is returned unchanged. [old_input] is the text before the
+ * key was pressed.
+ */
+fun finish_emoji_name(old_input: TextFieldValue, new_input: TextFieldValue): TextFieldValue
+{
+    // HINT: only when one character was typed, not when text was pasted
+    val one_char_typed = (new_input.text.length == (old_input.text.length + 1))
+    val cursor = new_input.selection.start
+    if ((!one_char_typed) || (!new_input.selection.collapsed) || (cursor < 1) || (cursor > new_input.text.length))
+    {
+        return new_input
+    }
+    if (new_input.text[cursor - 1] != ':')
+    {
+        return new_input
+    }
+    // HINT: look for the name before the second ":"
+    val before_colon = new_input.copy(selection = TextRange(cursor - 1))
+    val query = find_emoji_query(before_colon)
+    if (query == null)
+    {
+        return new_input
+    }
+    val best_match = search_emojis(query.name).firstOrNull()
+    if ((best_match == null) || (!best_match.name.equals(query.name, ignoreCase = true)))
+    {
+        // there is no emoji with exactly this name
+        return new_input
+    }
+    // HINT: "end + 1" also removes the second ":"
+    return insert_emoji(new_input, query.copy(end = query.end + 1), best_match.emoji)
 }
