@@ -125,7 +125,7 @@ const val DISPLAY_SINGLE_INSTANCE_INFO = 1000L
  *   | Sidebar | ToxControlRow  | CallPanel | AvDeviceSelectors |   top bar
  *   |         | data path, id  |           |                   |
  *   |         +-----------------------------------------------+
- *   |         | AudioLevelBars, TextScaleSlider                |
+ *   |         | TextScaleSlider                                |
  *   |         +-----------------------------------------------+
  *   |         | MainContent (contacts, groups, settings ...)   |
  *   +---------+-----------------------------------------------+
@@ -227,7 +227,6 @@ fun App()
                         }
                         if (show_full_top_bar)
                         {
-                            AudioLevelBars()
                             TextScaleSlider(
                                 ui_scale = ui_scale,
                                 onUiScaleChange = {

@@ -52,10 +52,9 @@ class AppSizes(
 
     // the top bar and the status bar
     val main_top_tab_height: Dp = 172.dp,
-    // HINT: the two video boxes, the bar with the call options and the
-    //       block of the six selectors all have this height, so that the
-    //       top bar looks tidy. It is the height of three selectors with
-    //       their two gaps (3 x 36 + 2 x 8)
+    // HINT: the three cards of the top bar (Tox controls, call area,
+    //       device selectors) all have this height, so that the top bar
+    //       looks tidy
     val top_bar_media_height: Dp = 124.dp,
     // the six selectors together are never wider than this
     val av_selectors_max_width: Dp = 520.dp,
@@ -70,10 +69,13 @@ class AppSizes(
 
     // the video boxes of a call
     // the incoming video box has a fixed size, it does not grow with the window
-    val video_in_box_width: Dp = 198.dp,
-    val video_stats_text_height: Dp = 20.dp,
-    val video_out_box_width_small: Dp = 165.dp,
-    val video_out_box_height_small: Dp = 124.dp,
+    val video_in_box_width: Dp = 174.dp,
+    // HINT: both video boxes have this height. With the info text below
+    //       them they fill the call card (see CallPanel.kt)
+    val top_bar_video_height: Dp = 88.dp,
+    val video_stats_text_height: Dp = 14.dp,
+    val video_out_box_width_small: Dp = 141.dp,
+    val video_out_box_height_small: Dp = 88.dp,
     val video_placeholder_alpha: Float = 0.2f,
 
     // a chat: the list of messages and the input line
