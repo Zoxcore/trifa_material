@@ -34,6 +34,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.MainActivity.Companion.DEBUG_MESSAGE_SCROLLING
 import com.zoffcc.applications.trifa.chat.rememberChatScrollManager
@@ -48,7 +49,8 @@ private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
  * the group chat (GroupMessages) both use it.
  *
  * It has: the i18n("ui.chat.load_older") button, the messages, the scrollbar
- * and the "jump to bottom" button. The scrolling rules are in ChatScrollManager.
+ * and the "jump to bottom" button. The scrolling rules are in ChatScrollManager,
+ * the Page Up and Page Down keys in PageKeyScroller.
  */
 
 /**
@@ -193,7 +195,9 @@ internal fun <T> MessageList(selectedRoomId: String?,
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    val page_key_scroller = remember(listState) { PageKeyScroller(listState, coroutineScope) }
+
+    Box(Modifier.fillMaxSize().onPreviewKeyEvent { page_key_scroller.handle_key(it) }) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
