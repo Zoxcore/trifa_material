@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 
 /*
@@ -68,7 +67,7 @@ fun calc_avatar_size(avatar_size: Float): Float
 fun UserPic(user: User, color: Color, ui_scale: Float) {
     val imageSize = (calc_avatar_size(AppTheme.sizes.avatar_size * ui_scale))
     val painter = user.picture?.let {
-        painterResource(it)
+        avatar_picture_painter(it)
     } ?: object : Painter() {
         override val intrinsicSize: Size = Size(imageSize, imageSize)
         override fun DrawScope.onDraw() {
