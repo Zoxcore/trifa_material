@@ -97,8 +97,8 @@ private val VIDEO_POPOUT_ICON_SIZE = 20.dp
 
 // HINT: as wide as the call card, so that the selectors next to it do
 //       not move when a call comes in. The card is: 2 x 9 padding,
-//       2 x 6 level bars, 174 + 141 video, 2 x 28 options, 4 x 8 gaps
-private val INCOMING_CALL_BOX_WIDTH = 433.dp
+//       2 x 6 level bars, 2 x 156 video, 2 x 28 options, 4 x 8 gaps
+private val INCOMING_CALL_BOX_WIDTH = 430.dp
 private val INCOMING_CALL_BORDER_WIDTH = 5.dp
 private val INCOMING_CALL_BORDER_CORNER_RADIUS = 25.dp
 private val INCOMING_CALL_ROW_PADDING = 15.dp
@@ -276,7 +276,7 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
 {
     Column {
         // HINT: a fixed size, the box does not grow when the window gets wider
-        val box_modifier = Modifier.size(AppTheme.sizes.video_in_box_width, AppTheme.sizes.top_bar_video_height)
+        val box_modifier = Modifier.size(AppTheme.sizes.top_bar_video_width, AppTheme.sizes.top_bar_video_height)
         val framed_box_modifier = box_modifier
             .clip(AppTheme.shapes.medium_plus)
             .border(VIDEO_BOX_BORDER_WIDTH, color = AppTheme.colors.call.video_box_border, AppTheme.shapes.medium_plus)
@@ -314,7 +314,7 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
             // HINT: no call, so there is nothing to tell
             info_text = ""
         }
-        VideoInfoText(text = info_text, width = AppTheme.sizes.video_in_box_width)
+        VideoInfoText(text = info_text, width = AppTheme.sizes.top_bar_video_width)
     }
 }
 
@@ -656,8 +656,8 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
                       format_text: String,
                       video: @Composable (Modifier) -> Unit)
 {
-    val box_width = AppTheme.sizes.video_out_box_width_small
-    val box_height = AppTheme.sizes.video_out_box_height_small
+    val box_width = AppTheme.sizes.top_bar_video_width
+    val box_height = AppTheme.sizes.top_bar_video_height
     Column {
         if (show_placeholder)
         {

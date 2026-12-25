@@ -68,14 +68,13 @@ class AppSizes(
     val settings_header_size: Dp = 56.dp,
 
     // the video boxes of a call
-    // the incoming video box has a fixed size, it does not grow with the window
-    val video_in_box_width: Dp = 174.dp,
-    // HINT: both video boxes have this height. With the info text below
-    //       them they fill the call card (see CallPanel.kt)
+    // HINT: the box of the incoming video and the box of our own video
+    //       have the same size. It does not grow with the window. The
+    //       shape is 16:9, the shape of most cameras. With the info
+    //       text below them the boxes fill the call card (see CallPanel.kt)
+    val top_bar_video_width: Dp = 156.dp,
     val top_bar_video_height: Dp = 88.dp,
     val video_stats_text_height: Dp = 14.dp,
-    val video_out_box_width_small: Dp = 141.dp,
-    val video_out_box_height_small: Dp = 88.dp,
     val video_placeholder_alpha: Float = 0.2f,
 
     // a chat: the list of messages and the input line
