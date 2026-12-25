@@ -13,8 +13,32 @@ public class HelperOSFile {
 
     private static final String TAG = "trifa.Hlp.HelperOSFile";
 
+    // HINT: UI test builds (CI) set this to false. A test click that
+    //       lands on a file must not open the file explorer or a web
+    //       browser, those windows would cover the app in a screenshot.
+    //       In normal builds this is always true
+    public static volatile boolean external_programs_allowed = true;
+
+    /**
+     * Returns true if other programs may be opened. Writes a line to the
+     * log if not, so that a test log shows what was left out.
+     */
+    private static boolean may_open_external_program(final String what)
+    {
+        if (external_programs_allowed)
+        {
+            return true;
+        }
+        Log.i(TAG, "UI test build, not opening: " + what);
+        return false;
+    }
+
     public static void show_containing_dir_in_explorer(final String filename_with_path)
     {
+        if (!may_open_external_program("" + filename_with_path))
+        {
+            return;
+        }
         try
         {
             String containing_dir = new File(filename_with_path).getParent();
@@ -40,6 +64,10 @@ public class HelperOSFile {
         if (url_string == null) {
             return;
         }
+        if (!may_open_external_program(url_string))
+        {
+            return;
+        }
         Desktop desktop = Desktop.isDesktopSupported() ? Desktop.getDesktop() : null;
         if (desktop != null && desktop.isSupported(Desktop.Action.BROWSE)) {
             try {
@@ -52,6 +80,10 @@ public class HelperOSFile {
 
     public static void show_file_in_explorer_or_open(String filename_with_path)
     {
+        if (!may_open_external_program("" + filename_with_path))
+        {
+            return;
+        }
         if (OperatingSystem.getCurrent() == OperatingSystem.WINDOWS)
         {
             final String filename_for_windows = filename_with_path.replace("/", "\\");

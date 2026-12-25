@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.rememberUpdatedState
 import com.zoffcc.applications.trifa.HelperGeneric
+import com.zoffcc.applications.trifa.HelperOSFile
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
 import javax.swing.SwingUtilities
@@ -107,6 +108,9 @@ object UiTestAutomation
         }
         started = true
         println("!!!! UI TEST AUTOMATION IS ENABLED. THIS IS A TEST BUILD !!!!")
+        // HINT: a test click that lands on a file or a link must not open
+        //       the file explorer or a browser on top of the app
+        HelperOSFile.external_programs_allowed = false
         register_actions_without_a_button()
         val reader_thread = Thread {
             while (true)
