@@ -523,6 +523,30 @@ jobs:
            cd jshowarch-master/
            javac jshowarch.java
 
+    # HINT: the app can send the screen as its video in the call. If macOS
+    #       does not allow screen recording, the app would wait forever for
+    #       the first picture. So ffmpeg tries it here first, in the same
+    #       way, and is stopped after 30 seconds. Only if that gives a
+    #       picture the app is told to send the screen. If anything in these
+    #       two steps fails, the test runs without outgoing video
+    - name: install ffmpeg to check screen recording
+      continue-on-error: true
+      timeout-minutes: 10
+      run:  brew install ffmpeg
+
+    - name: check screen recording
+      continue-on-error: true
+      timeout-minutes: 2
+      run: |
+           picture="/Users/runner/screen_recording_check.png"
+           perl -e 'alarm 30; exec @ARGV' ffmpeg -hide_banner -nostdin -y -f avfoundation -i "Capture screen 0" -frames:v 1 "$picture" || true
+           if [ -s "$picture" ]; then
+             echo "screen recording works, the app will send the screen"
+             echo "SCREEN_RECORDING_WORKS=yes" >> "$GITHUB_ENV"
+           else
+             echo "screen recording does not work, no outgoing video"
+           fi
+
     - name: startup-app
       run: |
            pwd
@@ -530,6 +554,9 @@ jobs:
            _HOME_="/Users/runner/"
            /usr/libexec/java_home -v 17
            export JAVA_HOME=$(/usr/libexec/java_home -v17)
+           if [ "$SCREEN_RECORDING_WORKS" = "yes" ]; then
+             perl -pi -e 's/DEBUG_SET_FAKE_WEBCAM = false/DEBUG_SET_FAKE_WEBCAM = true/' src/main/kotlin/com/zoffcc/applications/trifa/MainActivity.kt
+           fi
            ./gradlew assemble
            cliclick -m verbose m:12,34
            screencapture -T 1 -x -t png /Users/runner/screen01.png &
