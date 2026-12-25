@@ -153,7 +153,7 @@ jobs:
           run: |
                printf '#!/bin/bash\n' > /tmp/a.sh
                printf 'xclock -digital -geometry 300x45+100+688 &\n' >> /tmp/a.sh
-               printf '/home/runner/work/trifa_material/trifa_material/gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64/ run &\n' >> /tmp/a.sh
+               printf '/home/runner/work/trifa_material/trifa_material/gradlew -Dorg.gradle.java.home=/usr/lib/jvm/java-17-openjdk-amd64/ run 2>&1 | tee /tmp/app.log &\n' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
                printf 'xwininfo -id $(xdotool getactivewindow)\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_001.png\n' >> /tmp/a.sh
@@ -180,17 +180,30 @@ jobs:
                printf 'cat /home/runner/work/trifa_material/trifa_material/toxid.txt;echo\n' >> /tmp/a.sh
                printf 'cd /home/runner/work/trifa_material/trifa_material/java_tox_tester-master/\n' >> /tmp/a.sh
                printf './do_run.sh $(cat /home/runner/work/trifa_material/trifa_material/toxid.txt) >/home/runner/work/trifa_material/trifa_material/tester.log 2>&1 &\n' >> /tmp/a.sh
-               printf 'sleep 220\n' >> /tmp/a.sh
-               printf 'echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
-               printf 'sleep 4\n' >> /tmp/a.sh
+               # HINT: the connection to the tester can take many minutes. Try to open
+               #       the chat again and again until it works, at most about 23 minutes
+               printf 'for i in $(seq 1 40); do\n' >> /tmp/a.sh
+               printf '  echo "click select_first_contact" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf '  sleep 35\n' >> /tmp/a.sh
+               printf '  if grep -q "^OK click select_first_contact" /home/runner/work/trifa_material/trifa_material/ui_test_results.txt; then break; fi\n' >> /tmp/a.sh
+               printf 'done\n' >> /tmp/a.sh
+               # time for the messages and the picture of the tester
+               printf 'sleep 60\n' >> /tmp/a.sh
                printf 'import -window root /tmp/screenshot-linux_004.png\n' >> /tmp/a.sh
                printf 'echo "click friend_emoji_toggle" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
                printf 'sleep 2\n' >> /tmp/a.sh
                printf 'sleep 40\n' >> /tmp/a.sh
                printf 'fvwm2 &' >> /tmp/a.sh
                printf 'sleep 20\n' >> /tmp/a.sh
-               printf 'echo "click friend_video_call" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
-               printf 'sleep 90\n' >> /tmp/a.sh
+               # HINT: the app logs the text below when the first video picture of the
+               #       tester arrives. Without video the next click ends a call that
+               #       hangs, and the click after that starts a new one
+               printf 'for i in $(seq 1 10); do\n' >> /tmp/a.sh
+               printf '  echo "click friend_video_call" >> /home/runner/work/trifa_material/trifa_material/ui_test_commands.txt\n' >> /tmp/a.sh
+               printf '  sleep 45\n' >> /tmp/a.sh
+               printf '  if grep -q "video_receive_frame_cb_method:11:1" /tmp/app.log; then break; fi\n' >> /tmp/a.sh
+               printf 'done\n' >> /tmp/a.sh
+               printf 'sleep 30\n' >> /tmp/a.sh
                # HINT: move the mouse to an empty place inside the app window, so that
                #       no tooltip covers the chat (the emoji picker stays open)
                printf 'xdotool mousemove 200 560\n' >> /tmp/a.sh
