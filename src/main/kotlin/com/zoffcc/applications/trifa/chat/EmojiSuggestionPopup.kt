@@ -50,7 +50,7 @@ import com.zoffcc.applications.trifa.design.components.AppText
  *
  *     Left, Right    select another emoji
  *     Enter, Tab     put the selected emoji into the text
- *     Escape         close the popup
+ *     Escape         close the popup, the text stays as it is typed
  *
  *     EmojiSuggestionState    remembers what is selected
  *     handle_emoji_key()      what the keys do
@@ -73,7 +73,8 @@ class EmojiSuggestionState
     // the position of the selected emoji in the row, 0 is the first
     private var selected by mutableStateOf(0)
     // true after Escape, until the emoji name is finished or deleted
-    private var closed by mutableStateOf(false)
+    var closed by mutableStateOf(false)
+        private set
     // HINT: the last search is kept, so the same name is not searched
     //       again and again
     private var last_name = ""
