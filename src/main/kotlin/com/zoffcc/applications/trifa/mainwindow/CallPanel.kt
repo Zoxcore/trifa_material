@@ -94,7 +94,10 @@ private val CALL_OPTION_OWN_VIDEO_ICON_INNER_PADDING = 2.dp
 private val VIDEO_BOX_BORDER_WIDTH = 1.dp
 private val VIDEO_POPOUT_ICON_SIZE = 20.dp
 
-private val INCOMING_CALL_BOX_WIDTH = 400.dp
+// HINT: as wide as the call card, so that the selectors next to it do
+//       not move when a call comes in. The card is: 2 x 9 padding,
+//       2 x 6 level bars, 174 + 141 video, 2 x 28 options, 4 x 8 gaps
+private val INCOMING_CALL_BOX_WIDTH = 433.dp
 private val INCOMING_CALL_BORDER_WIDTH = 5.dp
 private val INCOMING_CALL_BORDER_CORNER_RADIUS = 25.dp
 private val INCOMING_CALL_ROW_PADDING = 15.dp
@@ -374,7 +377,9 @@ fun video_info_text(first: String, second: String): String
 // the small option icons between the two video boxes
 val CALL_OPTION_ICON_SIZE = 18.dp
 val CALL_OPTION_ICON_SIDE_PADDING = 5.dp
-val CALL_STOP_ICON_SIZE = 36.dp
+// HINT: not wider than a column of option icons (18 + 2 x 5), or the
+//       call card would get wider when a call starts
+val CALL_STOP_ICON_SIZE = 28.dp
 // the video quality has four steps: 0 (low) to 3 (super high)
 const val VIDEO_BITRATE_MODE_COUNT = 4
 fun video_bitrate_mode_colors(): List<Color>
