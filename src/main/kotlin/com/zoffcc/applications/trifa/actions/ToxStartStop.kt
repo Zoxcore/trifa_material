@@ -74,6 +74,11 @@ private const val FAKE_WEBCAM_LINUX_SOURCE = "/dev/video10"
 //       video library can capture it without installing anything
 private const val FAKE_WEBCAM_WINDOWS_DEVICE = "gdigrab"
 private const val FAKE_WEBCAM_WINDOWS_SOURCE = "desktop"
+//       macOS: the first screen, also without installing anything.
+//       !! If macOS does not allow screen recording, opening it can wait
+//       forever. The CI checks that before it turns the switch on !!
+private const val FAKE_WEBCAM_MACOS_DEVICE = "avfoundation"
+private const val FAKE_WEBCAM_MACOS_SOURCE = "Capture screen 0"
 
 /**
  * Selects the video source for test builds, see DEBUG_SET_FAKE_WEBCAM.
@@ -89,6 +94,11 @@ fun select_fake_webcam()
         {
             avstatestore.state.video_in_device_set(FAKE_WEBCAM_WINDOWS_DEVICE)
             avstatestore.state.video_in_source_set(FAKE_WEBCAM_WINDOWS_SOURCE)
+        }
+        else if ((os == OperatingSystem.MACOS) || (os == OperatingSystem.MACARM))
+        {
+            avstatestore.state.video_in_device_set(FAKE_WEBCAM_MACOS_DEVICE)
+            avstatestore.state.video_in_source_set(FAKE_WEBCAM_MACOS_SOURCE)
         }
         else
         {
