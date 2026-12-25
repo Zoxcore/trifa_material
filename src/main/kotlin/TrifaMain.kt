@@ -259,6 +259,9 @@ fun App()
                                     }
                                 )
                             }
+                            // HINT: a little space between the slider and the line
+                            //       below the top bar. It closes with the bar too
+                            Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small * top_bar_open.open_fraction))
                         }
                         }
                         HorizontalDivider(modifier = Modifier.fillMaxWidth())
