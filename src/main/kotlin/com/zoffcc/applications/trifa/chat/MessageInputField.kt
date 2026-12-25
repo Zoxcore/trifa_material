@@ -180,6 +180,7 @@ fun MessageInputField(focusRequester: FocusRequester,
         if (emoji_query != null)
         {
             inputTextV = insert_emoji(inputTextV, emoji_query, suggestion.emoji)
+            EmojiUsage.picked(suggestion.emoji)
         }
         // HINT: after a click with the mouse the user can go on typing
         focusRequester.requestFocus()
@@ -404,6 +405,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                                                                 text = newText,
                                                                 selection = androidx.compose.ui.text.TextRange(newCursorPosition)
                                                             )
+                                                            EmojiUsage.picked(emojistr.char)
                                                             // 4. CRITICAL: Prevent focus loss so the user can keep typing immediately
                                                             focusRequester.requestFocus()
                                                         }
