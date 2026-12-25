@@ -45,7 +45,6 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.vanniktech.emoji.emojiInformation
 import com.zoffcc.applications.trifa.HelperFiletransfer.byteCountToDisplaySize
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_audio
 import com.zoffcc.applications.trifa.HelperFiletransfer.check_filename_is_image
@@ -266,15 +265,8 @@ fun MessageTextWithLinks(text: String, ui_scale: Float)
     var show_link_click by remember { mutableStateOf(false) }
     var link_str by remember { mutableStateOf("") }
 
-    var text_is_only_emoji = false
-    try
-    {
-        text_is_only_emoji = text.emojiInformation().isOnlyEmojis
-    }
-    catch (e: Exception)
-    {
-        IgnoredErrors.log("ChatBubbleLayout.kt:MessageTextWithLinks", e)
-    }
+    // HINT: only looked at again when the text changes
+    val text_is_only_emoji = remember(text) { is_only_emojis(text) }
     var msg_fontsize = AppTheme.sizes.msg_text_font_size_mixed
     var msg_font = DefaultFont
     if (text_is_only_emoji)
