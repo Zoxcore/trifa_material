@@ -125,7 +125,8 @@ private fun auto_connect_on_app_start(start_state: ToxStartState)
     {
         if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
         {
-            start_tox(start_state, MainActivity.password_hash, MainActivity.db_password)
+            // HINT: the same as a click on the start button, the database can have a password
+            start_tox_or_ask_for_password(start_state)
         }
     }
 }
