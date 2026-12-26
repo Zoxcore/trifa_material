@@ -202,7 +202,7 @@ fun PrivateLockBanner(peer_pubkey: String, peer_name: String?, peer_online: Bool
         {
             withStyle(SpanStyle(fontWeight = FontWeight.SemiBold))
             {
-                append(" is offline. Cannot send.")
+                append(" " + i18n("ui.lock.peer_offline"))
             }
         }
     }

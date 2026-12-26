@@ -69,6 +69,7 @@ import java.nio.ByteBuffer
 import java.nio.charset.StandardCharsets
 import java.text.SimpleDateFormat
 import java.util.*
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * Helpers that do not fit a more specific Helper class: hex conversion,
@@ -218,7 +219,7 @@ object HelperGeneric {
                 IgnoredErrors.log("HelperGeneric.kt:delete_group_wrapper", e)
             }
         }
-        SnackBarToast("Group removed")
+        SnackBarToast(i18n("ui.toast.group_removed"))
     }
 
     @JvmStatic fun delete_friend_wrapper(friend_pubkey: String, toast_message: String?)

@@ -8,6 +8,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_send_messa
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_send_private_message_by_peerpubkey
 import com.zoffcc.applications.trifa.TRIFAGlobals
 import com.zoffcc.applications.trifa.ToxVars
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * Sending text into a group. This is the ONLY place that sends group text.
@@ -22,7 +23,6 @@ import com.zoffcc.applications.trifa.ToxVars
  *           everybody. That rule is in send_group_chat_text() and nowhere else.
  */
 
-const val GROUP_MESSAGE_SEND_FAILED_TEXT = "Sending Group Message failed"
 // the value that is saved when our own role in the group is not known
 const val GROUP_PEER_ROLE_UNKNOWN = -1
 // values of the "is private message" column
@@ -116,7 +116,7 @@ private fun send_group_text(groupId: String, private_to_pubkey: String?, text: S
         }
         if (message_id < 0)
         {
-            SnackBarToast(GROUP_MESSAGE_SEND_FAILED_TEXT)
+            SnackBarToast(i18n("ui.chat.sending_failed"))
             return false
         }
 
@@ -175,7 +175,7 @@ private fun send_group_text(groupId: String, private_to_pubkey: String?, text: S
     }
     catch (_: Exception)
     {
-        SnackBarToast(GROUP_MESSAGE_SEND_FAILED_TEXT)
+        SnackBarToast(i18n("ui.chat.sending_failed"))
         return false
     }
 }

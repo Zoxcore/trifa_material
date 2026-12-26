@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material.icons.filled.Send
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -126,7 +125,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
         {
             delay(PRIVATE_LOCK_PEER_GONE_GRACE_MS)
             val left_name = private_lock_short_name(locked_pubkey, last_peer_name)
-            GroupPrivateLock.unlock(selectedGroupId, left_name + " left the group. Private chat unlocked", true)
+            GroupPrivateLock.unlock(selectedGroupId, i18nF("ui.lock.peer_left", left_name), true)
         }
     }
 

@@ -226,7 +226,7 @@ private fun set_or_change_password(new_password: String, is_currently_unencrypte
         catch (e: Exception)
         {
             e.printStackTrace()
-            return "Encryption failed: ${e.message}"
+            return i18n("ui.password.change_failed") + " " + e.message
         }
     }
 
@@ -238,7 +238,7 @@ private fun set_or_change_password(new_password: String, is_currently_unencrypte
     catch (e: Exception)
     {
         e.printStackTrace()
-        return "Failed to update database password: ${e.message}"
+        return i18n("ui.password.change_failed") + " " + e.message
     }
 
     try
@@ -249,6 +249,6 @@ private fun set_or_change_password(new_password: String, is_currently_unencrypte
     }
     catch (e: Exception)
     {
-        return "Failed to update Tox save: ${e.message}"
+        return i18n("ui.password.change_failed") + " " + e.message
     }
 }

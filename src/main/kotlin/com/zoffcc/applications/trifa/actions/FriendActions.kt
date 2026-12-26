@@ -20,6 +20,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_public_key
 import com.zoffcc.applications.trifa.TRIFAGlobals.UINT32_MAX_JAVA
 import com.zoffcc.applications.trifa.lists.ContactItem
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * What the user can do with friends, apart from sending messages.
@@ -136,7 +137,7 @@ object FriendActions
                 }
                 else
                 {
-                    delete_friend_wrapper(pubkey, "Friend removed")
+                    delete_friend_wrapper(pubkey, i18n("ui.toast.friend_removed"))
                 }
             }
             catch (e: Exception)
@@ -155,7 +156,7 @@ object FriendActions
         GlobalScope.launch(Dispatchers.IO) {
             try
             {
-                delete_only_msgs_and_files_friend_wrapper(pubkey, "Messages and Files removed")
+                delete_only_msgs_and_files_friend_wrapper(pubkey, i18n("ui.toast.messages_removed"))
                 messagestore.removeAllForPubkey(pubkey)
             }
             catch (e: Exception)
