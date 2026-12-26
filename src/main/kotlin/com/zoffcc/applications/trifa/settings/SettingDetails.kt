@@ -104,6 +104,8 @@ import kotlin.random.Random
 import kotlin.random.nextUInt
 import ui_density_range
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
+import clean_tox_id
+import is_valid_tox_id
 
 // HINT: sizes that only this file uses
 private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
@@ -815,13 +817,19 @@ private fun own_relay_settings()
 
     SettingsTextFieldRow(value = own_relay_toxid, label = i18n("ui.setting.label_relay"), onValueChange = { own_relay_toxid = it }) {
         SettingsRowButton(text = i18n("ui.setting.add_toxproxy"), onClick = {
-            if (own_relay_toxid.isEmpty())
+            // HINT: the functions of HelperRelay show a toast when they did something
+            val toxid = clean_tox_id(own_relay_toxid)
+            if (toxid.isEmpty())
             {
                 remove_own_relay_in_db()
             }
+            else if (is_valid_tox_id(toxid))
+            {
+                add_or_update_own_relay(toxid)
+            }
             else
             {
-                add_or_update_own_relay(own_relay_toxid.uppercase())
+                SnackBarToast(i18n("ui.addfriend.error_invalid"))
             }
         })
     }
