@@ -26,6 +26,7 @@ import com.zoffcc.applications.trifa.app.timeToString
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppIconButton
 import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * One chat bubble in a friend chat. The frame of the bubble and the parts
@@ -136,15 +137,14 @@ fun friend_message_time_tooltip(message: UIMessage, msg_version_int: Int): Strin
     {
         file_info_lines = file_message_tooltip_lines(message.filename_fullpath)
     }
-    return "Message sent at: " + timeToString(message.sentTimeMs) + "\n" +
-            "Message rcvd at: " + timeToString(message.recvTimeMs) + "\n" +
-            "Message size in bytes: " + message_size_tooltip_text(message.text) + "\n" +
+    return i18n("ui.tip.sent_at") + " " + timeToString(message.sentTimeMs) + "\n" +
+            i18n("ui.tip.received_at") + " " + timeToString(message.recvTimeMs) + "\n" +
+            i18n("ui.tip.message_size_bytes") + " " + message_size_tooltip_text(message.text) + "\n" +
             "Message version: " + msg_version_int + "\n" +
             "Message V2 Hash: " + (message.msg_id_hash ?: "") + "\n" +
             "Message V3 Hash: " + (message.msg_idv3_hash ?: "") + "\n" +
             file_info_lines +
-            "The clocks on both sides are not synchronized for security reasons, " + "\n" +
-            "therfore the timestamps may not be accurate"
+            i18n("ui.tip.clock_hint")
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -161,7 +161,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                     modifier = Modifier.height(AppTheme.sizes.message_checkmarks_container_size)
                         .background(Color.Transparent, CircleShape),
                 ) {
-                    Tooltip(text = "Message delivery (confirmed)", textcolor = AppTheme.colors.base.tooltip_text) {
+                    Tooltip(text = i18n("ui.tip.delivery_confirmed"), textcolor = AppTheme.colors.base.tooltip_text) {
                         Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                             contentDescription = "Message delivered")
                         Icon(Icons.Filled.Check, tint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
@@ -179,7 +179,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                     iconTint = tint_override ?: AppTheme.colors.chat.delivery_checkmark,
                     enabled = false,
                     iconSize = AppTheme.sizes.message_checkmarks_icon_size,
-                    contentDescription = "Message delivered",
+                    contentDescription = i18n("ui.tip.delivered"),
                     onClick = {}
                 )
             }
@@ -192,9 +192,7 @@ fun message_checkmarks(isMyMessage: Boolean, message: UIMessage, msg_version_int
                 iconTint = tint_override ?: AppTheme.colors.chat.push_checkmark,
                 enabled = false,
                 iconSize = AppTheme.sizes.message_checkmarks_icon_size,
-                contentDescription = "Push Notification sent" + "\n"
-                        + "The Push Notification does not contain any data," + "\n"
-                        + "it is only a trigger to wake up the device of the friend",
+                contentDescription = i18n("ui.tip.push_sent"),
                 onClick = {}
             )
         }

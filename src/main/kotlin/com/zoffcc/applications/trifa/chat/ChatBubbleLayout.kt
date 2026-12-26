@@ -55,6 +55,7 @@ import com.zoffcc.applications.trifa.ui.show_open_link_dialog
 import org.nibor.autolink.LinkExtractor
 import org.nibor.autolink.LinkType
 import java.io.File
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * What a chat bubble of a friend chat and a chat bubble of a group share.
@@ -318,18 +319,18 @@ fun MessageTimeText(time_text: String, tooltip: String, text_color: Color = AppT
  */
 fun file_message_tooltip_lines(fullpath: String?): String
 {
-    var lines = "File fullpath: " + "???" + "\n"
+    var lines = i18n("ui.tip.file") + " ???" + "\n"
     if (!fullpath.isNullOrEmpty())
     {
-        lines = "File fullpath: " + fullpath + "\n"
+        lines = i18n("ui.tip.file") + " " + fullpath + "\n"
     }
     try
     {
-        lines = lines + "File size in bytes: " + File(fullpath!!).length() + "\n"
+        lines = lines + i18n("ui.tip.file_size_bytes") + " " + File(fullpath!!).length() + "\n"
     }
     catch (_: Exception)
     {
-        lines = lines + "File size: " + "???" + "\n"
+        lines = lines + i18n("ui.tip.file_size_bytes") + " ???" + "\n"
     }
     return lines
 }
@@ -388,9 +389,9 @@ fun FinishedFileView(fullpath: String?, fallback_name: String, ui_scale: Float, 
         {
             IgnoredErrors.log("ChatBubbleLayout.kt:FinishedFileView", e)
         }
-        Tooltip(text = "Filename: " + file_name_without_path + "\n"
-                + "Filesize: " + file_size_human + "\n"
-                + "Filesize: " + file_size_in_bytes + " Bytes",
+        Tooltip(text = i18n("ui.tip.file") + " " + file_name_without_path + "\n"
+                + file_size_human + "\n"
+                + i18n("ui.tip.file_size_bytes") + " " + file_size_in_bytes,
             textcolor = AppTheme.colors.base.tooltip_text) {
             show_filetransfer_image(ui_scale = ui_scale, small_icons = small_icons, clickable = true,
                 fullpath = fullpath, description = "Image")

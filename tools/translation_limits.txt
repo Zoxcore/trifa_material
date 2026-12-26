@@ -121,3 +121,6 @@ ui.intro.choose_name = 40
 # the language selector of the settings
 ui.setting.language = 60
 ui.setting.language_system = 22
+
+# inside a file card, next to the file size
+ui.file.click_to_open = 22
