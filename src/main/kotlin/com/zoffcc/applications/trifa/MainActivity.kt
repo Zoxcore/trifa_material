@@ -192,7 +192,9 @@ class MainActivity
         var PREF__ipv6_enabled = 1
         var PREF__force_udp_only = 0
         @JvmStatic var PREF__DB_wal_mode = true
-        @JvmStatic var DB_PREF__open_files_directly = false
+        // HINT: used when the user has never changed the switch in the settings
+        const val OPEN_FILES_DIRECTLY_DEFAULT = true
+        @JvmStatic var DB_PREF__open_files_directly = OPEN_FILES_DIRECTLY_DEFAULT
         @JvmStatic var DB_PREF__notifications_active = true
         @JvmStatic var DB_PREF__windows_audio_in_source = "Microphone"
         @JvmStatic var DB_PREF__U_keep_nospam = true

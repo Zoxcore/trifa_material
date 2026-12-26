@@ -443,7 +443,7 @@ private fun database_settings()
     if (DatabasePassword.is_database_open())
     {
         DbSwitchSetting(label = i18n("ui.setting.open_files"),
-            option_key = "DB_PREF__open_files_directly", default_value = false,
+            option_key = "DB_PREF__open_files_directly", default_value = MainActivity.OPEN_FILES_DIRECTLY_DEFAULT,
             onChanged = { DB_PREF__open_files_directly = it })
 
         DbSwitchSetting(label = i18n("ui.setting.enable_notifications"),
