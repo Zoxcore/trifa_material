@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import limited_ui_density
 
 /*
  * Two stores:
@@ -302,6 +303,8 @@ fun CoroutineScope.createGlobalStore(): GlobalStore {
             {
                 IgnoredErrors.log("savepathenabled_state.kt:loadUiDensity#2", e)
             }
+            // HINT: a value that was saved by an older version can be much too large
+            value = limited_ui_density(value, state.default_density)
             Log.i(TAG, "loading density = " + value)
             mutableStateFlow.value = state.copy(ui_density = value)
         }

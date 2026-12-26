@@ -102,9 +102,12 @@ import update_bootstrap_nodes_from_internet
 import java.io.File
 import kotlin.random.Random
 import kotlin.random.nextUInt
+import ui_density_range
 
 // HINT: sizes that only this file uses
 private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
+// HINT: on a normal screen (0.5 to 3) one step is 0.1
+private const val UI_DENSITY_SLIDER_STEPS = 24
 
 /*
  * The settings screen. Each section is its own function: general settings,
@@ -521,7 +524,7 @@ private fun general_settings()
                 }, onValueChangeFinished = {
                     globalstore.updateUiDensity(ui_density)
                     Log.i(TAG, "updateUiDensity:ui_density:1: $ui_density")
-                }, valueRange = 0.25f..10f, steps = 64)
+                }, valueRange = ui_density_range(globalstore.state.default_density), steps = UI_DENSITY_SLIDER_STEPS)
                 Icon(Icons.Default.FormatSize, null)
             }
         }
