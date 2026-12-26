@@ -624,6 +624,10 @@ jobs:
            cat /Users/runner/work/trifa_material/trifa_material/tester.log
            pwd
            ls -al /Users/runner/
+           # HINT: this is after the final screenshot. "check that the screenshot is good" needs it
+           if pgrep -f TrifaMainKt; then
+             echo "APP_STILL_RUNNING=yes" >> "$GITHUB_ENV"
+           fi
            cp -v /Users/runner/screenshot-macos-15arm.png /Users/runner/work/trifa_material/trifa_material/screenshot-macos-15arm.png
 
     - name: tweak screenshot
@@ -657,6 +661,45 @@ jobs:
         name: screenshot-macos-15
         path: |
           /Users/runner/screen*.png
+
+    # HINT: if this step fails the job is red and the step after it does
+    #       not run, so the last good screenshot stays in the nightly
+    #       release. The bad one is in the artifacts of the job
+    - name: check that the screenshot is good
+      run: |
+           cd /Users/runner/work/trifa_material/trifa_material/
+           cat ui_test_results.txt
+           good=yes
+           if ! grep -q "^OK click select_first_contact" ui_test_results.txt; then
+             echo "BAD: the tester never showed up as a friend"
+             good=no
+           fi
+           if ! grep -q "^OK click friend_emoji_toggle" ui_test_results.txt; then
+             echo "BAD: the emoji list was not opened"
+             good=no
+           fi
+           if ! grep -q "video_receive_frame_cb_method:11:1" trifa.log; then
+             echo "BAD: no video came in from the tester"
+             good=no
+           fi
+           if [ "$APP_STILL_RUNNING" != "yes" ]; then
+             echo "BAD: the app was not running anymore at the end"
+             good=no
+           fi
+           # HINT: the desktop is black and the app is bright. If most of the
+           #       picture is black, then the app is not visible in it.
+           #       A good picture has more than 50%, the empty desktop has 17%
+           bright_percent="$(convert screenshot-macos-15arm.png -alpha off -colorspace Gray -threshold 10% -format '%[fx:int(mean*100)]' info:)"
+           echo "bright part of the screenshot: ${bright_percent}%"
+           if [ "${bright_percent:-0}" -lt 35 ]; then
+             echo "BAD: the app is not visible in the screenshot"
+             good=no
+           fi
+           if [ "$good" = "no" ]; then
+             echo "the screenshot is not uploaded to the nightly release"
+             exit 1
+           fi
+           echo "the screenshot is good"
 
     - name: Upload to nightly release
       uses: ncipollo/release-action@v1
