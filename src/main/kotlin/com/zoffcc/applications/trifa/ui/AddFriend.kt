@@ -25,8 +25,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import com.zoffcc.applications.trifa.ToxVars.TOX_ADDRESS_SIZE
+import com.zoffcc.applications.trifa.ToxVars.TOX_PUBLIC_KEY_SIZE
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import clean_tox_id
+import is_valid_tox_id
+import toxdatastore
 
 /*
  * The "add friend" screen: paste a Tox ID and send a friend request.
@@ -39,19 +42,51 @@ fun AddFriend()
     UiTestTextTarget("add_friend_toxid") { add_friend_toxid = it }
     AddFriendLayout(
         toxid = add_friend_toxid,
-        // HINT: the button works when the text has the length of a Tox ID
-        add_enabled = (add_friend_toxid.length == (TOX_ADDRESS_SIZE * 2)),
+        // HINT: also enabled for a wrong Tox ID, a toast tells what is wrong
+        add_enabled = add_friend_toxid.isNotBlank(),
         onToxidChange = {
             add_friend_toxid = it
         },
         onAdd = ui_test_clickable("add_friend_ok") {
-            if (FriendActions.add_friend(add_friend_toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
+            val toxid = clean_tox_id(add_friend_toxid)
+            val problem = add_friend_problem(toxid)
+            if (problem != null)
+            {
+                SnackBarToast(problem)
+            }
+            else if (FriendActions.add_friend(toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
             {
                 add_friend_toxid = ""
                 SnackBarToast(i18n("ui.addfriend.invited_Friend"))
             }
+            else
+            {
+                SnackBarToast(i18n("ui.addfriend.error_failed"))
+            }
         }
     )
+}
+
+/**
+ * Why this Tox ID can not be added, as text for the user. Returns null if
+ * there is no problem.
+ */
+private fun add_friend_problem(toxid: String): String?
+{
+    if (!is_valid_tox_id(toxid))
+    {
+        return i18n("ui.addfriend.error_invalid")
+    }
+    val public_key = toxid.take(TOX_PUBLIC_KEY_SIZE * 2)
+    if (toxdatastore.state.mytoxid.uppercase().startsWith(public_key))
+    {
+        return i18n("ui.addfriend.error_own")
+    }
+    if (FriendActions.is_friend(public_key))
+    {
+        return i18n("ui.addfriend.error_already")
+    }
+    return null
 }
 
 /**
@@ -69,7 +104,13 @@ fun AddFriendLayout(toxid: String,
         Spacer(modifier = Modifier.width(AppTheme.spacing.extra_large_plus))
         AppTextField(singleLine = true,
             textStyle = TextStyle(fontSize = AppTheme.text.body),
-            modifier = Modifier.padding(0.dp).width(AppTheme.sizes.form_field_width),
+            modifier = Modifier.padding(0.dp).width(AppTheme.sizes.form_field_width)
+                .on_enter_key {
+                    if (add_enabled)
+                    {
+                        onAdd()
+                    }
+                },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
                 autoCorrect = false,

@@ -79,6 +79,21 @@ object FriendActions
     }
 
     /**
+     * True if this public key is already in our friend list.
+     */
+    fun is_friend(friend_pubkey: String): Boolean
+    {
+        try
+        {
+            return tox_friend_by_public_key(friend_pubkey) >= 0L
+        }
+        catch (_: Exception)
+        {
+            return false
+        }
+    }
+
+    /**
      * The name the friend chose for itself (not the alias), or null if it is not known.
      */
     fun friend_name(friend_pubkey: String?): String?
