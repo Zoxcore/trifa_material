@@ -39,6 +39,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.MainActivity.Companion.db_password_unencrypted_default
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash_unencrypted_default
+import androidx.compose.ui.focus.focusRequester
+import com.zoffcc.applications.trifa.ui.on_enter_key
+import com.zoffcc.applications.trifa.ui.remember_first_field_focus
 
 /*
  * The three dialogs that can appear when the user clicks "start":
@@ -129,7 +132,13 @@ fun SetPasswordDialogLayout(new_password: String,
                 new_password = new_password,
                 confirm_password = confirm_password,
                 onNewPasswordChange = onNewPasswordChange,
-                onConfirmPasswordChange = onConfirmPasswordChange
+                onConfirmPasswordChange = onConfirmPasswordChange,
+                onEnter = {
+                    if (new_passwords_match(new_password, confirm_password))
+                    {
+                        onSetPassword()
+                    }
+                }
             )
 
             if (error_text.isNotEmpty())
@@ -289,6 +298,7 @@ fun UnlockDatabaseDialogLayout(password: String,
     }
 
     AppDialog(onDismiss = { /* Block UI; prevent clicking outside */ }) {
+        val password_focus = remember_first_field_focus()
         Column(modifier = Modifier.padding(PASSWORD_DIALOG_PADDING)) {
             PasswordDialogHeader(
                 title = i18n("ui.password.unlock_title"),
@@ -304,7 +314,9 @@ fun UnlockDatabaseDialogLayout(password: String,
                 label = { AppText(i18n("ui.password.password")) },
                 singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth()
+                    .focusRequester(password_focus)
+                    .on_enter_key(onUnlock),
                 isError = has_error,
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = MaterialTheme.colorScheme.primary,
