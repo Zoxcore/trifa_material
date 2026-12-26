@@ -630,6 +630,19 @@ jobs:
            fi
            cp -v /Users/runner/screenshot-macos-15arm.png /Users/runner/work/trifa_material/trifa_material/screenshot-macos-15arm.png
 
+    - name: show why the app has ended
+      if: always()
+      run: |
+           cd /Users/runner/work/trifa_material/trifa_material/
+           echo "++++++ end of trifa.log ++++++"
+           tail -n 300 trifa.log || true
+           # java writes hs_err_pid*.log and macOS writes *.ips when a program crashes
+           find . "$HOME/Library/Logs/DiagnosticReports" -maxdepth 1 \( -name "hs_err_pid*.log" -o -name "*.ips" \) > crash_files.txt || true
+           while read -r crash_file; do
+             echo "++++++ $crash_file ++++++"
+             head -n 200 "$crash_file"
+           done < crash_files.txt
+
     - name: tweak screenshot
       run: |
            cd /Users/runner/work/trifa_material/trifa_material/
