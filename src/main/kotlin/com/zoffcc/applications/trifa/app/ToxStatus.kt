@@ -146,6 +146,11 @@ fun set_tox_online_state(new_state: String)
         self_online_kind_wrapper = SelfOnlineKind.UNKNOWN
     }
     Log.i(TAG, "----> tox_online_state = $online_button_text_wrapper")
+
+    if ((new_state == "udp") || (new_state == "tcp"))
+    {
+        PeerlistQuestion.on_tox_online()
+    }
 }
 
 fun unlock_data_dir_input()

@@ -86,8 +86,6 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__open_files_
 import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__send_push_notifications
 import com.zoffcc.applications.trifa.MainActivity.Companion.DB_PREF__use_other_toxproxies
 import com.zoffcc.applications.trifa.MainActivity.Companion.HALT_TOX_THREAD
-import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__ngc_mid_active
-import com.zoffcc.applications.trifa.MainActivity.Companion.ngcmidenable
 import com.zoffcc.applications.trifa.MainActivity.Companion.password_hash
 import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_running
 import com.zoffcc.applications.trifa.TAG
@@ -106,6 +104,8 @@ import ui_density_range
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import clean_tox_id
 import is_valid_tox_id
+import is_persistent_peerlist_on
+import set_persistent_peerlist
 
 // HINT: sizes that only this file uses
 private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
@@ -223,7 +223,7 @@ private fun security_settings_group(can_change_password: Boolean)
 @Composable
 private fun ngc_middleware_settings()
 {
-    var persistent_peerlist by remember { mutableStateOf(read_boolean_pref("tox.settings.persistent_peerlist", MainActivity.PERSISTENT_PEERLIST_DEFAULT)) }
+    var persistent_peerlist by remember { mutableStateOf(is_persistent_peerlist_on()) }
 
     var showWarningDialog by remember { mutableStateOf(false) }
 
@@ -239,10 +239,8 @@ private fun ngc_middleware_settings()
             }
             else
             {
-                global_prefs.putBoolean("tox.settings.persistent_peerlist", false)
-                PREF__ngc_mid_active = false
+                set_persistent_peerlist(false)
                 persistent_peerlist = false
-                ngcmidenable(0)
             }
         }
     )
@@ -251,11 +249,9 @@ private fun ngc_middleware_settings()
         PersistentPeerlistWarningDialog(
             onDismiss = { showWarningDialog = false },
             onConfirm = {
-                global_prefs.putBoolean("tox.settings.persistent_peerlist", true)
-                PREF__ngc_mid_active = true
+                set_persistent_peerlist(true)
                 persistent_peerlist = true
                 showWarningDialog = false
-                ngcmidenable(1)
             }
         )
     }
@@ -291,24 +287,7 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                         modifier = Modifier.padding(bottom = AppTheme.spacing.large)
                     )
 
-                    WarningScenarioItem(
-                        color = AppTheme.colors.base.ok,
-                        title = i18n("ui.setting.peerlist_case1_title"),
-                        likelihood = i18n("ui.setting.peerlist_case1_likelihood"),
-                        effect = i18n("ui.setting.peerlist_case1_effect")
-                    )
-                    WarningScenarioItem(
-                        color = AppTheme.colors.base.danger,
-                        title = i18n("ui.setting.peerlist_case2_title"),
-                        likelihood = i18n("ui.setting.peerlist_case2_likelihood"),
-                        effect = i18n("ui.setting.peerlist_case2_effect")
-                    )
-                    WarningScenarioItem(
-                        color = AppTheme.colors.base.neutral,
-                        title = i18n("ui.setting.peerlist_case3_title"),
-                        likelihood = i18n("ui.setting.peerlist_case3_likelihood"),
-                        effect = i18n("ui.setting.peerlist_case3_effect")
-                    )
+                    PeerlistWarningScenarios()
 
                     AppText(
                         text = i18n("ui.setting.peerlist_question"),
@@ -334,6 +313,33 @@ fun PersistentPeerlistWarningDialog(onDismiss: () -> Unit, onConfirm: () -> Unit
                 AppText(i18n("ui.cancel"))
             }
         }
+    )
+}
+
+/**
+ * What the persistent peer list means for different kinds of users. Also
+ * used by the dialog in PeerlistQuestionDialog.kt
+ */
+@Composable
+fun PeerlistWarningScenarios()
+{
+    WarningScenarioItem(
+        color = AppTheme.colors.base.ok,
+        title = i18n("ui.setting.peerlist_case1_title"),
+        likelihood = i18n("ui.setting.peerlist_case1_likelihood"),
+        effect = i18n("ui.setting.peerlist_case1_effect")
+    )
+    WarningScenarioItem(
+        color = AppTheme.colors.base.danger,
+        title = i18n("ui.setting.peerlist_case2_title"),
+        likelihood = i18n("ui.setting.peerlist_case2_likelihood"),
+        effect = i18n("ui.setting.peerlist_case2_effect")
+    )
+    WarningScenarioItem(
+        color = AppTheme.colors.base.neutral,
+        title = i18n("ui.setting.peerlist_case3_title"),
+        likelihood = i18n("ui.setting.peerlist_case3_likelihood"),
+        effect = i18n("ui.setting.peerlist_case3_effect")
     )
 }
 
