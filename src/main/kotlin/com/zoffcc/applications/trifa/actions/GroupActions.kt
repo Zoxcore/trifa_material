@@ -35,6 +35,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_invite_fri
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_kick_peer
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_mod_set_role
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_peer_by_public_key
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * What the user can do to a group or to the peers in it, apart from
@@ -50,6 +51,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_group_peer_by_pu
  * if something went wrong.
  */
 private const val TAG = "trifa.GroupActions"
+// HINT: what Tox gives back when kick, set role or invite worked. Errors are 0 or less
+private const val TOX_GROUP_ACTION_OK = 1
 
 object GroupActions
 {
@@ -62,9 +65,9 @@ object GroupActions
         {
             val group_num = HelperGroup.tox_group_by_groupid__wrapper(groupId)
             val peernum = tox_group_peer_by_public_key(group_num, peer_pubkey)
-            tox_group_mod_kick_peer(group_num, peernum)
+            val result = tox_group_mod_kick_peer(group_num, peernum)
             force_update_group_peerlist_ui(groupId)
-            return true
+            return result == TOX_GROUP_ACTION_OK
         }
         catch (_: Exception)
         {
@@ -82,9 +85,9 @@ object GroupActions
         {
             val group_num = HelperGroup.tox_group_by_groupid__wrapper(groupId)
             val peernum = tox_group_peer_by_public_key(group_num, peer_pubkey)
-            tox_group_mod_set_role(group_num, peernum, role)
+            val result = tox_group_mod_set_role(group_num, peernum, role)
             force_update_group_peerlist_ui(groupId)
-            return true
+            return result == TOX_GROUP_ACTION_OK
         }
         catch (_: Exception)
         {
@@ -101,9 +104,9 @@ object GroupActions
         {
             val group_num = HelperGroup.tox_group_by_groupid__wrapper(groupId)
             val friend_num = tox_friend_by_public_key(friend_pubkey)
-            tox_group_invite_friend(group_num, friend_num)
+            val result = tox_group_invite_friend(group_num, friend_num)
             update_savedata_file_wrapper()
-            return true
+            return result == TOX_GROUP_ACTION_OK
         }
         catch (_: Exception)
         {
@@ -363,7 +366,7 @@ object GroupActions
     }
 
     /**
-     * Like [kick_peer], but does not block the caller.
+     * Like [kick_peer], but does not block the caller. A toast tells if it failed.
      */
     @OptIn(DelicateCoroutinesApi::class)
     fun kick_peer_in_background(group_id: String, peer_pubkey: String)
@@ -371,7 +374,10 @@ object GroupActions
         GlobalScope.launch(Dispatchers.IO) {
             try
             {
-                kick_peer(group_id, peer_pubkey)
+                if (!kick_peer(group_id, peer_pubkey))
+                {
+                    SnackBarToast(i18n("ui.peer.kick_failed"))
+                }
             }
             catch (e: Exception)
             {
@@ -381,7 +387,7 @@ object GroupActions
     }
 
     /**
-     * Like [set_peer_role], but does not block the caller.
+     * Like [set_peer_role], but does not block the caller. A toast tells if it failed.
      */
     @OptIn(DelicateCoroutinesApi::class)
     fun set_peer_role_in_background(group_id: String, peer_pubkey: String, role: Int)
@@ -389,7 +395,10 @@ object GroupActions
         GlobalScope.launch(Dispatchers.IO) {
             try
             {
-                set_peer_role(group_id, peer_pubkey, role)
+                if (!set_peer_role(group_id, peer_pubkey, role))
+                {
+                    SnackBarToast(i18n("ui.peer.role_failed"))
+                }
             }
             catch (e: Exception)
             {

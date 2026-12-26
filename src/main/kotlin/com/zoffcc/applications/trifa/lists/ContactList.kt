@@ -38,6 +38,7 @@ import com.zoffcc.applications.trifa.ui.ListItemView
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import randomDebugBorder
+import SnackBarToast
 
 /*
  * The friend list on the left, its right click menu, and the dialogs for
@@ -107,7 +108,14 @@ fun ContactList(
             onConfirm = {
                 pendingInvite = null
                 GlobalScope.launch {
-                    GroupActions.invite_friend(invite.group_id, invite.contact.pubkey)
+                    if (GroupActions.invite_friend(invite.group_id, invite.contact.pubkey))
+                    {
+                        SnackBarToast(i18n("ui.contact.invite_sent"))
+                    }
+                    else
+                    {
+                        SnackBarToast(i18n("ui.contact.invite_failed"))
+                    }
                 }
             },
             onDismiss = {
