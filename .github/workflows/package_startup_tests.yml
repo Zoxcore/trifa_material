@@ -16,6 +16,10 @@ defaults:
   run:
     shell: bash
 
+env:
+  # the packages are normal builds, do not show the peer list warning on the screenshots
+  TRIFA_SKIP_PEERLIST_QUESTION: "1"
+
 jobs:
   macos-test-dmg:
     runs-on: macos-14

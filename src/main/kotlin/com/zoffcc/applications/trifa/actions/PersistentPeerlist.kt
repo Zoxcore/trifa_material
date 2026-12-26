@@ -13,6 +13,8 @@ import com.zoffcc.applications.trifa.MainActivity
 private const val PREF_PERSISTENT_PEERLIST = "tox.settings.persistent_peerlist"
 // HINT: this one is in the encrypted database
 private const val DB_OPTION_PEERLIST_QUESTION_ANSWERED = "persistent_peerlist_question_answered"
+// HINT: the CI sets this to "1" when it makes screenshots of a normal build or package
+private const val ENV_SKIP_PEERLIST_QUESTION = "TRIFA_SKIP_PEERLIST_QUESTION"
 
 /**
  * True if the switch for the persistent peer list is on.
@@ -86,6 +88,10 @@ object PeerlistQuestion
     {
         // HINT: in a UI test nobody is there to answer, and it must not be on the screenshots
         if (UI_TEST_AUTOMATION_ENABLED)
+        {
+            return false
+        }
+        if (System.getenv(ENV_SKIP_PEERLIST_QUESTION) == "1")
         {
             return false
         }
