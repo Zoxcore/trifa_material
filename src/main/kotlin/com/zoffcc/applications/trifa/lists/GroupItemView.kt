@@ -93,10 +93,10 @@ fun group_row_state(groupItem: GroupItem, unread_count: Int, offline_peer_count:
 {
     val is_private = (groupItem.privacyState == TOX_GROUP_PRIVACY_STATE.TOX_GROUP_PRIVACY_STATE_PRIVATE.value)
     // HINT: every state that is not "public" is shown as private in the tooltip
-    var privacy_text = "private"
+    var privacy_text = i18n("ui.group.private")
     if (groupItem.privacyState == TOX_GROUP_PRIVACY_STATE.TOX_GROUP_PRIVACY_STATE_PUBLIC.value)
     {
-        privacy_text = "public"
+        privacy_text = i18n("ui.group.public")
     }
     var show_name = groupItem.name
     if (collapsed)
@@ -107,10 +107,10 @@ fun group_row_state(groupItem: GroupItem, unread_count: Int, offline_peer_count:
         name = show_name,
         name_is_long = ((groupItem.name.length > GROUPS_COLUMN_GROUPNAME_LEN_THRESHOLD) && (!collapsed)),
         is_private = is_private,
-        tooltip = "Group Name: " + groupItem.name + "\n" +
+        tooltip = i18n("ui.tip.name") + " " + groupItem.name + "\n" +
                 "Group ID: " + groupItem.groupId + "\n" +
-                "Group Privacy State: " + privacy_text + "\n" +
-                "Offline Peers: " + offline_peer_count + "\n",
+                privacy_text + "\n" +
+                i18n("ui.tip.offline_peers") + " " + offline_peer_count,
         unread_count = unread_count,
         is_connected = (groupItem.isConnected != 0),
         peer_count = groupItem.numPeers.toLong(),

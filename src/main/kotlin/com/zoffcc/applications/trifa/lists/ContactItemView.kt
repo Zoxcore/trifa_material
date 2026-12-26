@@ -47,6 +47,7 @@ import com.zoffcc.applications.trifa.HelperRelay.is_any_relay
 import globalfrndstoreunreadmsgs
 import com.zoffcc.applications.trifa.ui.NumberBadge
 import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
  * One row of the friend list.
@@ -138,7 +139,7 @@ fun contact_row_state(contactItem: ContactItem, unread_count: Int): ContactRowSt
         name_is_long = (show_name.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD),
         ip_address = contactItem.ip_addr,
         ip_address_is_long = (contactItem.ip_addr.length > CONTACT_COLUMN_CONTACTNAME_LEN_THRESHOLD),
-        tooltip = "Name: " + show_name + "\n" +
+        tooltip = i18n("ui.tip.name") + " " + show_name + "\n" +
                 "Pubkey: " + contactItem.pubkey + relay_text + pushurl_text + "\n" +
                 "IP: " + contactItem.ip_addr,
         unread_count = shown_unread_count,
