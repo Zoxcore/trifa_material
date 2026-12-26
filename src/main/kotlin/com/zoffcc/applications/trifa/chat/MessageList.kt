@@ -1,6 +1,6 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
-import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -57,6 +57,8 @@ private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
  * [message_id] gives the database id of a message (the list key).
  * [sender] gives the sender of a message: messages of the same sender
  * in a row form a cluster. [messageContent] draws one message.
+ * [older_messages_count] is the number of messages that are not loaded.
+ * If it is not 0, a button at the top of the list loads them.
  * [keep_bottom_when_list_gets_shorter]: a box that appears above the
  * input makes the list shorter; stay at the bottom then.
  */
@@ -65,7 +67,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                              messages: List<T>,
                              message_id: (T) -> Long,
                              sender: (T) -> Any?,
-                             isFullHistoryActive: () -> Boolean,
+                             older_messages_count: () -> Int,
                              onLoadFullHistory: () -> Unit,
                              keep_bottom_when_list_gets_shorter: Boolean,
                              log_name: String,
@@ -95,7 +97,11 @@ internal fun <T> MessageList(selectedRoomId: String?,
         lastSerial = lastSerial,
         selectedRoomId = selectedRoomId,
         expectedItemCount = { dbCount ->
-            val loadMoreCount = if (!isFullHistoryActive()) 1 else 0
+            var loadMoreCount = 0
+            if (older_messages_count() > 0)
+            {
+                loadMoreCount = 1
+            }
             dbCount + loadMoreCount + 2
         },
         snapToBottomNewItemCount = SNAP_TO_BOTTOM_NEW_ITEM_COUNT,
@@ -209,7 +215,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                 Spacer(Modifier.size(AppTheme.sizes.space_before_first_message))
             }
 
-            if (!isFullHistoryActive()) {
+            if (older_messages_count() > 0) {
                 item(key = "load_more_button_key") {
                     Box(
                         modifier = Modifier
@@ -231,7 +237,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                                 onLoadFullHistory()
                             }
                         ) {
-                            AppText(i18n("ui.chat.load_older"))
+                            AppText(i18nF("ui.chat.load_older", older_messages_count()))
                         }
                     }
                 }

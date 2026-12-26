@@ -3,18 +3,24 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.toMutableStateList
 import com.zoffcc.applications.trifa.Log
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
 
 sealed interface GroupMessageAction {
     data class SendMessagesBulk(val messages: List<UIGroupMessage>, val groupid: String) : GroupMessageAction
     data class SendGroupMessage(val groupmessage: UIGroupMessage) : GroupMessageAction
-    data class ReceiveMessagesBulkWithClear(val messages: List<UIGroupMessage>, val groupid: String) : GroupMessageAction
+    // HINT: [older_messages_count] messages are only in the database, because there are too many to show
+    data class ReceiveMessagesBulkWithClear(val messages: List<UIGroupMessage>, val groupid: String,
+                                            val older_messages_count: Int) : GroupMessageAction
     data class ReceiveGroupMessage(val groupmessage: UIGroupMessage) : GroupMessageAction
     data class ClearGroup(val groupmessage: Int) : GroupMessageAction
     data class DeleteGroupMessage(val messageId: Long) : GroupMessageAction
 }
 
 data class GroupMessageState(
-    val groupmessages: SnapshotStateList<UIGroupMessage> = mutableStateListOf()
+    val groupmessages: SnapshotStateList<UIGroupMessage> = mutableStateListOf(),
+    // how many older messages of this group are in the database but not in the list
+    val older_messages_count: MutableIntState = mutableIntStateOf(0)
 )
 
 const val maxGroupMessages = MAX_GROUP_MESSAGES_TO_SHOW
@@ -27,6 +33,7 @@ fun groupchatReducer(state: GroupMessageState, action: GroupMessageAction): Grou
             is GroupMessageAction.ReceiveMessagesBulkWithClear -> {
                 messages.clear()
                 messages.addAll(action.messages)
+                state.older_messages_count.intValue = action.older_messages_count
             }
             is GroupMessageAction.SendMessagesBulk -> {
                 messages.addAll(action.messages)
@@ -44,6 +51,7 @@ fun groupchatReducer(state: GroupMessageState, action: GroupMessageAction): Grou
             }
             is GroupMessageAction.ClearGroup -> {
                 messages.clear()
+                state.older_messages_count.intValue = 0
             }
             is GroupMessageAction.DeleteGroupMessage -> {
                 messages.removeIf { it.id == action.messageId }
@@ -61,6 +69,7 @@ fun groupchatReducer(state: GroupMessageState, action: GroupMessageAction): Grou
             if (excess > 0)
             {
                 messages.removeRange(0, excess)
+                state.older_messages_count.intValue = state.older_messages_count.intValue + excess
             }
         }
     }

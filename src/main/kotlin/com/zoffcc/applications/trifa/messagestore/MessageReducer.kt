@@ -7,12 +7,16 @@ import androidx.compose.runtime.toMutableStateList
 import com.zoffcc.applications.sorm.Filetransfer
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.trifa.Log
+import androidx.compose.runtime.MutableIntState
+import androidx.compose.runtime.mutableIntStateOf
 
 sealed interface MessageAction
 {
     // data class SendMessagesBulk(val messages: List<UIMessage>, val toxpk: String) : MessageAction
     data class SendMessage(val message: UIMessage) : MessageAction
-    data class ReceiveMessagesBulkWithClear(val messages: List<UIMessage>, val toxpk: String) : MessageAction
+    // HINT: [older_messages_count] messages are only in the database, because there are too many to show
+    data class ReceiveMessagesBulkWithClear(val messages: List<UIMessage>, val toxpk: String,
+                                            val older_messages_count: Int) : MessageAction
     data class ReceiveMessage(val message: UIMessage) : MessageAction
     data class UpdateMessage(val message_db: Message, val filetransfer_db: Filetransfer?) : MessageAction
     data class UpdateTextMessage(val message_db: Message) : MessageAction
@@ -21,7 +25,11 @@ sealed interface MessageAction
     data class Clear(val dummy: Int) : MessageAction
 }
 
-data class MessageState(var messages: SnapshotStateList<UIMessage> = mutableStateListOf())
+data class MessageState(
+    var messages: SnapshotStateList<UIMessage> = mutableStateListOf(),
+    // how many older messages of this chat are in the database but not in the list
+    val older_messages_count: MutableIntState = mutableIntStateOf(0)
+)
 
 const val maxMessages = MAX_ONE_ON_ONE_MESSAGES_TO_SHOW
 fun chatReducer(state: MessageState, action: MessageAction): MessageState {
@@ -43,6 +51,7 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
             {
                 messages.clear()
                 messages.addAll(action.messages)
+                state.older_messages_count.intValue = action.older_messages_count
             }
             is MessageAction.ReceiveMessage ->
             {
@@ -51,6 +60,7 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
             is MessageAction.Clear ->
             {
                 messages.clear()
+                state.older_messages_count.intValue = 0
             }
 
             is MessageAction.UpdateMessage ->
@@ -130,6 +140,7 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
             }
             is MessageAction.DeleteAllMessagesForPubkey -> {
                 messages.clear()
+                state.older_messages_count.intValue = 0
             }
             else ->
             {
@@ -144,6 +155,7 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
             if (excess > 0)
             {
                 messages.removeRange(0, excess)
+                state.older_messages_count.intValue = state.older_messages_count.intValue + excess
             }
         }
     }
