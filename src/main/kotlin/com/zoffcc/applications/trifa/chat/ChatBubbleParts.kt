@@ -493,7 +493,7 @@ fun FinishedFileCard(fullpath: String?, fallback_name: String, ui_scale: Float)
         return
     }
 
-    var sub_text = file_card_extension(name) + " \u00B7 Click to open"
+    var sub_text = file_card_extension(name) + " \u00B7 " + i18n("ui.file.click_to_open")
     val size_text = file_card_size_text(fullpath)
     if (size_text.isNotEmpty())
     {
@@ -745,7 +745,7 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
             modifier = androidx.compose.ui.Modifier.fillMaxWidth()
         ) {
             AppText(
-                text = message_text.ifBlank { "(Empty message or file)" },
+                text = message_text.ifBlank { i18n("ui.bubble.empty_message") },
                 style = AppTheme.type.body,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = androidx.compose.ui.Modifier.padding(AppTheme.spacing.medium),

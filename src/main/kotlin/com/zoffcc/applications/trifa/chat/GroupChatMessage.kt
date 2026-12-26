@@ -179,27 +179,32 @@ fun group_message_time_tooltip(groupmessage: UIGroupMessage, isMyMessage: Boolea
     {
         file_info_lines = file_message_tooltip_lines(groupmessage.filename_fullpath)
     }
-    var is_private_text = "no"
+    var is_private_text = i18n("ui.no")
     var private_peer_text = ""
     if (groupmessage.is_private_msg == 1)
     {
-        is_private_text = "yes"
+        is_private_text = i18n("ui.yes")
         if (isMyMessage)
         {
-            private_peer_text = "Sent to Peer Pubkey: " + groupmessage.sent_privately_to_tox_group_peer_pubkey + "\n"
+            private_peer_text = i18n("ui.peer.to") + " " + groupmessage.sent_privately_to_tox_group_peer_pubkey + "\n"
         }
         else
         {
-            private_peer_text = "Sender Peer Pubkey: " + groupmessage.toxpk + "\n"
+            private_peer_text = i18n("ui.tip.sender") + " " + groupmessage.toxpk + "\n"
         }
     }
-    return "Message sent at: " + timeToString(groupmessage.timeMs) + "\n" +
+    var was_synced_text = i18n("ui.no")
+    if (groupmessage.was_synced)
+    {
+        was_synced_text = i18n("ui.yes")
+    }
+    return i18n("ui.tip.sent_at") + " " + timeToString(groupmessage.timeMs) + "\n" +
             "Message ID: " + groupmessage.message_id_tox + "\n" +
-            "is private Message: " + is_private_text + "\n" +
+            i18n("ui.bubble.private_message") + ": " + is_private_text + "\n" +
             private_peer_text +
-            "Message size in bytes: " + message_size_tooltip_text(groupmessage.text) + "\n" +
+            i18n("ui.tip.message_size_bytes") + " " + message_size_tooltip_text(groupmessage.text) + "\n" +
             file_info_lines +
-            "was synced: " + groupmessage.was_synced.toString()
+            i18n("ui.bubble.synced") + ": " + was_synced_text
 }
 
 /**
@@ -215,8 +220,7 @@ fun SyncedMark()
         iconTint = AppTheme.colors.chat.synced_icon,
         enabled = false,
         iconSize = SYNCED_ICON_SIZE,
-        contentDescription = "Message synced via History sync by other Peers" + "\n" +
-                "Message contents can not be fully verified",
+        contentDescription = i18n("ui.tip.synced"),
         onClick = {}
     )
     Spacer(modifier = Modifier.width(SYNCED_ICON_TEXT_GAP))
