@@ -418,6 +418,7 @@ private fun button_settings()
         SettingsButton(text = i18n("ui.setting.update_bootstrap"), enabled = !loading_nodes, onClick = {
             GlobalScope.launch {
                 loading_nodes = true
+                var result_text = i18n("ui.setting.nodes_updated")
                 try
                 {
                     update_bootstrap_nodes_from_internet()
@@ -425,9 +426,10 @@ private fun button_settings()
                 catch (e: Exception)
                 {
                     IgnoredErrors.log("SettingDetails.kt:button_settings", e)
+                    result_text = i18n("ui.setting.nodes_failed")
                 }
                 loading_nodes = false
-                SnackBarToast(i18n("ui.setting.nodes_updated"))
+                SnackBarToast(result_text)
             }
         })
     }
