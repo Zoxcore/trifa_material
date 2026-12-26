@@ -36,16 +36,20 @@ fun Modifier.on_enter_key(action: () -> Unit): Modifier
 
 /**
  * A FocusRequester that gets the focus once, when the dialog opens. Give it
- * to the first text field, so the user can type without a click.
+ * to the first text field, so the user can type without a click. With
+ * [enabled] false it does nothing.
  */
 @Composable
-fun remember_first_field_focus(): FocusRequester
+fun remember_first_field_focus(enabled: Boolean = true): FocusRequester
 {
     val focus_requester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         try
         {
-            focus_requester.requestFocus()
+            if (enabled)
+            {
+                focus_requester.requestFocus()
+            }
         }
         catch (e: Exception)
         {

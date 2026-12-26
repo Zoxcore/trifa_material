@@ -30,11 +30,14 @@ import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.platform.LocalFocusManager
 
 /*
  * The parts that the password dialogs share:
  *
  *     PasswordDialogHeader      title and explanation
+ *     CurrentPasswordField      the password that is used now
  *     NewPasswordFields         i18n("ui.password.new") + i18n("ui.password.confirm")
  *     PasswordDialogErrorLine   a red line with an error icon
  *     PasswordDialogButtonRow   the buttons at the bottom, on the right
@@ -94,21 +97,43 @@ fun PasswordDialogHeader(title: String, explanation: String, large_explanation: 
 }
 
 /**
+ * The field for the password that is used now. It has the focus when the
+ * dialog opens. Enter goes to the next field.
+ */
+@Composable
+fun CurrentPasswordField(password: String, onPasswordChange: (String) -> Unit)
+{
+    val password_focus = remember_first_field_focus()
+    val focus_manager = LocalFocusManager.current
+    AppOutlinedTextField(
+        value = password,
+        onValueChange = onPasswordChange,
+        label = { AppText(i18n("ui.password.current")) },
+        singleLine = true,
+        visualTransformation = PasswordVisualTransformation(),
+        modifier = Modifier.fillMaxWidth()
+            .focusRequester(password_focus)
+            .on_enter_key { focus_manager.moveFocus(FocusDirection.Next) }
+    )
+}
+
+/**
  * The two fields for a new password. The border of the second field is
  * green when both texts are the same and red when they are not, and a
  * red line below says so.
  *
- * The first field has the focus when the dialog opens. Enter goes to the
- * second field, and there Enter calls [onEnter].
+ * With [focus_when_opened] the first field has the focus when the dialog
+ * opens. Enter goes to the second field, and there Enter calls [onEnter].
  */
 @Composable
-fun NewPasswordFields(new_password: String,
+fun NewPasswordFields(focus_when_opened: Boolean = true,
+                      new_password: String,
                       confirm_password: String,
                       onNewPasswordChange: (String) -> Unit,
                       onConfirmPasswordChange: (String) -> Unit,
                       onEnter: () -> Unit)
 {
-    val new_password_focus = remember_first_field_focus()
+    val new_password_focus = remember_first_field_focus(focus_when_opened)
     val confirm_password_focus = remember { FocusRequester() }
     val passwords_match = new_passwords_match(new_password, confirm_password)
     val show_mismatch = confirm_password.isNotEmpty() && !passwords_match
