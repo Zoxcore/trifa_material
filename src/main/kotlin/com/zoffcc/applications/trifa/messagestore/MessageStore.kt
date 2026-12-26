@@ -42,7 +42,9 @@ fun CoroutineScope.createMessageStore(): MessageStore
                 global_semaphore_messagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
                 if (action is MessageAction.ReceiveMessage)
                 {
-                    if (contactstore.state.selectedContactPubkey == action.message.toxpk)
+                    val contacts = contactstore.state
+                    if ((contacts.selectedContactPubkey == action.message.toxpk) &&
+                        message_fits_search(contacts.messageFilterActive, contacts.messageFilterString, action.message.text))
                     {
                         channel.send(action)
                     }

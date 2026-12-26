@@ -232,7 +232,13 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     emojiText = activeEmojiText,
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
                                 ) { text ->
-                                    send_friend_chat_text(selectedContactPubkey, text)
+                                    val was_sent = send_friend_chat_text(selectedContactPubkey, text)
+                                    if (was_sent)
+                                    {
+                                        // HINT: show the whole chat, so the user sees the new message
+                                        contactstore.messageresetFilter()
+                                    }
+                                    was_sent
                                 }
                             }
                         }
@@ -345,7 +351,13 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
                                 ) { text ->
                                     // HINT: send_group_chat_text() decides if the text goes to one peer (locked group) or to the whole group
-                                    send_group_chat_text(selectedGroupId, text)
+                                    val was_sent = send_group_chat_text(selectedGroupId, text)
+                                    if (was_sent)
+                                    {
+                                        // HINT: show the whole chat, so the user sees the new message
+                                        groupstore.groupmessageresetFilter()
+                                    }
+                                    was_sent
                                 }
                             }
                         }

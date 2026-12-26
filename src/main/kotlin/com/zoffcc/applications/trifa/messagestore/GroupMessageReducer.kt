@@ -32,7 +32,12 @@ fun groupchatReducer(state: GroupMessageState, action: GroupMessageAction): Grou
                 messages.addAll(action.messages)
             }
             is GroupMessageAction.SendGroupMessage -> {
-                messages.add(action.groupmessage)
+                // HINT: the list can be loaded from the database just before this.
+                //       The same message twice would crash the message list
+                if (messages.none { it.msgDatabaseId == action.groupmessage.msgDatabaseId })
+                {
+                    messages.add(action.groupmessage)
+                }
             }
             is GroupMessageAction.ReceiveGroupMessage -> {
                 messages.add(action.groupmessage)

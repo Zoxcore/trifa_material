@@ -40,7 +40,9 @@ fun CoroutineScope.createGroupMessageStore(): GroupMessageStore
                 global_semaphore_groupmessagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
                 if (action is GroupMessageAction.ReceiveGroupMessage)
                 {
-                    if (groupstore.state.selectedGroupId == action.groupmessage.groupId)
+                    val groups = groupstore.state
+                    if ((groups.selectedGroupId == action.groupmessage.groupId) &&
+                        message_fits_search(groups.groupmessageFilterActive, groups.groupmessageFilterString, action.groupmessage.text))
                     {
                         groupmessagechannel.send(action)
                     }
