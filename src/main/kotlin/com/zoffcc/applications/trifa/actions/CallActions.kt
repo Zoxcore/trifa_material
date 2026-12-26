@@ -18,6 +18,8 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.HelperGeneric
 
 /*
  * Starting and ending audio/video calls with a friend.
@@ -64,6 +66,7 @@ object CallActions
         {
             on_call_ended_actions()
             println("toxav: ret 002")
+            show_call_failed_toast(friendnum)
             return
         }
         avstatestore.state.calling_state_set(AVState.CALL_STATUS.CALL_STATUS_CALLING)
@@ -73,6 +76,18 @@ object CallActions
             delay(CALL_SET_VIDEO_QUALITY_DELAY_MS)
             set_toxav_video_sending_quality(MainActivity.PREF__video_bitrate_mode)
             println("toxav: set 003")
+        }
+    }
+
+    private fun show_call_failed_toast(friendnum: Long)
+    {
+        if (HelperGeneric.is_friend_online_real(friendnum) == 0)
+        {
+            SnackBarToast(i18n("ui.call.friend_offline"))
+        }
+        else
+        {
+            SnackBarToast(i18n("ui.call.failed"))
         }
     }
 
