@@ -223,7 +223,7 @@ private fun security_settings_group(can_change_password: Boolean)
 @Composable
 private fun ngc_middleware_settings()
 {
-    var persistent_peerlist by remember { mutableStateOf(read_boolean_pref("tox.settings.persistent_peerlist", false)) }
+    var persistent_peerlist by remember { mutableStateOf(read_boolean_pref("tox.settings.persistent_peerlist", MainActivity.PERSISTENT_PEERLIST_DEFAULT)) }
 
     var showWarningDialog by remember { mutableStateOf(false) }
 

@@ -183,6 +183,9 @@ class MainActivity
         var PREF__video_bitrate_mode: Int = 0 // 0 -> low, 1 -> normal, 2 -> high quality video capture and sending, 3 -> super high bitrate
         var PREF__orbot_enabled_to_int = 0
         var PREF__ngc_mid_active = false
+
+        // HINT: used when the user has never changed the switch in the settings
+        const val PERSISTENT_PEERLIST_DEFAULT = true
         var PREF__orbot_enabled_to_int_used_for_init = -1
         @JvmStatic var PREF__toxnoise_enabled_to_int_used_for_init = -1
         var PREF__local_discovery_enabled = 1
@@ -363,7 +366,7 @@ class MainActivity
             var ngc_mid_active = false
             try
             {
-                if (global_prefs.getBoolean("tox.settings.persistent_peerlist", false))
+                if (global_prefs.getBoolean("tox.settings.persistent_peerlist", PERSISTENT_PEERLIST_DEFAULT))
                 {
                     ngc_mid_active = true
                 }
