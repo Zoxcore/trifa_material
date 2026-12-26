@@ -76,19 +76,9 @@ class ToxControlRowState(
 @Composable
 fun ToxControlRow(start_state: ToxStartState, modifier: Modifier = Modifier)
 {
-    if (globalstore.getApp_startup())
-    {
-        Log.i(TAG, "XXXXXXXXX:00:" + globalstore.getApp_startup())
-        globalstore.setApp_startup(false)
-        Log.i(TAG, "XXXXXXXXX:11:" + globalstore.getApp_startup())
-
-        if (start_state.tox_running_state == "stopped")
-        {
-            if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
-            {
-                start_tox(start_state, MainActivity.password_hash, MainActivity.db_password)
-            }
-        }
+    // HINT: this runs after the row is drawn. Starting Tox while it is drawn can crash the window
+    LaunchedEffect(Unit) {
+        auto_connect_on_app_start(start_state)
     }
 
     // HINT: the Tox threads write these values (see ToxStatus.kt). They are plain
@@ -118,6 +108,26 @@ fun ToxControlRow(start_state: ToxStartState, modifier: Modifier = Modifier)
             }
         }
     )
+}
+
+/**
+ * Starts Tox once when the app starts, if the user has switched that on.
+ */
+private fun auto_connect_on_app_start(start_state: ToxStartState)
+{
+    if (!globalstore.getApp_startup())
+    {
+        return
+    }
+    globalstore.setApp_startup(false)
+
+    if (start_state.tox_running_state == "stopped")
+    {
+        if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
+        {
+            start_tox(start_state, MainActivity.password_hash, MainActivity.db_password)
+        }
+    }
 }
 
 /**
