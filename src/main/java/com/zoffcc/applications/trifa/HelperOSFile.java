@@ -1,5 +1,7 @@
 package com.zoffcc.applications.trifa;
 
+import com.zoffcc.applications.trifa.ui.OpenFileQuestion;
+
 import java.awt.*;
 import java.io.File;
 import java.net.URI;
@@ -78,6 +80,27 @@ public class HelperOSFile {
         }
     }
 
+    /**
+     * Opens a file with the program the operating system uses for it. If
+     * that does not work the folder of the file is shown.
+     */
+    public static void open_file(final String filename_with_path)
+    {
+        if (!may_open_external_program("" + filename_with_path))
+        {
+            return;
+        }
+        try
+        {
+            Desktop.getDesktop().open(new File(filename_with_path));
+        }
+        catch (Exception e)
+        {
+            e.printStackTrace();
+            show_containing_dir_in_explorer(filename_with_path);
+        }
+    }
+
     public static void show_file_in_explorer_or_open(String filename_with_path)
     {
         if (!may_open_external_program("" + filename_with_path))
@@ -99,13 +122,15 @@ public class HelperOSFile {
         }
         else if ((OperatingSystem.getCurrent() == OperatingSystem.LINUX) || (OperatingSystem.getCurrent() == OperatingSystem.RASPI))
         {
-            if (MainActivity.getDB_PREF__open_files_directly() && FilesToOpenDirectly.is_allowed(filename_with_path))
+            if (MainActivity.getDB_PREF__open_files_directly())
             {
-                try {
-                    Desktop.getDesktop().open(new File(filename_with_path));
-                } catch (Exception e2) {
-                    e2.printStackTrace();
-                    show_containing_dir_in_explorer(filename_with_path);
+                if (FilesToOpenDirectly.is_allowed(filename_with_path))
+                {
+                    open_file(filename_with_path);
+                }
+                else
+                {
+                    OpenFileQuestion.ask(filename_with_path);
                 }
             }
             else

@@ -9,7 +9,7 @@ import java.util.Set;
 /*
  * Decides which files may be opened with one click. A file can come from a
  * stranger, so only types that are just shown or played are in the list.
- * For all other files the user gets the folder with the file in it.
+ * For all other files the user is asked first, see OpenFileDialog.kt
  *
  * HINT: never add a type that can start something or that is opened by the
  *       web browser, for example: sh, desktop, jar, exe, html, svg.

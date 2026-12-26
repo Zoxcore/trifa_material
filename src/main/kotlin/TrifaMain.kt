@@ -116,6 +116,7 @@ import java.awt.Toolkit
 import java.io.File
 import java.util.*
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
+import com.zoffcc.applications.trifa.ui.OpenFileDialog
 
 // HINT: sizes that only this file uses
 private val INTRO_NAME_LABEL_TOP_PADDING = 90.dp
@@ -555,6 +556,9 @@ private fun MainAppStart()
                         globalstore.updateMinimized(false)
                     }
                     App()
+                    AppThemeRoot {
+                        OpenFileDialog()
+                    }
                     if (isAskingToClose)
                     {
                         CloseAppDialog(
