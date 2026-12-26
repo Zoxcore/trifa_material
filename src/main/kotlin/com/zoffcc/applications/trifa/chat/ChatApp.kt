@@ -112,7 +112,7 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
                 filter_active = contactList.messageFilterActive,
                 filter_text = contactList.messageFilterString,
                 settings_tooltip = i18n("ui.chat.friend_settings_tooltip"),
-                show_call_buttons = true,
+                show_call_button = true,
                 call_active = (current_callstate.call_state == AVState.CALL_STATUS.CALL_STATUS_CALLING)
             ),
             message_input_focus = focusRequester,
@@ -154,7 +154,7 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
                 filter_active = groupList.groupmessageFilterActive,
                 filter_text = groupList.groupmessageFilterString,
                 settings_tooltip = i18n("ui.chat.group_settings_tooltip"),
-                show_call_buttons = false,
+                show_call_button = false,
                 call_active = false
             ),
             message_input_focus = focusRequester,

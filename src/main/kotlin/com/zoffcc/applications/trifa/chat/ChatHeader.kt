@@ -6,7 +6,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Call
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Videocam
@@ -70,8 +69,8 @@ class ChatHeaderState(
     val filter_active: Boolean,
     val filter_text: String,
     val settings_tooltip: String,
-    // HINT: only a friend chat has the call buttons
-    val show_call_buttons: Boolean,
+    // HINT: only a friend chat has the call button
+    val show_call_button: Boolean,
     val call_active: Boolean
 )
 
@@ -127,14 +126,8 @@ fun ChatHeaderLayout(state: ChatHeaderState,
                 Icon(Icons.Filled.Settings, null)
             }
         }
-        if (state.show_call_buttons)
+        if (state.show_call_button)
         {
-            Tooltip(text = i18n("ui.chat.use_video_call_button")) {
-                // HINT: audio only calls are not built yet, this button does nothing
-                IconButton(onClick = { }) {
-                    Icon(Icons.Filled.Call, null)
-                }
-            }
             Tooltip(text = i18n("ui.chat.start_call")) {
                 IconButton(onClick = onCall) {
                     var call_icon_color = LocalContentColor.current
