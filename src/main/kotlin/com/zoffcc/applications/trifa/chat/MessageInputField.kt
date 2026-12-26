@@ -127,7 +127,7 @@ fun MessageInputField(focusRequester: FocusRequester,
     // HINT: the text stays in the field if it could not be sent, so the user
     //       does not have to type it again
     val send_typed_text: () -> Unit = {
-        if ((inputTextV.text.isNotEmpty()) && (!sendBlocked))
+        if ((inputTextV.text.isNotBlank()) && (!sendBlocked))
         {
             if (sendText(inputTextV.text))
             {
@@ -268,7 +268,7 @@ fun MessageInputField(focusRequester: FocusRequester,
             AppText(text = style.placeholder, fontSize = AppTheme.text.body)
         },
         trailingIcon = {
-            if (inputTextV.text.isNotEmpty()) {
+            if (inputTextV.text.isNotBlank()) {
                 Row() {
                     Row(
                     modifier = Modifier
