@@ -146,7 +146,8 @@ public class HelperNotification
     {
         try
         {
-            final String out = in.replaceAll("[^ a-zA-Z0-9:]", "_");
+            // HINT: letters and numbers of every language are allowed (L letters, M accents, N numbers)
+            final String out = in.replaceAll("[^ \\p{L}\\p{M}\\p{N}:]", "_");
             try
             {
                 if (out.length() > 50) {

@@ -147,6 +147,8 @@ import java.nio.charset.StandardCharsets
 import java.util.*
 import java.util.concurrent.BlockingQueue
 import java.util.concurrent.LinkedBlockingQueue
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 
 @Suppress("UNUSED_PARAMETER", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 class MainActivity
@@ -1303,7 +1305,7 @@ class MainActivity
 
             avstatestore.state.calling_state_set(AVState.CALL_STATUS.CALL_STATUS_INCOMING)
             avstatestore.state.call_with_friend_pubkey_set(tox_friend_get_public_key(friend_number))
-            HelperNotification.displayNotification("Incoming call ...")
+            HelperNotification.displayNotification(i18n("ui.call.incoming"))
         }
 
         @JvmStatic
@@ -3007,16 +3009,16 @@ class MainActivity
                 {
                     if ((!globalstore.isFocused()) || (globalstore.isMinimized()) || (!contactstore.state.visible) || (contactstore.state.selectedContactPubkey != friend_pk))
                     {
-                        var fname: String? = ""
+                        var fname: String? = i18n("ui.unknown")
                         try
                         {
-                            fname = " from " + FriendAlias.display_name(friend_pk, tox_friend_get_name(tox_friend_by_public_key(friend_pk)))
+                            fname = FriendAlias.display_name(friend_pk, tox_friend_get_name(tox_friend_by_public_key(friend_pk)))
                         }
                         catch (e2: Exception)
                         {
                             e2.printStackTrace()
                         }
-                        HelperNotification.displayNotification("new incoming File" + fname)
+                        HelperNotification.displayNotification(i18nF("ui.notify.new_file", fname ?: ""))
                         globalstore.increase_unread_message_count()
                         globalfrndstoreunreadmsgs.increase(friend_pk!!)
                     }
@@ -3987,16 +3989,16 @@ class MainActivity
                 row_id = orma!!.insertIntoMessage(m)
                 if ((!globalstore.isFocused()) || (globalstore.isMinimized()) || (!contactstore.state.visible) || (contactstore.state.selectedContactPubkey != toxpk))
                 {
-                    var fname: String? = ""
+                    var fname: String? = i18n("ui.unknown")
                     try
                     {
-                        fname = " from " + FriendAlias.display_name(toxpk, tox_friend_get_name(tox_friend_by_public_key(toxpk)))
+                        fname = FriendAlias.display_name(toxpk, tox_friend_get_name(tox_friend_by_public_key(toxpk)))
                     }
                     catch (e2: Exception)
                     {
                         e2.printStackTrace()
                     }
-                    HelperNotification.displayNotification("new Message" + fname)
+                    HelperNotification.displayNotification(i18nF("ui.notify.new_message", fname ?: ""))
                     globalstore.increase_unread_message_count()
                     globalfrndstoreunreadmsgs.increase(toxpk!!)
                 }
@@ -4045,13 +4047,13 @@ class MainActivity
                 row_id = orma!!.insertIntoGroupMessage(m)
                 if ((!globalstore.isFocused()) || (globalstore.isMinimized()) || (!groupstore.state.visible) || (groupstore.state.selectedGroupId != groupid))
                 {
-                    var grptitle: String? = ""
+                    var grptitle: String = i18n("ui.unknown")
                     try
                     {
                         val group_title = tox_group_get_name(groupnum)
                         if ((group_title != null) && (group_title.length > 0))
                         {
-                            grptitle = " in " + group_title
+                            grptitle = group_title
                         }
                     }
                     catch(_: Exception)
@@ -4067,7 +4069,7 @@ class MainActivity
                     }
                     if (group_notification_silent == false)
                     {
-                        HelperNotification.displayNotification("new Group Message" + grptitle)
+                        HelperNotification.displayNotification(i18nF("ui.notify.new_group_message", grptitle))
                     }
                     globalstore.increase_unread_group_message_count()
                     globalgrpstoreunreadmsgs.increase(groupid.lowercase())
