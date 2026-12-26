@@ -34,6 +34,7 @@ import com.zoffcc.applications.trifa.ui.PasswordDialogButtonText
 import com.zoffcc.applications.trifa.ui.PasswordDialogErrorLine
 import com.zoffcc.applications.trifa.ui.PasswordDialogHeader
 import com.zoffcc.applications.trifa.ui.new_passwords_match
+import com.zoffcc.applications.trifa.ui.CurrentPasswordField
 
 /*
  * The dialog behind "change password" in the settings. It sets a password
@@ -53,6 +54,7 @@ private val CHANGE_PASSWORD_PROGRESS_STROKE = 2.dp
 @Composable
 fun ChangePasswordDialog(onDismiss: () -> Unit)
 {
+    var current_password by remember { mutableStateOf("") }
     var new_password by remember { mutableStateOf("") }
     var confirm_password by remember { mutableStateOf("") }
     var error_text by remember { mutableStateOf("") }
@@ -63,10 +65,15 @@ fun ChangePasswordDialog(onDismiss: () -> Unit)
 
     ChangePasswordDialogLayout(
         is_currently_unencrypted = is_currently_unencrypted,
+        current_password = current_password,
         new_password = new_password,
         confirm_password = confirm_password,
         error_text = error_text,
         is_working = is_working,
+        onCurrentPasswordChange = {
+            current_password = it
+            error_text = ""
+        },
         onNewPasswordChange = {
             new_password = it
             error_text = ""
@@ -77,13 +84,21 @@ fun ChangePasswordDialog(onDismiss: () -> Unit)
         },
         onCancel = onDismiss,
         onChangePassword = {
-            is_working = true
-            error_text = set_or_change_password(new_password, is_currently_unencrypted)
-            if (error_text.isEmpty())
+            // HINT: somebody else at an open app must not be able to change the password
+            if ((!is_currently_unencrypted) && (current_password != db_password))
             {
-                onDismiss()
+                error_text = i18n("ui.password.current_wrong")
             }
-            is_working = false
+            else
+            {
+                is_working = true
+                error_text = set_or_change_password(new_password, is_currently_unencrypted)
+                if (error_text.isEmpty())
+                {
+                    onDismiss()
+                }
+                is_working = false
+            }
         }
     )
 }
@@ -94,10 +109,12 @@ fun ChangePasswordDialog(onDismiss: () -> Unit)
  */
 @Composable
 fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
+                               current_password: String,
                                new_password: String,
                                confirm_password: String,
                                error_text: String,
                                is_working: Boolean,
+                               onCurrentPasswordChange: (String) -> Unit,
                                onNewPasswordChange: (String) -> Unit,
                                onConfirmPasswordChange: (String) -> Unit,
                                onCancel: () -> Unit,
@@ -124,7 +141,19 @@ fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
 
             Spacer(modifier = Modifier.height(CHANGE_PASSWORD_FIELD_TOP_GAP))
 
+            // HINT: without a password there is nothing to ask for
+            if (!is_currently_unencrypted)
+            {
+                CurrentPasswordField(
+                    password = current_password,
+                    onPasswordChange = onCurrentPasswordChange
+                )
+                Spacer(modifier = Modifier.height(CHANGE_PASSWORD_SECTION_GAP))
+            }
+
             NewPasswordFields(
+                // HINT: only the first field of the dialog gets the focus
+                focus_when_opened = is_currently_unencrypted,
                 new_password = new_password,
                 confirm_password = confirm_password,
                 onNewPasswordChange = onNewPasswordChange,
