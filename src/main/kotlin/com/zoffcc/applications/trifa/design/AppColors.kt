@@ -78,6 +78,9 @@ class BaseColors(
     val danger: Color = Color(0xFFF44336),
     val danger_dark: Color = Color(0xFFB3261E),
     val neutral: Color = Color(0xFF9E9E9E),
+    // a card with good advice, and the text and icon on it
+    val advice_background: Color = Color(0xFFDCEBD5),
+    val advice_text: Color = Color(0xFF1F4413),
 
     // the bar of a scrollbar, and the same while the mouse is over it
     val scrollbar: Color = Color.Black.copy(alpha = 0.12f),

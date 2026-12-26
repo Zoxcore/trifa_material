@@ -52,6 +52,8 @@ val DARK_LOOK = AppLook(
             icon_inactive = Color.LightGray.copy(alpha = 0.7f),
             icon_warning = Color(0xFFE0B84C),
             danger_dark = Color(0xFFEF5350),
+            advice_background = Color(0xFF24401F),
+            advice_text = Color(0xFFCDE8C3),
             outline = Color.LightGray,
             divider = Color(0xFF5F6368),
             scrollbar = Color.White.copy(alpha = 0.30f),
