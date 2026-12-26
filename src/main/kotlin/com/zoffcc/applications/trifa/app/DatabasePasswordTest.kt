@@ -1,12 +1,9 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
-import com.zoffcc.applications.sorm.OrmaDatabase
-import com.zoffcc.applications.sorm.OrmaDatabase.set_schema_upgrade_callback
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity
-import com.zoffcc.applications.trifa.TAG
-import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import java.io.File
+import java.sql.DriverManager
 
 /*
  * Checks if a password can open the database, before Tox is started.
@@ -17,31 +14,36 @@ import java.io.File
 private const val TAG = "trifa.DatabasePassword"
 
 /**
- * Attempts to open the database with the given password and checks if it's valid.
- * Returns true if the database opens successfully and PRAGMA cipher_version returns a valid string.
+ * Returns true if the database can be read with this password, and only
+ * if the sqlite library can encrypt (then it has a cipher version).
+ *
+ * HINT: never use OrmaDatabase.init() here. It also writes the schema version
+ *       into the database, and then all upgrade scripts run again at the next open.
  */
-fun testDatabasePassword(password: String): Boolean {
-    var debug__cipher_version: String? = null
-    val dbPath = MainActivity.PREF__database_files_dir + java.io.File.separator + "main.db"
+fun testDatabasePassword(password: String): Boolean
+{
+    val db_path = MainActivity.PREF__database_files_dir + File.separator + "main.db"
 
-    try {
-        // Attempt to open the DB with the entered password
-        set_schema_upgrade_callback { old_version, new_version ->
-            Log.i(TAG, "PW:CHECK:trying to upgrade schema from " + old_version + " to " + new_version)
-        }
-        orma = OrmaDatabase(dbPath, password, false)
-        OrmaDatabase.init(1)
-        debug__cipher_version = OrmaDatabase.run_query_for_single_result("PRAGMA cipher_version")
-    } catch (e: java.lang.Exception) {
-        e.printStackTrace()
-    } finally {
-        orma = null
-        try {
-            OrmaDatabase.shutdown()
-        } catch(e: java.lang.Exception) {
-            e.printStackTrace()
+    try
+    {
+        DriverManager.getConnection("jdbc:sqlite:$db_path", null, password).use { connection ->
+            connection.createStatement().use { statement ->
+                // HINT: this read fails if the password is wrong
+                statement.executeQuery("SELECT count(*) FROM sqlite_master").use { result ->
+                    result.next()
+                }
+                statement.executeQuery("PRAGMA cipher_version").use { result ->
+                    if (result.next())
+                    {
+                        return !result.getString(1).isNullOrEmpty()
+                    }
+                }
+            }
         }
     }
-
-    return debug__cipher_version != null && debug__cipher_version.length >= 1
+    catch (e: Exception)
+    {
+        Log.i(TAG, "PW:CHECK:can not open the database with this password: " + e.message)
+    }
+    return false
 }
