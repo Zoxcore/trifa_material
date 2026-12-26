@@ -115,7 +115,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                       onCancelEmoji: () -> Unit,
                       sendBlocked: Boolean = false,
                       onPasteImage: (() -> Boolean)? = null,
-                      sendText: (String) -> Unit)
+                      sendText: (String) -> Boolean)
 {
     // HINT: input_state holds the text, inputTextV is the simple way to use it
     val input_state = remember { TextFieldState() }
@@ -124,13 +124,18 @@ fun MessageInputField(focusRequester: FocusRequester,
     // HINT: names for automated tests. They do nothing in normal builds, see UiTestAutomation.kt
     UiTestTextTarget(testNamePrefix + "_message_input") { inputTextV = TextFieldValue(text = it) }
     ui_test_clickable(testNamePrefix + "_message_focus") { focusRequester.requestFocus() }
-    ui_test_clickable(testNamePrefix + "_message_send") {
+    // HINT: the text stays in the field if it could not be sent, so the user
+    //       does not have to type it again
+    val send_typed_text: () -> Unit = {
         if ((inputTextV.text.isNotEmpty()) && (!sendBlocked))
         {
-            sendText(inputTextV.text)
-            inputTextV = TextFieldValue(text = "")
+            if (sendText(inputTextV.text))
+            {
+                inputTextV = TextFieldValue(text = "")
+            }
         }
     }
+    ui_test_clickable(testNamePrefix + "_message_send") { send_typed_text() }
     LaunchedEffect(chatKey)
     {
         inputTextV = TextFieldValue(text = "")
@@ -234,19 +239,11 @@ fun MessageInputField(focusRequester: FocusRequester,
                         true
                     }
                     (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.Enter && it.type == KeyEventType.KeyDown) -> {
-                        if ((inputTextV.text.isNotEmpty()) && (!sendBlocked))
-                        {
-                            sendText(inputTextV.text)
-                            inputTextV = TextFieldValue(text = "")
-                        }
+                        send_typed_text()
                         true
                     }
                     (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.NumPadEnter && it.type == KeyEventType.KeyDown) -> {
-                        if ((inputTextV.text.isNotEmpty()) && (!sendBlocked))
-                        {
-                            sendText(inputTextV.text)
-                            inputTextV = TextFieldValue(text = "")
-                        }
+                        send_typed_text()
                         true
                     }
                     (!it.isMetaPressed && !it.isAltPressed && !it.isCtrlPressed && !it.isShiftPressed && it.key == Key.Enter && it.type == KeyEventType.KeyUp) -> {
@@ -276,11 +273,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                     Row(
                     modifier = Modifier
                         .clickable {
-                            if (!sendBlocked)
-                            {
-                                sendText(inputTextV.text)
-                                inputTextV = TextFieldValue(text = "")
-                            }
+                            send_typed_text()
                         }
                         .padding(AppTheme.spacing.small_plus),
                     verticalAlignment = Alignment.CenterVertically,

@@ -48,7 +48,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                      emojiText: String?,
                      onCancelEmoji: () -> Unit,
                      inputEnd: @Composable () -> Unit = {},
-                     sendGroupMessage: (String) -> Unit
+                     sendGroupMessage: (String) -> Boolean
                      ) {
     val grouppeers by grouppeerstore.stateFlow.collectAsState()
     val locked_pubkey = GroupPrivateLock.get_locked_peer(selectedGroupId)

@@ -34,7 +34,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.AVState
-import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
 import com.zoffcc.applications.trifa.HelperMessage.take_screen_shot_with_selection
 import com.zoffcc.applications.trifa.MainActivity.Companion.add_ngc_outgoing_file
 import com.zoffcc.applications.trifa.MainActivity.Companion.add_outgoing_file
@@ -230,14 +229,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     emojiingTo = activeEmojiTarget,
                                     emojiText = activeEmojiText,
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
-                                ) { text -> //
-                                    if (selectedContactPubkey != null)
-                                    {
-                                        if (!send_message_onclick(text, selectedContactPubkey))
-                                        {
-                                            SnackBarToast(i18n("ui.chat.sending_failed"))
-                                        }
-                                    }
+                                ) { text ->
+                                    send_friend_chat_text(selectedContactPubkey, text)
                                 }
                             }
                         }
