@@ -99,7 +99,7 @@ public class HelperOSFile {
         }
         else if ((OperatingSystem.getCurrent() == OperatingSystem.LINUX) || (OperatingSystem.getCurrent() == OperatingSystem.RASPI))
         {
-            if (MainActivity.getDB_PREF__open_files_directly())
+            if (MainActivity.getDB_PREF__open_files_directly() && FilesToOpenDirectly.is_allowed(filename_with_path))
             {
                 try {
                     Desktop.getDesktop().open(new File(filename_with_path));
