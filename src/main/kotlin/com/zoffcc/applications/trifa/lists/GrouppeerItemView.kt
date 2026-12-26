@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.zoffcc.applications.trifa.ui.Tooltip
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 
 /*
  * One row of the peer list of a group.
@@ -99,7 +100,7 @@ fun peer_row_state(grouppeerItem: GroupPeerItem, private_switch_hint: Boolean, c
     var switch_hint_text = ""
     if (private_switch_hint)
     {
-        switch_hint_text = "Switch private chat to " + show_peer_name + "\n\n"
+        switch_hint_text = i18nF("ui.tip.switch_private_chat", show_peer_name) + "\n\n"
     }
     var text = show_peer_name
     var max_lines = 2
@@ -119,8 +120,8 @@ fun peer_row_state(grouppeerItem: GroupPeerItem, private_switch_hint: Boolean, c
         max_lines = max_lines,
         name_is_long = ((grouppeerItem.name.length > GROUP_PEER_COLUMN_PEERNAME_LEN_THRESHOLD) && (!collapsed)),
         has_ip_line = has_ip_line,
-        tooltip = switch_hint_text + "Peer Name: " + grouppeerItem.name + "\n" +
-                "Peer Role: " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n" +
+        tooltip = switch_hint_text + i18n("ui.tip.name") + " " + grouppeerItem.name + "\n" +
+                i18n("ui.tip.role") + " " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n" +
                 "Pubkey: " + grouppeerItem.pubkey + "\n" +
                 "IP: " + grouppeerItem.ip_addr,
         role = grouppeerItem.peerRole,

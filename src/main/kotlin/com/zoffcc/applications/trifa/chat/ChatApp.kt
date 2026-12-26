@@ -250,7 +250,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = AppTheme.sizes.icon_button,
                                     modifier = Modifier.width(AppTheme.sizes.input_button_size),
-                                    contentDescription = "send File",
+                                    contentDescription = i18n("ui.file.send"),
                                     onClick = {
                                         pickFileUsingDialog(onCloseRequest = { dir, file ->
                                             add_outgoing_file(dir, file, selectedContactPubkey)
@@ -262,7 +262,7 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = AppTheme.sizes.icon_button,
                                     modifier = Modifier.width(AppTheme.sizes.input_button_size),
-                                    contentDescription = "take Screenshot",
+                                    contentDescription = i18n("ui.chat.take_screenshot"),
                                     onClick = {
                                         take_screen_shot_with_selection(selectedContactPubkey)
                                     }
@@ -324,7 +324,7 @@ fun GroupApp(focusRequester: FocusRequester, displayTextField: Boolean = true, s
                                     iconTint = AppTheme.colors.chat.input_icon,
                                     iconSize = AppTheme.sizes.icon_button,
                                     modifier = Modifier.width(AppTheme.sizes.input_button_size),
-                                    contentDescription = "send File",
+                                    contentDescription = i18n("ui.file.send"),
                                     onClick = {
                                         if (group_files_allowed(selectedGroupId))
                                         {

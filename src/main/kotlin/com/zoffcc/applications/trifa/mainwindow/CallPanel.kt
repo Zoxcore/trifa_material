@@ -202,7 +202,7 @@ fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Uni
                     icon = Icons.Filled.Check,
                     iconTint = AppTheme.colors.call.accept,
                     iconSize = INCOMING_CALL_BUTTON_ICON_SIZE,
-                    contentDescription = "start",
+                    contentDescription = i18n("ui.call.accept"),
                     onClick = onAccept
                 )
                 Spacer(Modifier.weight(INCOMING_CALL_SPACER_WEIGHT))
@@ -210,7 +210,7 @@ fun IncomingCallLayout(title: String, onAccept: () -> Unit, onDecline: () -> Uni
                     icon = Icons.Filled.Cancel,
                     iconTint = AppTheme.colors.call.decline,
                     iconSize = INCOMING_CALL_BUTTON_ICON_SIZE,
-                    contentDescription = "cancel",
+                    contentDescription = i18n("ui.call.decline"),
                     onClick = onDecline
                 )
                 Spacer(Modifier.width(INCOMING_CALL_BUTTON_SIDE_GAP))
@@ -300,7 +300,7 @@ fun IncomingVideoBoxLayout(kind: IncomingVideoKind,
                 iconTint = AppTheme.colors.chat.delivery_checkmark,
                 enabled = false,
                 iconSize = VIDEO_POPOUT_ICON_SIZE,
-                contentDescription = "Video in popout Window",
+                contentDescription = i18n("ui.call.video_in_own_window"),
                 onClick = {}
             )
         }
@@ -680,7 +680,7 @@ fun OwnVideoBoxLayout(show_placeholder: Boolean,
                 iconTint = AppTheme.colors.chat.delivery_checkmark,
                 enabled = false,
                 iconSize = VIDEO_POPOUT_ICON_SIZE,
-                contentDescription = "Video in popout Window",
+                contentDescription = i18n("ui.call.video_in_own_window"),
                 onClick = {}
             )
         }
