@@ -39,7 +39,7 @@ object CallActions
     /**
      * What the video call button does:
      * no call      -> call this friend
-     * in a call    -> end the call
+     * in a call    -> end the call, also if it is with another friend
      * being called -> nothing (the user has to accept or decline first)
      */
     fun start_or_end_call(friend_pubkey: String?)
@@ -52,10 +52,9 @@ object CallActions
         val friendnum = tox_friend_by_public_key(friend_pubkey)
         if (avstatestore.state.calling_state_get() == AVState.CALL_STATUS.CALL_STATUS_CALLING)
         {
-            Log.i(TAG, "ffmpeg_devices_stop:007")
-            avstatestore.state.ffmpeg_devices_stop()
-            toxav_call_control(friendnum, ToxVars.TOXAV_CALL_CONTROL.TOXAV_CALL_CONTROL_CANCEL.value)
-            on_call_ended_actions()
+            // HINT: the user can press the button in the chat of another friend,
+            //       so do not use [friend_pubkey] here
+            end_current_call()
             println("toxav: ret 001")
             return
         }
