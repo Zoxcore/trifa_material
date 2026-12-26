@@ -32,7 +32,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
                 emojiingTo: UIMessage?,
                 emojiText: String?,
                 onCancelEmoji: () -> Unit,
-                sendMessage: (String) -> Unit)
+                sendMessage: (String) -> Boolean)
 {
     MessageInputField(
         focusRequester = focusRequester,

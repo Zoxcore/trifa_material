@@ -96,8 +96,11 @@ fun GroupPeerList(
         PrivateMessageDialog(
             peer = pm_peer_item,
             onSend = { text ->
-                activePmPeer = null
-                send_private_group_message(pm_peer_item.groupID, pm_peer_item.pubkey, text)
+                // HINT: the dialog stays open with the text if it could not be sent
+                if (send_private_group_message(pm_peer_item.groupID, pm_peer_item.pubkey, text))
+                {
+                    activePmPeer = null
+                }
             },
             onDismiss = {
                 activePmPeer = null
