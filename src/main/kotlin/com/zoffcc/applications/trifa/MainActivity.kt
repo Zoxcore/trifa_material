@@ -105,6 +105,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals.VFS_TMP_FILE_DIR
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_last_activity_outgoung_ft_ts
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_connection_status
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_last_went_offline_timestamp
+import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_last_went_online_timestamp
 import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE
 import com.zoffcc.applications.trifa.ToxVars.TOX_CONNECTION
 import com.zoffcc.applications.trifa.ToxVars.TOX_FILE_ID_LENGTH
@@ -1636,11 +1637,28 @@ class MainActivity
         // -------- called by native methods --------
         // -------- called by native methods --------
         // -------- called by native methods --------
+        /**
+         * Remembers when we went online, and forgets it when we go offline.
+         */
+        private fun remember_online_since(tox_connection: Int)
+        {
+            if (tox_connection == TOX_CONNECTION.TOX_CONNECTION_NONE.value)
+            {
+                global_self_last_went_online_timestamp = -1
+            }
+            // HINT: a change between TCP and UDP is not a new online time
+            else if (global_self_last_went_online_timestamp == -1L)
+            {
+                global_self_last_went_online_timestamp = System.currentTimeMillis()
+            }
+        }
+
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_self_connection_status_cb_method(a_TOX_CONNECTION: Int)
         {
             global_self_connection_status = a_TOX_CONNECTION
+            remember_online_since(a_TOX_CONNECTION)
             // Log.i(TAG, "android_tox_callback_self_connection_status_cb_method: " + a_TOX_CONNECTION)
             update_savedata_file_wrapper()
             if (a_TOX_CONNECTION == TOX_CONNECTION.TOX_CONNECTION_TCP.value)

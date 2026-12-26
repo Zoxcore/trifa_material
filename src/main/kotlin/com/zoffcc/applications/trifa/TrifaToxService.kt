@@ -82,6 +82,7 @@ import com.zoffcc.applications.trifa.TRIFAGlobals.bootstrapping
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_last_activity_outgoung_ft_ts
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_connection_status
 import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_last_went_offline_timestamp
+import com.zoffcc.applications.trifa.TRIFAGlobals.global_self_last_went_online_timestamp
 import contactstore
 import globalfrndstoreunreadmsgs
 import globalgrpstoreunreadmsgs
@@ -144,6 +145,10 @@ class TrifaToxService
      */
     private fun run_main_tox_loop()
     {
+        // HINT: this could still be the time from before Tox was stopped and started again
+        global_self_last_went_online_timestamp = -1
+        val group_reconnect = GroupAutoReconnect()
+
         var tox_iteration_interval_ms = tox_iteration_interval()
         Log.i(TAG, "tox_iteration_interval_ms=$tox_iteration_interval_ms")
         tox_iterate()
@@ -180,6 +185,7 @@ class TrifaToxService
             resend_pending_messages()
             start_queued_outgoing_filetransfers()
             refresh_friend_ip_info()
+            group_reconnect.check_if_due()
         }
     }
 
