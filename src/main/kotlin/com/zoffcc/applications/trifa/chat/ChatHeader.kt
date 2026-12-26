@@ -28,6 +28,11 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppTextField
 import com.zoffcc.applications.trifa.design.components.AppTitleBar
 import com.zoffcc.applications.trifa.ui.Tooltip
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
 
 /*
  * The top of a chat: the search field for filtering messages (only while
@@ -37,6 +42,25 @@ import com.zoffcc.applications.trifa.ui.Tooltip
  * This file only draws. What the buttons do is decided by the callers
  * (ChatAppWithScaffold and GroupAppWithScaffold in ChatApp.kt).
  */
+
+/**
+ * Closes the message search with the Escape key, wherever the focus is in
+ * the chat. While the search is closed the key is left to others.
+ */
+fun Modifier.close_search_with_escape(search_is_open: Boolean, onClose: () -> Unit): Modifier
+{
+    return this.onKeyEvent { event ->
+        if (search_is_open && (event.key == Key.Escape) && (event.type == KeyEventType.KeyDown))
+        {
+            onClose()
+            true
+        }
+        else
+        {
+            false
+        }
+    }
+}
 
 /**
  * What the top of a chat shows.

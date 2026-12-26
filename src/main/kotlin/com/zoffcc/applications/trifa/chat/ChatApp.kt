@@ -103,7 +103,8 @@ fun ChatAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boolea
     {
         chat_title = selected_contact.name
     }
-    Column(modifier = Modifier.fillMaxWidth())
+    Column(modifier = Modifier.fillMaxWidth()
+        .close_search_with_escape(contactList.messageFilterActive) { contactstore.messageresetFilter() })
     {
         ChatHeaderLayout(
             state = ChatHeaderState(
@@ -144,7 +145,8 @@ fun GroupAppWithScaffold(focusRequester: FocusRequester, displayTextField: Boole
     {
         chat_title = selected_group.name
     }
-    Column(modifier = Modifier.fillMaxWidth())
+    Column(modifier = Modifier.fillMaxWidth()
+        .close_search_with_escape(groupList.groupmessageFilterActive) { groupstore.groupmessageresetFilter() })
     {
         ChatHeaderLayout(
             state = ChatHeaderState(
