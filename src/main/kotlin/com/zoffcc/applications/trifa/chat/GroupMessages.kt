@@ -38,7 +38,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
         messages = grpmsgs.groupmessages,
         message_id = { it.msgDatabaseId },
         sender = { it.user },
-        isFullHistoryActive = { groupstore.state.fullHistoryActive },
+        older_messages_count = { grpmsgs.older_messages_count.intValue },
         onLoadFullHistory = { groupstore.fullHistoryActive(true) },
         // HINT: the private chat banner can appear above the input
         keep_bottom_when_list_gets_shorter = true,

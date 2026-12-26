@@ -31,6 +31,19 @@ import java.util.*
 
 private const val TAG = "trifa.MessageLoading"
 
+/**
+ * How many of [message_count] messages are too old to be shown at first.
+ * The button "load older messages" shows this number.
+ */
+private fun count_older_messages(message_count: Int, full_history: Boolean, max_messages_to_show: Int): Int
+{
+    if (full_history || (message_count <= max_messages_to_show))
+    {
+        return 0
+    }
+    return message_count - max_messages_to_show
+}
+
 fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boolean = false)
 {
     if (selectedContactPubkey != null)
@@ -66,8 +79,9 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                 tox_friendpubkeyEq(toxpk).
                 orderBySent_timestampAsc().toList()
             }
+            val older_messages_count = count_older_messages(messages.size, full_history, MAX_ONE_ON_ONE_MESSAGES_TO_SHOW)
             messages
-                .let { if (full_history) it else it.takeLast(MAX_ONE_ON_ONE_MESSAGES_TO_SHOW) }
+                .drop(older_messages_count)
                 .forEach() {
                 when (it.direction)
                 {
@@ -109,7 +123,7 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                     }
                 }
             }
-            messagestore.send(MessageAction.ReceiveMessagesBulkWithClear(uimessages, toxpk))
+            messagestore.send(MessageAction.ReceiveMessagesBulkWithClear(uimessages, toxpk, older_messages_count))
         } catch (e: Exception)
         {
             e.printStackTrace()
@@ -156,8 +170,9 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                     .toList()
                     //***********// .toList(arrayOf<String>("id","tox_group_peername","tox_group_peer_pubkey","direction","TOX_MESSAGE_TYPE","group_identifier","TRIFA_MESSAGE_TYPE"))
             }
+            val older_messages_count = count_older_messages(messages.size, full_history, MAX_GROUP_MESSAGES_TO_SHOW)
             messages
-                .let { if (full_history) it else it.takeLast(MAX_ONE_ON_ONE_MESSAGES_TO_SHOW) }
+                .drop(older_messages_count)
                 .forEach() { // 0 -> msg received, 1 -> msg sent
                 when (it.direction)
                 {
@@ -264,7 +279,7 @@ fun load_groupmessages(selectedGroupId: String?, full_history: Boolean = false)
                     }
                 }
             }
-            groupmessagestore.send(GroupMessageAction.ReceiveMessagesBulkWithClear(uigroupmessages, groupid))
+            groupmessagestore.send(GroupMessageAction.ReceiveMessagesBulkWithClear(uigroupmessages, groupid, older_messages_count))
         } catch (e: Exception)
         {
             IgnoredErrors.log("MessageLoading.kt:load_groupmessages#3", e)

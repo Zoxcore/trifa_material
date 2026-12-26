@@ -36,7 +36,7 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
         messages = msgs.messages,
         message_id = { it.msgDatabaseId },
         sender = { it.user },
-        isFullHistoryActive = { contactstore.state.fullHistoryActive },
+        older_messages_count = { msgs.older_messages_count.intValue },
         onLoadFullHistory = { contactstore.fullHistoryActive(true) },
         keep_bottom_when_list_gets_shorter = false,
         log_name = "Messages"
