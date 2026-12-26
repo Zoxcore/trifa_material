@@ -507,7 +507,8 @@ private fun MainAppStart()
         var isOpen by remember { mutableStateOf(true) }
         var isAskingToClose by remember { mutableStateOf(false) }
         var state = rememberWindowState()
-        val saved_placement = saved_window_placement()
+        // HINT: only read at the start, it is saved again whenever the window changes
+        val saved_placement = remember { saved_window_placement() }
         if (saved_placement != null)
         {
             state = rememberWindowState(position = saved_placement.position, size = saved_placement.size)
@@ -537,6 +538,10 @@ private fun MainAppStart()
                 @OptIn(ExperimentalComposeUiApi::class)
                 window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
                 WindowStateWatchers(state)
+                if (saved_placement != null)
+                {
+                    RestoreSavedWindowSize(state, saved_placement)
+                }
 
                 CompositionLocalProvider(
                     LocalDensity provides Density(globalstore.state.ui_density)
@@ -928,6 +933,30 @@ private fun fullscreen_key_pressed(event: KeyEvent, window_state: WindowState, k
  * Where the main window was and how large it was when the app was last closed.
  */
 private class SavedWindowPlacement(val position: WindowPosition, val size: DpSize)
+
+// HINT: after this time Java knows the borders of a window that was just opened
+private const val WINDOW_OPEN_RESTORE_DELAY_MS = 400L
+
+/**
+ * Sets the saved size and position once more, a short time after the window
+ * was opened.
+ *
+ * HINT: on Linux (X11) Java does not know at first how thick the borders
+ *       of the window are. When it finds out, the window gets a slightly
+ *       different size. That size would be saved, and the window would
+ *       change a little more with every start of the app.
+ */
+@Composable
+private fun RestoreSavedWindowSize(window_state: WindowState, saved_placement: SavedWindowPlacement)
+{
+    LaunchedEffect(Unit) {
+        val keeper = WindowBoundsKeeper()
+        keeper.size = saved_placement.size
+        keeper.position = saved_placement.position
+        delay(WINDOW_OPEN_RESTORE_DELAY_MS)
+        restore_window_bounds(window_state, keeper)
+    }
+}
 
 /**
  * Reads the saved window position and size from the preferences.
