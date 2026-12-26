@@ -103,6 +103,7 @@ import java.io.File
 import kotlin.random.Random
 import kotlin.random.nextUInt
 import ui_density_range
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 
 // HINT: sizes that only this file uses
 private val WARNING_SCENARIO_STRIPE_WIDTH = 4.dp
@@ -549,23 +550,58 @@ private fun look_display_name(look: AppLook): String
     return translated
 }
 
+/**
+ * Tox reads the network settings only when it starts. Returns true if one
+ * of them was changed since then, so what Tox does now is something else
+ * than what the switches show.
+ */
+private fun network_settings_need_tox_restart(): Boolean
+{
+    val tor_proxy = read_boolean_pref("tox.settings.tor_proxy", false)
+    val ipv6 = read_boolean_pref("tox.settings.ipv6", true)
+    // HINT: with the Tor proxy Tox never uses UDP and LAN discovery
+    val udp = read_boolean_pref("tox.settings.udp", true) && !tor_proxy
+    val lan_discovery = read_boolean_pref("tox.settings.local_lan_discovery", true) && !tor_proxy
+    return (udp != (MainActivity.PREF__udp_enabled == 1))
+            || (lan_discovery != (MainActivity.PREF__local_discovery_enabled == 1))
+            || (ipv6 != (MainActivity.PREF__ipv6_enabled == 1))
+            || (tor_proxy != (MainActivity.PREF__orbot_enabled_to_int == 1))
+}
+
 @Composable
 private fun tox_settings()
 {
+    val global_store by globalstore.stateFlow.collectAsState()
+    // HINT: looks again when Tox was stopped or started
+    var needs_tox_restart by remember(global_store.toxRunning) { mutableStateOf(network_settings_need_tox_restart()) }
+    val on_switch_changed: (Boolean) -> Unit = {
+        needs_tox_restart = network_settings_need_tox_restart()
+    }
+
     PrefSwitchSetting(label = i18n("ui.setting.udp_mode"),
         pref_key = "tox.settings.udp", default_value = true,
-        text_on = i18n("ui.setting.udp_enabled"), text_off = i18n("ui.setting.udp_disabled"))
+        text_on = i18n("ui.setting.udp_enabled"), text_off = i18n("ui.setting.udp_disabled"),
+        onChanged = on_switch_changed)
 
     PrefSwitchSetting(label = i18n("ui.setting.lan_discovery"),
         pref_key = "tox.settings.local_lan_discovery", default_value = true,
-        text_on = i18n("ui.setting.lan_enabled"), text_off = i18n("ui.setting.lan_disabled"))
+        text_on = i18n("ui.setting.lan_enabled"), text_off = i18n("ui.setting.lan_disabled"),
+        onChanged = on_switch_changed)
 
     PrefSwitchSetting(label = i18n("ui.setting.ipv6"),
         pref_key = "tox.settings.ipv6", default_value = true,
-        text_on = i18n("ui.setting.ipv6_enabled"), text_off = i18n("ui.setting.ipv6_disabled"))
+        text_on = i18n("ui.setting.ipv6_enabled"), text_off = i18n("ui.setting.ipv6_disabled"),
+        onChanged = on_switch_changed)
 
     PrefSwitchSetting(label = i18n("ui.setting.tor_proxy"),
-        pref_key = "tox.settings.tor_proxy", default_value = false)
+        pref_key = "tox.settings.tor_proxy", default_value = false,
+        onChanged = on_switch_changed)
+
+    if (global_store.toxRunning && needs_tox_restart)
+    {
+        SettingsErrorText(i18nF("ui.setting.needs_tox_restart",
+            i18n("ui.start_button.stop"), i18n("ui.start_button.start")))
+    }
 }
 
 /**
