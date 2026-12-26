@@ -90,6 +90,10 @@ fun send_private_group_message(groupId: String, peer_pubkey: String, text: Strin
  */
 private fun send_group_text(groupId: String, private_to_pubkey: String?, text: String): Boolean
 {
+    if (!message_length_ok(text, ToxVars.TOX_MAX_MESSAGE_LENGTH))
+    {
+        return false
+    }
     try
     {
         val timestamp = System.currentTimeMillis()

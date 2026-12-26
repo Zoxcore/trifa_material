@@ -2,6 +2,7 @@
 
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH
 
 /*
  * Sending text to a friend. For groups see GroupMessageSending.kt
@@ -16,6 +17,10 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 fun send_friend_chat_text(friend_pubkey: String?, text: String): Boolean
 {
     if (friend_pubkey == null)
+    {
+        return false
+    }
+    if (!message_length_ok(text, TOX_MSGV3_MAX_MESSAGE_LENGTH))
     {
         return false
     }
