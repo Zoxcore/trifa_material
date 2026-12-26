@@ -74,6 +74,8 @@ workflows:
           pwd
           ls -al
           export AWT_FORCE_HEADFUL=true
+          # do not show the peer list warning on the screenshots
+          export TRIFA_SKIP_PEERLIST_QUESTION=1
           ./gradlew run > trifa.log 2>&1 &
           pwd
           sleep 60
