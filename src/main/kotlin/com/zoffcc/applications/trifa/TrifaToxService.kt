@@ -976,15 +976,13 @@ class TrifaToxService
 
     private fun load_db_prefs()
     {
-        MainActivity.DB_PREF__open_files_directly = false
+        MainActivity.DB_PREF__open_files_directly = MainActivity.OPEN_FILES_DIRECTLY_DEFAULT
         try
         {
-            if (HelperFriend.get_g_opts("DB_PREF__open_files_directly") != null)
+            val saved_value = HelperFriend.get_g_opts("DB_PREF__open_files_directly")
+            if (saved_value != null)
             {
-                if (HelperFriend.get_g_opts("DB_PREF__open_files_directly").equals("true"))
-                {
-                    MainActivity.DB_PREF__open_files_directly = true
-                }
+                MainActivity.DB_PREF__open_files_directly = (saved_value == "true")
             }
         } catch (e: java.lang.Exception)
         {
