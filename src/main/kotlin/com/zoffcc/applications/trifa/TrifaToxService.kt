@@ -419,8 +419,10 @@ class TrifaToxService
                 Thread.sleep(TOX_BOOST_SLEEP_MS)
             } else if ((global_last_activity_outgoung_ft_ts > -1) && ((global_last_activity_outgoung_ft_ts + 200) > System.currentTimeMillis())) {
                 // HINT: iterate much faster if there are active filetransfers
-                current_trifa_sleep_ms = 0
-                Thread.sleep(0, 50)
+                // HINT: do not use Thread.sleep(0, 50) here. Since Java 21 that is really only
+                //       50 nanoseconds, and the loop would run more than 10000 times per second
+                current_trifa_sleep_ms = TOX_ACTIVE_FT_SLEEP_MS.toInt()
+                Thread.sleep(TOX_ACTIVE_FT_SLEEP_MS)
                 // Log.i(TAG, "=====>>>>> tox_iteration_interval: "+ "2")
             } else {
                 if (avstatestore.state.calling_state_get() != AVState.CALL_STATUS.CALL_STATUS_NONE)
@@ -1071,6 +1073,8 @@ class TrifaToxService
         // every 5 ms instead of the normal interval, so connecting and syncing are faster.
         const val TOX_BOOST_DURATION_MS = 60 * 1000L
         const val TOX_BOOST_SLEEP_MS = 5L
+        // the wait between two tox_iterate() calls while a file is sent
+        const val TOX_ACTIVE_FT_SLEEP_MS = 1L
         var ToxServiceThread: Thread? = null
         var stop_me = false
         var is_tox_started = false
