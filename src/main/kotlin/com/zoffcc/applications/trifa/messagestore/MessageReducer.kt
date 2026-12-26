@@ -32,7 +32,12 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
         {
             is MessageAction.SendMessage ->
             {
-                messages.add(action.message)
+                // HINT: the list can be loaded from the database just before this.
+                //       The same message twice would crash the message list
+                if (messages.none { it.msgDatabaseId == action.message.msgDatabaseId })
+                {
+                    messages.add(action.message)
+                }
             }
             is MessageAction.ReceiveMessagesBulkWithClear ->
             {
