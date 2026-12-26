@@ -27,8 +27,15 @@ import okhttp3.Request
 
 private const val TAG = "trifa.BootstrapNodesUp"
 
+/**
+ * Throws if the download did not work or if nothing could be saved.
+ */
 fun update_bootstrap_nodes_from_internet()
 {
+    if (orma == null)
+    {
+        throw IllegalStateException("the database is not open")
+    }
     val NODES_URL = "https://nodes.tox.chat/json"
     var client: OkHttpClient
 
@@ -197,5 +204,10 @@ fun update_bootstrap_nodes_from_internet()
     catch(e: Exception)
     {
         IgnoredErrors.log("BootstrapNodesUpdate.kt:update_bootstrap_nodes_from_internet", e)
+    }
+
+    if ((num_udp == 0) && (num_tcp == 0))
+    {
+        throw IllegalStateException("the list from the internet has no usable nodes")
     }
 }
