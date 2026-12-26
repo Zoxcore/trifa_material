@@ -3,6 +3,7 @@
 package com.zoffcc.applications.trifa.ui
 
 import PeerlistQuestion
+import ToxStartState
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -25,7 +26,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -43,13 +43,14 @@ import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.settings.PeerlistWarningScenarios
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import is_persistent_peerlist_on
+import start_tox_now
 
 /*
  * The dialog that tells every user once about the persistent peer list,
- * when Tox goes online for the first time. The privacy warning is the same
- * text as in the settings.
+ * before Tox starts. OK starts Tox. The privacy warning is the same text as
+ * in the settings.
  *
- *     PeerlistQuestionDialog    shows the dialog when it is needed
+ *     PeerlistQuestionDialog    what the switch and OK do
  *     PeerlistQuestionLayout    how the dialog looks
  */
 
@@ -57,13 +58,8 @@ import is_persistent_peerlist_on
 private val PEERLIST_DIALOG_MAX_WIDTH = 520.dp
 
 @Composable
-fun PeerlistQuestionDialog()
+fun PeerlistQuestionDialog(start_state: ToxStartState)
 {
-    val is_open by PeerlistQuestion.is_open.collectAsState()
-    if (!is_open)
-    {
-        return
-    }
     var use_peerlist by remember { mutableStateOf(is_persistent_peerlist_on()) }
     var show_details by remember { mutableStateOf(false) }
 
@@ -72,7 +68,11 @@ fun PeerlistQuestionDialog()
         show_details = show_details,
         onUsePeerlistChange = { use_peerlist = it },
         onDetailsClick = { show_details = !show_details },
-        onOk = { PeerlistQuestion.answer(use_peerlist) }
+        onOk = {
+            start_state.showPeerlistQuestionDialog = false
+            PeerlistQuestion.answer(use_peerlist)
+            start_tox_now(start_state)
+        }
     )
 }
 

@@ -18,7 +18,8 @@ import com.zoffcc.applications.trifa.TrifaToxService
 /*
  * Starting and stopping the Tox core from the UI.
  *
- * start button -> (password dialog, if needed) -> start_tox() -> MainActivity.main_init()
+ * start button -> (password dialog, if needed) -> start_tox()
+ *              -> (peer list dialog, only once) -> start_tox_now() -> MainActivity.main_init()
  *
  * The Tox threads report progress in tox_running_state_wrapper (see ToxStatus.kt).
  * A small thread here waits for that and then updates the start button.
@@ -41,6 +42,7 @@ class ToxStartState
     var showSetPasswordDialog by mutableStateOf(false)
     var showUnlockDialog by mutableStateOf(false)
     var showSkipWarningDialog by mutableStateOf(false)
+    var showPeerlistQuestionDialog by mutableStateOf(false)
     var passwordInput by mutableStateOf("")
     var newPasswordInput by mutableStateOf("")
     var confirmPasswordInput by mutableStateOf("")
@@ -48,13 +50,29 @@ class ToxStartState
 }
 
 /**
- * Starts the Tox core with the given password.
+ * Starts the Tox core with the given password. A user who does not know
+ * about the persistent peer list yet is asked first, and OK starts Tox then.
  */
 fun start_tox(start_state: ToxStartState, pwd_hash: String, db_pwd: String)
 {
         MainActivity.password_hash = pwd_hash
         MainActivity.db_password = db_pwd
 
+    if (PeerlistQuestion.must_ask(db_pwd))
+    {
+        start_state.showPeerlistQuestionDialog = true
+    }
+    else
+    {
+        start_tox_now(start_state)
+    }
+}
+
+/**
+ * Starts the Tox core, everything that the user must answer is answered.
+ */
+fun start_tox_now(start_state: ToxStartState)
+{
     start_tox_core(start_state)
         if (DEBUG_SET_FAKE_WEBCAM) {
             Log.i(TAG, "****** DEBUG_SET_FAKE_WEBCAM ******")

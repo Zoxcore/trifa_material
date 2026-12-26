@@ -27,6 +27,10 @@ object DatabasePassword
     private const val COUNT_TABLES_SQL =
         "SELECT count(*) FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'"
 
+    // the same table that HelperFriend.get_g_opts() reads
+    private const val READ_GLOBAL_OPTION_SQL =
+        "SELECT value FROM TRIFADatabaseGlobalsNew WHERE key = ?"
+
     /**
      * Put a text into single quotes, so it can be used inside an SQL command.
      */
@@ -121,6 +125,42 @@ object DatabasePassword
             }
             return count_tables(connection)
         }
+    }
+
+    /**
+     * Reads one global option before Tox has opened the database. The
+     * database is only open while this function runs.
+     *
+     * @return null if there is no database yet, no such option, or on any error
+     */
+    fun read_global_option(key: String, password: String): String?
+    {
+        val db_path = MainActivity.PREF__database_files_dir + File.separator + "main.db"
+        // HINT: sqlite would silently create a missing file
+        if (!File(db_path).exists())
+        {
+            return null
+        }
+
+        try
+        {
+            DriverManager.getConnection("jdbc:sqlite:$db_path", null, password).use { connection ->
+                connection.prepareStatement(READ_GLOBAL_OPTION_SQL).use { statement ->
+                    statement.setString(1, key)
+                    statement.executeQuery().use { result ->
+                        if (result.next())
+                        {
+                            return result.getString(1)
+                        }
+                    }
+                }
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("DatabasePassword.kt:read_global_option", e)
+        }
+        return null
     }
 
     /**

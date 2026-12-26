@@ -296,6 +296,11 @@ fun App()
         {
             UnlockDatabaseDialog(start_state = start_state)
         }
+
+        if (start_state.showPeerlistQuestionDialog)
+        {
+            PeerlistQuestionDialog(start_state = start_state)
+        }
     }
 } // End of App()
 
@@ -559,7 +564,6 @@ private fun MainAppStart()
                     App()
                     AppThemeRoot {
                         OpenFileDialog()
-                        PeerlistQuestionDialog()
                     }
                     if (isAskingToClose)
                     {

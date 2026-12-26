@@ -102,6 +102,7 @@ import unlock_data_dir_input
 import java.io.File
 import java.nio.ByteBuffer
 import java.util.*
+import PeerlistQuestion
 
 class TrifaToxService
 {
@@ -286,6 +287,7 @@ class TrifaToxService
             globalstore.setNative_sqlite_type(SQLITE_TYPE.SQLCIPHER)
         }
         load_db_prefs()
+        PeerlistQuestion.save_answered_mark()
         try {
             globalstore.try_clear_unread_message_count()
         } catch(_: Exception) {

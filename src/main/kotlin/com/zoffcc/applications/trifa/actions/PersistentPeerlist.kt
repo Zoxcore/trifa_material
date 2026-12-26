@@ -1,9 +1,9 @@
 @file:Suppress("FunctionName", "LocalVariableName", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.DatabasePassword
+import com.zoffcc.applications.trifa.HelperFriend
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.MainActivity
-import kotlinx.coroutines.flow.MutableStateFlow
-import com.zoffcc.applications.trifa.HelperFriend
 
 /*
  * The persistent peer list of groups: it also shows members that are
@@ -31,11 +31,28 @@ fun is_persistent_peerlist_on(): Boolean
 }
 
 /**
- * Saves the setting and tells it to Tox.
+ * Only saves the setting. Tox reads it when it starts.
+ */
+fun save_persistent_peerlist(is_on: Boolean)
+{
+    global_prefs.putBoolean(PREF_PERSISTENT_PEERLIST, is_on)
+    try
+    {
+        // HINT: Java writes the file later, but this answer must not get lost if the PC goes off
+        global_prefs.flush()
+    }
+    catch (e: Exception)
+    {
+        IgnoredErrors.log("PersistentPeerlist.kt:save_persistent_peerlist", e)
+    }
+}
+
+/**
+ * Saves the setting and tells it to the running Tox.
  */
 fun set_persistent_peerlist(is_on: Boolean)
 {
-    global_prefs.putBoolean(PREF_PERSISTENT_PEERLIST, is_on)
+    save_persistent_peerlist(is_on)
     MainActivity.PREF__ngc_mid_active = is_on
     if (is_on)
     {
@@ -49,44 +66,51 @@ fun set_persistent_peerlist(is_on: Boolean)
 
 /**
  * The dialog that tells every user once about the persistent peer list,
- * also users who had the app before this dialog existed.
+ * also users who had the app before this dialog existed. It is shown before
+ * Tox starts, because Tox reads the switch while it starts:
+ *
+ *     must_ask()             the password is known, Tox does not run yet
+ *     answer()               the user has pressed OK, now Tox can start
+ *     save_answered_mark()   Tox has opened the database
  */
 object PeerlistQuestion
 {
-    // true while the dialog is shown
-    val is_open = MutableStateFlow(false)
+    // true after OK, until the mark is in the database
+    @Volatile
+    private var must_save_answered_mark = false
 
     /**
      * True until the user has pressed OK in the dialog.
      */
-    fun must_ask(): Boolean
+    fun must_ask(db_password: String): Boolean
     {
-        // HINT: in a UI test nobody is there to answer
+        // HINT: in a UI test nobody is there to answer, and it must not be on the screenshots
         if (UI_TEST_AUTOMATION_ENABLED)
         {
             return false
         }
-        return HelperFriend.get_g_opts(DB_OPTION_PEERLIST_QUESTION_ANSWERED) != "true"
+        val mark = DatabasePassword.read_global_option(DB_OPTION_PEERLIST_QUESTION_ANSWERED, db_password)
+        return (mark != "true")
     }
 
     /**
-     * Call this when Tox went online.
-     */
-    fun on_tox_online()
-    {
-        if (must_ask())
-        {
-            is_open.value = true
-        }
-    }
-
-    /**
-     * The user has pressed OK. The dialog is never shown again.
+     * The user has pressed OK. Only the switch is saved here, the database is not open yet.
      */
     fun answer(use_persistent_peerlist: Boolean)
     {
-        is_open.value = false
-        HelperFriend.set_g_opts(DB_OPTION_PEERLIST_QUESTION_ANSWERED, "true")
-        set_persistent_peerlist(use_persistent_peerlist)
+        save_persistent_peerlist(use_persistent_peerlist)
+        must_save_answered_mark = true
+    }
+
+    /**
+     * Call this when the database is open. After this the dialog is never shown again.
+     */
+    fun save_answered_mark()
+    {
+        if (must_save_answered_mark)
+        {
+            must_save_answered_mark = false
+            HelperFriend.set_g_opts(DB_OPTION_PEERLIST_QUESTION_ANSWERED, "true")
+        }
     }
 }

@@ -86,7 +86,7 @@ fun ToxControlRow(start_state: ToxStartState, modifier: Modifier = Modifier)
         {
             if (global_prefs.getBoolean("main.auto_connect_tox_with_default_profile", false))
             {
-                start_tox_core(start_state)
+                start_tox(start_state, MainActivity.password_hash, MainActivity.db_password)
             }
         }
     }
