@@ -33,7 +33,8 @@ val CONFIRM_DIALOG_CONTENT_SPACING = 16.dp
 /**
  * [destructive] makes the confirm button red. [content] is shown below
  * the question, with [content_spacing] between the two.
- * Clicking outside the dialog or pressing Cancel calls [onDismiss].
+ * Clicking outside the dialog or pressing the other button, which has the
+ * text [dismiss_label], calls [onDismiss].
  */
 @Composable
 fun ConfirmDialog(title: String,
@@ -42,6 +43,7 @@ fun ConfirmDialog(title: String,
                   destructive: Boolean,
                   onConfirm: () -> Unit,
                   onDismiss: () -> Unit,
+                  dismiss_label: String = i18n("ui.cancel"),
                   content_spacing: Dp = CONFIRM_DIALOG_CONTENT_SPACING,
                   content: @Composable () -> Unit)
 {
@@ -84,7 +86,7 @@ fun ConfirmDialog(title: String,
             AppTextButton(
                 onClick = onDismiss
             ) {
-                AppText(i18n("ui.cancel"), fontWeight = FontWeight.SemiBold)
+                AppText(dismiss_label, fontWeight = FontWeight.SemiBold)
             }
         }
     )
