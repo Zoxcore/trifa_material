@@ -42,7 +42,6 @@ import com.zoffcc.applications.trifa.design.components.AppSwitch
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.settings.PeerlistWarningScenarios
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
-import is_persistent_peerlist_on
 import start_tox_now
 
 /*
@@ -60,7 +59,8 @@ private val PEERLIST_DIALOG_MAX_WIDTH = 520.dp
 @Composable
 fun PeerlistQuestionDialog(start_state: ToxStartState)
 {
-    var use_peerlist by remember { mutableStateOf(is_persistent_peerlist_on()) }
+    // HINT: always on at first, also when the setting was off. The user must switch it off by hand
+    var use_peerlist by remember { mutableStateOf(true) }
     var show_details by remember { mutableStateOf(false) }
 
     PeerlistQuestionLayout(
