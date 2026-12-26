@@ -2453,4 +2453,13 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
                 "CREATE INDEX index_sent_privately_to_tox_group_peer_pubkey_on_GroupMessage ON GroupMessage (sent_privately_to_tox_group_peer_pubkey);";
         run_multi_sql(update_004);
     }
+
+    if (new_version == 15)
+    {
+        // HINT: resend_pending_messages() searches with these 4 columns, inside the main tox loop.
+        //       Without this index it stops the loop for a long time if there are many messages
+        val update_001 = "CREATE INDEX IF NOT EXISTS index_resend_on_Message ON Message " +
+                "(direction, read, TRIFA_MESSAGE_TYPE, msg_version);"
+        run_multi_sql(update_001)
+    }
 }
