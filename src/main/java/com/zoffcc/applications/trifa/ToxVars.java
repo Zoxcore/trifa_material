@@ -43,6 +43,7 @@ public class ToxVars
 
     public static final int TOX_MAX_NGC_FILESIZE_IGNORE_OVER_THAT = 100 * 1014 * 1024; // do not process anything about 100 MByte
     public static final int TOX_MAX_NGC_FILESIZE = 36701;
+    public static final int TOX_MAX_NGC_FILESIZE_KILOBYTES = TOX_MAX_NGC_FILESIZE / 1024; // for texts that the user sees
     public static final int TOX_MAX_NGC_FILE_AND_HEADER_SIZE = 37000;
     // TODO: get these with the appropriate JNI functions!
     // ------ global defines ------

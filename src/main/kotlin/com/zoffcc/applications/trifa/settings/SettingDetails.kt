@@ -751,7 +751,7 @@ private fun set_own_nospam()
             value = tox_own_nospam,
             label = i18n("ui.setting.label_nospam"),
             is_error = errorMessage.isNotEmpty(),
-            placeholder = "no spam must be " + TOX_NOSPAM_HEX_LENGTH + " chars",
+            placeholder = i18n("ui.setting.nospam_invalid"),
             onValueChange = {
                 tox_own_nospam = it.uppercase()
                 errorMessage = ""

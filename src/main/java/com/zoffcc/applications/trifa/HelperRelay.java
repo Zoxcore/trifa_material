@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa;
 
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils;
 import com.zoffcc.applications.sorm.FriendList;
 import com.zoffcc.applications.sorm.OrmaDatabase;
 import com.zoffcc.applications.sorm.RelayListDB;
@@ -256,7 +257,7 @@ public class HelperRelay
 
             if (delete_from_friends)
             {
-                delete_friend_wrapper(relay_pubkey, "Relay removed");
+                delete_friend_wrapper(relay_pubkey, InternationalizationUtils.INSTANCE.i18n("ui.toast.relay_removed"));
             }
         }
         catch (Exception e)
@@ -284,7 +285,7 @@ public class HelperRelay
                 }
                 TrifaToxService.Companion.getOrma()
                         .deleteFromRelayListDB().own_relayEq(true).execute();
-                JavaSnackBarToast("Own Relay deleted");
+                JavaSnackBarToast(InternationalizationUtils.INSTANCE.i18n("ui.toast.own_relay_removed"));
                 ret = true;
             }
         }
@@ -306,7 +307,7 @@ public class HelperRelay
         final String own_relay_pubkey_current = get_own_relay_pubkey();
         if ((own_relay_pubkey_current != null) &&
                 (own_relay_pubkey_current.toUpperCase().equals(friend_public_key.toUpperCase()))) {
-            JavaSnackBarToast("this is already your own Relay");
+            JavaSnackBarToast(InternationalizationUtils.INSTANCE.i18n("ui.toast.own_relay_same"));
             Log.i(TAG, "friend_as_relay_own_in_db: this is already your relay");
             return true;
         }
@@ -338,7 +339,7 @@ public class HelperRelay
                         .tox_public_key_stringEq(friend_public_key).is_relay(true).execute();
                 ret = true;
 
-                JavaSnackBarToast("add own Relay");
+                JavaSnackBarToast(InternationalizationUtils.INSTANCE.i18n("ui.toast.own_relay_added"));
             }
         }
         catch (Exception e1)
@@ -381,7 +382,7 @@ public class HelperRelay
 
             if (delete_from_friends)
             {
-                delete_friend_wrapper(friend_current_relay_pubkey, "Relay removed");
+                delete_friend_wrapper(friend_current_relay_pubkey, InternationalizationUtils.INSTANCE.i18n("ui.toast.relay_removed"));
             }
         }
         catch (Exception e)
@@ -395,7 +396,7 @@ public class HelperRelay
         try {
             if ((relay_public_toxid_string == null)
                     || (relay_public_toxid_string.length() != (TOX_ADDRESS_SIZE * 2))) {
-                JavaSnackBarToast("Relay ToxID is empty or wrong length");
+                JavaSnackBarToast(InternationalizationUtils.INSTANCE.i18n("ui.addfriend.error_invalid"));
                 Log.i(TAG, "add_or_update_own_relay:relay toxid null or wrong length");
                 return;
             }

@@ -1759,7 +1759,7 @@ class MainActivity
                                     } catch (_: Exception)
                                     {
                                     }
-                                    SnackBarToast("Friend Relay updated or added")
+                                    SnackBarToast(i18n("ui.toast.friend_relay"))
                                 }
                             }
                         }
@@ -2003,7 +2003,7 @@ class MainActivity
                     } catch (_: Exception)
                     {
                     }
-                    SnackBarToast("Invited by a new Friend")
+                    SnackBarToast(i18n("ui.toast.new_friend"))
                 }
             }
         }
@@ -3452,7 +3452,7 @@ class MainActivity
                 {
                 }
             }
-            SnackBarToast("Invited to a new Group")
+            SnackBarToast(i18n("ui.toast.group_invited"))
         }
 
         @JvmStatic
@@ -3630,7 +3630,7 @@ class MainActivity
             {
             }
             update_savedata_file_wrapper()
-            SnackBarToast("You joined a Group")
+            SnackBarToast(i18n("ui.toast.group_joined"))
         }
 
         @OptIn(DelicateCoroutinesApi::class)
@@ -4188,7 +4188,7 @@ class MainActivity
             if (file_size > TOX_MAX_NGC_FILESIZE_IGNORE_OVER_THAT)
             {
                 Log.i(TAG, "add_outgoing_file:too large to process, size=" + ofw.file_size_wrapped)
-                SnackBarToast("Error sending file to group, file is too large to process")
+                SnackBarToast(i18nF("ui.toast.group_file_too_large", ToxVars.TOX_MAX_NGC_FILESIZE_KILOBYTES))
                 return
             }
 
@@ -4202,7 +4202,7 @@ class MainActivity
                 if (ofw.file_size_wrapped > TOX_MAX_NGC_FILESIZE)
                 {
                     Log.i(TAG, "add_outgoing_file:failed to shrink file, size=" + ofw.file_size_wrapped)
-                    SnackBarToast("Error sending file to group, failed to shrink to allowed size")
+                    SnackBarToast(i18nF("ui.toast.group_file_too_large", ToxVars.TOX_MAX_NGC_FILESIZE_KILOBYTES))
                     return
                 }
             }
