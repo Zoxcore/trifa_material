@@ -124,3 +124,7 @@ ui.setting.language_system = 22
 
 # inside a file card, next to the file size
 ui.file.click_to_open = 22
+
+# the green card in the first start warning about the peer list
+ui.peerlist_question.recommended = 45
+ui.peerlist_question.recommended_reason = 95

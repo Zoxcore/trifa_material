@@ -11,15 +11,16 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -104,13 +105,17 @@ private fun PeerlistQuestionLayout(use_peerlist: Boolean,
                 // HINT: only the texts scroll, the switch below is always visible
                 Box(modifier = Modifier.weight(1f, fill = false).fillMaxWidth()) {
                     Column(
-                        modifier = Modifier.verticalScroll(scroll_state).padding(end = AppTheme.spacing.medium),
+                        modifier = Modifier.verticalScroll(scroll_state),
                         verticalArrangement = Arrangement.spacedBy(AppTheme.spacing.medium)
                     ) {
                         PeerlistQuestionTexts(show_details, onDetailsClick)
                     }
-                    // HINT: as high as the texts, the scrollbar alone would make the dialog too high
-                    Box(modifier = Modifier.matchParentSize(), contentAlignment = Alignment.CenterEnd) {
+                    // HINT: as high as the texts, the scrollbar alone would make the dialog too high.
+                    //       It is moved into the empty edge of the dialog, so it covers no text
+                    Box(
+                        modifier = Modifier.matchParentSize().offset(x = AppTheme.spacing.medium),
+                        contentAlignment = Alignment.CenterEnd
+                    ) {
                         VerticalScrollbar(adapter = rememberScrollbarAdapter(scroll_state))
                     }
                 }
@@ -128,9 +133,7 @@ private fun PeerlistQuestionLayout(use_peerlist: Boolean,
 @Composable
 private fun PeerlistQuestionTexts(show_details: Boolean, onDetailsClick: () -> Unit)
 {
-    TextWithIcon(icon = Icons.Filled.Group, icon_color = MaterialTheme.colorScheme.primary) {
-        AppText(text = i18n("ui.peerlist_question.reason"), style = AppTheme.type.body)
-    }
+    PeerlistAdviceCard()
     TextWithIcon(icon = Icons.Filled.Warning, icon_color = AppTheme.colors.base.danger_dark) {
         AppText(
             text = i18n("ui.setting.peerlist_privacy_warning"),
@@ -160,6 +163,35 @@ private fun PeerlistQuestionTexts(show_details: Boolean, onDetailsClick: () -> U
     {
         Column {
             PeerlistWarningScenarios()
+        }
+    }
+}
+
+/**
+ * The green card that says that the persistent peer list is the better choice.
+ */
+@Composable
+private fun PeerlistAdviceCard()
+{
+    Surface(
+        shape = AppTheme.shapes.large,
+        color = AppTheme.colors.base.advice_background,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Box(modifier = Modifier.padding(AppTheme.spacing.medium)) {
+            TextWithIcon(icon = Icons.Filled.CheckCircle, icon_color = AppTheme.colors.base.advice_text) {
+                AppText(
+                    text = i18n("ui.peerlist_question.recommended"),
+                    style = AppTheme.type.body,
+                    fontWeight = FontWeight.SemiBold,
+                    color = AppTheme.colors.base.advice_text
+                )
+                AppText(
+                    text = i18n("ui.peerlist_question.recommended_reason"),
+                    style = AppTheme.type.body,
+                    color = AppTheme.colors.base.advice_text
+                )
+            }
         }
     }
 }
