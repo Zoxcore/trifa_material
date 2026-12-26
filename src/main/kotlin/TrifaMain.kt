@@ -80,7 +80,6 @@ import androidx.compose.ui.text.platform.Font
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowExceptionHandler
 import androidx.compose.ui.window.WindowPlacement
@@ -116,6 +115,7 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import java.awt.Toolkit
 import java.io.File
 import java.util.*
+import com.zoffcc.applications.trifa.ui.ConfirmDialog
 
 // HINT: sizes that only this file uses
 private val INTRO_NAME_LABEL_TOP_PADDING = 90.dp
@@ -524,7 +524,11 @@ private fun MainAppStart()
             {
                 IgnoredErrors.log("TrifaMain.kt:MainAppStart#3", e)
             }
-            Window(onCloseRequest = { isAskingToClose = true },
+            Window(onCloseRequest = {
+                    // HINT: the dialog is inside this window, so the window must be visible
+                    state.isMinimized = false
+                    isAskingToClose = true
+                },
                 title = "TRIfA - " + win_title_addon,
                 icon = appIcon, state = state,
                 focusable = true,
@@ -532,17 +536,6 @@ private fun MainAppStart()
             ) {
                 @OptIn(ExperimentalComposeUiApi::class)
                 window.exceptionHandler = WindowExceptionHandler { e -> println("Exception in Compose: $e") }
-                if (isAskingToClose)
-                {
-                    CloseAppDialog(
-                        onDismiss = {
-                            isAskingToClose = false
-                        },
-                        onCloseApp = {
-                            isOpen = false
-                        }
-                    )
-                }
                 WindowStateWatchers(state)
 
                 CompositionLocalProvider(
@@ -557,6 +550,17 @@ private fun MainAppStart()
                         globalstore.updateMinimized(false)
                     }
                     App()
+                    if (isAskingToClose)
+                    {
+                        CloseAppDialog(
+                            onDismiss = {
+                                isAskingToClose = false
+                            },
+                            onCloseApp = {
+                                isOpen = false
+                            }
+                        )
+                    }
                 }
             }
 
@@ -1036,17 +1040,19 @@ private fun stop_tox_and_wait_for_shutdown()
 @Composable
 private fun CloseAppDialog(onDismiss: () -> Unit, onCloseApp: () -> Unit)
 {
-    Dialog(
-        onCloseRequest = onDismiss,
-        title = i18n("ui.close_trifa"),
-    ) {
-        AppThemeRoot {
-            AppButton(onClick = {
+    AppThemeRoot {
+        ConfirmDialog(
+            title = i18n("ui.close_trifa"),
+            question = i18n("ui.close_question"),
+            confirm_label = i18n("ui.yes"),
+            destructive = false,
+            onConfirm = {
                 stop_tox_and_wait_for_shutdown()
                 onCloseApp()
-            }) {
-                AppText(i18n("ui.yes"))
-            }
+            },
+            onDismiss = onDismiss
+        ) {
+            // HINT: nothing below the question
         }
     }
 }
