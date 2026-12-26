@@ -128,7 +128,13 @@ fun ChangePasswordDialogLayout(is_currently_unencrypted: Boolean,
                 new_password = new_password,
                 confirm_password = confirm_password,
                 onNewPasswordChange = onNewPasswordChange,
-                onConfirmPasswordChange = onConfirmPasswordChange
+                onConfirmPasswordChange = onConfirmPasswordChange,
+                onEnter = {
+                    if (new_passwords_match(new_password, confirm_password) && !is_working)
+                    {
+                        onChangePassword()
+                    }
+                }
             )
 
             if (error_text.isNotEmpty())

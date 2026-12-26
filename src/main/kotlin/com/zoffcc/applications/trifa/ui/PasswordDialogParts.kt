@@ -27,6 +27,9 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 
 /*
  * The parts that the password dialogs share:
@@ -94,13 +97,19 @@ fun PasswordDialogHeader(title: String, explanation: String, large_explanation: 
  * The two fields for a new password. The border of the second field is
  * green when both texts are the same and red when they are not, and a
  * red line below says so.
+ *
+ * The first field has the focus when the dialog opens. Enter goes to the
+ * second field, and there Enter calls [onEnter].
  */
 @Composable
 fun NewPasswordFields(new_password: String,
                       confirm_password: String,
                       onNewPasswordChange: (String) -> Unit,
-                      onConfirmPasswordChange: (String) -> Unit)
+                      onConfirmPasswordChange: (String) -> Unit,
+                      onEnter: () -> Unit)
 {
+    val new_password_focus = remember_first_field_focus()
+    val confirm_password_focus = remember { FocusRequester() }
     val passwords_match = new_passwords_match(new_password, confirm_password)
     val show_mismatch = confirm_password.isNotEmpty() && !passwords_match
 
@@ -123,6 +132,8 @@ fun NewPasswordFields(new_password: String,
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
         modifier = Modifier.fillMaxWidth()
+            .focusRequester(new_password_focus)
+            .on_enter_key { confirm_password_focus.requestFocus() }
     )
 
     Spacer(modifier = Modifier.height(PASSWORD_FIELDS_GAP))
@@ -133,7 +144,9 @@ fun NewPasswordFields(new_password: String,
         label = { AppText(i18n("ui.password.confirm")) },
         singleLine = true,
         visualTransformation = PasswordVisualTransformation(),
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth()
+            .focusRequester(confirm_password_focus)
+            .on_enter_key(onEnter),
         isError = show_mismatch,
         colors = OutlinedTextFieldDefaults.colors(
             focusedBorderColor = confirm_border_color,
