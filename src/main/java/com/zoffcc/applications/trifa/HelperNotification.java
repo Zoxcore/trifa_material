@@ -99,7 +99,7 @@ public class HelperNotification
                         builder.inheritIO().start();
                     } else if (f2.exists() && f2.isFile()) {
                         Log.i(TAG, "using notify-send alternative path for Notification");
-                        ProcessBuilder builder = new ProcessBuilder(notify_send_full_path, "-a", "TRIfA", "" + filter_out_specials_2(title), "" + filter_out_specials_2(message));
+                        ProcessBuilder builder = new ProcessBuilder(notify_send_full_path_aternative, "-a", "TRIfA", "" + filter_out_specials_2(title), "" + filter_out_specials_2(message));
                         builder.inheritIO().start();
                     } else {
                         Log.i(TAG, "using zenity for Notification");
