@@ -117,6 +117,7 @@ import java.io.File
 import java.util.*
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import com.zoffcc.applications.trifa.ui.OpenFileDialog
+import com.zoffcc.applications.trifa.ui.PeerlistQuestionDialog
 
 // HINT: sizes that only this file uses
 private val INTRO_NAME_LABEL_TOP_PADDING = 90.dp
@@ -558,6 +559,7 @@ private fun MainAppStart()
                     App()
                     AppThemeRoot {
                         OpenFileDialog()
+                        PeerlistQuestionDialog()
                     }
                     if (isAskingToClose)
                     {

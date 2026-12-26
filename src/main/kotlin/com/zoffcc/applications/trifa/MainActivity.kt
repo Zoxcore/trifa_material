@@ -149,6 +149,7 @@ import java.util.concurrent.BlockingQueue
 import java.util.concurrent.LinkedBlockingQueue
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
+import is_persistent_peerlist_on
 
 @Suppress("UNUSED_PARAMETER", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 class MainActivity
@@ -365,17 +366,7 @@ class MainActivity
             Log.i(TAG, "PREF__orbot_enabled_to_int:" + PREF__orbot_enabled_to_int)
 
 
-            var ngc_mid_active = false
-            try
-            {
-                if (global_prefs.getBoolean("tox.settings.persistent_peerlist", PERSISTENT_PEERLIST_DEFAULT))
-                {
-                    ngc_mid_active = true
-                }
-            } catch (_: Exception)
-            {
-            }
-            PREF__ngc_mid_active = ngc_mid_active
+            PREF__ngc_mid_active = is_persistent_peerlist_on()
             Log.i(TAG, "PREF__ngc_mid_active:" + PREF__ngc_mid_active)
             if (PREF__ngc_mid_active)
             {
