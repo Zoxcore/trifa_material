@@ -1,1 +1,3 @@
 *.class
+hard_test_output/
+asan_lib/
