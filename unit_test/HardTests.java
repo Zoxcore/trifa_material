@@ -110,6 +110,11 @@ public class HardTests
         {
             tests.add(new HardTest("TestHardCodecs", "run_memory", kind));
         }
+
+        for (String function : new String[]{"run_messages", "run_packets", "run_files", "run_group", "run_call"})
+        {
+            tests.add(new HardTest("TestHardTwoClients", function, ""));
+        }
         return tests;
     }
 
