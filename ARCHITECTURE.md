@@ -428,6 +428,7 @@ be switched on.
 step is done by name. The workflow `screens_gallery_linux.yml` runs it.
 
 The tests of the native interface are in `unit_test/`.
+Tests that try to break it run with `make hard`, or `make hard_asan` with the memory checker.
 
 ## Open points
 
