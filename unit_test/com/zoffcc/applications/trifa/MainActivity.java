@@ -6,6 +6,9 @@ public class MainActivity {
 
     final static boolean CTOXCORE_NATIVE_LOGGING = false;
 
+    // a test can put its own object here, to see what Tox tells us
+    public static volatile TestCallbacks test_callbacks = new TestCallbacks() {};
+
     // =========================================================================
     // 1. INITIALIZATION & CORE
     // =========================================================================
@@ -199,6 +202,39 @@ public class MainActivity {
     public static native void tox_set_do_not_sync_av(int do_not_sync_av);
     public static native void tox_set_onion_active(int active);
 
+    // the functions that the app uses, and that no other section above has
+    public static native void crgb2yuv(ByteBuffer rgba_buf, ByteBuffer yuv_buf, int w_yuv, int h_yuv, int w_rgba, int h_rgba);
+    public static native String jnictoxcore_version();
+    public static native String libavutil_version();
+    public static native String libopus_version();
+    public static native String libsodium_version();
+    public static native String libvpx_version();
+    public static native void ngcmidenable(int enable);
+    public static native long set_JNI_video_buffer_slot(ByteBuffer buffer, int frame_width_px, int frame_height_px, int slot);
+    public static native void set_call_audio_play_gain(int slot, int percent);
+    public static native void set_call_slot(long friend_number, int slot);
+    public static native long tox_get_estimated_cpu_cycles();
+    public static native int tox_group_get_health();
+    public static native String tox_group_get_peer_connection_ip(long group_number, long peer_id);
+    public static native int tox_group_mid_announce_leave(long group_number);
+    public static native long[] tox_group_mid_get_network_stats();
+    public static native long tox_group_mid_offline_count(String group_id);
+    public static native int tox_group_mid_on_group_delete(String group_id);
+    public static native long tox_group_mid_online_count(String group_id);
+    public static native long tox_group_mid_peer_count(String group_id);
+    public static native long tox_group_mid_peer_list_count(String group_id);
+    public static native Object[] tox_group_mid_peer_list_get(String group_id, long index);
+    public static native long tox_group_mid_signed_count(String group_id);
+    public static native long tox_netprof_get_packet_id_bytes(int type, int id, int direction);
+    public static native long tox_netprof_get_packet_id_count(int type, int id, int direction);
+    public static native long tox_netprof_get_packet_total_bytes(int type, int direction);
+    public static native long tox_netprof_get_packet_total_count(int type, int direction);
+    public static native void tox_reset_estimated_cpu_cycles();
+    public static native int tox_self_get_network_health();
+    public static native int toxav_audio_set_bit_rate(long friendnum, long audio_bit_rate);
+    public static native int toxav_video_send_frame_age(long friendnum, int frame_width_px, int frame_height_px, int age_ms);
+    public static native String x264_version();
+
     // =========================================================================
     // 8. STATIC CALLBACK METHODS (Must EXACTLY match C GetStaticMethodID signatures)
     // =========================================================================
@@ -207,22 +243,49 @@ public class MainActivity {
     public static void android_tox_callback_self_connection_status_cb_method(int connection_status) {}
     public static void android_tox_callback_friend_name_cb_method(long friend_number, String name, long length) {}
     public static void android_tox_callback_friend_status_message_cb_method(long friend_number, String message, long length) {}
-    public static void android_tox_callback_friend_lossless_packet_cb_method(long friend_number, byte[] data, long length) {}
+    public static void android_tox_callback_friend_lossless_packet_cb_method(long friend_number, byte[] data, long length)
+    {
+        test_callbacks.on_friend_lossless_packet(friend_number, data, length);
+    }
     public static void android_tox_callback_friend_status_cb_method(long friend_number, int status) {}
-    public static void android_tox_callback_friend_connection_status_cb_method(long friend_number, int connection_status) {}
+    public static void android_tox_callback_friend_connection_status_cb_method(long friend_number, int connection_status)
+    {
+        test_callbacks.on_friend_connection_status(friend_number, connection_status);
+    }
     public static void android_tox_callback_friend_typing_cb_method(long friend_number, int is_typing) {}
-    public static void android_tox_callback_friend_read_receipt_cb_method(long friend_number, long message_id) {}
-    public static void android_tox_callback_friend_request_cb_method(String public_key_hex, String message, long length) {}
-    public static void android_tox_callback_friend_message_cb_method(long friend_number, int type, String message, long length, byte[] raw_message, long msgid) {}
+    public static void android_tox_callback_friend_read_receipt_cb_method(long friend_number, long message_id)
+    {
+        test_callbacks.on_friend_read_receipt(friend_number, message_id);
+    }
+    public static void android_tox_callback_friend_request_cb_method(String public_key_hex, String message, long length)
+    {
+        test_callbacks.on_friend_request(public_key_hex, message, length);
+    }
+    public static void android_tox_callback_friend_message_cb_method(long friend_number, int type, String message, long length, byte[] raw_message, long msgid)
+    {
+        test_callbacks.on_friend_message(friend_number, type, message, length, raw_message, msgid);
+    }
     public static void android_tox_callback_friend_message_v2_cb_method(long friend_number, String friend_message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length) {}
     public static void android_tox_callback_friend_sync_message_v2_cb_method(long friend_number, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length, byte[] raw_data, long raw_data_length) {}
     public static void android_tox_callback_friend_read_receipt_message_v2_cb_method(long friend_number, long ts_sec, byte[] msgid) {}
     
     // File callbacks
-    public static void android_tox_callback_file_recv_control_cb_method(long friend_number, long file_number, int control) {}
-    public static void android_tox_callback_file_chunk_request_cb_method(long friend_number, long file_number, long position, long length) {}  
-    public static void android_tox_callback_file_recv_cb_method(long friend_number, long file_number, int kind, long file_size, String filename, long filename_length) {}
-    public static void android_tox_callback_file_recv_chunk_cb_method(long friend_number, long file_number, long position, byte[] data, long length) {}
+    public static void android_tox_callback_file_recv_control_cb_method(long friend_number, long file_number, int control)
+    {
+        test_callbacks.on_file_recv_control(friend_number, file_number, control);
+    }
+    public static void android_tox_callback_file_chunk_request_cb_method(long friend_number, long file_number, long position, long length)
+    {
+        test_callbacks.on_file_chunk_request(friend_number, file_number, position, length);
+    }  
+    public static void android_tox_callback_file_recv_cb_method(long friend_number, long file_number, int kind, long file_size, String filename, long filename_length)
+    {
+        test_callbacks.on_file_recv(friend_number, file_number, kind, file_size, filename, filename_length);
+    }
+    public static void android_tox_callback_file_recv_chunk_cb_method(long friend_number, long file_number, long position, byte[] data, long length)
+    {
+        test_callbacks.on_file_recv_chunk(friend_number, file_number, position, data, length);
+    }
     
     // Conference callbacks
     public static void android_tox_callback_conference_invite_cb_method(long friend_number, int type, byte[] cookie, long length) {}
@@ -234,30 +297,67 @@ public class MainActivity {
     public static void android_tox_callback_conference_namelist_change_cb_method(long conference_number, long peer_number, int change) {}
     
     // Group callbacks
-    public static void android_tox_callback_group_message_cb_method(long group_number, long peer_id, int type, String message, long length, long message_id) {}
-    public static void android_tox_callback_group_private_message_cb_method(long group_number, long peer_id, int type, String message, long length, long message_id) {}
-    public static void android_tox_callback_group_invite_cb_method(long friend_number, byte[] invite_data, long length, String group_name) {}
-    public static void android_tox_callback_group_peer_join_cb_method(long group_number, long peer_id) {}
+    public static void android_tox_callback_group_message_cb_method(long group_number, long peer_id, int type, String message, long length, long message_id)
+    {
+        test_callbacks.on_group_message(group_number, peer_id, type, message, length, message_id);
+    }
+    public static void android_tox_callback_group_private_message_cb_method(long group_number, long peer_id, int type, String message, long length, long message_id)
+    {
+        test_callbacks.on_group_private_message(group_number, peer_id, type, message, length, message_id);
+    }
+    public static void android_tox_callback_group_invite_cb_method(long friend_number, byte[] invite_data, long length, String group_name)
+    {
+        test_callbacks.on_group_invite(friend_number, invite_data, length, group_name);
+    }
+    public static void android_tox_callback_group_peer_join_cb_method(long group_number, long peer_id)
+    {
+        test_callbacks.on_group_peer_join(group_number, peer_id);
+    }
     public static void android_tox_callback_group_peer_exit_cb_method(long group_number, long peer_id, int exit_type) {}
     public static void android_tox_callback_group_peer_name_cb_method(long group_number, long peer_id) {}
     public static void android_tox_callback_group_moderation_cb_method(long group_number, long source_peer_id, long target_peer_id, int mod_type) {}
     public static void android_tox_callback_group_connection_status_cb_method(long group_number, int status) {}
     public static void android_tox_callback_group_join_fail_cb_method(long group_number, int fail_type) {}
-    public static void android_tox_callback_group_self_join_cb_method(long group_number) {}
+    public static void android_tox_callback_group_self_join_cb_method(long group_number)
+    {
+        test_callbacks.on_group_self_join(group_number);
+    }
+    public static void android_tox_callback_group_mid_peer_list_changed_cb(String group_id) {}
     public static void android_tox_callback_group_topic_cb_method(long group_number, long peer_id, String topic, long length) {}
     public static void android_tox_callback_group_privacy_state_cb_method(long group_number, int privacy_state) {}
-    public static void android_tox_callback_group_custom_packet_cb_method(long group_number, long peer_id, byte[] data, long length) {}
+    public static void android_tox_callback_group_custom_packet_cb_method(long group_number, long peer_id, byte[] data, long length)
+    {
+        test_callbacks.on_group_custom_packet(group_number, peer_id, data, length);
+    }
     public static void android_tox_callback_group_custom_private_packet_cb_method(long group_number, long peer_id, byte[] data, long length) {}
     
     // AV callbacks
-    public static void android_toxav_callback_call_cb_method(long friend_number, int audio_enabled, int video_enabled) {}
-    public static void android_toxav_callback_video_receive_frame_cb_method(long friend_number, long frame_width_px, long frame_height_px, long ystride, long ustride, long vstride) {}
-    public static void android_toxav_callback_video_receive_frame_pts_cb_method(long friend_number, long frame_width_px, long frame_height_px, long ystride, long ustride, long vstride, long pts) {}
+    public static void android_toxav_callback_call_cb_method(long friend_number, int audio_enabled, int video_enabled)
+    {
+        test_callbacks.on_call(friend_number, audio_enabled, video_enabled);
+    }
+    public static void android_toxav_callback_video_receive_frame_cb_method(long friend_number, long frame_width_px, long frame_height_px, long ystride, long ustride, long vstride)
+    {
+        test_callbacks.on_video_receive_frame(friend_number, frame_width_px, frame_height_px, ystride, ustride, vstride);
+    }
+    public static void android_toxav_callback_video_receive_frame_pts_cb_method(long friend_number, long frame_width_px, long frame_height_px, long ystride, long ustride, long vstride, long pts)
+    {
+        test_callbacks.on_video_receive_frame(friend_number, frame_width_px, frame_height_px, ystride, ustride, vstride);
+    }
     public static void android_toxav_callback_video_receive_frame_h264_cb_method(long friend_number, long buf_size) {}
-    public static void android_toxav_callback_call_state_cb_method(long friend_number, int call_state) {}
+    public static void android_toxav_callback_call_state_cb_method(long friend_number, int call_state)
+    {
+        test_callbacks.on_call_state(friend_number, call_state);
+    }
     public static void android_toxav_callback_bit_rate_status_cb_method(long friend_number, long audio_bit_rate, long video_bit_rate) {}
-    public static void android_toxav_callback_audio_receive_frame_cb_method(long friend_number, long sample_count, int channels, long sampling_rate) {}
-    public static void android_toxav_callback_audio_receive_frame_pts_cb_method(long friend_number, long sample_count, int channels, long sampling_rate, long pts) {}
+    public static void android_toxav_callback_audio_receive_frame_cb_method(long friend_number, long sample_count, int channels, long sampling_rate)
+    {
+        test_callbacks.on_audio_receive_frame(friend_number, sample_count, channels, sampling_rate);
+    }
+    public static void android_toxav_callback_audio_receive_frame_pts_cb_method(long friend_number, long sample_count, int channels, long sampling_rate, long pts)
+    {
+        test_callbacks.on_audio_receive_frame(friend_number, sample_count, channels, sampling_rate);
+    }
     public static void android_toxav_callback_group_audio_receive_frame_cb_method(long group_number, long peer_id, long sample_count, int channels, long sampling_rate) {}
     public static void android_toxav_callback_call_comm_cb_method(long friend_number, long comm_info, long comm_number) {}
     
