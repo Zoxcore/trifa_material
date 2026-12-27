@@ -82,6 +82,17 @@ public class HardTests
             tests.add(new HardTest("TestHardBadInput", "run_before_init", native_function));
             tests.add(new HardTest("TestHardBadInput", "run_after_init", native_function));
         }
+
+        for (String function : new String[]{"run_start_and_stop_often", "run_stop_without_start", "run_stop_two_times",
+                "run_stop_while_other_threads_ask", "run_start_with_ipv6", "run_start_with_missing_directory",
+                "run_start_with_very_long_directory"})
+        {
+            tests.add(new HardTest("TestHardLifecycle", function, ""));
+        }
+        for (String kind : new String[]{"empty", "cut", "random_bytes", "one_wrong_bit"})
+        {
+            tests.add(new HardTest("TestHardLifecycle", "run_broken_save_file", kind));
+        }
         return tests;
     }
 
