@@ -99,6 +99,17 @@ public class HardTests
         {
             tests.add(new HardTest("TestHardThreads", function, ""));
         }
+
+        tests.add(new HardTest("TestHardCodecs", "run_audio", ""));
+        tests.add(new HardTest("TestHardCodecs", "run_video", ""));
+        for (String color_format : new String[]{"yuv420p", "yuv422p", "yuv444p"})
+        {
+            tests.add(new HardTest("TestHardCodecs", "run_video_color_format", color_format));
+        }
+        for (String kind : new String[]{"video_decode", "video_encode", "audio_decode", "audio_encode"})
+        {
+            tests.add(new HardTest("TestHardCodecs", "run_memory", kind));
+        }
         return tests;
     }
 
