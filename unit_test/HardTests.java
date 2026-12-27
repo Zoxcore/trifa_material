@@ -93,6 +93,12 @@ public class HardTests
         {
             tests.add(new HardTest("TestHardLifecycle", "run_broken_save_file", kind));
         }
+
+        for (String function : new String[]{"run_group_list", "run_conference_list", "run_friend_list",
+                "run_own_name", "run_change_buffers"})
+        {
+            tests.add(new HardTest("TestHardThreads", function, ""));
+        }
         return tests;
     }
 
