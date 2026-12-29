@@ -47,7 +47,7 @@ private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
  *
  * HINT: design goals
  *  - buttons that are easy to hit with the mouse
- *  - sits in the LOWER part of the bubble, on the OPPOSITE side of the date/time stamp
+ *  - sits beside the bubble, see MessageActionBarPlace.kt
  *  - still a floating overlay: it must NOT change the size/layout of the message bubble
  *
  * HINT: why not "IconButton"?
@@ -66,29 +66,6 @@ private const val ACTION_SEPARATOR_HEIGHT = 20f
 /** Vertical padding of the bar container. Total height = ACTION_BUTTON_SIZE + 2 * this. */
 private val BAR_PADDING_VERTICAL = 2.dp
 private val BAR_PADDING_HORIZONTAL = 4.dp
-
-/**
- * Distance of the bar from the edge of the message list view.
- *
- * HINT: the bar lives OUTSIDE the message bubble, in the full-width message row.
- * Anchoring it to the bubble itself was wrong: a short bubble is narrower than the
- * bar, so the bar got horizontally clipped and lost items.
- */
-val MESSAGE_ACTION_BAR_EDGE_PADDING = 16.dp
-
-/** Small vertical inset so the bar does not sit flush on the bottom of the row. */
-val MESSAGE_ACTION_BAR_INSET_VERTICAL = 2.dp
-
-/**
- * Alignment of the bar inside the full-width message row.
- *
- * Own messages have their bubble on the right, so the bar goes to the LEFT edge of the
- * message list view; incoming messages have their bubble on the left, so the bar goes to
- * the RIGHT edge. Vertically it is always bottom aligned, level with the bottom of the
- * bubble, and it never overlaps the message text.
- */
-fun messageActionBarAlignment(isMyMessage: Boolean): Alignment =
-    if (isMyMessage) Alignment.BottomStart else Alignment.BottomEnd
 
 /**
  * One compact, exactly sized action button.

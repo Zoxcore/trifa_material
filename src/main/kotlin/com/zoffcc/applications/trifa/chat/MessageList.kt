@@ -1,5 +1,7 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch", "SimplifyBooleanWithConstants")
 
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.runtime.CompositionLocalProvider
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
@@ -201,13 +203,16 @@ internal fun <T> MessageList(selectedRoomId: String?,
         }
     }
 
+    // HINT: the action bar of a message must stay inside of the visible list
+    val list_place = remember { PlaceOnScreen() }
     val page_key_scroller = remember(listState) { PageKeyScroller(listState, coroutineScope) }
 
     Box(Modifier.fillMaxSize().onPreviewKeyEvent { page_key_scroller.handle_key(it) }) {
         LazyColumn(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(start = AppTheme.spacing.extra_small, end = AppTheme.spacing.small_plus),
+                .padding(start = AppTheme.spacing.extra_small, end = AppTheme.spacing.small_plus)
+                .onPlaced { list_place.coordinates = it },
             verticalArrangement = Arrangement.spacedBy(0.dp),
             state = listState
         ) {
@@ -249,7 +254,9 @@ internal fun <T> MessageList(selectedRoomId: String?,
                 val next_message = messages.getOrNull(index + 1)
                 val is_first = (previous_message == null) || (sender(previous_message) != sender(item))
                 val is_last = (next_message == null) || (sender(next_message) != sender(item))
-                messageContent(item, is_first, is_last)
+                CompositionLocalProvider(LocalMessageListPlace provides list_place) {
+                    messageContent(item, is_first, is_last)
+                }
             }
 
             item(key = "LAST_ITEM") {

@@ -31,6 +31,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.onPointerEvent
+import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -106,7 +107,10 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
                      time_line: @Composable RowScope.() -> Unit,
                      content: @Composable ColumnScope.() -> Unit)
 {
-    var isHovered by remember { mutableStateOf(false) }
+    var isRowHovered by remember { mutableStateOf(false) }
+    var isBarHovered by remember { mutableStateOf(false) }
+    val isHovered = isRowHovered || isBarHovered
+    val bubble_place = remember { PlaceOnScreen() }
     var showDeleteDialog by remember { mutableStateOf(false) }
     val clipboardManager = LocalClipboardManager.current
 
@@ -138,8 +142,8 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
 
     Box(
         modifier = modifier.fillMaxWidth()
-            .onPointerEvent(PointerEventType.Enter) { isHovered = true }
-            .onPointerEvent(PointerEventType.Exit) { isHovered = false },
+            .onPointerEvent(PointerEventType.Enter) { isRowHovered = true }
+            .onPointerEvent(PointerEventType.Exit) { isRowHovered = false },
         contentAlignment = row_alignment,
     ) {
         Row(verticalAlignment = Alignment.Bottom) {
@@ -152,7 +156,9 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             }
             Column {
                 Box(
-                    bubble_modifier.clip(bubble_shape)
+                    bubble_modifier
+                        .onPlaced { bubble_place.coordinates = it }
+                        .clip(bubble_shape)
                         .background(color = bubble_color)
                         .padding(horizontal = BUBBLE_PADDING_HORIZONTAL, vertical = BUBBLE_PADDING_VERTICAL),
                 ) {
@@ -178,6 +184,8 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             visible = isHovered && !isForceHidden,
             ui_scale = ui_scale,
             isMyMessage = isMyMessage,
+            bubble_place = bubble_place,
+            onHoverChanged = { isBarHovered = it },
             onEmojiSelected = onEmoji,
             onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
             onReplySelected = onReply,

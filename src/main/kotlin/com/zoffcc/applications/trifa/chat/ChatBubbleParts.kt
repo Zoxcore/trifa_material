@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -759,44 +760,39 @@ fun DeleteMessageDialog(message_text: String, onConfirm: () -> Unit, onDismiss: 
 /**
  * floating hover action bar.
  * It is a child of the full-width message row Box, NOT of the message bubble,
- * so it is never clipped by a short bubble and always sits near the edge of the
- * message list view: left edge for own messages, right edge for incoming ones
- * (the opposite side of the bubble itself).
- * Vertically it is bottom aligned, i.e. level with the bottom of the bubble.
- * fully qualified on purpose. Inside a Column/Row scope the
- * ColumnScope.AnimatedVisibility extension would win overload resolution and
- * cannot be called with the implicit receiver of this Box scope.
+ * so it is never clipped by a short bubble. PlaceMessageActionBar() finds the
+ * right place for it, beside the bubble in [bubble_place].
+ * [onHoverChanged] tells if the mouse is over the bar.
  */
 @Composable
 fun BoxScope.HoverMessageActionBar(visible: Boolean,
                                    ui_scale: Float,
                                    isMyMessage: Boolean,
+                                   bubble_place: PlaceOnScreen,
+                                   onHoverChanged: (Boolean) -> Unit,
                                    onEmojiSelected: (String) -> Unit,
                                    onCopySelected: () -> Unit,
                                    onReplySelected: () -> Unit,
                                    onDeleteSelected: () -> Unit,
                                    onDismiss: () -> Unit)
 {
-    androidx.compose.animation.AnimatedVisibility(
-        visible = visible,
-        enter = fadeIn() + scaleIn(initialScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE),
-        exit = fadeOut() + scaleOut(targetScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE),
-        modifier = Modifier
-            .align(messageActionBarAlignment(isMyMessage))
-            .padding(
-                start = MESSAGE_ACTION_BAR_EDGE_PADDING,
-                end = MESSAGE_ACTION_BAR_EDGE_PADDING,
-                bottom = AppTheme.sizes.message_box_bottom_padding + MESSAGE_ACTION_BAR_INSET_VERTICAL
-            )
-    ) {
-        MessageActionBar(
-            ui_scale = ui_scale,
-            isMyMessage = isMyMessage,
-            onEmojiSelected = onEmojiSelected,
-            onCopySelected = onCopySelected,
-            onReplySelected = onReplySelected,
-            onDeleteSelected = onDeleteSelected,
-            onDismiss = onDismiss
-        )
+    PlaceMessageActionBar(isMyMessage = isMyMessage, bubble_place = bubble_place) {
+        AnimatedVisibility(
+            visible = visible,
+            enter = fadeIn() + scaleIn(initialScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE),
+            exit = fadeOut() + scaleOut(targetScale = MESSAGE_ACTION_BAR_ANIMATION_SCALE)
+        ) {
+            HoverWatcher(onHoverChanged = onHoverChanged) {
+                MessageActionBar(
+                    ui_scale = ui_scale,
+                    isMyMessage = isMyMessage,
+                    onEmojiSelected = onEmojiSelected,
+                    onCopySelected = onCopySelected,
+                    onReplySelected = onReplySelected,
+                    onDeleteSelected = onDeleteSelected,
+                    onDismiss = onDismiss
+                )
+            }
+        }
     }
 }
