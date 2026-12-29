@@ -38,20 +38,49 @@ import kotlin.math.roundToInt
 import androidx.compose.ui.res.useResource
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.trifa.design.AppTheme
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.graphics.painter.BitmapPainter
+import com.zoffcc.applications.trifa.design.OwnChatBackground
 
 /**
- * What is behind the messages of a chat. The current look decides:
- * one picture that fills the area, or a color with a small pattern
- * picture that is repeated all over it (AppTheme.look.chat_background).
+ * What is behind the messages of a chat: the picture that the user has
+ * chosen (OwnChatBackground), or else the background of the current look.
+ * It is made darker or lighter as the user wants it.
  */
 @Composable
 fun AppChatBackground(modifier: Modifier = Modifier)
+{
+    Box(modifier = modifier) {
+        val own_picture = OwnChatBackground.picture
+        if (own_picture != null)
+        {
+            val painter = remember(own_picture) { BitmapPainter(own_picture) }
+            ChatBackgroundPicture(large_picture = painter, modifier = Modifier.fillMaxSize())
+        }
+        else
+        {
+            LookChatBackground(modifier = Modifier.fillMaxSize())
+        }
+        if (OwnChatBackground.brightness != 0f)
+        {
+            Box(Modifier.fillMaxSize().background(OwnChatBackground.brightness_color()))
+        }
+    }
+}
+
+/**
+ * The background of the current look (AppTheme.look.chat_background): one
+ * picture that fills the area, or a color with a small pattern picture
+ * that is repeated all over it.
+ */
+@Composable
+private fun LookChatBackground(modifier: Modifier)
 {
     val background = AppTheme.look.chat_background
     val picture = background.picture
     if (picture != null)
     {
-        ChatBackgroundPicture(picture = picture, modifier = modifier)
+        ChatBackgroundPicture(large_picture = painterResource(picture), modifier = modifier)
         return
     }
 
@@ -71,7 +100,7 @@ fun AppChatBackground(modifier: Modifier = Modifier)
 private const val PICTURE_SCALE_DELAY_MS = 300L
 
 /**
- * Shows the resource [picture] so that it fills the whole area.
+ * Shows [large_picture] so that it fills the whole area.
  *
  * The window is painted again for every letter that is typed. Scaling a
  * large picture each time made typing slow. So a copy that has exactly
@@ -80,12 +109,11 @@ private const val PICTURE_SCALE_DELAY_MS = 300L
  * picture is painted. Only one copy is kept.
  */
 @Composable
-private fun ChatBackgroundPicture(picture: String, modifier: Modifier)
+private fun ChatBackgroundPicture(large_picture: Painter, modifier: Modifier)
 {
-    val large_picture = painterResource(picture)
     var area_size by remember { mutableStateOf(IntSize.Zero) }
-    var scaled_copy by remember(picture) { mutableStateOf<ImageBitmap?>(null) }
-    LaunchedEffect(picture, area_size) {
+    var scaled_copy by remember(large_picture) { mutableStateOf<ImageBitmap?>(null) }
+    LaunchedEffect(large_picture, area_size) {
         delay(PICTURE_SCALE_DELAY_MS)
         scaled_copy = withContext(Dispatchers.Default) { scale_to_fill(large_picture, area_size) }
     }
