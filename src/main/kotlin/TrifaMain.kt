@@ -118,6 +118,8 @@ import java.util.*
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import com.zoffcc.applications.trifa.ui.OpenFileDialog
 import com.zoffcc.applications.trifa.ui.PeerlistQuestionDialog
+import com.zoffcc.applications.trifa.design.OwnChatBackground
+import kotlinx.coroutines.withContext
 
 // HINT: sizes that only this file uses
 private val INTRO_NAME_LABEL_TOP_PADDING = 90.dp
@@ -439,6 +441,21 @@ object AboutIcon : Painter() {
     }
 }
 
+/**
+ * Loads the chat background picture of the user from the data folder,
+ * and again when the user changes the data folder.
+ */
+@Composable
+private fun load_own_chat_background()
+{
+    val savepath_state by savepathstore.stateFlow.collectAsState()
+    LaunchedEffect(savepath_state.savePath) {
+        withContext(Dispatchers.IO) {
+            OwnChatBackground.load(savepath_state.savePath)
+        }
+    }
+}
+
 @OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun MainAppStart()
@@ -448,6 +465,7 @@ private fun MainAppStart()
     load_app_fonts()
     use_chosen_look()
     use_chosen_language()
+    load_own_chat_background()
 
     var display_status_info_for_av_calls = false
     try

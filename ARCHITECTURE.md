@@ -169,6 +169,9 @@ val my_look = AppLook(
 The chat background of a look is one picture, or a color with a small
 pattern picture repeated all over it. The dark pattern is made by
 `tools/recreate_chat_wallpaper.sh` (the generator of TRIfAma).
+The user can choose an own picture and make it darker or lighter
+(`design/OwnChatBackground.kt`). It is used instead of the background of
+every look. A smaller copy of it is in the data folder, not encrypted.
 
 ### State and layout
 
