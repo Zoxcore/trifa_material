@@ -5,6 +5,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppButton
+import com.zoffcc.applications.trifa.design.components.ChatScrollbar
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.IgnoredErrors
 import androidx.compose.animation.AnimatedVisibility
@@ -12,14 +13,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDownward
@@ -264,14 +263,14 @@ internal fun <T> MessageList(selectedRoomId: String?,
             }
         }
 
-        VerticalScrollbar(
-            adapter = rememberScrollbarAdapter(listState),
+        ChatScrollbar(
+            list_state = listState,
             modifier = Modifier
                 .fillMaxHeight()
                 .align(CenterEnd)
                 .width(AppTheme.sizes.scrollbar_width),
             // NEW: allow detection of real user scrollbar dragging
-            interactionSource = scrollbarInteractionSource
+            interaction_source = scrollbarInteractionSource
         )
 
         JumpToBottomFab(

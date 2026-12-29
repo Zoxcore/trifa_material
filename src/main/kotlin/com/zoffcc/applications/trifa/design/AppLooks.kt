@@ -58,6 +58,9 @@ val DARK_LOOK = AppLook(
             divider = Color(0xFF5F6368),
             scrollbar = Color.White.copy(alpha = 0.30f),
             scrollbar_hover = Color.White.copy(alpha = 0.65f),
+            chat_scrollbar = Color(0xFF9AA0A6),
+            chat_scrollbar_hover = Color(0xFFE8EAED),
+            chat_scrollbar_line = Color(0xFF202124),
             drop_area_background = Color(0xFF3C4043)
         ),
         status = StatusColors(
