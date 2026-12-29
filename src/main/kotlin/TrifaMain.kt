@@ -444,6 +444,9 @@ object AboutIcon : Painter() {
 /**
  * Loads the chat background picture of the user from the data folder,
  * and again when the user changes the data folder.
+ *
+ * HINT: only call this inside of a Window. collectAsState() never ends by itself,
+ *       and outside of a Window the app would wait for it forever when it is closed.
  */
 @Composable
 private fun load_own_chat_background()
@@ -465,7 +468,6 @@ private fun MainAppStart()
     load_app_fonts()
     use_chosen_look()
     use_chosen_language()
-    load_own_chat_background()
 
     var display_status_info_for_av_calls = false
     try
@@ -579,6 +581,7 @@ private fun MainAppStart()
                         state.isMinimized = false
                         globalstore.updateMinimized(false)
                     }
+                    load_own_chat_background()
                     App()
                     AppThemeRoot {
                         OpenFileDialog()
