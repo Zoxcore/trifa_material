@@ -57,14 +57,14 @@ private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
  * clickable Box instead, so the height is exactly what we ask for.
  */
 
-/** Size of one button. Big enough to hit it easily; the whole bar is 36dp high at ui_scale 1.0. */
-private const val ACTION_BUTTON_SIZE = 32f
-private const val ACTION_ICON_SIZE = 19f
-private const val ACTION_EMOJI_SIZE = 18f
-private const val ACTION_SEPARATOR_HEIGHT = 20f
+/** Size of one button. Big enough to hit it easily; the whole bar is 26dp high at ui_scale 1.0. */
+private const val ACTION_BUTTON_SIZE = 24f
+private const val ACTION_ICON_SIZE = 15f
+private const val ACTION_EMOJI_SIZE = 14f
+private const val ACTION_SEPARATOR_HEIGHT = 15f
 
 /** Vertical padding of the bar container. Total height = ACTION_BUTTON_SIZE + 2 * this. */
-private val BAR_PADDING_VERTICAL = 2.dp
+private val BAR_PADDING_VERTICAL = 1.dp
 private val BAR_PADDING_HORIZONTAL = 4.dp
 
 /**
