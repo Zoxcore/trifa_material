@@ -46,7 +46,7 @@ private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
  * Compact floating hover action bar for chat messages (1-on-1 and NGC group chats).
  *
  * HINT: design goals
- *  - much less vertical height than the old bar
+ *  - buttons that are easy to hit with the mouse
  *  - sits in the LOWER part of the bubble, on the OPPOSITE side of the date/time stamp
  *  - still a floating overlay: it must NOT change the size/layout of the message bubble
  *
@@ -57,14 +57,14 @@ private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
  * clickable Box instead, so the height is exactly what we ask for.
  */
 
-/** Button footprint. Kept small on purpose; the whole bar is only ~20dp tall at ui_scale 1.0. */
-private const val ACTION_BUTTON_SIZE = 18f
-private const val ACTION_ICON_SIZE = 12f
-private const val ACTION_EMOJI_SIZE = 11f
-private const val ACTION_SEPARATOR_HEIGHT = 12f
+/** Size of one button. Big enough to hit it easily; the whole bar is 36dp high at ui_scale 1.0. */
+private const val ACTION_BUTTON_SIZE = 32f
+private const val ACTION_ICON_SIZE = 19f
+private const val ACTION_EMOJI_SIZE = 18f
+private const val ACTION_SEPARATOR_HEIGHT = 20f
 
 /** Vertical padding of the bar container. Total height = ACTION_BUTTON_SIZE + 2 * this. */
-private val BAR_PADDING_VERTICAL = 1.dp
+private val BAR_PADDING_VERTICAL = 2.dp
 private val BAR_PADDING_HORIZONTAL = 4.dp
 
 /**
