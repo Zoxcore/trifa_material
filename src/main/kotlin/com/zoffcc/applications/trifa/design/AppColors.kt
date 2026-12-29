@@ -85,6 +85,11 @@ class BaseColors(
     // the bar of a scrollbar, and the same while the mouse is over it
     val scrollbar: Color = Color.Black.copy(alpha = 0.12f),
     val scrollbar_hover: Color = Color.Black.copy(alpha = 0.50f),
+    // the same in a chat, and the thin line around the bar. One of the two must be
+    // dark and the other one bright, so that it is visible on every chat background
+    val chat_scrollbar: Color = Color(0xFF6B6E73),
+    val chat_scrollbar_hover: Color = Color(0xFF3A3D42),
+    val chat_scrollbar_line: Color = Color.White,
 
     val qr_code_dark: Color = Color.Black,
     val qr_code_light: Color = Color.White,
