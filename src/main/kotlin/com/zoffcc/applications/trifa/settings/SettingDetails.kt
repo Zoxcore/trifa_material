@@ -492,6 +492,8 @@ private fun general_settings()
     }
     // ---- look (theme) ----
 
+    ChatBackgroundSetting()
+
     // ---- language ----
     // HINT: the first entry of the list is "follow the operating system"
     val chosen = chosen_language()
