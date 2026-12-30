@@ -32,6 +32,7 @@ import com.zoffcc.applications.trifa.ui.ExplainerChat
 import com.zoffcc.applications.trifa.ui.ExplainerGroup
 import com.zoffcc.applications.trifa.ui.ExplainerInfoIsRelay
 import com.zoffcc.applications.trifa.ui.ExplainerToxNotRunning
+import com.zoffcc.applications.trifa.ui.ListPosition
 import com.zoffcc.applications.trifa.ui.NetprofScreen
 import com.zoffcc.applications.trifa.ui.UiMode
 import com.zoffcc.applications.trifa.ui.UiPlaceholder
@@ -45,15 +46,20 @@ import com.zoffcc.applications.trifa.ui.VerticalDivider
 @Composable
 fun MainContent(uiMode: UiMode, tox_running_state: String, ui_scale: Float)
 {
+    // HINT: these stay here while another screen is shown, so that the lists
+    //       can come back at the same position
+    val contact_list_position = remember { ListPosition() }
+    val group_list_position = remember { ListPosition() }
+
     when (uiMode)
     {
         UiMode.CONTACTS ->
         {
-            ContactsScreen(ui_scale = ui_scale)
+            ContactsScreen(ui_scale = ui_scale, list_position = contact_list_position)
         }
         UiMode.GROUPS ->
         {
-            GroupsScreen(ui_scale = ui_scale)
+            GroupsScreen(ui_scale = ui_scale, list_position = group_list_position)
         }
         UiMode.ADDFRIEND ->
         {
@@ -91,7 +97,7 @@ fun MainContent(uiMode: UiMode, tox_running_state: String, ui_scale: Float)
 }
 
 @Composable
-private fun ContactsScreen(ui_scale: Float)
+private fun ContactsScreen(ui_scale: Float, list_position: ListPosition)
 {
     groupsettingsstore.visible(false)
     contactstore.visible(true)
@@ -100,7 +106,7 @@ private fun ContactsScreen(ui_scale: Float)
     Row(modifier = Modifier.randomDebugBorder()) {
         val contacts by contactstore.stateFlow.collectAsState()
         val ContactListScope = rememberCoroutineScope()
-        ContactList(contactList = contacts)
+        ContactList(contactList = contacts, position = list_position)
         VerticalDivider()
         val friendsettings by friendsettingsstore.stateFlow.collectAsState()
         if ((friendsettings.visible) && (contacts.selectedContactPubkey != null)) // show friend settings
@@ -139,7 +145,7 @@ private fun ContactsScreen(ui_scale: Float)
 }
 
 @Composable
-private fun GroupsScreen(ui_scale: Float)
+private fun GroupsScreen(ui_scale: Float, list_position: ListPosition)
 {
     friendsettingsstore.visible(false)
     contactstore.visible(false)
@@ -154,7 +160,7 @@ private fun GroupsScreen(ui_scale: Float)
             expanded_width = AppTheme.sizes.groups_column_width,
             collapsed_width = AppTheme.sizes.groups_collapsed_column_width
         ) { show_narrow_rows ->
-            GroupList(groupList = groups, peercollapsed = show_narrow_rows)
+            GroupList(groupList = groups, position = list_position, peercollapsed = show_narrow_rows)
         }
         VerticalDivider()
         val groupsettings by groupsettingsstore.stateFlow.collectAsState()
