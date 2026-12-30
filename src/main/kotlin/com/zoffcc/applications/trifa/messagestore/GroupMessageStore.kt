@@ -29,40 +29,39 @@ fun CoroutineScope.createGroupMessageStore(): GroupMessageStore
         {
             launch {
                 groupmessagechannel.consumeAsFlow().collect { action ->
-                    mutableStateFlow.value = groupchatReducer(mutableStateFlow.value, action)
+                    if (is_for_open_group(action))
+                    {
+                        mutableStateFlow.value = groupchatReducer(mutableStateFlow.value, action)
+                    }
                 }
             }
         }
 
+        // HINT: trySend() never waits, because the channel has no limit. Do not start
+        //       a coroutine here: two of them can overtake each other, and then
+        //       the messages are in the wrong order
         override fun send(action: GroupMessageAction)
         {
-            launch {
-                global_semaphore_groupmessagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
-                if (action is GroupMessageAction.ReceiveGroupMessage)
-                {
-                    val groups = groupstore.state
-                    if ((groups.selectedGroupId == action.groupmessage.groupId) &&
-                        message_fits_search(groups.groupmessageFilterActive, groups.groupmessageFilterString, action.groupmessage.text))
-                    {
-                        groupmessagechannel.send(action)
-                    }
-                } else
-                {
-                    groupmessagechannel.send(action)
-                }
-                global_semaphore_groupmessagelist_ui.release()
-            }
+            groupmessagechannel.trySend(action)
         }
 
         override fun remove(messageId: Long)
         {
-            launch {
-                global_semaphore_groupmessagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
-                groupmessagechannel.send(GroupMessageAction.DeleteGroupMessage(messageId))
-                global_semaphore_groupmessagelist_ui.release()
-            }
+            groupmessagechannel.trySend(GroupMessageAction.DeleteGroupMessage(messageId))
         }
 
         override val stateFlow: StateFlow<GroupMessageState> = mutableStateFlow
     }
+}
+
+/** Returns false for a received message that is not shown now: another group is open, or it does not fit the search. */
+private fun is_for_open_group(action: GroupMessageAction): Boolean
+{
+    if (action is GroupMessageAction.ReceiveGroupMessage)
+    {
+        val groups = groupstore.state
+        return (groups.selectedGroupId == action.groupmessage.groupId) &&
+            message_fits_search(groups.groupmessageFilterActive, groups.groupmessageFilterString, action.groupmessage.text)
+    }
+    return true
 }

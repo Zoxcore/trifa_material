@@ -31,69 +31,59 @@ fun CoroutineScope.createMessageStore(): MessageStore
         {
             launch {
                 channel.consumeAsFlow().collect { action ->
-                    mutableStateFlow.value = chatReducer(mutableStateFlow.value, action)
+                    if (is_for_open_chat(action))
+                    {
+                        mutableStateFlow.value = chatReducer(mutableStateFlow.value, action)
+                    }
                 }
             }
         }
 
+        // HINT: trySend() never waits, because the channel has no limit. Do not start
+        //       a coroutine here: two of them can overtake each other, and then
+        //       the messages are in the wrong order
         override fun send(action: MessageAction)
         {
-            launch {
-                global_semaphore_messagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
-                if (action is MessageAction.ReceiveMessage)
-                {
-                    val contacts = contactstore.state
-                    if ((contacts.selectedContactPubkey == action.message.toxpk) &&
-                        message_fits_search(contacts.messageFilterActive, contacts.messageFilterString, action.message.text))
-                    {
-                        channel.send(action)
-                    }
-                } else if (action is MessageAction.UpdateMessage)
-                {
-                    if (contactstore.state.selectedContactPubkey == action.message_db.tox_friendpubkey)
-                    {
-                        channel.send(action)
-                    }
-                } else if (action is MessageAction.UpdateTextMessage)
-                {
-                    if (contactstore.state.selectedContactPubkey == action.message_db.tox_friendpubkey)
-                    {
-                        channel.send(action)
-                    }
-                } else if (action is MessageAction.ReceiveMessagesBulkWithClear)
-                {
-                    if (contactstore.state.selectedContactPubkey == action.toxpk)
-                    {
-                        channel.send(action)
-                    }
-                } else
-                {
-                    channel.send(action)
-                }
-                global_semaphore_messagelist_ui.release()
-            }
+            channel.trySend(action)
         }
 
         override fun remove(messageId: Long)
         {
-            launch {
-                global_semaphore_messagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
-                channel.send(MessageAction.DeleteMessage(messageId))
-                global_semaphore_messagelist_ui.release()
-            }
+            channel.trySend(MessageAction.DeleteMessage(messageId))
         }
+
         override fun removeAllForPubkey(ContactPubkey: String?)
         {
             if ((!ContactPubkey.isNullOrEmpty()) && (contactstore.state.selectedContactPubkey == ContactPubkey))
             {
-                launch {
-                    global_semaphore_messagelist_ui.acquire((Throwable().stackTrace[0].fileName + ":" + Throwable().stackTrace[0].lineNumber))
-                    channel.send(MessageAction.DeleteAllMessagesForPubkey(ContactPubkey))
-                    global_semaphore_messagelist_ui.release()
-                }
+                channel.trySend(MessageAction.DeleteAllMessagesForPubkey(ContactPubkey))
             }
         }
 
         override val stateFlow: MutableStateFlow<MessageState> = mutableStateFlow
     }
+}
+
+/** Returns false for a change that is not shown now: another chat is open, or the message does not fit the search. */
+private fun is_for_open_chat(action: MessageAction): Boolean
+{
+    val contacts = contactstore.state
+    if (action is MessageAction.ReceiveMessage)
+    {
+        return (contacts.selectedContactPubkey == action.message.toxpk) &&
+            message_fits_search(contacts.messageFilterActive, contacts.messageFilterString, action.message.text)
+    }
+    if (action is MessageAction.UpdateMessage)
+    {
+        return contacts.selectedContactPubkey == action.message_db.tox_friendpubkey
+    }
+    if (action is MessageAction.UpdateTextMessage)
+    {
+        return contacts.selectedContactPubkey == action.message_db.tox_friendpubkey
+    }
+    if (action is MessageAction.ReceiveMessagesBulkWithClear)
+    {
+        return contacts.selectedContactPubkey == action.toxpk
+    }
+    return true
 }
