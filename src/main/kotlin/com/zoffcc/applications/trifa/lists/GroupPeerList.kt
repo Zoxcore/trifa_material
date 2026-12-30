@@ -47,7 +47,10 @@ import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import com.zoffcc.applications.trifa.ui.ListItemView
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import com.zoffcc.applications.trifa.chat.MessagePartsInfo
 import privateLockLine
+import send_text_in_parts
+import split_message
 import randomDebugBorder
 import send_private_group_message
 import kotlin.math.min
@@ -96,11 +99,7 @@ fun GroupPeerList(
         PrivateMessageDialog(
             peer = pm_peer_item,
             onSend = { text ->
-                // HINT: the dialog stays open with the text if it could not be sent
-                if (send_private_group_message(pm_peer_item.groupID, pm_peer_item.pubkey, text))
-                {
-                    activePmPeer = null
-                }
+                send_private_group_message(pm_peer_item.groupID, pm_peer_item.pubkey, text)
             },
             onDismiss = {
                 activePmPeer = null
@@ -273,14 +272,21 @@ fun KickPeerDialog(peer: GroupPeerItem, onConfirm: () -> Unit, onDismiss: () -> 
 }
 
 /**
- * A dialog to write one private message to [peer]. [onSend] gets the
- * text when the user presses Send. Nothing is sent here.
+ * A dialog to write a private message to [peer]. A text that is too long
+ * for one message is sent as several messages. [onSend] sends one message,
+ * and returns false if it could not be sent.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismiss: () -> Unit)
+fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Boolean, onDismiss: () -> Unit)
 {
     var pmTextMessage by remember { mutableStateOf("") }
+    val message = remember(pmTextMessage) { split_message(pmTextMessage, ToxVars.TOX_MAX_MESSAGE_LENGTH) }
+    var send_label = i18n("ui.send")
+    if ((message.parts.size > 1) && (message.letters_too_many == 0))
+    {
+        send_label = send_label + " " + message.parts.size
+    }
     val focusRequester = remember { FocusRequester() }
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -318,6 +324,7 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                     .height(PRIVATE_MESSAGE_FIELD_HEIGHT)
                     .focusRequester(focusRequester)
             )
+            MessagePartsInfo(message = message, background = Color.Transparent)
 
             Spacer(modifier = Modifier.height(AppTheme.spacing.extra_large))
 
@@ -340,16 +347,21 @@ fun PrivateMessageDialog(peer: GroupPeerItem, onSend: (String) -> Unit, onDismis
                 Spacer(modifier = Modifier.width(AppTheme.spacing.small))
 
                 AppButton(
-                    enabled = pmTextMessage.isNotBlank(),
+                    enabled = pmTextMessage.isNotBlank() && (message.letters_too_many == 0),
                     onClick = {
                         if (pmTextMessage.isNotBlank())
                         {
-                            onSend(pmTextMessage)
+                            // HINT: the dialog stays open with the text that could not be sent
+                            pmTextMessage = send_text_in_parts(pmTextMessage, ToxVars.TOX_MAX_MESSAGE_LENGTH, onSend)
+                            if (pmTextMessage.isEmpty())
+                            {
+                                onDismiss()
+                            }
                         }
                     }
                 ) {
                     AppText(
-                        text = i18n("ui.send"),
+                        text = send_label,
                         style = AppTheme.type.button,
                         fontWeight = FontWeight.SemiBold
                     )

@@ -300,6 +300,7 @@ native Tox  (thread t_tox_iter)
 
 ```
 SendMessage() input field
+  -> send_text_in_parts()           a long text is sent as up to 10 messages
   -> HelperGeneric.send_message_onclick(text, friend_pubkey)
        sends it                   -> HelperMessage.tox_friend_send_message_wrapper()
                                        -> MainActivity.tox_friend_send_message...()
@@ -314,6 +315,7 @@ There is exactly one way, in `GroupMessageSending.kt`:
 
 ```
 GroupSendMessage() input field
+  -> send_text_in_parts()           a long text is sent as up to 10 messages
   -> send_group_chat_text(groupId, text)
        group locked to a peer?  yes -> send_private_group_message()   ONLY to that peer
                                 no  -> send_public_group_message()    to everybody

@@ -1,3 +1,4 @@
+import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
@@ -216,6 +217,7 @@ fun GroupSendMessage(focusRequester: FocusRequester, selectedGroupId: String?,
                     emojiText = emojiText,
                     onCancelEmoji = onCancelEmoji,
                     sendBlocked = private_send_blocked,
+                    max_message_bytes = ToxVars.TOX_MAX_MESSAGE_LENGTH,
                     sendText = sendGroupMessage
                 )
             }
