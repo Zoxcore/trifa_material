@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import AV_VIDEO_RESOLUTIONS
 import RESOURCESDIR
 import VideoManager
 import avstatestore
@@ -231,6 +232,7 @@ data class AVState(val a: Int)
             {
                 video_in_resolution_width = value.split("x", limit = 2)[0].toInt()
                 video_in_resolution_height = value.split("x", limit = 2)[1].toInt()
+                save_device_information()
             } catch (e: Exception) {
                 IgnoredErrors.log("AVState.kt:video_in_resolution_set", e)
             }
@@ -455,6 +457,21 @@ data class AVState(val a: Int)
         {
             IgnoredErrors.log("AVState.kt:load_device_information#5", e)
         }
+
+        try
+        {
+            val tmp = global_prefs.get("main.av.video_in_resolution", "")
+            // HINT: only use a value that can also be selected in the UI.
+            //       With anything else the default resolution stays
+            if (tmp in AV_VIDEO_RESOLUTIONS)
+            {
+                video_in_resolution_width = tmp.split("x", limit = 2)[0].toInt()
+                video_in_resolution_height = tmp.split("x", limit = 2)[1].toInt()
+            }
+        } catch (e: Exception)
+        {
+            IgnoredErrors.log("AVState.kt:load_device_information#6", e)
+        }
     }
 
     fun save_device_information()
@@ -493,6 +510,13 @@ data class AVState(val a: Int)
         } catch (e: Exception)
         {
             IgnoredErrors.log("AVState.kt:save_device_information#5", e)
+        }
+        try
+        {
+            global_prefs.put("main.av.video_in_resolution", video_in_resolution_get())
+        } catch (e: Exception)
+        {
+            IgnoredErrors.log("AVState.kt:save_device_information#6", e)
         }
     }
 
