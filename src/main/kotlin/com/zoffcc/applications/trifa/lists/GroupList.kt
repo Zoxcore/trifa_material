@@ -36,7 +36,9 @@ import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.ConfirmDialog
 import com.zoffcc.applications.trifa.ui.ListItemView
+import com.zoffcc.applications.trifa.ui.ListPosition
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
+import com.zoffcc.applications.trifa.ui.rememberListStateWithPosition
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 
 /*
@@ -47,6 +49,7 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 @Composable
 fun GroupList(
     groupList: StateGroups,
+    position: ListPosition,
     peercollapsed: Boolean,
 ) = Column(
     modifier = Modifier.fillMaxHeight().width(if(peercollapsed) AppTheme.sizes.groups_collapsed_column_width else AppTheme.sizes.groups_column_width).background(Color.Transparent),
@@ -94,7 +97,12 @@ fun GroupList(
         }
     }
 
-    VerticallyScrollableArea(modifier = Modifier.fillMaxSize()) { scrollState ->
+    val list_state = rememberListStateWithPosition(
+        position = position,
+        keys = groupList.groups.map { it.groupId },
+        selected_key = groupList.selectedGroupId
+    )
+    VerticallyScrollableArea(modifier = Modifier.fillMaxSize(), scrollState = list_state) { scrollState ->
         LazyColumn(
             state = scrollState,
             modifier = Modifier

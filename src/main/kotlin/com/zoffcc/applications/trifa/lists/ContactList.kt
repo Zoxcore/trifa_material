@@ -35,7 +35,9 @@ import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.ui.ListItemView
+import com.zoffcc.applications.trifa.ui.ListPosition
 import com.zoffcc.applications.trifa.ui.VerticallyScrollableArea
+import com.zoffcc.applications.trifa.ui.rememberListStateWithPosition
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import randomDebugBorder
 import SnackBarToast
@@ -49,6 +51,7 @@ import SnackBarToast
 @Composable
 fun ContactList(
     contactList: StateContacts,
+    position: ListPosition,
 ) = Column(
     modifier = Modifier.fillMaxHeight().width(AppTheme.sizes.contact_column_width).background(Color.Transparent),
 ) {
@@ -142,7 +145,12 @@ fun ContactList(
         )
     }
 
-    VerticallyScrollableArea(modifier = Modifier.randomDebugBorder().fillMaxSize()) { scrollState ->
+    val list_state = rememberListStateWithPosition(
+        position = position,
+        keys = contactList.contacts.map { it.pubkey },
+        selected_key = contactList.selectedContactPubkey
+    )
+    VerticallyScrollableArea(modifier = Modifier.randomDebugBorder().fillMaxSize(), scrollState = list_state) { scrollState ->
         LazyColumn(
             state = scrollState,
             modifier = Modifier

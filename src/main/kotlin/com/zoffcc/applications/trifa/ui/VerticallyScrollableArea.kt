@@ -32,10 +32,9 @@ import androidx.compose.ui.Modifier
 @Composable
 fun VerticallyScrollableArea(
     modifier: Modifier = Modifier,
+    scrollState: LazyListState = rememberLazyListState(),
     content: @Composable (scrollState: LazyListState) -> Unit,
 ) = Box(modifier) {
-    val scrollState = rememberLazyListState()
-
     content(scrollState)
 
     VerticalScrollbar(
