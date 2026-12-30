@@ -339,30 +339,39 @@ fun main(args: Array<String>) = application(exitProcessOnExit = true) {
         var isAskingToCloseSingleInstance by remember { mutableStateOf(false) }
         if (isOpenSingleInstance)
         {
+            // HINT: the main window is not created yet, so load the saved UI density here too.
+            //       Without it this window is too small on a screen with a high DPI
+            globalstore.setDefaultDensity(LocalDensity.current.density)
+            globalstore.loadUiDensity()
             Window(onCloseRequest = { isAskingToCloseSingleInstance = true }, title = "Info") {
                 GlobalScope.launch {
                     delay(DISPLAY_SINGLE_INSTANCE_INFO)
                     isOpenSingleInstance = false
                 }
-                @OptIn(ExperimentalComposeUiApi::class)
-                Column {
-                    Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
-                    AppText(
-                        text = i18n("ui.already_running"),
-                        style = AppTheme.type.body_large.copy(
-                            fontSize = AppTheme.text.title,
-                        ),
-                    )
-                    Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
-                    AppButton(onClick = {
-                        jump_single_instance = true
-                        isOpenSingleInstance = false
-                    }) {
-                        AppText(i18n("ui.start_anyway"))
-                    }
-                    if (isAskingToCloseSingleInstance)
-                    {
-                        isOpenSingleInstance = false
+                CompositionLocalProvider(
+                    LocalDensity provides Density(globalstore.state.ui_density)
+                )
+                {
+                    @OptIn(ExperimentalComposeUiApi::class)
+                    Column {
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
+                        AppText(
+                            text = i18n("ui.already_running"),
+                            style = AppTheme.type.body_large.copy(
+                                fontSize = AppTheme.text.title,
+                            ),
+                        )
+                        Spacer(modifier = Modifier.height(AppTheme.spacing.extra_small_plus))
+                        AppButton(onClick = {
+                            jump_single_instance = true
+                            isOpenSingleInstance = false
+                        }) {
+                            AppText(i18n("ui.start_anyway"))
+                        }
+                        if (isAskingToCloseSingleInstance)
+                        {
+                            isOpenSingleInstance = false
+                        }
                     }
                 }
             }
