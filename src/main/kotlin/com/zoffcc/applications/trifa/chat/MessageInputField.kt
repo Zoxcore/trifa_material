@@ -1,7 +1,10 @@
 
 
 import androidx.compose.material3.TextFieldDefaults
+import com.zoffcc.applications.trifa.chat.MessagePartsInfo
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import send_text_in_parts
+import split_message
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppMessageTextField
 import androidx.compose.foundation.text.input.TextFieldState
@@ -115,6 +118,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                       onCancelEmoji: () -> Unit,
                       sendBlocked: Boolean = false,
                       onPasteImage: (() -> Boolean)? = null,
+                      max_message_bytes: Int,
                       sendText: (String) -> Boolean)
 {
     // HINT: input_state holds the text, inputTextV is the simple way to use it
@@ -124,14 +128,19 @@ fun MessageInputField(focusRequester: FocusRequester,
     // HINT: names for automated tests. They do nothing in normal builds, see UiTestAutomation.kt
     UiTestTextTarget(testNamePrefix + "_message_input") { inputTextV = TextFieldValue(text = it) }
     ui_test_clickable(testNamePrefix + "_message_focus") { focusRequester.requestFocus() }
+    // a text that is too long for one message is sent as several messages
+    val typed_text = inputTextV.text
+    val message = remember(typed_text, max_message_bytes) { split_message(typed_text, max_message_bytes) }
     // HINT: the text stays in the field if it could not be sent, so the user
-    //       does not have to type it again
+    //       does not have to type it again. If only some of the messages were
+    //       sent, the rest of the text stays
     val send_typed_text: () -> Unit = {
         if ((inputTextV.text.isNotBlank()) && (!sendBlocked))
         {
-            if (sendText(inputTextV.text))
+            val not_sent_text = send_text_in_parts(inputTextV.text, max_message_bytes, sendText)
+            if (not_sent_text != inputTextV.text)
             {
-                inputTextV = TextFieldValue(text = "")
+                inputTextV = TextFieldValue(text = not_sent_text, selection = TextRange(not_sent_text.length))
             }
         }
     }
@@ -203,6 +212,20 @@ fun MessageInputField(focusRequester: FocusRequester,
             new_input
         }
     }
+    var send_label = style.send_label
+    var send_icon_color = style.send_icon_color ?: MaterialTheme.colorScheme.primary
+    var send_text_color = style.send_text_color
+    if (message.letters_too_many > 0)
+    {
+        send_icon_color = AppTheme.colors.base.text_soft
+        send_text_color = AppTheme.colors.base.text_soft
+    }
+    else if (message.parts.size > 1)
+    {
+        send_label = send_label + " " + message.parts.size
+    }
+    Column(modifier = Modifier.fillMaxWidth()) {
+    MessagePartsInfo(message = message, background = style.background)
     AppMessageTextField(
         state = input_state,
         inputTransformation = input_transformation,
@@ -281,9 +304,9 @@ fun MessageInputField(focusRequester: FocusRequester,
                         Icon(
                             imageVector = Icons.Default.Send,
                             contentDescription = i18n("ui.send"),
-                            tint = style.send_icon_color ?: MaterialTheme.colorScheme.primary
+                            tint = send_icon_color
                         )
-                        AppText(style.send_label, color = style.send_text_color)
+                        AppText(send_label, color = send_text_color)
                     }
                     AppIconButton(
                         icon = Icons.Filled.InsertEmoticon,
@@ -426,4 +449,5 @@ fun MessageInputField(focusRequester: FocusRequester,
             }
         }
     ).run {  }
+    }
 }

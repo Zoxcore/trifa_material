@@ -54,8 +54,14 @@ fun message_length_ok(text: String, max_bytes: Int): Boolean
     val letters_too_many = count_letters_too_many(text, max_bytes)
     if (letters_too_many > 0)
     {
-        SnackBarToast(i18nF("ui.chat.message_too_long", letters_too_many))
+        show_message_too_long(letters_too_many)
         return false
     }
     return true
+}
+
+/** A toast that tells the user how much shorter the text has to be. */
+fun show_message_too_long(letters_too_many: Int)
+{
+    SnackBarToast(i18nF("ui.chat.message_too_long", letters_too_many))
 }

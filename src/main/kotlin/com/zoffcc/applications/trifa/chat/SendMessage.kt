@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "SimplifyBooleanWithConstants", "LiftReturnOrAssignment")
 
+import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
@@ -50,6 +51,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         emojiText = emojiText,
         onCancelEmoji = onCancelEmoji,
         onPasteImage = { paste_clipboard_image_to_friend(selectedContactPubkey) },
+        max_message_bytes = ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH,
         sendText = sendMessage
     )
 }
