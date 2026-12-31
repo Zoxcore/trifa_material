@@ -19,6 +19,9 @@
 
 package com.zoffcc.applications.trifa.settings
 
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_self_get_capabilities
+import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE
+import com.zoffcc.applications.trifa.ToxVars.TOX_CAPABILITY_DECODE_TO_STRING
 import androidx.compose.foundation.layout.BoxWithConstraints
 import com.zoffcc.applications.trifa.utils.APP_LANGUAGES
 import com.zoffcc.applications.trifa.utils.choose_language
@@ -132,6 +135,7 @@ fun SettingDetails()
             SettingsGroup(i18n("ui.setting.group_profile")) {
                 set_own_name()
                 set_own_nospam()
+                own_capabilities()
                 if (global_store.ormaRunning)
                 {
                     own_relay_settings()
@@ -172,6 +176,14 @@ fun SettingDetails()
         // ResourceBundle.clearCache()
         // --------------------------------------
     }
+}
+
+/** What this app can do, as our friends see it. The settings of a friend show the same for the friend. */
+@Composable
+private fun own_capabilities()
+{
+    val capabilities = remember { TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(tox_self_get_capabilities())) }
+    SettingsInfoBlock("Capabilities: " + capabilities)
 }
 
 @Composable
