@@ -17,6 +17,7 @@ import com.zoffcc.applications.trifa.HelperFiletransfer.set_filetransfer_state_f
 import com.zoffcc.applications.trifa.HelperFriend.delete_friend
 import com.zoffcc.applications.trifa.HelperFriend.delete_friend_all_filetransfers
 import com.zoffcc.applications.trifa.HelperFriend.delete_friend_all_messages
+import com.zoffcc.applications.trifa.HelperFriend.main_get_friend
 import com.zoffcc.applications.trifa.HelperGroup.YUV420rotateMinus90
 import com.zoffcc.applications.trifa.HelperGroup.delete_group
 import com.zoffcc.applications.trifa.HelperGroup.delete_group_all_messages
@@ -52,6 +53,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.update_savedata_file
 import com.zoffcc.applications.trifa.TRIFAGlobals.VFS_FILE_DIR
 import com.zoffcc.applications.trifa.ToxVars.TOX_HASH_LENGTH
 import com.zoffcc.applications.trifa.ToxVars.TOX_MAX_NGC_FILESIZE
+import com.zoffcc.applications.trifa.ToxVars.TOX_MESSAGEV2_MAX_TEXT_LENGTH
 import com.zoffcc.applications.trifa.ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
@@ -600,7 +602,7 @@ object HelperGeneric {
         try
         {
             // send typed message to friend
-            msg = trim_to_utf8_length_bytes(msg2, TOX_MSGV3_MAX_MESSAGE_LENGTH)
+            msg = trim_to_utf8_length_bytes(msg2, max_message_bytes_for_friend(friendPubkey))
 
             if (msg == null)
             {
@@ -716,6 +718,32 @@ object HelperGeneric {
         } catch (e: java.lang.Exception) {
             0
         }
+    }
+
+    /**
+     * How many bytes of text fit into one message to this friend.
+     *
+     * HINT: this must be the same rule as in tox_friend_send_message_wrapper(). It
+     *       uses msgV2 for a friend that can do it, and msgV3 for all others.
+     */
+    fun max_message_bytes_for_friend(friend_pubkey: String?): Int
+    {
+        if (friend_pubkey == null)
+        {
+            return TOX_MSGV3_MAX_MESSAGE_LENGTH
+        }
+        // HINT: Tox knows this only after the friend was online once since the start
+        //       of the app. Before that we use what we have saved the last time
+        var capabilities = tox_friend_get_capabilities(tox_friend_by_public_key(friend_pubkey))
+        if (capabilities == ToxVars.TOX_CAPABILITY_BASIC)
+        {
+            capabilities = main_get_friend(friend_pubkey)?.capabilities ?: ToxVars.TOX_CAPABILITY_BASIC
+        }
+        if ((capabilities and ToxVars.TOX_CAPABILITY_MSGV2) != 0L)
+        {
+            return TOX_MESSAGEV2_MAX_TEXT_LENGTH
+        }
+        return TOX_MSGV3_MAX_MESSAGE_LENGTH
     }
 
     fun get_friend_msgv3_capability(friend_public_key_string: String?): Long

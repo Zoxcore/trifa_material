@@ -1,17 +1,20 @@
 @file:Suppress("LocalVariableName", "SimplifyBooleanWithConstants", "LiftReturnOrAssignment")
 
-import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import com.zoffcc.applications.trifa.HelperFiletransfer.get_incoming_filetransfer_local_filename
+import com.zoffcc.applications.trifa.HelperGeneric.max_message_bytes_for_friend
 import com.zoffcc.applications.trifa.HelperMessage.getImageFromClipboard
 import com.zoffcc.applications.trifa.Log
 import com.zoffcc.applications.trifa.MainActivity.Companion.add_outgoing_file
@@ -35,6 +38,12 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
                 onCancelEmoji: () -> Unit,
                 sendMessage: (String) -> Boolean)
 {
+    // HINT: a friend can use another Tox client the next time, so look again when he goes online
+    val contacts by contactstore.stateFlow.collectAsState()
+    val is_connected = contacts.contacts.find { it.pubkey == selectedContactPubkey }?.isConnected
+    val max_message_bytes = remember(selectedContactPubkey, is_connected) {
+        max_message_bytes_for_friend(selectedContactPubkey)
+    }
     MessageInputField(
         focusRequester = focusRequester,
         chatKey = selectedContactPubkey,
@@ -51,7 +60,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         emojiText = emojiText,
         onCancelEmoji = onCancelEmoji,
         onPasteImage = { paste_clipboard_image_to_friend(selectedContactPubkey) },
-        max_message_bytes = ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH,
+        max_message_bytes = max_message_bytes,
         sendText = sendMessage
     )
 }
