@@ -26,6 +26,9 @@ public class TestHardTwoClients
     private static final int WAIT_BEFORE_INVITE_MS = 10 * 1000;
 
     private static final BlockingQueue<String> messages = new LinkedBlockingQueue<>();
+    private static final BlockingQueue<String> messages_v2 = new LinkedBlockingQueue<>();
+    private static final BlockingQueue<byte[]> receipts_v2 = new LinkedBlockingQueue<>();
+    private static final BlockingQueue<MessageV3> messages_v3 = new LinkedBlockingQueue<>();
     private static final BlockingQueue<byte[]> packets = new LinkedBlockingQueue<>();
     private static final BlockingQueue<String> group_messages = new LinkedBlockingQueue<>();
     private static final BlockingQueue<String> private_messages = new LinkedBlockingQueue<>();
@@ -46,6 +49,20 @@ public class TestHardTwoClients
         boolean is_true();
     }
 
+    private static class MessageV3
+    {
+        final String text;
+        final byte[] message_id;
+        final long time_seconds;
+
+        MessageV3(String text, byte[] message_id, long time_seconds)
+        {
+            this.text = text;
+            this.message_id = message_id;
+            this.time_seconds = time_seconds;
+        }
+    }
+
     /**
      * What Tox tells Alice.
      */
@@ -60,7 +77,26 @@ public class TestHardTwoClients
         @Override
         public void on_friend_message(long friend_number, int type, String message, long length, byte[] raw_message, long msgid)
         {
-            messages.add(message);
+            if (raw_message != null)
+            {
+                messages_v3.add(new MessageV3(message, raw_message, msgid));
+            }
+            else
+            {
+                messages.add(message);
+            }
+        }
+
+        @Override
+        public void on_friend_message_v2(long friend_number, String message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length)
+        {
+            messages_v2.add(message);
+        }
+
+        @Override
+        public void on_friend_read_receipt_v2(long friend_number, long ts_sec, byte[] message_id)
+        {
+            receipts_v2.add(message_id);
         }
 
         @Override
@@ -131,6 +167,57 @@ public class TestHardTwoClients
             System.out.println("CALL tox_friend_send_message() number " + i + " with " + text.length() + " chars");
             wait_until("message " + i + " is sent", () -> MainActivity.tox_friend_send_message(0, 0, text) >= 0);
             HardTests.check(text.equals(wait_for(messages, "message " + i)), "message " + i + " came back different");
+        }
+        stop_alice_and_bob();
+    }
+
+    /**
+     * This is how the app sends messages to all friends that also use TRIfA.
+     */
+    public static void run_messages_v2(String unused) throws Exception
+    {
+        start_alice_and_bob();
+        Random random = new Random(1);
+        for (int i = 0; i < 100; i++)
+        {
+            int max_bytes = (i < 5) ? HardTestTox.MAX_MESSAGE_V2_BYTES : 1 + random.nextInt(HardTestTox.MAX_MESSAGE_V2_BYTES);
+            String text = random_text(random, max_bytes);
+            byte[] message_id = new byte[HardTestTox.MESSAGE_ID_BYTES];
+            System.out.println("CALL tox_util_friend_send_message_v2() number " + i + " with " + text.length() + " chars");
+            // HINT: done by the Tox loop itself. The library starts to send first, and remembers the text a
+            //       bit later. If the Tox loop asks for the text in between, then the message gets lost
+            BlockingQueue<Boolean> is_sent = new LinkedBlockingQueue<>();
+            work_for_tox_loop.add(() -> is_sent.add(HardTestTox.send_message_v2(0, text, message_id)));
+            HardTests.check(wait_for(is_sent, "the result for MessageV2 " + i), "MessageV2 " + i + " could not be sent");
+            HardTests.check(Arrays.equals(message_id, wait_for(receipts_v2, "receipt " + i)), "receipt " + i + " has a wrong message id");
+            HardTests.check(text.equals(wait_for(messages_v2, "MessageV2 " + i)), "MessageV2 " + i + " came back different");
+        }
+        stop_alice_and_bob();
+    }
+
+    /**
+     * This is how the app sends messages to all other friends.
+     */
+    public static void run_messages_v3(String unused) throws Exception
+    {
+        start_alice_and_bob();
+        Random random = new Random(1);
+        for (int i = 0; i < 400; i++)
+        {
+            int max_bytes = (i < 5) ? HardTestTox.MAX_MESSAGE_V3_BYTES : 1 + random.nextInt(HardTestTox.MAX_MESSAGE_V3_BYTES);
+            String text = random_text(random, max_bytes);
+            ByteBuffer id_buffer = ByteBuffer.allocateDirect(HardTestTox.MESSAGE_ID_BYTES);
+            HardTests.check(MainActivity.tox_messagev3_get_new_message_id(id_buffer) == 0, "could not make a message id");
+            byte[] message_id = new byte[HardTestTox.MESSAGE_ID_BYTES];
+            id_buffer.get(message_id);
+            long time_seconds = 1700000000L + i;
+
+            System.out.println("CALL tox_messagev3_friend_send_message() number " + i + " with " + text.length() + " chars");
+            wait_until("MessageV3 " + i + " is sent", () -> HardTestTox.send_message_v3(0, text, message_id, time_seconds));
+            MessageV3 answer = wait_for(messages_v3, "MessageV3 " + i);
+            HardTests.check(text.equals(answer.text), "MessageV3 " + i + " came back different");
+            HardTests.check(Arrays.equals(message_id, answer.message_id), "MessageV3 " + i + " has a wrong message id");
+            HardTests.check(time_seconds == answer.time_seconds, "MessageV3 " + i + " has a wrong time");
         }
         stop_alice_and_bob();
     }
