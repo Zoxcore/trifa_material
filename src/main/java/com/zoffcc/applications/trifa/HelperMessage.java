@@ -708,6 +708,8 @@ public class HelperMessage {
         // we got an "msg receipt" from the relay
         final String message_id_hash_as_hex_string = msg_id_as_hex_string_wrapped;
 
+        HelperMessageEdit.receipt_for_edit(real_sender_as_hex_string.toUpperCase(), message_id_hash_as_hex_string);
+
         try
         {
             final List<Message> mlist = TrifaToxService.Companion.getOrma().selectFromMessage().

@@ -503,6 +503,8 @@ class TrifaToxService
             {
                 last_resend_pending_messages2_ms = System.currentTimeMillis();
                 resend_v2_messages(false)
+                // HINT: after the messages, so that a message is sent before its edits
+                HelperMessageEdit.resend_edits()
             }
 
             if ((last_resend_pending_messages3_ms + (120 * 1000)) < System.currentTimeMillis())

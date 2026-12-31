@@ -38,6 +38,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 object HelperMessageEdit
 {
     private const val TAG = "trifa.Hlp.MsgEdit"
+    private const val MAX_RESEND_PER_ROUND = 10
 
     private val DIRECTION_RECEIVED = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value
     private val DIRECTION_SENT = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value
@@ -190,6 +191,70 @@ object HelperMessageEdit
         }
         val raw_buffer = hexstring_to_bytebuffer(edit.raw_msgv2_bytes) ?: return false
         return tox_util_friend_send_correct_message_v2(receiver_number, raw_buffer, raw_buffer.capacity().toLong()) == 0
+    }
+
+    /** Sends all edits without a receipt again, the oldest first. HINT: only for the tox thread. */
+    fun resend_edits()
+    {
+        try
+        {
+            val edits = orma!!.selectFromMessageEdit().directionEq(DIRECTION_SENT).readEq(false)
+                .orderByTs_secAsc().orderByTs_msAsc().toList() ?: return
+            var sent_count = 0
+            for (edit in edits)
+            {
+                if (send_edit(edit))
+                {
+                    sent_count++
+                }
+                if (sent_count >= MAX_RESEND_PER_ROUND)
+                {
+                    break
+                }
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageEdit.kt:resend_edits", e)
+        }
+    }
+
+    /**
+     * We got a msgV2 receipt. Returns true if it was for an edit.
+     *
+     * [sender_pubkey] is the friend, or the relay that keeps the edit for him until he is online.
+     */
+    @JvmStatic
+    fun receipt_for_edit(sender_pubkey: String, edit_id_hash: String): Boolean
+    {
+        try
+        {
+            if (find_sent_edit(sender_pubkey, edit_id_hash) != null)
+            {
+                orma!!.updateMessageEdit().tox_friendpubkeyEq(sender_pubkey).directionEq(DIRECTION_SENT)
+                    .msg_id_hashEq(edit_id_hash).read(true).raw_msgv2_bytes("").execute()
+                return true
+            }
+
+            val friend_pubkey = HelperRelay.get_friend_of_relay(sender_pubkey) ?: return false
+            if (find_sent_edit(friend_pubkey, edit_id_hash) != null)
+            {
+                orma!!.updateMessageEdit().tox_friendpubkeyEq(friend_pubkey).directionEq(DIRECTION_SENT)
+                    .msg_id_hashEq(edit_id_hash).msg_at_relay(true).execute()
+                return true
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageEdit.kt:receipt_for_edit", e)
+        }
+        return false
+    }
+
+    private fun find_sent_edit(friend_pubkey: String, edit_id_hash: String): MessageEdit?
+    {
+        return orma!!.selectFromMessageEdit().tox_friendpubkeyEq(friend_pubkey).directionEq(DIRECTION_SENT)
+            .msg_id_hashEq(edit_id_hash).readEq(false).toList()?.firstOrNull()
     }
 
     private fun friend_can_use_edits(friend_pubkey: String): Boolean
