@@ -265,9 +265,15 @@ public class MainActivity {
     {
         test_callbacks.on_friend_message(friend_number, type, message, length, raw_message, msgid);
     }
-    public static void android_tox_callback_friend_message_v2_cb_method(long friend_number, String friend_message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length) {}
+    public static void android_tox_callback_friend_message_v2_cb_method(long friend_number, String friend_message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length)
+    {
+        test_callbacks.on_friend_message_v2(friend_number, friend_message, length, ts_sec, ts_ms, raw_message, raw_message_length);
+    }
     public static void android_tox_callback_friend_sync_message_v2_cb_method(long friend_number, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length, byte[] raw_data, long raw_data_length) {}
-    public static void android_tox_callback_friend_read_receipt_message_v2_cb_method(long friend_number, long ts_sec, byte[] msgid) {}
+    public static void android_tox_callback_friend_read_receipt_message_v2_cb_method(long friend_number, long ts_sec, byte[] msgid)
+    {
+        test_callbacks.on_friend_read_receipt_v2(friend_number, ts_sec, msgid);
+    }
     
     // File callbacks
     public static void android_tox_callback_file_recv_control_cb_method(long friend_number, long file_number, int control)

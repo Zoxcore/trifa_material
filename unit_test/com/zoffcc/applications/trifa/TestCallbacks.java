@@ -16,7 +16,22 @@ public interface TestCallbacks
     {
     }
 
+    /**
+     * HINT: for a MessageV3 "raw_message" is the message id and "msgid" is the time it was sent.
+     *       For a message without an id "raw_message" is null.
+     */
     default void on_friend_message(long friend_number, int type, String message, long length, byte[] raw_message, long msgid)
+    {
+    }
+
+    /**
+     * HINT: the message id of a MessageV2 is at the start of "raw_message".
+     */
+    default void on_friend_message_v2(long friend_number, String message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length)
+    {
+    }
+
+    default void on_friend_read_receipt_v2(long friend_number, long ts_sec, byte[] message_id)
     {
     }
 
