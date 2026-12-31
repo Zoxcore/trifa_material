@@ -60,6 +60,7 @@ public class ToxVars
         boolean ftv2 = false;
         boolean toxav_h265 = false;
         boolean ftv2a = false;
+        boolean msgv2_correct = false;
         boolean next_implementation = false;
     }
 
@@ -113,6 +114,11 @@ public class ToxVars
             res.ftv2a = true;
         }
 
+        if ((capabilites_encoded & TOX_CAPABILITY_MSGV2_CORRECT) != 0)
+        {
+            res.msgv2_correct = true;
+        }
+
         if ((capabilites_encoded & TOX_CAPABILITY_NEXT_IMPLEMENTATION) != 0)
         {
             res.next_implementation = true;
@@ -163,6 +169,11 @@ public class ToxVars
         if (in.ftv2a)
         {
             res = res + " FTV2a ";
+        }
+
+        if (in.msgv2_correct)
+        {
+            res = res + " MSGV2_CORRECT ";
         }
 
         if (in.next_implementation)
