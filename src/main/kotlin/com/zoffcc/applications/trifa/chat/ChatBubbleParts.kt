@@ -38,13 +38,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowForward
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Attachment
 import androidx.compose.material.icons.filled.BrokenImage
 import androidx.compose.material.icons.filled.Cancel
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.LinearProgressIndicator
@@ -247,7 +247,7 @@ fun PrivateRecipient(groupmessage: UIGroupMessage, isMyMessage: Boolean, ui_scal
     Row(verticalAlignment = Alignment.CenterVertically)
     {
         Icon(
-            imageVector = Icons.Filled.ArrowForward,
+            imageVector = Icons.AutoMirrored.Filled.ArrowForward,
             contentDescription = "sent privately to",
             tint = AppTheme.colors.chat.private_marker_text,
             modifier = Modifier.size(AppTheme.sizes.icon_tiny * ui_scale)
@@ -465,7 +465,7 @@ fun FileCard(file_name: String,
         {
             Spacer(modifier = Modifier.width(AppTheme.spacing.small * ui_scale))
             Icon(
-                imageVector = Icons.Filled.OpenInNew,
+                imageVector = Icons.AutoMirrored.Filled.OpenInNew,
                 contentDescription = "open",
                 tint = AppTheme.colors.chat.time_text,
                 modifier = Modifier.size(AppTheme.sizes.icon_medium * ui_scale)

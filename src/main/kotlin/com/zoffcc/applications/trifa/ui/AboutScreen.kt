@@ -25,7 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -105,7 +105,7 @@ fun AboutScreen(
     AboutScreen()
 
     AppIconButton(
-        icon = Icons.Filled.ArrowBack,
+        icon = Icons.AutoMirrored.Filled.ArrowBack,
         contentDescription = i18n("ui.return_to_previous_screen"),
         onClick = onBackButton,
         modifier = Modifier.align(TopStart)
