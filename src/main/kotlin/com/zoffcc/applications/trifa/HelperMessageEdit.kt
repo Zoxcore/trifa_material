@@ -21,6 +21,8 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_size
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_correct_message_v2
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_send_correct_message_v2
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
+import contactstore
+import load_messages_for_friend
 import messagestore
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -378,6 +380,13 @@ object HelperMessageEdit
     private fun show_new_text(message: Message, new_text: String, is_edited: Boolean)
     {
         orma!!.updateMessage().idEq(message.id).text(new_text).execute()
+        val contacts = contactstore.state
+        if (contacts.messageFilterActive && (contacts.selectedContactPubkey == message.tox_friendpubkey))
+        {
+            // HINT: a search is open, and the message can fit to it now or not fit anymore
+            load_messages_for_friend(message.tox_friendpubkey, contacts.fullHistoryActive)
+            return
+        }
         messagestore.send(MessageAction.EditMessageText(toxpk = message.tox_friendpubkey,
             messageId = message.id, text = new_text, is_edited = is_edited))
     }
