@@ -71,6 +71,7 @@ public class ToxVars
     public static long TOX_CAPABILITY_FTV2 = 1 << 4;
     public static long TOX_CAPABILITY_TOXAV_H265 = 1 << 5;
     public static long TOX_CAPABILITY_FTV2A = 1 << 6;
+    public static long TOX_CAPABILITY_MSGV2_CORRECT = 1 << 7;
     public static long TOX_CAPABILITY_NEXT_IMPLEMENTATION = (1L << 63L);
 
     public static TOX_CAPABILITY_DECODE_RESULT TOX_CAPABILITY_DECODE(long capabilites_encoded)
@@ -1681,6 +1682,11 @@ public class ToxVars
      * Maximum size of MessageV2 Messagetext
      */
     public static int TOX_MESSAGEV2_MAX_HEADER_SIZE = (32 + 4 + 2 + 1);
+
+    /**
+     * The only type of change to an older MessageV2 Message that we use: a new text
+     */
+    public static int TOX_MESSAGEV2_ALTER_TYPE_CORRECT = 1;
 
     /**
      * Maximum size of MessageV2 Filetransfers (overall size including any overhead)
