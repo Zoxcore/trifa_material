@@ -2494,7 +2494,7 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
                 "text  TEXT NOT NULL, "+
                 "raw_msgv2_bytes  TEXT, "+
                 "read  BOOLEAN NOT NULL DEFAULT false, "+
-                "msg_at_relay  BOOLEAN NOT NULL DEFAULT false, "+
+                "msg_at_relay  BOOLEAN NOT NULL DEFAULT false "+
                 ");"
         // @formatter:on
         run_multi_sql(update_001)
