@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.TrifaToxService
 import globalstore
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.Job
@@ -735,6 +736,8 @@ private val NETPROF_PACKET_BOX_HEIGHT = 64.dp
 private val NETPROF_SECTION_GAP = 16.dp
 private const val NETPROF_READ_INTERVAL_MS = 1000
 
+// HINT: GlobalScope is wanted here, this must go on when the user leaves the screen
+@OptIn(DelicateCoroutinesApi::class)
 @Composable
 fun NetprofScreen(modifier: Modifier = Modifier.padding(NETPROF_SCREEN_PADDING))
 {

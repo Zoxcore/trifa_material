@@ -3,6 +3,7 @@
 import com.zoffcc.applications.trifa.DatabasePassword
 import com.zoffcc.applications.trifa.HelperFriend
 import com.zoffcc.applications.trifa.IgnoredErrors
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -45,6 +46,8 @@ object EmojiUsage
      * Has to be called when the user has picked [emoji]. The database is
      * written in the background, so typing does not have to wait.
      */
+    // HINT: GlobalScope is wanted here, it must be saved also when the chat is closed
+    @OptIn(DelicateCoroutinesApi::class)
     @Synchronized
     fun picked(emoji: String)
     {

@@ -31,6 +31,7 @@ import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppTextButton
 import com.zoffcc.applications.trifa.utils.FilePicker.pickFileUsingDialog
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
@@ -56,7 +57,8 @@ private val BRIGHTNESS_NUMBER_WIDTH = 52.dp
 // HINT: the slider goes from -60% to +60% in steps of 5%, these are the 23 positions in between
 private const val BRIGHTNESS_SLIDER_STEPS = 23
 
-@OptIn(ExperimentalLayoutApi::class)
+// HINT: GlobalScope is wanted here, this must go on when the user leaves the screen
+@OptIn(ExperimentalLayoutApi::class, DelicateCoroutinesApi::class)
 @Composable
 fun ChatBackgroundSetting()
 {
