@@ -2592,6 +2592,10 @@ class MainActivity
                     Log.i(TAG, "receipt_message_v2_cb: tox pubkey error")
                     return
                 }
+                if (HelperMessageEdit.receipt_for_edit(toxpk, message_id_hash_as_hex_string))
+                {
+                    return
+                }
                 val m_try = orma!!.selectFromMessage().
                     msg_id_hashEq(message_id_hash_as_hex_string).
                     tox_friendpubkeyEq(toxpk).directionEq(TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value).
