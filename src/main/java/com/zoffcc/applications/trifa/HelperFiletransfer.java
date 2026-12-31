@@ -59,6 +59,23 @@ public class HelperFiletransfer {
         }
     }
 
+    /**
+     * "." and ".." are folders and not files, and an empty name is no file either.
+     * If a filename has only dots or is empty, a "_" is added in front.
+     */
+    static String no_folder_name(String filename)
+    {
+        if (filename == null)
+        {
+            return "_";
+        }
+        if (filename.replace(".", "").isEmpty())
+        {
+            return "_" + filename;
+        }
+        return filename;
+    }
+
     public static String filter_out_specials(String in)
     {
         try
@@ -165,7 +182,7 @@ public class HelperFiletransfer {
     public static String get_incoming_filetransfer_local_filename(String incoming_filename, String friend_pubkey_str)
     {
         Log.i(TAG, "get_incoming_filetransfer_local_filename:000:" + incoming_filename);
-        String result = filter_out_specials_from_filepath(incoming_filename);
+        String result = no_folder_name(filter_out_specials_from_filepath(incoming_filename));
         String wanted_full_filename_path = VFS_FILE_DIR + "/" + friend_pubkey_str;
         Log.i(TAG, "get_incoming_filetransfer_local_filename:start=" + incoming_filename + " " + result + " " +
                    wanted_full_filename_path);
