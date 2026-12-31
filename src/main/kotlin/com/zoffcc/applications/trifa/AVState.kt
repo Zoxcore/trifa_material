@@ -288,8 +288,8 @@ data class AVState(val a: Int)
         calling_state = value
         if (value != CALL_STATUS.CALL_STATUS_CALLING)
         {
-            avstatestorecallstate.video_in_popout_update(video_in_popout = false)
-            avstatestorecallstate.video_out_popout_update(video_out_popout = false)
+            avstatestorecallstate.video_in_popout_update(value = false)
+            avstatestorecallstate.video_out_popout_update(value = false)
         }
         avstatestorecallstate.update(status = value)
         Log.i(TAG, "calling_state_set:" + value)
@@ -922,8 +922,8 @@ interface AVStateStoreCallState
     val stateFlow: StateFlow<AVStateCallState>
     val state get() = stateFlow.value
     fun update(status: AVState.CALL_STATUS)
-    fun video_in_popout_update(video_in_popout: Boolean)
-    fun video_out_popout_update(video_out_popout: Boolean)
+    fun video_in_popout_update(value: Boolean)
+    fun video_out_popout_update(value: Boolean)
     fun display_av_stats(value: Boolean)
 }
 

@@ -25,7 +25,7 @@ interface GroupStore
 {
     fun add(item: GroupItem)
     fun remove(item: GroupItem)
-    fun select(pubkey: String?)
+    fun select(groupId: String?)
     fun visible(value: Boolean)
     fun clear()
     fun groupmessagefilterActive(value: Boolean)
