@@ -54,7 +54,7 @@ public class MessageEdit
     public long rcvd_timestamp = 0L; // when we got the edit, in milliseconds
 
     @Column(helpers = Column.Helpers.ALL)
-    public String = null;
+    public String text = null;
 
     @Column(helpers = Column.Helpers.ALL)
     @Nullable
