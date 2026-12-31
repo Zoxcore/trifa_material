@@ -697,7 +697,7 @@ object HelperGeneric {
                 msg_idv3_hash = m.msg_idv3_hash,
                 msg_version = m.msg_version,
                 sentTimeMs = timestamp,
-                text = msg!!, toxpk = friendPubkey.uppercase(),
+                text = msg, toxpk = friendPubkey.uppercase(),
                 trifaMsgType = TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value,
                 msgDatabaseId = row_id,
                 filename_fullpath = null)))

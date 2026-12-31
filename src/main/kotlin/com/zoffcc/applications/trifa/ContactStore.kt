@@ -162,7 +162,7 @@ fun CoroutineScope.createContactStore(): ContactStore
                     new_contacts.addAll(state.contacts)
                     var to_remove_item: ContactItem? = null
                     new_contacts.forEach { item2 ->
-                        if (item2.pubkey == update_item!!.pubkey)
+                        if (item2.pubkey == update_item.pubkey)
                         {
                             to_remove_item = item2
                         }
@@ -205,7 +205,7 @@ fun CoroutineScope.createContactStore(): ContactStore
                 var new_contacts: ArrayList<ContactItem> = ArrayList()
                 new_contacts.addAll(state.contacts)
                 new_contacts.forEach { item2 ->
-                    if (item2.pubkey == update_item!!.pubkey)
+                    if (item2.pubkey == update_item.pubkey)
                     {
                         if (!item2.ip_addr.equals(ipaddr, ignoreCase = true))
                         {

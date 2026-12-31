@@ -620,7 +620,7 @@ data class AVState(val a: Int)
 
                     audio_buffer_2!!.rewind()
                     audio_buffer_1!!.rewind()
-                    audio_buffer_2!!.put(audio_buffer_1)
+                    audio_buffer_2.put(audio_buffer_1)
                     // can we cache that? what if a friend gets deleted while in a call? and the friend number changes?
                     val friendnum = MainActivity.tox_friend_by_public_key(friendpubkey)
                     // HINT: fix me --------
@@ -635,10 +635,10 @@ data class AVState(val a: Int)
                             val f = File("/tmp/toxaudio_send.txt")
                             try
                             {
-                                audio_buffer_2!!.rewind()
+                                audio_buffer_2.rewind()
                                 val want_bytes = out_samples * 2
                                 val audio_in_byte_buffer = ByteArray(want_bytes)
-                                audio_buffer_2!![audio_in_byte_buffer, 0, want_bytes]
+                                audio_buffer_2[audio_in_byte_buffer, 0, want_bytes]
                                 f.appendBytes(audio_in_byte_buffer)
                             } catch (e: Exception)
                             {
@@ -736,9 +736,9 @@ data class AVState(val a: Int)
                     AVActivity.ffmpegav_video_buffer_2_v.rewind()
                     try
                     {
-                        video_buffer_2!!.put(AVActivity.ffmpegav_video_buffer_2_y)
-                        video_buffer_2!!.put(AVActivity.ffmpegav_video_buffer_2_u)
-                        video_buffer_2!!.put(AVActivity.ffmpegav_video_buffer_2_v)
+                        video_buffer_2.put(AVActivity.ffmpegav_video_buffer_2_y)
+                        video_buffer_2.put(AVActivity.ffmpegav_video_buffer_2_u)
+                        video_buffer_2.put(AVActivity.ffmpegav_video_buffer_2_v)
                     }
                     catch(e: Exception)
                     {
@@ -750,8 +750,8 @@ data class AVState(val a: Int)
                     val friendnum = MainActivity.tox_friend_by_public_key(friendpubkey)
                     MainActivity.toxav_video_send_frame_age(friendnum = friendnum, frame_width_px = width.toInt(), frame_height_px = height.toInt(), age_ms = pts.toInt())
 
-                    video_buffer_2!!.rewind()
-                    VideoManager.outgoingProcessor?.processFrame(video_buffer_2!!, frame_width_px, frame_height_px)
+                    video_buffer_2.rewind()
+                    VideoManager.outgoingProcessor?.processFrame(video_buffer_2, frame_width_px, frame_height_px)
                 }
 
                 // WARNING: you need to make this thread safe !!!!!
