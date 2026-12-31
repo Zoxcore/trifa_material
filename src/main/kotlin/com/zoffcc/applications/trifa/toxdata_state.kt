@@ -12,7 +12,7 @@ data class toxdata_state(
 )
 
 interface ToxDataStore {
-    fun updateToxID(t: String)
+    fun updateToxID(p: String)
     val stateFlow: StateFlow<toxdata_state>
     val state get() = stateFlow.value
 }
