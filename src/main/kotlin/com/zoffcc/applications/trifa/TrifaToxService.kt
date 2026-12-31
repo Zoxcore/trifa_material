@@ -2483,7 +2483,7 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
     {
         // @formatter:off
         val update_001 = "CREATE TABLE IF NOT EXISTS MessageEdit ( " +
-                "id INTEGER, "+
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "+
                 "tox_friendpubkey  TEXT NOT NULL, "+
                 "direction  INTEGER NOT NULL, "+
                 "alter_id_hash  TEXT NOT NULL, "+
@@ -2495,7 +2495,6 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
                 "raw_msgv2_bytes  TEXT, "+
                 "read  BOOLEAN NOT NULL DEFAULT false, "+
                 "msg_at_relay  BOOLEAN NOT NULL DEFAULT false, "+
-                "PRIMARY KEY(id AUTOINCREMENT) "+
                 ");"
         // @formatter:on
         run_multi_sql(update_001)
