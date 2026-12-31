@@ -122,6 +122,9 @@ fun AppMessageTextField(state: TextFieldState,
     )
 }
 
+// HINT: Compose wants another kind of text field here. It works in a different way,
+//       so everything that uses this would have to be changed. The old one still works
+@Suppress("DEPRECATION")
 @Composable
 fun AppOutlinedTextField(value: String,
                          onValueChange: (String) -> Unit,

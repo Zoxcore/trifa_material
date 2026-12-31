@@ -100,6 +100,9 @@ fun PasswordDialogHeader(title: String, explanation: String, large_explanation: 
  * The field for the password that is used now. It has the focus when the
  * dialog opens. Enter goes to the next field.
  */
+// HINT: Compose wants another kind of text field for passwords. It works in a different
+//       way, so all password dialogs would have to be changed. The old one still works
+@Suppress("DEPRECATION")
 @Composable
 fun CurrentPasswordField(password: String, onPasswordChange: (String) -> Unit)
 {
@@ -125,6 +128,9 @@ fun CurrentPasswordField(password: String, onPasswordChange: (String) -> Unit)
  * With [focus_when_opened] the first field has the focus when the dialog
  * opens. Enter goes to the second field, and there Enter calls [onEnter].
  */
+// HINT: Compose wants another kind of text field for passwords. It works in a different
+//       way, so all password dialogs would have to be changed. The old one still works
+@Suppress("DEPRECATION")
 @Composable
 fun NewPasswordFields(focus_when_opened: Boolean = true,
                       new_password: String,

@@ -282,6 +282,9 @@ fun UnlockDatabaseDialog(start_state: ToxStartState)
 /**
  * Draws the i18n("ui.password.unlock_title") dialog. It only uses its parameters.
  */
+// HINT: Compose wants another kind of text field for passwords. It works in a different
+//       way, so all password dialogs would have to be changed. The old one still works
+@Suppress("DEPRECATION")
 @Composable
 fun UnlockDatabaseDialogLayout(password: String,
                                error_text: String,
