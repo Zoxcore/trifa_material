@@ -225,6 +225,7 @@ public class HelperFriend {
 
     static void delete_friend_all_messages(final String friendpubkey) {
         TrifaToxService.Companion.getOrma().deleteFromMessage().tox_friendpubkeyEq(friendpubkey).execute();
+        TrifaToxService.Companion.getOrma().deleteFromMessageEdit().tox_friendpubkeyEq(friendpubkey).execute();
     }
 
     static void delete_friend(final String friend_pubkey) {

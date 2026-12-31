@@ -375,6 +375,12 @@ object HelperMessageEdit
 
         save_original_text(message)
         show_new_text(message, newest_edit.text, is_edited = true)
+
+        // HINT: the user can delete the message at the same time. Then the edits must not stay
+        if (find_message(friend_pubkey, direction, message_id_hash) == null)
+        {
+            delete_edits_of_message(message)
+        }
     }
 
     private fun show_new_text(message: Message, new_text: String, is_edited: Boolean)
@@ -389,6 +395,24 @@ object HelperMessageEdit
         }
         messagestore.send(MessageAction.EditMessageText(toxpk = message.tox_friendpubkey,
             messageId = message.id, text = new_text, is_edited = is_edited))
+    }
+
+    /**
+     * Deletes all texts of a message that was edited.
+     *
+     * HINT: always delete the message first and then the edits. See the end of use_newest_edit()
+     */
+    fun delete_edits_of_message(message: Message)
+    {
+        if (message.msg_id_hash.isNullOrEmpty())
+        {
+            return
+        }
+        orma!!.deleteFromMessageEdit()
+            .tox_friendpubkeyEq(message.tox_friendpubkey)
+            .directionEq(message.direction)
+            .alter_id_hashEq(message.msg_id_hash)
+            .execute()
     }
 
     private fun find_message(friend_pubkey: String, direction: Int, message_id_hash: String): Message?
