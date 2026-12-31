@@ -359,7 +359,7 @@ fun getListWithGroupingAndSorting(
                     rolesOrder[it.peerRole] ?: ToxVars.Tox_Group_Role.TOX_GROUP_ROLE_USER.value
                 }
                 .thenBy {
-                    it.name?.lowercase() ?: ""
+                    it.name.lowercase()
                 }
                 .thenBy {
                     //
