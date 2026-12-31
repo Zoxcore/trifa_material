@@ -183,6 +183,7 @@ class TrifaToxService
             tox_iteration_interval_ms = tox_iteration_interval()
 
             health.check_if_due()
+            HelperMessageEdit.send_new_edits()
             resend_pending_messages()
             start_queued_outgoing_filetransfers()
             refresh_friend_ip_info()
