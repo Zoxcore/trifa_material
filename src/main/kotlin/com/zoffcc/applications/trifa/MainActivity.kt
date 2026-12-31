@@ -775,6 +775,19 @@ class MainActivity
         @JvmStatic
         external fun tox_util_friend_resend_message_v2(friend_number: Long, raw_message_buffer: ByteBuffer?, raw_msg_len: Long): Int
 
+        // HINT: these 4 functions are for editing ("correcting") a message that was sent before
+        @JvmStatic
+        external fun tox_messagev2_correct_wrap(text: ByteBuffer?, text_length: Long, alter_id: ByteBuffer?, ts_sec: Long, ts_ms: Long, raw_message: ByteBuffer?, msgid: ByteBuffer?): Long
+
+        @JvmStatic
+        external fun tox_messagev2_get_message_alter_id(raw_message: ByteBuffer?, raw_message_len: Long, alter_id: ByteBuffer?): Int
+
+        @JvmStatic
+        external fun tox_util_friend_can_correct_message_v2(friend_number: Long): Int
+
+        @JvmStatic
+        external fun tox_util_friend_send_correct_message_v2(friend_number: Long, raw_message: ByteBuffer?, raw_message_len: Long): Int
+
         // --------------- Message V2 -------------
         // --------------- Message V2 -------------
         // --------------- Message V2 -------------
