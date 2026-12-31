@@ -400,7 +400,7 @@ private fun button_settings()
                     GlobalScope.launch {
                         try
                         {
-                            MainActivity.export_savedata_file_unsecure(password_hash ?: "", exportPath)
+                            MainActivity.export_savedata_file_unsecure(password_hash, exportPath)
                             SnackBarToast(i18n("ui.setting.export_ok"))
                         }
                         catch (e: Exception)

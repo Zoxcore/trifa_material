@@ -1508,7 +1508,7 @@ class MainActivity
             if (sampling_rate.toInt() != AudioSelectOutBox.SAMPLE_RATE ||
                 channels != AudioSelectOutBox.CHANNELS)
             {
-                Log.i(TAG, "android_toxav_callback_audio_receive_frame_cb_method:22:1:$sampling_rate".toString() + " " + AudioSelectOutBox.SAMPLE_RATE)
+                Log.i(TAG, "android_toxav_callback_audio_receive_frame_cb_method:22:1:$sampling_rate" + " " + AudioSelectOutBox.SAMPLE_RATE)
                 AudioSelectOutBox.change_audio_format(sampling_rate.toInt(), channels)
                 Log.i(TAG, "android_toxav_callback_audio_receive_frame_cb_method:22:2")
             }
@@ -4255,7 +4255,7 @@ class MainActivity
             m.TRIFA_MESSAGE_TYPE = TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value
             m.sent_timestamp = System.currentTimeMillis()
             m.rcvd_timestamp = System.currentTimeMillis() // since we do not have anything better assume "now"
-            m.text = (ofw.filename_wrapped + "\n" + ofw.file_size_wrapped).toString() + " bytes"
+            m.text = ofw.filename_wrapped + "\n" + ofw.file_size_wrapped + " bytes"
             m.was_synced = false
             m.path_name = ofw.filepath_wrapped
             m.file_name = ofw.filename_wrapped
