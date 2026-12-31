@@ -1,5 +1,10 @@
 
 
+import com.zoffcc.applications.trifa.ToxVars
+import count_letters_too_many
+import SplitMessage
+import MessagePart
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.TextFieldDefaults
 import com.zoffcc.applications.trifa.chat.MessagePartsInfo
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
@@ -119,6 +124,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                       sendBlocked: Boolean = false,
                       onPasteImage: (() -> Boolean)? = null,
                       max_message_bytes: Int,
+                      editing: MessageEditing? = null,
                       sendText: (String) -> Boolean)
 {
     // HINT: input_state holds the text, inputTextV is the simple way to use it
@@ -130,12 +136,32 @@ fun MessageInputField(focusRequester: FocusRequester,
     ui_test_clickable(testNamePrefix + "_message_focus") { focusRequester.requestFocus() }
     // a text that is too long for one message is sent as several messages
     val typed_text = inputTextV.text
-    val message = remember(typed_text, max_message_bytes) { split_message(typed_text, max_message_bytes) }
+    val message = remember(typed_text, max_message_bytes, editing) {
+        if (editing != null)
+        {
+            // HINT: an edit is always only one message and is never split
+            val letters_too_many = count_letters_too_many(typed_text, ToxVars.TOX_MESSAGEV2_MAX_TEXT_LENGTH)
+            SplitMessage(parts = listOf(MessagePart(typed_text, 0)), letters_too_many = letters_too_many)
+        }
+        else
+        {
+            split_message(typed_text, max_message_bytes)
+        }
+    }
+    // what the user has typed before he started to edit a message. It comes back after that
+    var text_before_edit by remember { mutableStateOf<TextFieldValue?>(null) }
     // HINT: the text stays in the field if it could not be sent, so the user
     //       does not have to type it again. If only some of the messages were
     //       sent, the rest of the text stays
     val send_typed_text: () -> Unit = {
-        if ((inputTextV.text.isNotBlank()) && (!sendBlocked))
+        if (editing != null)
+        {
+            if (inputTextV.text.isNotBlank() && (message.letters_too_many == 0) && editing.onSave(inputTextV.text))
+            {
+                editing.onCancel()
+            }
+        }
+        else if ((inputTextV.text.isNotBlank()) && (!sendBlocked))
         {
             val not_sent_text = send_text_in_parts(inputTextV.text, max_message_bytes, sendText)
             if (not_sent_text != inputTextV.text)
@@ -148,6 +174,29 @@ fun MessageInputField(focusRequester: FocusRequester,
     LaunchedEffect(chatKey)
     {
         inputTextV = TextFieldValue(text = "")
+        text_before_edit = null
+    }
+    // HINT: this must be before the reply and emoji code below. If the user stops an edit with a
+    //       reply, then first his old text comes back and after that the reply is added to it
+    LaunchedEffect(editing?.message?.id) {
+        if (editing != null)
+        {
+            if (text_before_edit == null)
+            {
+                text_before_edit = inputTextV
+            }
+            inputTextV = TextFieldValue(text = editing.message.text, selection = TextRange(editing.message.text.length))
+            focusRequester.requestFocus()
+        }
+        else
+        {
+            val old_text = text_before_edit
+            if (old_text != null)
+            {
+                inputTextV = old_text
+                text_before_edit = null
+            }
+        }
     }
     var show_emoji_popup by remember { mutableStateOf(false) }
 
@@ -224,7 +273,17 @@ fun MessageInputField(focusRequester: FocusRequester,
     {
         send_label = send_label + " " + message.parts.size
     }
+    var send_icon = Icons.AutoMirrored.Filled.Send
+    if (editing != null)
+    {
+        send_label = i18n("ui.save")
+        send_icon = Icons.Filled.Check
+    }
     Column(modifier = Modifier.fillMaxWidth()) {
+    if (editing != null)
+    {
+        EditMessageBar(message = editing.message, onCancel = editing.onCancel)
+    }
     MessagePartsInfo(message = message, background = style.background)
     AppMessageTextField(
         state = input_state,
@@ -238,6 +297,11 @@ fun MessageInputField(focusRequester: FocusRequester,
                     // HINT: first the keys of the emoji popup. If it is open, Enter
                     //       takes the emoji and does not send the message
                     handle_emoji_key(it, inputTextV, emoji_state, pick_emoji) -> true
+
+                    ((editing != null) && it.key == Key.Escape && it.type == KeyEventType.KeyDown) -> {
+                        editing.onCancel()
+                        true
+                    }
 
                     ((onPasteImage != null) && it.isCtrlPressed && it.key == Key.V && it.type == KeyEventType.KeyDown) -> {
                         // HINT: true means a picture from the clipboard was sent, so the key is used up
@@ -302,7 +366,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                     verticalAlignment = Alignment.CenterVertically,
                         ) {
                         Icon(
-                            imageVector = Icons.AutoMirrored.Filled.Send,
+                            imageVector = send_icon,
                             contentDescription = i18n("ui.send"),
                             tint = send_icon_color
                         )
