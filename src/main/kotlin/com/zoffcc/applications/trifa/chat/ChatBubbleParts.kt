@@ -773,6 +773,7 @@ fun BoxScope.HoverMessageActionBar(visible: Boolean,
                                    onEmojiSelected: (String) -> Unit,
                                    onCopySelected: () -> Unit,
                                    onReplySelected: () -> Unit,
+                                   onEditSelected: (() -> Unit)?,
                                    onDeleteSelected: () -> Unit,
                                    onDismiss: () -> Unit)
 {
@@ -789,6 +790,7 @@ fun BoxScope.HoverMessageActionBar(visible: Boolean,
                     onEmojiSelected = onEmojiSelected,
                     onCopySelected = onCopySelected,
                     onReplySelected = onReplySelected,
+                    onEditSelected = onEditSelected,
                     onDeleteSelected = onDeleteSelected,
                     onDismiss = onDismiss
                 )
