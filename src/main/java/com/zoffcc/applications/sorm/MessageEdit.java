@@ -46,7 +46,7 @@ public class MessageEdit
     public long rcvd_timestamp = 0L; // when we got the edit, in milliseconds
 
     @Column(indexed = true, helpers = Column.Helpers.ALL)
-    public String _;
+    public String text = null;
 
     @Column(indexed = true, helpers = Column.Helpers.ALL)
     public String raw_msgv2_bytes = null; // to send the edit again, NULL for received edits
@@ -68,7 +68,7 @@ public class MessageEdit
         out.ts_sec = in.ts_sec;
         out.ts_ms = in.ts_ms;
         out.rcvd_timestamp = in.rcvd_timestamp;
-        out._ = in._;
+        out.text = in.text;
         out.raw_msgv2_bytes = in.raw_msgv2_bytes;
         out.read = in.read;
         out.msg_at_relay = in.msg_at_relay;
@@ -79,7 +79,7 @@ public class MessageEdit
     @Override
     public String toString()
     {
-        return "id=" + id + ", tox_friendpubkey=" + tox_friendpubkey + ", direction=" + direction + ", alter_id_hash=" + alter_id_hash + ", msg_id_hash=" + msg_id_hash + ", ts_sec=" + ts_sec + ", ts_ms=" + ts_ms + ", rcvd_timestamp=" + rcvd_timestamp + ", _=" + _ + ", raw_msgv2_bytes=" + raw_msgv2_bytes + ", read=" + read + ", msg_at_relay=" + msg_at_relay;
+        return "id=" + id + ", tox_friendpubkey=" + tox_friendpubkey + ", direction=" + direction + ", alter_id_hash=" + alter_id_hash + ", msg_id_hash=" + msg_id_hash + ", ts_sec=" + ts_sec + ", ts_ms=" + ts_ms + ", rcvd_timestamp=" + rcvd_timestamp + ", text=" + text + ", raw_msgv2_bytes=" + raw_msgv2_bytes + ", read=" + read + ", msg_at_relay=" + msg_at_relay;
     }
 
 
@@ -190,7 +190,7 @@ public class MessageEdit
                 if (selectAll || selectedCols.contains("ts_sec".toLowerCase())) out.ts_sec = rs.getLong("ts_sec");
                 if (selectAll || selectedCols.contains("ts_ms".toLowerCase())) out.ts_ms = rs.getLong("ts_ms");
                 if (selectAll || selectedCols.contains("rcvd_timestamp".toLowerCase())) out.rcvd_timestamp = rs.getLong("rcvd_timestamp");
-                if (selectAll || selectedCols.contains("_".toLowerCase())) out._ = rs.getString("_");
+                if (selectAll || selectedCols.contains("text".toLowerCase())) out.text = rs.getString("text");
                 if (selectAll || selectedCols.contains("raw_msgv2_bytes".toLowerCase())) out.raw_msgv2_bytes = rs.getString("raw_msgv2_bytes");
                 if (selectAll || selectedCols.contains("read".toLowerCase())) out.read = rs.getBoolean("read");
                 if (selectAll || selectedCols.contains("msg_at_relay".toLowerCase())) out.msg_at_relay = rs.getBoolean("msg_at_relay");
@@ -262,7 +262,7 @@ public class MessageEdit
                     + ",\"ts_sec\""
                     + ",\"ts_ms\""
                     + ",\"rcvd_timestamp\""
-                    + ",\"_\""
+                    + ",\"text\""
                     + ",\"raw_msgv2_bytes\""
                     + ",\"read\""
                     + ",\"msg_at_relay\""
@@ -292,7 +292,7 @@ public class MessageEdit
             insert_pstmt.setLong(5, this.ts_sec);
             insert_pstmt.setLong(6, this.ts_ms);
             insert_pstmt.setLong(7, this.rcvd_timestamp);
-            insert_pstmt.setString(8, this._);
+            insert_pstmt.setString(8, this.text);
             insert_pstmt.setString(9, this.raw_msgv2_bytes);
             insert_pstmt.setBoolean(10, this.read);
             insert_pstmt.setBoolean(11, this.msg_at_relay);
@@ -635,7 +635,7 @@ public class MessageEdit
         return this;
     }
 
-    public MessageEdit _(String _)
+    public MessageEdit text(String text)
     {
         if (this.sql_set.equals(""))
         {
@@ -645,8 +645,8 @@ public class MessageEdit
         {
             this.sql_set = this.sql_set + " , ";
         }
-        this.sql_set = this.sql_set + " \"_\"=?" + (BINDVAR_OFFSET_SET + bind_set_count) + " ";
-        bind_set_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, _));
+        this.sql_set = this.sql_set + " \"text\"=?" + (BINDVAR_OFFSET_SET + bind_set_count) + " ";
+        bind_set_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, text));
         bind_set_count++;
         return this;
     }
@@ -1183,46 +1183,46 @@ public class MessageEdit
         return this;
     }
 
-    public MessageEdit _Eq(String _)
+    public MessageEdit textEq(String text)
     {
-        this.sql_where = this.sql_where + " and \"_\"=?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ";
-        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, _));
+        this.sql_where = this.sql_where + " and \"text\"=?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ";
+        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, text));
         bind_where_count++;
         return this;
     }
 
-    public MessageEdit _NotEq(String _)
+    public MessageEdit textNotEq(String text)
     {
-        this.sql_where = this.sql_where + " and \"_\"<>?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ";
-        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, _));
+        this.sql_where = this.sql_where + " and \"text\"<>?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ";
+        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, text));
         bind_where_count++;
         return this;
     }
 
-    public MessageEdit _IsNull()
+    public MessageEdit textIsNull()
     {
-        this.sql_where = this.sql_where + " and \"_\" IS NULL ";
+        this.sql_where = this.sql_where + " and \"text\" IS NULL ";
         return this;
     }
 
-    public MessageEdit _IsNotNull()
+    public MessageEdit textIsNotNull()
     {
-        this.sql_where = this.sql_where + " and \"_\" IS NOT NULL ";
+        this.sql_where = this.sql_where + " and \"text\" IS NOT NULL ";
         return this;
     }
 
-    public MessageEdit _Like(String _)
+    public MessageEdit textLike(String text)
     {
-        this.sql_where = this.sql_where + " and \"_\" LIKE ?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ESCAPE '\\' ";
-        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, _));
+        this.sql_where = this.sql_where + " and \"text\" LIKE ?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ESCAPE '\\' ";
+        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, text));
         bind_where_count++;
         return this;
     }
 
-    public MessageEdit _NotLike(String _)
+    public MessageEdit textNotLike(String text)
     {
-        this.sql_where = this.sql_where + " and \"_\" NOT LIKE ?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ESCAPE '\\' ";
-        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, _));
+        this.sql_where = this.sql_where + " and \"text\" NOT LIKE ?" + (BINDVAR_OFFSET_WHERE + bind_where_count) + " ESCAPE '\\' ";
+        bind_where_vars.add(new OrmaBindvar(BINDVAR_TYPE_String, text));
         bind_where_count++;
         return this;
     }
@@ -1553,7 +1553,7 @@ public class MessageEdit
         return this;
     }
 
-    public MessageEdit orderBy_Asc()
+    public MessageEdit orderByTextAsc()
     {
         if (this.sql_orderby.equals(""))
         {
@@ -1563,11 +1563,11 @@ public class MessageEdit
         {
             this.sql_orderby = this.sql_orderby + " , ";
         }
-        this.sql_orderby = this.sql_orderby + " \"_\" ASC ";
+        this.sql_orderby = this.sql_orderby + " \"text\" ASC ";
         return this;
     }
 
-    public MessageEdit orderBy_Desc()
+    public MessageEdit orderByTextDesc()
     {
         if (this.sql_orderby.equals(""))
         {
@@ -1577,7 +1577,7 @@ public class MessageEdit
         {
             this.sql_orderby = this.sql_orderby + " , ";
         }
-        this.sql_orderby = this.sql_orderby + " \"_\" DESC ";
+        this.sql_orderby = this.sql_orderby + " \"text\" DESC ";
         return this;
     }
 
