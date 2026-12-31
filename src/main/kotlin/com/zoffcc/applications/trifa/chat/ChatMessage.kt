@@ -1,6 +1,5 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
-import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -77,11 +76,7 @@ fun ChatMessage(isMyMessage: Boolean,
         time_line = {
             if (message.is_edited)
             {
-                AppText(
-                    text = i18n("ui.bubble.edited"),
-                    style = message_time_style(),
-                    color = AppTheme.colors.chat.time_text
-                )
+                EditedMark(message)
                 Spacer(modifier = Modifier.width(EDITED_MARK_GAP))
             }
             MessageTimeText(

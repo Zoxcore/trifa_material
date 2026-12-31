@@ -440,6 +440,39 @@ object HelperMessageEdit
         return EditedMessages(edits ?: emptyList())
     }
 
+    /** One text of an edited message, for the window with the older texts. */
+    class MessageTextVersion(val text: String, val timeMs: Long, val is_original: Boolean, val is_delivered: Boolean)
+
+    /** All texts that this message ever had, the newest first. */
+    fun find_all_texts(message_db_id: Long): List<MessageTextVersion>
+    {
+        try
+        {
+            val message = orma!!.selectFromMessage().idEq(message_db_id).toList()?.firstOrNull() ?: return emptyList()
+            val edits = orma!!.selectFromMessageEdit()
+                .tox_friendpubkeyEq(message.tox_friendpubkey)
+                .directionEq(message.direction)
+                .alter_id_hashEq(message.msg_id_hash)
+                .orderByTs_secDesc().orderByTs_msDesc().orderByIdDesc()
+                .toList() ?: return emptyList()
+            // HINT: the original is always the oldest, also if the clock of the sender was wrong
+            val (originals, newer) = edits.partition { it.msg_id_hash == it.alter_id_hash }
+            return (newer + originals).map { edit ->
+                MessageTextVersion(
+                    text = edit.text,
+                    timeMs = (edit.ts_sec * 1000) + edit.ts_ms,
+                    is_original = (edit.msg_id_hash == edit.alter_id_hash),
+                    is_delivered = (edit.direction == DIRECTION_RECEIVED) || edit.read
+                )
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageEdit.kt:find_all_texts", e)
+            return emptyList()
+        }
+    }
+
     /** Before the text of a message is changed for the first time, the original text is saved. */
     private fun save_original_text(message: Message)
     {
