@@ -316,10 +316,17 @@ fun MessageTimeText(time_text: String, tooltip: String, text_color: Color = AppT
         AppText(
             text = time_text,
             textAlign = TextAlign.End,
-            style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified),
+            style = message_time_style(),
             color = text_color
         )
     }
+}
+
+/** How the small texts in the time line of a bubble look. */
+@Composable
+fun message_time_style(): TextStyle
+{
+    return AppTheme.type.subtitle.copy(fontSize = AppTheme.text.very_small, lineHeight = TextUnit.Unspecified)
 }
 
 /**

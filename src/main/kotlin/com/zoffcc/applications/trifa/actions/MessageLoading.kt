@@ -1,5 +1,6 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.HelperMessageEdit
 import com.zoffcc.applications.trifa.IgnoredErrors
 import com.zoffcc.applications.sorm.GroupMessage
 import com.zoffcc.applications.sorm.Message
@@ -80,6 +81,7 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                 orderBySent_timestampAsc().toList()
             }
             val older_messages_count = count_older_messages(messages.size, full_history, MAX_ONE_ON_ONE_MESSAGES_TO_SHOW)
+            val edited_messages = HelperMessageEdit.find_edited_messages(toxpk)
             messages
                 .drop(older_messages_count)
                 .forEach() {
@@ -101,7 +103,8 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                             sentTimeMs = it.sent_timestamp,
                             text = it.text, toxpk = it.tox_friendpubkey.uppercase(),
                             trifaMsgType = it.TRIFA_MESSAGE_TYPE, msgDatabaseId = it.id,
-                            filename_fullpath = it.filename_fullpath, file_state = it.state))
+                            filename_fullpath = it.filename_fullpath, file_state = it.state,
+                            is_edited = edited_messages.is_edited(it)))
                     }
                     TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value ->
                     {
@@ -116,7 +119,8 @@ fun load_messages_for_friend(selectedContactPubkey: String?, full_history: Boole
                             msg_version = it.msg_version,
                             text = it.text, toxpk = it.tox_friendpubkey.uppercase(),
                             trifaMsgType = it.TRIFA_MESSAGE_TYPE, msgDatabaseId = it.id,
-                            filename_fullpath = it.filename_fullpath, file_state = it.state))
+                            filename_fullpath = it.filename_fullpath, file_state = it.state,
+                            is_edited = edited_messages.is_edited(it)))
                     }
                     else ->
                     {
