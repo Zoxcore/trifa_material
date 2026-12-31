@@ -124,16 +124,27 @@ public class HardTests
         File temp_dir = new File(output_dir, "tmp");
         temp_dir.mkdirs();
 
-        ExecutorService workers = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors());
+        List<HardTest> normal_tests = new ArrayList<>();
+        List<HardTest> two_clients_tests = new ArrayList<>();
         for (HardTest test : make_test_list())
         {
-            if (test.name().contains(filter))
+            if (!test.name().contains(filter))
             {
-                workers.execute(() -> run_in_new_process(test, output_dir));
+                continue;
+            }
+            if (test.class_name.equals("TestHardTwoClients"))
+            {
+                two_clients_tests.add(test);
+            }
+            else
+            {
+                normal_tests.add(test);
             }
         }
-        workers.shutdown();
-        workers.awaitTermination(2, TimeUnit.HOURS);
+        run_tests(normal_tests, Runtime.getRuntime().availableProcessors(), output_dir);
+        // HINT: one after the other. At the same time the clients of different tests would find each
+        //       other, and lose their connection when the other test ends
+        run_tests(two_clients_tests, 1, output_dir);
 
         System.out.println("\n========================================");
         System.out.println(" HARD TEST SUMMARY");
@@ -149,6 +160,20 @@ public class HardTests
         {
             System.exit(1);
         }
+    }
+
+    /**
+     * Runs all these tests, "how_many_at_once" at the same time, and waits until they are done.
+     */
+    private static void run_tests(List<HardTest> tests, int how_many_at_once, File output_dir) throws Exception
+    {
+        ExecutorService workers = Executors.newFixedThreadPool(how_many_at_once);
+        for (HardTest test : tests)
+        {
+            workers.execute(() -> run_in_new_process(test, output_dir));
+        }
+        workers.shutdown();
+        workers.awaitTermination(2, TimeUnit.HOURS);
     }
 
     private static void run_in_new_process(HardTest test, File output_dir)
