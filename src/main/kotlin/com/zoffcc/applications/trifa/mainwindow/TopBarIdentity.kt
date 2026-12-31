@@ -218,6 +218,9 @@ fun SaveDataPath()
  * no box of its own, the card around it is the box.
  * It only uses its parameters.
  */
+// HINT: Compose wants another kind of text field here. It works in a different way,
+//       so everything that uses this would have to be changed. The old one still works
+@Suppress("DEPRECATION")
 @Composable
 fun TopBarIdentityLineLayout(icon: ImageVector,
                              value: String,
