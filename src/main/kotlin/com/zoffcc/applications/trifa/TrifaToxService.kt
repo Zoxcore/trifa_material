@@ -757,7 +757,8 @@ class TrifaToxService
 
                                 if (!tox_a_queue_stop_trigger)
                                 {
-                                    val buf: ByteArray = tox_audio_in_queue.poll()
+                                    // HINT: null if another thread has emptied the queue just now
+                                    val buf: ByteArray? = tox_audio_in_queue.poll()
                                     if (buf != null)
                                     {
                                         try
@@ -903,7 +904,8 @@ class TrifaToxService
 
                                 if (!audio_queue_play_trigger)
                                 {
-                                    val buf: ByteArray = ngc_audio_in_queue.poll()
+                                    // HINT: null if another thread has emptied the queue just now
+                                    val buf: ByteArray? = ngc_audio_in_queue.poll()
                                     if (buf != null)
                                     {
                                         if ((sampling_rate != AudioSelectOutBox.SAMPLE_RATE) ||
