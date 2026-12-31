@@ -1,5 +1,11 @@
 @file:Suppress("FunctionName", "LocalVariableName")
 
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.material3.Icon
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.Icons
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.background
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -133,5 +139,38 @@ private fun TextVersion(text_version: HelperMessageEdit.MessageTextVersion, is_n
     Column {
         AppText(text = info_text, fontSize = AppTheme.text.caption, color = AppTheme.colors.base.text_soft)
         AppText(text = text_version.text, style = AppTheme.type.body, color = MaterialTheme.colorScheme.onSurface)
+    }
+}
+
+/**
+ * The user is changing the text of this message in the input field.
+ * [onSave] gets the new text and returns false if it can not be used.
+ */
+class MessageEditing(val message: UIMessage, val onSave: (String) -> Boolean, val onCancel: () -> Unit)
+
+/** The line above the input field while a message is edited. The button at the end cancels. */
+@Composable
+fun EditMessageBar(message: UIMessage, onCancel: () -> Unit)
+{
+    Row(
+        modifier = Modifier.fillMaxWidth()
+            .background(MaterialTheme.colorScheme.secondaryContainer)
+            .padding(horizontal = AppTheme.spacing.large, vertical = AppTheme.spacing.extra_small),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppText(
+            text = i18n("ui.edit.title") + ": " + message.text.replace("\n", " "),
+            fontSize = AppTheme.text.caption,
+            color = MaterialTheme.colorScheme.onSecondaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f)
+        )
+        Icon(
+            imageVector = Icons.Filled.Close,
+            contentDescription = i18n("ui.cancel"),
+            tint = MaterialTheme.colorScheme.onSecondaryContainer,
+            modifier = Modifier.clickable(onClick = ui_test_clickable("friend_edit_cancel", onCancel))
+        )
     }
 }
