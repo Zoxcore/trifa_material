@@ -183,7 +183,8 @@ fun SettingDetails()
 private fun own_capabilities()
 {
     val capabilities = remember { TOX_CAPABILITY_DECODE_TO_STRING(TOX_CAPABILITY_DECODE(tox_self_get_capabilities())) }
-    SettingsInfoBlock("Capabilities: " + capabilities)
+    // HINT: the names in this text have spaces between them
+    SettingsTagsBox(label = "Capabilities", tags = capabilities.split(" ").filter { it.isNotEmpty() })
 }
 
 @Composable

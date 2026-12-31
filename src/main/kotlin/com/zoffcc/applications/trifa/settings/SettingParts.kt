@@ -71,6 +71,10 @@ private val SETTINGS_ROW_BUTTON_GAP = 8.dp
 private val SETTINGS_FIELD_ROW_MIN_WIDTH = 760.dp
 private val SETTINGS_FIELD_ROW_PADDING_VERTICAL = 6.dp
 private val SETTINGS_FIELD_LABEL_PADDING = 4.dp
+private val SETTINGS_TAGS_BOX_PADDING = 12.dp
+private val SETTINGS_TAG_GAP = 8.dp
+private val SETTINGS_TAG_PADDING_HORIZONTAL = 10.dp
+private val SETTINGS_TAG_PADDING_VERTICAL = 4.dp
 // HINT: free space below a group of settings
 private val SETTINGS_GROUP_GAP = 20.dp
 private val SETTINGS_GROUP_END_PADDING = 22.dp
@@ -227,6 +231,56 @@ fun SettingsInfoBlock(text: String)
 }
 
 /**
+ * A box with some short words, each on its own small background. It looks like a
+ * text field, but the user can only mark and copy the words.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun SettingsTagsBox(label: String, tags: List<String>)
+{
+    Column(Modifier.fillMaxWidth()
+        .padding(horizontal = DETAIL_ITEM_INNER_PADDING, vertical = SETTINGS_FIELD_ROW_PADDING_VERTICAL)) {
+        SettingsFieldLabel(label)
+        SelectionContainer {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(SETTINGS_TAG_GAP),
+                verticalArrangement = Arrangement.spacedBy(SETTINGS_TAG_GAP),
+                modifier = Modifier.fillMaxWidth()
+                    .clip(AppTheme.shapes.field)
+                    .background(AppTheme.colors.base.text_field_background)
+                    .border(AppTheme.sizes.border_thin, MaterialTheme.colorScheme.outlineVariant, AppTheme.shapes.field)
+                    .padding(SETTINGS_TAGS_BOX_PADDING)
+            ) {
+                for (tag in tags)
+                {
+                    AppText(
+                        text = tag,
+                        style = AppTheme.type.body_small,
+                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                        modifier = Modifier
+                            .clip(AppTheme.shapes.pill)
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .padding(horizontal = SETTINGS_TAG_PADDING_HORIZONTAL, vertical = SETTINGS_TAG_PADDING_VERTICAL)
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The small text above a field. */
+@Composable
+private fun SettingsFieldLabel(label: String)
+{
+    AppText(
+        text = label,
+        style = AppTheme.type.body_small,
+        color = AppTheme.colors.base.text_soft,
+        modifier = Modifier.padding(bottom = SETTINGS_FIELD_LABEL_PADDING)
+    )
+}
+
+/**
  * A setting that is switched on or off.
  */
 @Composable
@@ -297,12 +351,7 @@ fun SettingsTextFieldRow(value: String,
         .padding(horizontal = DETAIL_ITEM_INNER_PADDING, vertical = SETTINGS_FIELD_ROW_PADDING_VERTICAL)) {
         if (label.isNotEmpty())
         {
-            AppText(
-                text = label,
-                style = AppTheme.type.body_small,
-                color = AppTheme.colors.base.text_soft,
-                modifier = Modifier.padding(bottom = SETTINGS_FIELD_LABEL_PADDING)
-            )
+            SettingsFieldLabel(label)
         }
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             if (maxWidth >= SETTINGS_FIELD_ROW_MIN_WIDTH)
