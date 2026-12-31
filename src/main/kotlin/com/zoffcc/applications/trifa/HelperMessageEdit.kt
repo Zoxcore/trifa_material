@@ -117,7 +117,7 @@ object HelperMessageEdit
         if (message.msg_id_hash.isNullOrEmpty())
         {
             // the message was not sent yet, so just send it with the new text later
-            show_new_text(message, new_text.text)
+            show_new_text(message, new_text.text, is_edited = false)
             return
         }
 
@@ -372,14 +372,14 @@ object HelperMessageEdit
         val newest_edit = find_newest_edit(friend_pubkey, direction, message_id_hash) ?: return
 
         save_original_text(message)
-        show_new_text(message, newest_edit.text)
+        show_new_text(message, newest_edit.text, is_edited = true)
     }
 
-    private fun show_new_text(message: Message, new_text: String)
+    private fun show_new_text(message: Message, new_text: String, is_edited: Boolean)
     {
         orma!!.updateMessage().idEq(message.id).text(new_text).execute()
         messagestore.send(MessageAction.EditMessageText(toxpk = message.tox_friendpubkey,
-            messageId = message.id, text = new_text))
+            messageId = message.id, text = new_text, is_edited = is_edited))
     }
 
     private fun find_message(friend_pubkey: String, direction: Int, message_id_hash: String): Message?
@@ -404,6 +404,40 @@ object HelperMessageEdit
             .orderByTs_secDesc().orderByTs_msDesc().orderByIdDesc()
             .limit(1)
             .toList()?.firstOrNull()
+    }
+
+    /**
+     * All messages of a friend that were edited. Use is_edited() to ask for one message.
+     * It is only one question to the database for the whole chat.
+     */
+    class EditedMessages(edits: List<MessageEdit>)
+    {
+        private val received = edits.filter { it.direction == DIRECTION_RECEIVED }.map { it.alter_id_hash }.toSet()
+        private val sent = edits.filter { it.direction == DIRECTION_SENT }.map { it.alter_id_hash }.toSet()
+
+        fun is_edited(message: Message): Boolean
+        {
+            if (message.direction == DIRECTION_SENT)
+            {
+                return message.msg_id_hash in sent
+            }
+            return message.msg_id_hash in received
+        }
+    }
+
+    fun find_edited_messages(friend_pubkey: String): EditedMessages
+    {
+        var edits: List<MessageEdit>? = null
+        try
+        {
+            edits = orma!!.selectFromMessageEdit().tox_friendpubkeyEq(friend_pubkey)
+                .toList(arrayOf("direction", "alter_id_hash"))
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageEdit.kt:find_edited_messages", e)
+        }
+        return EditedMessages(edits ?: emptyList())
     }
 
     /** Before the text of a message is changed for the first time, the original text is saved. */

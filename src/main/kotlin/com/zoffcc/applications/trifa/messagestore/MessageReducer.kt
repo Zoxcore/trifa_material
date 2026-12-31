@@ -20,7 +20,7 @@ sealed interface MessageAction
     data class ReceiveMessage(val message: UIMessage) : MessageAction
     data class UpdateMessage(val message_db: Message, val filetransfer_db: Filetransfer?) : MessageAction
     data class UpdateTextMessage(val message_db: Message) : MessageAction
-    data class EditMessageText(val toxpk: String, val messageId: Long, val text: String) : MessageAction
+    data class EditMessageText(val toxpk: String, val messageId: Long, val text: String, val is_edited: Boolean) : MessageAction
     data class DeleteMessage(val messageId: Long) : MessageAction
     data class DeleteAllMessagesForPubkey(val ContactPubkey: String) : MessageAction
     data class Clear(val dummy: Int) : MessageAction
@@ -141,7 +141,8 @@ fun chatReducer(state: MessageState, action: MessageAction): MessageState {
                 val item_position = messages.indexOfFirst { it.id == action.messageId }
                 if (item_position != -1)
                 {
-                    messages[item_position] = messages[item_position].copy(text = action.text)
+                    messages[item_position] = messages[item_position].copy(text = action.text,
+                        is_edited = action.is_edited)
                 }
             }
             is MessageAction.DeleteMessage -> {

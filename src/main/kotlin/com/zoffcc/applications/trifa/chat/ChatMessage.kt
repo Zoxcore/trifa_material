@@ -1,5 +1,6 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -36,6 +37,7 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
  */
 
 private val CHECKMARK_GAP = 4.dp
+private val EDITED_MARK_GAP = 4.dp
 // HINT: the second check mark of "delivered and confirmed" is moved to the right by this part of its size
 private const val DOUBLE_CHECKMARK_SHIFT = 0.4f
 private const val MILLIS_PER_SECOND_FLOAT = 1000f
@@ -73,6 +75,15 @@ fun ChatMessage(isMyMessage: Boolean,
         onDelete = { onDeleteSelected(message) },
         onEmoji = { emoji -> onEmojiSelected(message, emoji) },
         time_line = {
+            if (message.is_edited)
+            {
+                AppText(
+                    text = i18n("ui.bubble.edited"),
+                    style = message_time_style(),
+                    color = AppTheme.colors.chat.time_text
+                )
+                Spacer(modifier = Modifier.width(EDITED_MARK_GAP))
+            }
             MessageTimeText(
                 time_text = timeToString(message.timeMs),
                 tooltip = friend_message_time_tooltip(message, msg_version_int)
