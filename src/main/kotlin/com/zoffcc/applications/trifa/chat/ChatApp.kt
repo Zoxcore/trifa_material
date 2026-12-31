@@ -1,6 +1,7 @@
 @file:OptIn(ExperimentalComposeUiApi::class)
 @file:Suppress("FunctionName", "SpellCheckingInspection", "LocalVariableName", "ConvertToStringTemplate")
 
+import com.zoffcc.applications.trifa.HelperMessageEdit
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppChatBackground
 import com.zoffcc.applications.trifa.design.components.AppIconButton
@@ -242,7 +243,14 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     emojiingTo = activeEmojiTarget,
                                     emojiText = activeEmojiText,
                                     onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null },
-                                    editing = message_editing(activeEditTarget) { activeEditTarget = null }
+                                    editing = message_editing(activeEditTarget) { activeEditTarget = null },
+                                    onEditLastMessage = {
+                                        val last_message = messagestore.state.messages.lastOrNull { it.user == myUser }
+                                        if ((last_message != null) && HelperMessageEdit.can_edit_message(last_message.id))
+                                        {
+                                            activeEditTarget = last_message
+                                        }
+                                    }
                                 ) { text ->
                                     val was_sent = send_friend_chat_text(selectedContactPubkey, text)
                                     if (was_sent)

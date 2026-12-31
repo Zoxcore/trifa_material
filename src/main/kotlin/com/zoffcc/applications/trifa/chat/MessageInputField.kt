@@ -125,6 +125,7 @@ fun MessageInputField(focusRequester: FocusRequester,
                       onPasteImage: (() -> Boolean)? = null,
                       max_message_bytes: Int,
                       editing: MessageEditing? = null,
+                      onEditLastMessage: () -> Unit = {},
                       sendText: (String) -> Boolean)
 {
     // HINT: input_state holds the text, inputTextV is the simple way to use it
@@ -300,6 +301,13 @@ fun MessageInputField(focusRequester: FocusRequester,
 
                     ((editing != null) && it.key == Key.Escape && it.type == KeyEventType.KeyDown) -> {
                         editing.onCancel()
+                        true
+                    }
+
+                    // HINT: only in the empty field, otherwise this key moves the cursor
+                    (inputTextV.text.isEmpty() && (editing == null) && !it.isShiftPressed && !it.isCtrlPressed && !it.isAltPressed &&
+                            it.key == Key.DirectionUp && it.type == KeyEventType.KeyDown) -> {
+                        onEditLastMessage()
                         true
                     }
 
