@@ -683,6 +683,9 @@ class MainActivity
         external fun tox_friend_get_capabilities(friend_number: Long): Long
 
         @JvmStatic
+        external fun tox_self_get_capabilities(): Long
+
+        @JvmStatic
         external fun tox_self_get_friend_list(): LongArray?
 
         @JvmStatic
