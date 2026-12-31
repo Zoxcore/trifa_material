@@ -5,6 +5,7 @@ package com.zoffcc.applications.trifa
 import MessageAction
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.sorm.MessageEdit
+import com.zoffcc.applications.trifa.HelperFriend.send_friend_msg_receipt_v2_wrapper
 import com.zoffcc.applications.trifa.HelperGeneric.bytesToHex
 import com.zoffcc.applications.trifa.HelperGeneric.bytebuffer_to_hexstring
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_message_alter_id
@@ -78,6 +79,14 @@ object HelperMessageEdit
             IgnoredErrors.log("HelperMessageEdit.kt:receive_edit", e)
             return false
         }
+    }
+
+    /** Tells the friend that we have his edit. If he is offline he gets the receipt when he sends it again. */
+    fun send_edit_receipt(friend_number: Long, raw_message: ByteArray)
+    {
+        val edit_id = ByteBuffer.allocateDirect(ToxVars.TOX_HASH_LENGTH)
+        edit_id.put(raw_message, 0, ToxVars.TOX_HASH_LENGTH)
+        send_friend_msg_receipt_v2_wrapper(friend_number, 1, edit_id, System.currentTimeMillis() / 1000)
     }
 
     /**
