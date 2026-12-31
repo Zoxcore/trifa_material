@@ -189,6 +189,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                     var activeReplyTarget by remember { mutableStateOf<UIMessage?>(null) }
                     var activeEmojiTarget by remember { mutableStateOf<UIMessage?>(null) }
                     var activeEmojiText by remember { mutableStateOf<String?>(null) }
+                    // HINT: starts again with null when another friend is selected
+                    var activeEditTarget by remember(selectedContactPubkey) { mutableStateOf<UIMessage?>(null) }
 
                     FileDropArea(
                         key = selectedContactPubkey,
@@ -201,9 +203,14 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                     ) {
                         Messages(ui_scale = ui_scale, selectedContactPubkey = selectedContactPubkey,
                             onReplySelected = { chosenMessage ->
+                                activeEditTarget = null
                                 activeReplyTarget = chosenMessage
                             },
                             onDeleteSelected = { chosenMessage ->
+                                if (activeEditTarget?.id == chosenMessage.id)
+                                {
+                                    activeEditTarget = null
+                                }
                                 messagestore.remove(chosenMessage.id)
                                 GlobalScope.launch(context = Dispatchers.IO, block = {
                                     // HINT: if the database delete fails the message is only gone from the screen and comes back when the chat is opened again
@@ -211,9 +218,13 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                 })
                             },
                             onEmojiSelected = { chosenMessage, emoji_text ->
+                                activeEditTarget = null
                                 activeEmojiTarget = chosenMessage
                                 activeEmojiText = emoji_text
                             },
+                            onEditSelected = { chosenMessage ->
+                                activeEditTarget = chosenMessage
+                            }
                         )
                     }
                     // HINT: the row has the background color and the buttons stand at its
@@ -230,7 +241,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     onCancelReply = { activeReplyTarget = null },
                                     emojiingTo = activeEmojiTarget,
                                     emojiText = activeEmojiText,
-                                    onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null }
+                                    onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null },
+                                    editing = message_editing(activeEditTarget) { activeEditTarget = null }
                                 ) { text ->
                                     val was_sent = send_friend_chat_text(selectedContactPubkey, text)
                                     if (was_sent)

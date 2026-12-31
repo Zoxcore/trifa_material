@@ -1,5 +1,6 @@
 @file:Suppress("unused", "LocalVariableName", "PropertyName", "ClassName", "FunctionName", "SpellCheckingInspection")
 
+import com.zoffcc.applications.trifa.HelperMessageEdit
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -51,7 +52,8 @@ fun ChatMessage(isMyMessage: Boolean,
                        isLastInCluster: Boolean = true,
                        onReplySelected: (UIMessage) -> Unit,
                        onDeleteSelected: (UIMessage) -> Unit,
-                       onEmojiSelected: (UIMessage, String) -> Unit
+                       onEmojiSelected: (UIMessage, String) -> Unit,
+                       onEditSelected: (UIMessage) -> Unit
 ) {
     var bubble_color = AppTheme.colors.chat.others_message
     if (isMyMessage)
@@ -73,6 +75,8 @@ fun ChatMessage(isMyMessage: Boolean,
         onReply = { onReplySelected(message) },
         onDelete = { onDeleteSelected(message) },
         onEmoji = { emoji -> onEmojiSelected(message, emoji) },
+        onEdit = { onEditSelected(message) },
+        can_edit = { HelperMessageEdit.can_edit_message(message.id) },
         time_line = {
             if (message.is_edited)
             {

@@ -28,7 +28,8 @@ import androidx.compose.ui.unit.dp
 internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
                       onReplySelected: (UIMessage) -> Unit,
                       onDeleteSelected: (UIMessage) -> Unit,
-                      onEmojiSelected: (UIMessage, String) -> Unit)
+                      onEmojiSelected: (UIMessage, String) -> Unit,
+                      onEditSelected: (UIMessage) -> Unit)
 {
     val msgs by messagestore.stateFlow.collectAsState()
     MessageList(
@@ -49,7 +50,8 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
             isLastInCluster = is_last,
             onReplySelected = onReplySelected,
             onDeleteSelected = onDeleteSelected,
-            onEmojiSelected = onEmojiSelected
+            onEmojiSelected = onEmojiSelected,
+            onEditSelected = onEditSelected
         )
     }
 }

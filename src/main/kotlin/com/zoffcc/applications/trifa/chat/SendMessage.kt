@@ -36,6 +36,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
                 emojiingTo: UIMessage?,
                 emojiText: String?,
                 onCancelEmoji: () -> Unit,
+                editing: MessageEditing?,
                 sendMessage: (String) -> Boolean)
 {
     // HINT: a friend can use another Tox client the next time, so look again when he goes online
@@ -61,6 +62,7 @@ fun SendMessage(focusRequester: FocusRequester, selectedContactPubkey: String?,
         onCancelEmoji = onCancelEmoji,
         onPasteImage = { paste_clipboard_image_to_friend(selectedContactPubkey) },
         max_message_bytes = max_message_bytes,
+        editing = editing,
         sendText = sendMessage
     )
 }

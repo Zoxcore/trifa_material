@@ -174,3 +174,24 @@ fun EditMessageBar(message: UIMessage, onCancel: () -> Unit)
         )
     }
 }
+
+/** Connects the input field with the message that the user wants to edit. [message] null means: no edit. */
+fun message_editing(message: UIMessage?, onDone: () -> Unit): MessageEditing?
+{
+    if (message == null)
+    {
+        return null
+    }
+    return MessageEditing(
+        message = message,
+        onSave = { new_text ->
+            val can_be_edited = HelperMessageEdit.edit_message(message.id, new_text)
+            if (!can_be_edited)
+            {
+                SnackBarToast(i18n("ui.edit.failed"))
+            }
+            can_be_edited
+        },
+        onCancel = onDone
+    )
+}

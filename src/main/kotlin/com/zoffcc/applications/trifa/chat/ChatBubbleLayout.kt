@@ -1,5 +1,7 @@
 @file:Suppress("LocalVariableName", "FunctionName", "ConvertToStringTemplate", "SpellCheckingInspection")
 
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -87,7 +89,9 @@ private val NAME_PILL_OUTER_PADDING = 1.dp
  *
  * While the mouse is over the message a small action bar is shown. It
  * calls [onEmoji], [onReply] and [onDelete] ([onDelete] only after the
- * user said yes in a dialog). "Copy" copies [message_text].
+ * user said yes in a dialog). "Copy" copies [message_text]. The edit button
+ * calls [onEdit]. It is only there if [can_edit] says yes, this is asked in
+ * the background each time the mouse comes over the message.
  *
  * @param border_color the color of a border around the bubble, null for no border
  */
@@ -104,6 +108,8 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
                      onReply: () -> Unit,
                      onDelete: () -> Unit,
                      onEmoji: (String) -> Unit,
+                     onEdit: (() -> Unit)? = null,
+                     can_edit: () -> Boolean = { false },
                      time_line: @Composable RowScope.() -> Unit,
                      content: @Composable ColumnScope.() -> Unit)
 {
@@ -121,6 +127,19 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
         {
             isForceHidden = false
         }
+    }
+
+    var show_edit_button by remember { mutableStateOf(false) }
+    LaunchedEffect(isHovered) {
+        if (isHovered && (onEdit != null))
+        {
+            show_edit_button = withContext(Dispatchers.IO) { can_edit() }
+        }
+    }
+    var on_edit_selected: (() -> Unit)? = null
+    if (show_edit_button)
+    {
+        on_edit_selected = onEdit
     }
 
     var row_alignment = Alignment.CenterStart
@@ -189,6 +208,7 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             onEmojiSelected = onEmoji,
             onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
             onReplySelected = onReply,
+            onEditSelected = on_edit_selected,
             onDeleteSelected = { showDeleteDialog = true },
             onDismiss = { isForceHidden = true }
         )

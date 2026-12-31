@@ -1,5 +1,6 @@
 @file:Suppress("unused", "FunctionName", "SpellCheckingInspection")
 
+import androidx.compose.material.icons.filled.Edit
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.AppTheme
@@ -92,6 +93,7 @@ private fun ActionBarItem(
 /**
  * The floating action bar.
  *
+ * @param onEditSelected null if this message can not be edited, then there is no button for it
  * @param onDismiss called on right click, so the caller can hide the bar until the next hover
  */
 @OptIn(ExperimentalFoundationApi::class, ExperimentalComposeUiApi::class)
@@ -102,6 +104,7 @@ fun MessageActionBar(
     onEmojiSelected: (String) -> Unit,
     onCopySelected: () -> Unit,
     onReplySelected: () -> Unit,
+    onEditSelected: (() -> Unit)?,
     onDeleteSelected: () -> Unit,
     onDismiss: () -> Unit,
 ) {
@@ -191,6 +194,31 @@ fun MessageActionBar(
                                 scaleX = if (isMyMessage) 1f else -1f
                             )
                     )
+                }
+            }
+
+            // --- EDIT ACTION BUTTON ---
+            if (onEditSelected != null)
+            {
+                TooltipArea(
+                    tooltip = { ActionTooltip(text = i18n("ui.bubble.edit"), ui_scale = ui_scale) },
+                    tooltipPlacement = TooltipPlacement.CursorPoint(
+                        alignment = Alignment.BottomCenter,
+                        offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
+                    ),
+                    delayMillis = 400
+                ) {
+                    ActionBarItem(
+                        ui_scale = ui_scale,
+                        onClick = { onEditSelected() }
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = i18n("ui.bubble.edit"),
+                            tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                            modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
+                        )
+                    }
                 }
             }
 
