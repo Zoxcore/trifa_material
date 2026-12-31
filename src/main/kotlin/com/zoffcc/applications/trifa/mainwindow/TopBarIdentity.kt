@@ -258,7 +258,7 @@ fun TopBarIdentityLineLayout(icon: ImageVector,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
+                autoCorrectEnabled = false,
             ),
             decorationBox = { inner_text_field ->
                 // HINT: an empty line shows what it is for

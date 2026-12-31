@@ -127,7 +127,7 @@ fun AddFriendLayout(toxid: String,
                 },
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
+                autoCorrectEnabled = false,
             ), value = toxid, placeholder = {
                 AppText(i18n("ui.addfriend.add_friend_toxid"), fontSize = AppTheme.text.body_small)
             }, onValueChange = onToxidChange)

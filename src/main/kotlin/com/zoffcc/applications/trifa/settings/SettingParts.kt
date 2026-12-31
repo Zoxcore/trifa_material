@@ -286,7 +286,7 @@ fun SettingsTextFieldRow(value: String,
             modifier = field_modifier,
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
+                autoCorrectEnabled = false,
             ),
             value = value,
             isError = is_error,

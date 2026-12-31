@@ -285,7 +285,7 @@ fun MessageInputField(focusRequester: FocusRequester,
         ),
         keyboardOptions = KeyboardOptions(
             capitalization = KeyboardCapitalization.None,
-            autoCorrect = false,
+            autoCorrectEnabled = false,
         ),
         placeholder = {
             AppText(text = style.placeholder, fontSize = AppTheme.text.body)

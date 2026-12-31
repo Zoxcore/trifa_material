@@ -1063,7 +1063,7 @@ private fun IntroWindow(appIcon: Painter, self_name: String, onSelfNameChange: (
                         readOnly = false,
                         singleLine = true,
                         textStyle = TextStyle(fontSize = AppTheme.text.subtitle),
-                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrect = false),
+                        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.None, autoCorrectEnabled = false),
                         value = self_name,
                         placeholder = { AppText("") },
                         onValueChange = onSelfNameChange)
