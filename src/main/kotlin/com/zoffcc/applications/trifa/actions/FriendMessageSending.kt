@@ -1,8 +1,8 @@
 @file:Suppress("FunctionName", "LocalVariableName", "PackageDirectoryMismatch")
 
+import com.zoffcc.applications.trifa.HelperGeneric.max_message_bytes_for_friend
 import com.zoffcc.applications.trifa.HelperGeneric.send_message_onclick
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
-import com.zoffcc.applications.trifa.ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH
 
 /*
  * Sending text to a friend. For groups see GroupMessageSending.kt
@@ -20,7 +20,7 @@ fun send_friend_chat_text(friend_pubkey: String?, text: String): Boolean
     {
         return false
     }
-    if (!message_length_ok(text, TOX_MSGV3_MAX_MESSAGE_LENGTH))
+    if (!message_length_ok(text, max_message_bytes_for_friend(friend_pubkey)))
     {
         return false
     }
