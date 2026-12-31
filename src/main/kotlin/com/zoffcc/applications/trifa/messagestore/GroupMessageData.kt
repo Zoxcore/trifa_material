@@ -1,6 +1,7 @@
 @file:Suppress("PropertyName", "LocalVariableName")
 
-data class UIGroupMessage private constructor(
+// HINT: use the constructor without [id] below. The id must always be the same as [msgDatabaseId]
+data class UIGroupMessage(
     val user: User,
     val timeMs: Long,
     val sentTimeMs: Long,
