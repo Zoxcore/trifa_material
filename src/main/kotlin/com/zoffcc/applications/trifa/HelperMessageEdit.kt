@@ -81,6 +81,22 @@ object HelperMessageEdit
         }
     }
 
+    /**
+     * We have just saved a new message. An edit can be faster than its message, for example if
+     * the message comes from our relay and the edit directly from the friend.
+     */
+    fun use_waiting_edits(friend_pubkey: String, message_id_hash: String)
+    {
+        try
+        {
+            use_newest_edit(friend_pubkey.uppercase(), DIRECTION_RECEIVED, message_id_hash)
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageEdit.kt:use_waiting_edits", e)
+        }
+    }
+
     /** Tells the friend that we have his edit. If he is offline he gets the receipt when he sends it again. */
     fun send_edit_receipt(friend_number: Long, raw_message: ByteArray)
     {
