@@ -49,12 +49,26 @@ fun AddFriend()
         },
         onAdd = ui_test_clickable("add_friend_ok") {
             val toxid = clean_tox_id(add_friend_toxid)
+            val public_key = toxid.take(TOX_PUBLIC_KEY_SIZE * 2)
             val problem = add_friend_problem(toxid)
             if (problem != null)
             {
                 SnackBarToast(problem)
             }
-            else if (send_friend_request(toxid))
+            else if (FriendActions.is_relay_of_a_friend(public_key))
+            {
+                // HINT: it is in the list already, but as a relay. No friend request is sent
+                if (FriendActions.add_relay_as_friend(public_key))
+                {
+                    add_friend_toxid = ""
+                    SnackBarToast(i18n("ui.addfriend.error_already"))
+                }
+                else
+                {
+                    SnackBarToast(i18n("ui.addfriend.error_failed"))
+                }
+            }
+            else if (FriendActions.add_friend(toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
             {
                 add_friend_toxid = ""
                 SnackBarToast(i18n("ui.addfriend.invited_Friend"))
@@ -65,16 +79,6 @@ fun AddFriend()
             }
         }
     )
-}
-
-/** Returns true if the friend request was sent. */
-private fun send_friend_request(toxid: String): Boolean
-{
-    if (FriendActions.is_relay_of_a_friend(toxid.take(TOX_PUBLIC_KEY_SIZE * 2)))
-    {
-        return FriendActions.add_relay_as_friend(toxid, i18n("ui.addfriend.add_me"))
-    }
-    return FriendActions.add_friend(toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend"))
 }
 
 /**
