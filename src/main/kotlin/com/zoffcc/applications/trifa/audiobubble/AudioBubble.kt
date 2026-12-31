@@ -520,7 +520,7 @@ fun AudioWaveformStrip(peaks: FloatArray?,
         for (i in 0 until AUDIO_WAVEFORM_BAR_COUNT)
         {
             var amplitude = AUDIO_WAVEFORM_PLACEHOLDER_AMPLITUDE
-            if (has_peaks && (i < peaks!!.size))
+            if (has_peaks && (i < peaks.size))
             {
                 amplitude = peaks[i]
             }

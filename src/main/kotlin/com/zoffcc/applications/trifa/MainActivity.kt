@@ -2147,7 +2147,7 @@ class MainActivity
                             friend_message = friend_message)
                         val friendnum = tox_friend_by_public_key(toxpk)
                         val fname = tox_friend_get_name(friendnum)
-                        val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk!!)
+                        val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk)
                         messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = timestamp_wrap,
                             read = false,
                             sent_push = 0,
@@ -2156,7 +2156,7 @@ class MainActivity
                             msg_version = 0,
                             recvTimeMs = timestamp_wrap,
                             sentTimeMs = timestamp_wrap,
-                            text = friend_message!!, toxpk = toxpk!!, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, msgDatabaseId = msg_id_db, filename_fullpath = null)))
+                            text = friend_message!!, toxpk = toxpk, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, msgDatabaseId = msg_id_db, filename_fullpath = null)))
                     } catch (_: Exception)
                     {
                     }
@@ -2219,7 +2219,7 @@ class MainActivity
                     friend_message = friend_message)
                 val friendnum = tox_friend_by_public_key(toxpk)
                 val fname = tox_friend_get_name(friendnum)
-                val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk!!)
+                val friend_user = User(FriendAlias.display_name(toxpk, fname), picture = "friend_avatar.png", toxpk = toxpk)
                 messagestore.send(MessageAction.ReceiveMessage(message = UIMessage(direction = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value, user = friend_user, timeMs = message_timestamp,
                     read = false,
                     sent_push = 0,
@@ -2228,7 +2228,7 @@ class MainActivity
                     msg_version = 1,
                     recvTimeMs = pin_timestamp,
                     sentTimeMs = message_timestamp,
-                    text = friend_message!!, toxpk = toxpk!!, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, msgDatabaseId = msg_id_db, filename_fullpath = null)))
+                    text = friend_message!!, toxpk = toxpk, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, msgDatabaseId = msg_id_db, filename_fullpath = null)))
             } catch (_: Exception)
             {
             }
@@ -2720,7 +2720,7 @@ class MainActivity
                         // Log.i(TAG, "file_id_hash_bytes="+file_id_hash_bytes)
                         // Log.i(TAG, "ft.tox_file_id_hex="+ft.tox_file_id_hex)
                         file_chunk!!.put(file_id_hash_bytes)
-                        file_chunk!!.put(bytes_chunk)
+                        file_chunk.put(bytes_chunk)
                         bytes_chunk = null
                         val res = tox_file_send_chunk(friend_number, file_number, position, file_chunk,
                             file_chunk_length + TOX_FILE_ID_LENGTH)
@@ -3073,7 +3073,7 @@ class MainActivity
                     msg_version = 0,
                     recvTimeMs = System.currentTimeMillis(),
                     sentTimeMs = timestampMs(),
-                    text = m.text, toxpk = friend_pk!!, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value, msgDatabaseId = new_msg_id, filename_fullpath = null, file_state = m.state)))
+                    text = m.text, toxpk = friend_pk, trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_FILE.value, msgDatabaseId = new_msg_id, filename_fullpath = null, file_state = m.state)))
             }
             Log.i(TAG, "file_recv:incoming regular file:999")
         }
@@ -3347,7 +3347,7 @@ class MainActivity
             {
                 fname = ""
             }
-            val msg_dbid = received_groupmessage_to_db(tox_peerpk = tox_peerpk!!,
+            val msg_dbid = received_groupmessage_to_db(tox_peerpk = tox_peerpk,
                 groupid = group_id,
                 is_private_msg = 0,
                 rcvd_message_timestamp_ms = message_timestamp_ms,
@@ -3367,7 +3367,7 @@ class MainActivity
                     msg_id_hash = "",
                     message_id_tox = message_id_hex, msgDatabaseId = msg_dbid,
                     user = peer_user, timeMs = message_timestamp_ms, text = message_orig!!,
-                    toxpk = tox_peerpk, groupId = group_id!!.lowercase(),
+                    toxpk = tox_peerpk, groupId = group_id.lowercase(),
                     trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, filename_fullpath = null)))
         }
 
@@ -3392,7 +3392,7 @@ class MainActivity
             {
                 fname = ""
             }
-            val msg_dbid = received_groupmessage_to_db(tox_peerpk = tox_peerpk!!,
+            val msg_dbid = received_groupmessage_to_db(tox_peerpk = tox_peerpk,
                 is_private_msg = 1,
                 groupid = group_id,
                 rcvd_message_timestamp_ms = message_timestamp_ms,
@@ -3411,7 +3411,7 @@ class MainActivity
                     msg_id_hash = "",
                     message_id_tox = message_id_hex, msgDatabaseId = msg_dbid,
                     user = peer_user, timeMs = message_timestamp_ms, text = message_orig!!,
-                    toxpk = tox_peerpk, groupId = group_id!!.lowercase(),
+                    toxpk = tox_peerpk, groupId = group_id.lowercase(),
                     trifaMsgType = TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value, filename_fullpath = null)))
         }
 
@@ -3750,7 +3750,7 @@ class MainActivity
                 | pkt id    |       1        |  0x11
                  */
                 // @formatter:on
-                if (data!![0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
+                if (data[0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
                 {
                     if (data[6] == 0x1.toByte() && data[7] == 0x11.toByte())
                     {
@@ -3802,7 +3802,7 @@ class MainActivity
                 | pkt id    |       1        |  0x21
                  */
                 // @formatter:on
-                if (data!![0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
+                if (data[0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
                 { // byte 640 and 480. LOL
                     if (data[6] == 0x01.toByte() && data[7] == 0x21.toByte() && data[8] == 480.toByte() && data[9] == 640.toByte() && data[10] == 1.toByte())
                     {
@@ -3835,7 +3835,7 @@ class MainActivity
                 | data          |[1, 1363]       |  *uint8_t  bytes, zero not allowed!                |
                  */
                 // @formatter:on
-                if (data!![0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
+                if (data[0] == 0x66.toByte() && data[1] == 0x77.toByte() && data[2] == 0x88.toByte() && data[3] == 0x11.toByte() && data[4] == 0x34.toByte() && data[5] == 0x35.toByte())
                 {
                     if (data[6] == 0x01.toByte() && data[7] == 0x31.toByte() && data[8] == 1.toByte() && data[9] == 48.toByte())
                     {

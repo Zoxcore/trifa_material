@@ -178,7 +178,7 @@ fun CoroutineScope.createGroupStore(): GroupStore
                     new_groups.addAll(state.groups)
                     var to_remove_item: GroupItem? = null
                     new_groups.forEach { item2 ->
-                        if (item2.groupId == update_item!!.groupId)
+                        if (item2.groupId == update_item.groupId)
                         {
                             to_remove_item = item2
                         }
