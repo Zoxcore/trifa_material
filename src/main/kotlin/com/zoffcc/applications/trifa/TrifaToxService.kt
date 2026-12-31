@@ -2475,4 +2475,33 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
                 "(direction, read, TRIFA_MESSAGE_TYPE, msg_version);"
         run_multi_sql(update_001)
     }
+
+    if (new_version == 16)
+    {
+        // @formatter:off
+        val update_001 = "CREATE TABLE IF NOT EXISTS MessageEdit ( " +
+                "id INTEGER, "+
+                "tox_friendpubkey  TEXT NOT NULL, "+
+                "direction  INTEGER NOT NULL, "+
+                "alter_id_hash  TEXT NOT NULL, "+
+                "msg_id_hash  TEXT NOT NULL, "+
+                "ts_sec  INTEGER NOT NULL, "+
+                "ts_ms  INTEGER NOT NULL DEFAULT 0, "+
+                "rcvd_timestamp  INTEGER NOT NULL DEFAULT 0, "+
+                "text  TEXT NOT NULL, "+
+                "raw_msgv2_bytes  TEXT, "+
+                "read  BOOLEAN NOT NULL DEFAULT false, "+
+                "msg_at_relay  BOOLEAN NOT NULL DEFAULT false, "+
+                "PRIMARY KEY(id AUTOINCREMENT) "+
+                ");"
+        // @formatter:on
+        run_multi_sql(update_001)
+
+        // @formatter:off
+        val update_002 = "CREATE UNIQUE INDEX IF NOT EXISTS index_msg_id_hash_on_MessageEdit ON MessageEdit (tox_friendpubkey, direction, msg_id_hash);\n" +
+                "CREATE INDEX IF NOT EXISTS index_alter_id_hash_on_MessageEdit ON MessageEdit (tox_friendpubkey, direction, alter_id_hash, ts_sec, ts_ms);\n" +
+                "CREATE INDEX IF NOT EXISTS index_resend_on_MessageEdit ON MessageEdit (direction, read, msg_at_relay, ts_sec, ts_ms);"
+        // @formatter:on
+        run_multi_sql(update_002)
+    }
 }
