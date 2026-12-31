@@ -31,6 +31,7 @@ import java.util.List;
 
 import static com.zoffcc.applications.sorm.OrmaDatabase.s;
 import static com.zoffcc.applications.trifa.HelperFriend.add_friend_to_system;
+import static com.zoffcc.applications.trifa.HelperGeneric.show_as_normal_contact;
 import static com.zoffcc.applications.trifa.HelperGeneric.*;
 import static com.zoffcc.applications.trifa.HelperGroup.hex_to_bytes;
 import static com.zoffcc.applications.trifa.HelperGroup.tox_group_by_groupid__wrapper;
@@ -377,6 +378,12 @@ public class HelperRelay
                 catch (Exception e1)
                 {
                     e1.printStackTrace();
+                }
+
+                if (!delete_from_friends)
+                {
+                    // HINT: nothing is deleted. It could be a real person and not a relay
+                    show_as_normal_contact(friend_current_relay_pubkey);
                 }
             }
 
