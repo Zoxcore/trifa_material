@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import contactstore
 import MessageAction
 import SnackBarToast
 import UIMessage
@@ -34,6 +35,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.ngc_audio_in_queue
 import com.zoffcc.applications.trifa.MainActivity.Companion.ngc_audio_in_queue_max_capacity
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_file_control
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_delete
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_capabilities
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_connection_status
@@ -237,6 +239,25 @@ object HelperGeneric {
         {
             SnackBarToast(toast_message)
         }
+    }
+
+    /**
+     * The contact is not a relay (anymore). Shows it as a normal contact in the contact list.
+     */
+    @JvmStatic fun show_as_normal_contact(pubkey: String)
+    {
+        val contact = contactstore.state.contacts.firstOrNull { it.pubkey.equals(pubkey, ignoreCase = true) }
+        if (contact == null)
+        {
+            return
+        }
+        var name = FriendAlias.display_name(pubkey, tox_friend_get_name(tox_friend_by_public_key(pubkey)))
+        if (name.isBlank())
+        {
+            // HINT: we never got a name from this contact yet
+            name = FriendPubkeyShort(pubkey)
+        }
+        contactstore.update(contact.copy(name = name, is_relay = false))
     }
 
     @JvmStatic fun delete_only_msgs_and_files_friend_wrapper(friend_pubkey: String, toast_message: String?)
