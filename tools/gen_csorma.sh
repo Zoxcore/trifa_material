@@ -35,6 +35,7 @@ GroupMessage.java
 Index.java
 Log.java
 Message.java
+MessageEdit.java
 Nullable.java
 OnConflict.java
 PrimaryKey.java
