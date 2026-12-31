@@ -5,6 +5,7 @@ import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -13,8 +14,8 @@ import java.util.concurrent.atomic.AtomicInteger;
 /**
  * "Bob", the second client in TestHardTwoClients. He runs in his own process.
  *
- * He accepts everything and sends it back: messages, packets and group
- * messages. For a file he sends back the checksum, and in a call he sends
+ * He accepts everything and sends it back: messages (all 3 versions), packets
+ * and group messages. For a MessageV2 he also sends a receipt. For a file he sends back the checksum, and in a call he sends
  * back how many frames came in.
  */
 public class HardTestEchoClient implements TestCallbacks
@@ -82,10 +83,24 @@ public class HardTestEchoClient implements TestCallbacks
         {
             answers.add(() -> send_text(friend_number, "video " + video_frames.get() + " audio " + audio_frames.get()));
         }
+        else if (raw_message != null)
+        {
+            // it is a MessageV3: send it back with the same id and the same time
+            answers.add(() -> HardTestTox.send_message_v3(friend_number, message, raw_message, msgid));
+        }
         else
         {
             answers.add(() -> send_text(friend_number, message));
         }
+    }
+
+    @Override
+    public void on_friend_message_v2(long friend_number, String message, long length, long ts_sec, long ts_ms, byte[] raw_message, long raw_message_length)
+    {
+        ByteBuffer message_id = ByteBuffer.allocateDirect(HardTestTox.MESSAGE_ID_BYTES);
+        message_id.put(raw_message, 0, HardTestTox.MESSAGE_ID_BYTES);
+        answers.add(() -> MainActivity.tox_util_friend_send_msg_receipt_v2(friend_number, ts_sec, message_id) == 0);
+        answers.add(() -> HardTestTox.send_message_v2(friend_number, message, new byte[HardTestTox.MESSAGE_ID_BYTES]));
     }
 
     @Override
