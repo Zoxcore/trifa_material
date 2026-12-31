@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.consumeAsFlow
 import kotlinx.coroutines.launch
 import java.io.File
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import limited_ui_density
 
 /*
@@ -429,6 +431,7 @@ fun CoroutineScope.createSavepathStore(): SavepathStore {
             {
                 val dir_file = File(PREF__tox_savefile_dir)
                 dir_file.mkdirs()
+                make_folder_private(dir_file)
             }
             catch(e: Exception)
             {
@@ -478,5 +481,30 @@ fun CoroutineScope.createSavepathStore(): SavepathStore {
             }
 
         }
+    }
+}
+
+/**
+ * Only the user can open this folder, nobody else on this computer. This also
+ * protects everything inside of it.
+ */
+private fun make_folder_private(folder: File)
+{
+    try
+    {
+        val only_the_user = PosixFilePermissions.fromString("rwx------")
+        if (Files.getPosixFilePermissions(folder.toPath()) != only_the_user)
+        {
+            Files.setPosixFilePermissions(folder.toPath(), only_the_user)
+        }
+    }
+    catch (_: UnsupportedOperationException)
+    {
+        // HINT: Windows, and some USB sticks. There are no such permissions there
+    }
+    catch (e: Exception)
+    {
+        // HINT: for example a folder that belongs to another user. The app works anyway
+        IgnoredErrors.log("savepathenabled_state.kt:make_folder_private", e)
     }
 }
