@@ -15,7 +15,11 @@ import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.HelperFriend
 import com.zoffcc.applications.trifa.HelperGeneric
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_add
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_add_norequest
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_delete
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_connection_status
+import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_public_key
 import com.zoffcc.applications.trifa.TRIFAGlobals.UINT32_MAX_JAVA
@@ -90,6 +94,54 @@ object FriendActions
         }
         catch (_: Exception)
         {
+            return false
+        }
+    }
+
+    /**
+     * True if a friend told us that this public key is his relay. It could
+     * also be a real person, we can not know that.
+     */
+    fun is_relay_of_a_friend(pubkey: String): Boolean
+    {
+        return is_any_relay(pubkey) && !is_own_relay(pubkey)
+    }
+
+    /**
+     * The user adds somebody that we only know as the relay of a friend. From
+     * now on it is a normal contact, and not the relay of the friend anymore.
+     * No messages are deleted.
+     *
+     * Returns true if it worked.
+     */
+    fun add_relay_as_friend(toxid: String, message: String): Boolean
+    {
+        try
+        {
+            val pubkey = toxid.take(ToxVars.TOX_PUBLIC_KEY_SIZE * 2)
+            val friendnum = tox_friend_by_public_key(pubkey)
+            if (tox_friend_get_connection_status(friendnum) == ToxVars.TOX_CONNECTION.TOX_CONNECTION_NONE.value)
+            {
+                // HINT: Tox added the relay without a friend request, so the other side
+                //       may not know us. To send a request it must be added again
+                tox_friend_delete(friendnum)
+                val new_friendnum = tox_friend_add(toxid, message)
+                if ((new_friendnum < 0) || (new_friendnum == UINT32_MAX_JAVA))
+                {
+                    // HINT: the request could not be sent. Put it back as it was before
+                    tox_friend_add_norequest(pubkey)
+                    HelperGeneric.update_savedata_file_wrapper()
+                    return false
+                }
+                HelperGeneric.update_savedata_file_wrapper()
+            }
+            delete_relay(pubkey, false)
+            HelperGeneric.show_as_normal_contact(pubkey)
+            return true
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("FriendActions.kt:add_relay_as_friend", e)
             return false
         }
     }

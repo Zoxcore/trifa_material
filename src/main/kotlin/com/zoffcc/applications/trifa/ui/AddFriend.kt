@@ -54,7 +54,7 @@ fun AddFriend()
             {
                 SnackBarToast(problem)
             }
-            else if (FriendActions.add_friend(toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend")))
+            else if (send_friend_request(toxid))
             {
                 add_friend_toxid = ""
                 SnackBarToast(i18n("ui.addfriend.invited_Friend"))
@@ -65,6 +65,16 @@ fun AddFriend()
             }
         }
     )
+}
+
+/** Returns true if the friend request was sent. */
+private fun send_friend_request(toxid: String): Boolean
+{
+    if (FriendActions.is_relay_of_a_friend(toxid.take(TOX_PUBLIC_KEY_SIZE * 2)))
+    {
+        return FriendActions.add_relay_as_friend(toxid, i18n("ui.addfriend.add_me"))
+    }
+    return FriendActions.add_friend(toxid, i18n("ui.addfriend.add_me"), i18n("ui.addfriend.new_friend"))
 }
 
 /**
@@ -82,7 +92,7 @@ private fun add_friend_problem(toxid: String): String?
     {
         return i18n("ui.addfriend.error_own")
     }
-    if (FriendActions.is_friend(public_key))
+    if (FriendActions.is_friend(public_key) && !FriendActions.is_relay_of_a_friend(public_key))
     {
         return i18n("ui.addfriend.error_already")
     }
