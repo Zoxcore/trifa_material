@@ -23,7 +23,7 @@ public class OrmaDatabase
     public static final String OrmaDatabaseVersion = "1.0.5";
 
     final static boolean ORMA_TRACE = false; // set "false" for release builds
-    final static boolean ORMA_LONG_RUNNING_TRACE = true; // set "false" for release builds
+    final static boolean ORMA_LONG_RUNNING_TRACE = false; // set "false" for release builds
     final static long ORMA_LONG_RUNNING_MS = 180;
 
     private static final String SQLCIPHER_NOT_USED = "sqlcipher not in use";
@@ -1309,6 +1309,33 @@ public class OrmaDatabase
     {
         Message ret = new Message();
         ret.sql_start = "DELETE FROM \"Message\"";
+        return ret;
+    }
+
+
+    public MessageEdit selectFromMessageEdit()
+    {
+        MessageEdit ret = new MessageEdit();
+        ret.sql_start = "SELECT * FROM \"MessageEdit\"";
+        return ret;
+    }
+
+    public long insertIntoMessageEdit(MessageEdit obj)
+    {
+        return obj.insert();
+    }
+
+    public MessageEdit updateMessageEdit()
+    {
+        MessageEdit ret = new MessageEdit();
+        ret.sql_start = "UPDATE \"MessageEdit\"";
+        return ret;
+    }
+
+    public MessageEdit deleteFromMessageEdit()
+    {
+        MessageEdit ret = new MessageEdit();
+        ret.sql_start = "DELETE FROM \"MessageEdit\"";
         return ret;
     }
 
