@@ -91,6 +91,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.update_toxid_while_r
 import com.zoffcc.applications.trifa.TAG
 import global_prefs
 import globalstore
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import com.zoffcc.applications.trifa.utils.FilePicker.saveFileUsingDialog
@@ -382,6 +383,8 @@ fun WarningScenarioItem(color: Color, title: String, likelihood: String, effect:
     }
 }
 
+// HINT: GlobalScope is wanted here, this must go on when the user leaves the screen
+@OptIn(DelicateCoroutinesApi::class)
 @Composable
 private fun button_settings()
 {

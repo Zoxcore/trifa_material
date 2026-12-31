@@ -89,6 +89,7 @@ import globalgrpstoreunreadmsgs
 import globalstore
 import grouppeerstore
 import groupstore
+import kotlinx.coroutines.DelicateCoroutinesApi
 import kotlinx.coroutines.GlobalScope
 import kotlinx.coroutines.launch
 import online_button_text_wrapper
@@ -708,6 +709,8 @@ class TrifaToxService
         }
     }
 
+    // HINT: GlobalScope is wanted here, this thread does not belong to a screen
+    @OptIn(DelicateCoroutinesApi::class)
     fun tox_audio_play_thread_start()
     {
         var sw_t = -1L
@@ -854,6 +857,8 @@ class TrifaToxService
         (tox_audio_play_thread as Thread).start()
     }
 
+    // HINT: GlobalScope is wanted here, this thread does not belong to a screen
+    @OptIn(DelicateCoroutinesApi::class)
     fun ngc_audio_play_thread_start()
     {
         Log.i(TAG, "()PLAY_ngc_audio_frame:starting Thread")
