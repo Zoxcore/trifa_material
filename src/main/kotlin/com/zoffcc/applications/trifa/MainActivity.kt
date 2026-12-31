@@ -2317,6 +2317,29 @@ class MainActivity
                     msg_id_buffer,
                     real_sender_as_hex_string, msg_id_as_hex_string_wrapped)
             }
+            else if (msgv2_type.toInt() == ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_MESSAGEV2_ALTER.value)
+            {
+                sync_messagev2_edit(friend_number, raw_data, raw_data_length, msg_id_buffer, real_sender_as_hex_string)
+            }
+        }
+
+        /** Our own relay has sent us an edit that a friend has made while we were offline. */
+        private fun sync_messagev2_edit(relay_number: Long, raw_data: ByteArray?, raw_data_length: Long, sync_id_buffer: ByteBuffer, friend_pubkey: String?)
+        {
+            // HINT: an edit from somebody who is not a friend is ignored, but the relay
+            //       still needs the receipt. or else it will send us this edit forever
+            val friend_number = tox_friend_by_public_key(friend_pubkey)
+            if ((friend_pubkey != null) && (raw_data != null) && (friend_number != -1L))
+            {
+                // HINT: the array is larger than the edit, at the end there are only zeros
+                val raw_edit = raw_data.copyOf(raw_data_length.toInt())
+                if (!HelperMessageEdit.receive_edit(friend_pubkey, raw_edit))
+                {
+                    return
+                }
+                HelperMessageEdit.send_edit_receipt(friend_number, raw_edit)
+            }
+            send_friend_msg_receipt_v2_wrapper(relay_number, 4, sync_id_buffer, (System.currentTimeMillis() / 1000))
         }
 
         @JvmStatic
