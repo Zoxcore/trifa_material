@@ -92,7 +92,7 @@ fun ChatHeaderLayout(state: ChatHeaderState,
             textStyle = TextStyle(fontSize = AppTheme.text.body_large),
             keyboardOptions = KeyboardOptions(
                 capitalization = KeyboardCapitalization.None,
-                autoCorrect = false,
+                autoCorrectEnabled = false,
             ),
             placeholder = {
                 AppText(i18n("ui.chat.search_placeholder"), fontSize = AppTheme.text.body_large)

@@ -118,7 +118,7 @@ fun AddGroupLayout(join_group_id: String,
                 modifier = Modifier.padding(0.dp).width(AppTheme.sizes.form_field_width),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
-                    autoCorrect = false,
+                    autoCorrectEnabled = false,
                 ), value = join_group_id, placeholder = {
                     AppText(i18n("ui.group.enter_groupid"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = onJoinGroupIdChange)
@@ -163,7 +163,7 @@ fun AddGroupLayout(join_group_id: String,
                 modifier = Modifier.padding(0.dp).width(AppTheme.sizes.form_field_width),
                 keyboardOptions = KeyboardOptions(
                     capitalization = KeyboardCapitalization.None,
-                    autoCorrect = false,
+                    autoCorrectEnabled = false,
                 ), value = new_group_name, placeholder = {
                     AppText(i18n("ui.group.enter_group_name"), fontSize = AppTheme.text.body_small)
                 }, onValueChange = onNewGroupNameChange)
