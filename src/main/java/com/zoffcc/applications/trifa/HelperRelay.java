@@ -102,8 +102,30 @@ public class HelperRelay
         return ret;
     }
 
+    /**
+     * A push url comes from a friend. No real url has spaces, line breaks or
+     * control characters in it.
+     */
+    static boolean has_space_or_control_character(String push_url)
+    {
+        for (int i = 0; i < push_url.length(); i++)
+        {
+            final char letter = push_url.charAt(i);
+            if (Character.isWhitespace(letter) || Character.isSpaceChar(letter) || Character.isISOControl(letter))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static boolean is_valid_pushurl_for_friend_with_whitelist(String push_url)
     {
+        if (has_space_or_control_character(push_url))
+        {
+            return false;
+        }
+
         // whitelist google FCM gateway
         if (push_url.length() > NOTIFICATION_FCM_PUSH_URL_PREFIX.length())
         {

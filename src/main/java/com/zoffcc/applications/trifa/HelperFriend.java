@@ -20,6 +20,7 @@ import java.util.concurrent.TimeUnit;
 import static com.zoffcc.applications.trifa.HelperMessage.get_message_in_db_sent_push_is_read;
 import static com.zoffcc.applications.trifa.HelperMessage.update_message_in_db_sent_push_set;
 import static com.zoffcc.applications.trifa.HelperRelay.get_pushurl_for_friend;
+import static com.zoffcc.applications.trifa.HelperRelay.has_space_or_control_character;
 import static com.zoffcc.applications.trifa.HelperRelay.is_valid_pushurl_for_friend_with_whitelist;
 import static com.zoffcc.applications.trifa.MainActivity.*;
 import static com.zoffcc.applications.trifa.TRIFAGlobals.*;
@@ -524,6 +525,12 @@ public class HelperFriend {
 
     static void add_pushurl_for_friend(final String friend_push_url, final String friend_pubkey)
     {
+        if (has_space_or_control_character(friend_push_url))
+        {
+            Log.i(TAG, "add_pushurl_for_friend:not a valid url");
+            return;
+        }
+
         try
         {
             TrifaToxService.Companion.getOrma().updateFriendList().tox_public_key_stringEq(friend_pubkey).push_url(friend_push_url).execute();
