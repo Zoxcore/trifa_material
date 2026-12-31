@@ -4,7 +4,8 @@ import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.ui.graphics.Color
 import com.zoffcc.applications.trifa.ToxVars
 
-data class UIMessage private constructor(
+// HINT: use the constructor without [id] below. The id must always be the same as [msgDatabaseId]
+data class UIMessage(
     val user: User,
     val timeMs: Long,
     val sentTimeMs: Long,
