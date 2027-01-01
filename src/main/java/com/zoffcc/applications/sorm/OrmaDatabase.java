@@ -1286,6 +1286,33 @@ public class OrmaDatabase
     }
 
 
+    public GroupPeerDB selectFromGroupPeerDB()
+    {
+        GroupPeerDB ret = new GroupPeerDB();
+        ret.sql_start = "SELECT * FROM \"GroupPeerDB\"";
+        return ret;
+    }
+
+    public long insertIntoGroupPeerDB(GroupPeerDB obj)
+    {
+        return obj.insert();
+    }
+
+    public GroupPeerDB updateGroupPeerDB()
+    {
+        GroupPeerDB ret = new GroupPeerDB();
+        ret.sql_start = "UPDATE \"GroupPeerDB\"";
+        return ret;
+    }
+
+    public GroupPeerDB deleteFromGroupPeerDB()
+    {
+        GroupPeerDB ret = new GroupPeerDB();
+        ret.sql_start = "DELETE FROM \"GroupPeerDB\"";
+        return ret;
+    }
+
+
     public Message selectFromMessage()
     {
         Message ret = new Message();
