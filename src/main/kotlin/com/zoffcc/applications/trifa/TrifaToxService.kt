@@ -2506,4 +2506,27 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
         // @formatter:on
         run_multi_sql(update_002)
     }
+
+    if (new_version == 17)
+    {
+        // @formatter:off
+        val update_001 = "CREATE TABLE IF NOT EXISTS GroupPeerDB ( " +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, "+
+                "group_identifier  TEXT NOT NULL, "+
+                "tox_group_peer_pubkey  TEXT NOT NULL, "+
+                "peer_name  TEXT DEFAULT '', "+
+                "last_update_timestamp  INTEGER NOT NULL DEFAULT -1, "+
+                "first_join_timestamp  INTEGER NOT NULL DEFAULT -1, "+
+                "Tox_Group_Role  INTEGER NOT NULL DEFAULT 2, "+
+                "notification_silent  BOOLEAN DEFAULT false "+
+                ");"
+        // @formatter:on
+        run_multi_sql(update_001)
+
+        // @formatter:off
+        val update_002 = "CREATE UNIQUE INDEX IF NOT EXISTS index_group_identifier_tox_group_peer_pubkey_on_GroupPeerDB ON GroupPeerDB (group_identifier, tox_group_peer_pubkey);\n" +
+                "CREATE INDEX IF NOT EXISTS index_notification_silent_on_GroupPeerDB ON GroupPeerDB (group_identifier, notification_silent);"
+        // @formatter:on
+        run_multi_sql(update_002)
+    }
 }
