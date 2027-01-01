@@ -32,6 +32,7 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
                       onEditSelected: (UIMessage) -> Unit)
 {
     val msgs by messagestore.stateFlow.collectAsState()
+    val contacts by contactstore.stateFlow.collectAsState()
     MessageList(
         selectedRoomId = selectedContactPubkey,
         messages = msgs.messages,
@@ -40,6 +41,7 @@ internal fun Messages(ui_scale: Float, selectedContactPubkey: String?,
         older_messages_count = { msgs.older_messages_count.intValue },
         onLoadFullHistory = { contactstore.fullHistoryActive(true) },
         keep_bottom_when_list_gets_shorter = false,
+        is_searching = contacts.messageFilterActive && (!contacts.messageFilterString.isNullOrBlank()),
         log_name = "Messages"
     ) { item, is_first, is_last ->
         ChatMessage(

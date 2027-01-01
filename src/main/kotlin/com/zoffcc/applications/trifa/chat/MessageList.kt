@@ -17,6 +17,7 @@ import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -62,6 +63,7 @@ private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
  * If it is not 0, a button at the top of the list loads them.
  * [keep_bottom_when_list_gets_shorter]: a box that appears above the
  * input makes the list shorter; stay at the bottom then.
+ * [is_searching]: long messages are not folded, so that the found text can be seen.
  */
 @Composable
 internal fun <T> MessageList(selectedRoomId: String?,
@@ -71,11 +73,19 @@ internal fun <T> MessageList(selectedRoomId: String?,
                              older_messages_count: () -> Int,
                              onLoadFullHistory: () -> Unit,
                              keep_bottom_when_list_gets_shorter: Boolean,
+                             is_searching: Boolean,
                              log_name: String,
                              messageContent: @Composable (item: T, is_first_in_cluster: Boolean, is_last_in_cluster: Boolean) -> Unit)
 {
     val listState = rememberLazyListState()
     val coroutineScope = rememberCoroutineScope()
+
+    remember(selectedRoomId) { UnfoldedMessages.chat_is_shown(selectedRoomId) }
+    var folding_list: LazyListState? = listState
+    if (is_searching)
+    {
+        folding_list = null
+    }
 
     if (DEBUG_MESSAGE_SCROLLING) {
         println("[STATE] $log_name recomposed. DB Messages: ${messages.size}, Selected: $selectedRoomId")
@@ -253,7 +263,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                 val next_message = messages.getOrNull(index + 1)
                 val is_first = (previous_message == null) || (sender(previous_message) != sender(item))
                 val is_last = (next_message == null) || (sender(next_message) != sender(item))
-                CompositionLocalProvider(LocalMessageListPlace provides list_place) {
+                CompositionLocalProvider(LocalMessageListPlace provides list_place, LocalFoldingList provides folding_list) {
                     messageContent(item, is_first, is_last)
                 }
             }
