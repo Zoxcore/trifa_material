@@ -36,6 +36,9 @@ private val SYNCED_ICON_BOX_SIZE = 15.dp
 private val SYNCED_ICON_SIZE = 13.dp
 private val SYNCED_ICON_TEXT_GAP = 2.dp
 
+/** In a group an emoji is only put into the input field, together with the message. */
+private val GROUP_EMOJIS = ActionBarEmojis(listOf("\uD83D\uDC4D", "\uD83D\uDC4E", "\u2764\uFE0F"), own_emoji = "")
+
 @Composable
 fun GroupChatMessage(isMyMessage: Boolean,
                             groupmessage: UIGroupMessage,
@@ -71,6 +74,7 @@ fun GroupChatMessage(isMyMessage: Boolean,
         onReply = { onReplySelected(groupmessage) },
         onDelete = { onDeleteSelected(groupmessage) },
         onEmoji = { emoji -> onEmojiSelected(groupmessage, emoji) },
+        emojis = GROUP_EMOJIS,
         time_line = {
             if (groupmessage.was_synced)
             {

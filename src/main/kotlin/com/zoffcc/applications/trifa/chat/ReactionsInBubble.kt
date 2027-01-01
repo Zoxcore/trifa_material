@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zoffcc.applications.trifa.HelperMessageReaction
 import com.zoffcc.applications.trifa.app.timeToString
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -28,6 +29,10 @@ import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
  * our own one, then the one of the friend.
  */
 
+// thumbs up, red heart, tears of joy, open mouth, crying, folded hands
+private val QUICK_EMOJIS = listOf("\uD83D\uDC4D", "\u2764\uFE0F", "\uD83D\uDE02", "\uD83D\uDE2E", "\uD83D\uDE22",
+    "\uD83D\uDE4F")
+
 private const val PILL_HEIGHT = 20f
 private const val PILL_EMOJI_SIZE = 12f
 private const val CLOCK_SIZE = 11f
@@ -36,6 +41,28 @@ private val GAP_BEFORE_CLOCK = 3.dp
 private val GAP_AFTER_PILL = 5.dp
 private val OWN_BORDER_WIDTH = 1.5.dp
 private val FRIEND_BORDER_WIDTH = 1.dp
+
+/** The emojis in the action bar of a friend message. Our own emoji is always one of them. */
+fun reaction_emojis(own_emoji: String): ActionBarEmojis
+{
+    var emojis = QUICK_EMOJIS
+    if (own_emoji.isNotEmpty() && (own_emoji !in QUICK_EMOJIS))
+    {
+        emojis = listOf(own_emoji) + QUICK_EMOJIS
+    }
+    return ActionBarEmojis(emojis, own_emoji)
+}
+
+/** A click on our own emoji removes it. */
+fun react_with(message: UIMessage, emoji: String)
+{
+    var new_emoji = emoji
+    if (emoji == message.reactions.own_emoji)
+    {
+        new_emoji = ""
+    }
+    HelperMessageReaction.react_to_message(message.id, new_emoji)
+}
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
