@@ -83,6 +83,9 @@ private const val SENDER_NAME_SIZE_DIVISOR = 1.285f
 private val NAME_PILL_INNER_PADDING = 6.dp
 private val NAME_PILL_OUTER_PADDING = 1.dp
 
+/** The user can react to this message with [emojis], but only if [can_react] says yes. */
+class BubbleReactions(val emojis: ActionBarEmojis, val can_react: () -> Boolean, val onReact: (String) -> Unit)
+
 /**
  * Draws one message: [avatar] on the left of a message of somebody else,
  * then the bubble with [content] and below it [time_line].
@@ -91,8 +94,9 @@ private val NAME_PILL_OUTER_PADDING = 1.dp
  * calls [onEmoji], [onReply] and [onDelete] ([onDelete] only after the
  * user said yes in a dialog). "Copy" copies [message_text]. The edit button
  * calls [onEdit]. It is only there if [can_edit] says yes, this is asked in
- * the background each time the mouse comes over the message. It is the same
- * for the [emojis] and [can_use_emojis].
+ * the background each time the mouse comes over the message. With [reactions]
+ * it is the same for the emojis: if the message can not have reactions then
+ * the emojis call [onEmoji].
  *
  * @param border_color the color of a border around the bubble, null for no border
  */
@@ -111,8 +115,7 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
                      onEmoji: (String) -> Unit,
                      onEdit: (() -> Unit)? = null,
                      can_edit: () -> Boolean = { false },
-                     emojis: ActionBarEmojis? = null,
-                     can_use_emojis: () -> Boolean = { true },
+                     reactions: BubbleReactions? = null,
                      time_line: @Composable RowScope.() -> Unit,
                      content: @Composable ColumnScope.() -> Unit)
 {
@@ -140,11 +143,27 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
         }
     }
     var show_all_emojis by remember { mutableStateOf(false) }
-    var show_emojis by remember { mutableStateOf(false) }
+    // HINT: null means that we do not know it yet
+    var can_react by remember { mutableStateOf<Boolean?>(null) }
     LaunchedEffect(isHovered) {
-        if (isHovered && (emojis != null))
+        if (isHovered && (reactions != null))
         {
-            show_emojis = withContext(Dispatchers.IO) { can_use_emojis() }
+            can_react = withContext(Dispatchers.IO) { reactions.can_react() }
+        }
+    }
+    var emojis: ActionBarEmojis? = QUOTE_EMOJIS
+    var on_emoji_selected = onEmoji
+    if (reactions != null)
+    {
+        if (can_react == null)
+        {
+            // HINT: show no emojis until we know what a click on them does
+            emojis = null
+        }
+        else if (can_react == true)
+        {
+            emojis = reactions.emojis
+            on_emoji_selected = reactions.onReact
         }
     }
     var on_edit_selected: (() -> Unit)? = null
@@ -215,9 +234,9 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             ui_scale = ui_scale,
             isMyMessage = isMyMessage,
             bubble_place = bubble_place,
-            emojis = if (show_emojis) emojis else null,
+            emojis = emojis,
             onHoverChanged = { isBarHovered = it },
-            onEmojiSelected = onEmoji,
+            onEmojiSelected = on_emoji_selected,
             onMoreEmojisSelected = { show_all_emojis = true },
             onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
             onReplySelected = onReply,
@@ -231,7 +250,7 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
                 isMyMessage = isMyMessage,
                 onPick = { emoji ->
                     show_all_emojis = false
-                    onEmoji(emoji)
+                    reactions?.onReact(emoji)
                 },
                 onDismiss = { show_all_emojis = false }
             )
