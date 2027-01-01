@@ -2,6 +2,8 @@
 
 package com.zoffcc.applications.trifa
 
+import MessageAction
+import MessageReactions
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.sorm.MessageReaction
 import com.zoffcc.applications.trifa.HelperFriend.main_get_friend
@@ -19,6 +21,7 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_reaction_v2
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_send_reaction_v2
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
+import messagestore
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentLinkedQueue
 
@@ -126,6 +129,7 @@ object HelperMessageReaction
         val reaction = make_reaction(message, new_reaction.emoji) ?: return
         if (save_if_newer(reaction))
         {
+            show_reactions(reaction.tox_friendpubkey, reaction.message_id_hash)
             send_reaction(reaction)
         }
     }
@@ -260,6 +264,7 @@ object HelperMessageReaction
             {
                 orma!!.updateMessageReaction().idEq(reaction.id).msg_id_hashEq(reaction_id_hash)
                     .read(true).raw_msgv2_bytes("").execute()
+                show_reactions(reaction.tox_friendpubkey, reaction.message_id_hash)
                 return true
             }
 
@@ -332,7 +337,10 @@ object HelperMessageReaction
             reaction.rcvd_timestamp = System.currentTimeMillis()
             reaction.emoji = emoji
 
-            save_if_newer(reaction)
+            if (save_if_newer(reaction))
+            {
+                show_reactions(reaction.tox_friendpubkey, reaction.message_id_hash)
+            }
             return true
         }
         catch (e: Exception)
@@ -408,6 +416,74 @@ object HelperMessageReaction
     private fun time_of(reaction: MessageReaction): Long
     {
         return (reaction.ts_sec * MS_PER_SEC) + reaction.ts_ms
+    }
+
+    /**
+     * All reactions in the chat with this friend, the key is the msgV2 id of the message.
+     * It is only one question to the database for the whole chat.
+     */
+    fun find_reactions_of_friend(friend_pubkey: String): Map<String, MessageReactions>
+    {
+        try
+        {
+            val reactions = orma!!.selectFromMessageReaction().tox_friendpubkeyEq(friend_pubkey)
+                .toList(arrayOf("direction", "message_id_hash", "emoji", "ts_sec", "ts_ms", "read")) ?: return emptyMap()
+            return reactions.groupBy { it.message_id_hash }.mapValues { for_ui(it.value) }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:find_reactions_of_friend", e)
+            return emptyMap()
+        }
+    }
+
+    /** [reactions] are the reactions of both persons to one message. */
+    private fun for_ui(reactions: List<MessageReaction>): MessageReactions
+    {
+        val own = reactions.find { it.direction == DIRECTION_SENT }
+        val friend = reactions.find { it.direction == DIRECTION_RECEIVED }
+        return MessageReactions(
+            own_emoji = own?.emoji ?: "",
+            own_time_ms = if (own == null) 0L else time_of(own),
+            own_is_delivered = own?.read ?: false,
+            friend_emoji = friend?.emoji ?: "",
+            friend_time_ms = if (friend == null) 0L else time_of(friend)
+        )
+    }
+
+    /**
+     * Shows the reactions of a message in the open chat. Also call this for a new message: a
+     * reaction can be faster than its message, if the message comes from our relay.
+     *
+     * HINT: does nothing if we do not have the message (yet).
+     */
+    fun show_reactions(friend_pubkey: String, message_id_hash: String)
+    {
+        try
+        {
+            val reactions = orma!!.selectFromMessageReaction().tox_friendpubkeyEq(friend_pubkey.uppercase())
+                .message_id_hashEq(message_id_hash).toList()
+            if (reactions.isNullOrEmpty())
+            {
+                return
+            }
+            val message = find_message_by_hash(friend_pubkey.uppercase(), message_id_hash) ?: return
+            messagestore.send(MessageAction.UpdateReactions(toxpk = message.tox_friendpubkey,
+                messageId = message.id, reactions = for_ui(reactions)))
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:show_reactions", e)
+        }
+    }
+
+    private fun find_message_by_hash(friend_pubkey: String, message_id_hash: String): Message?
+    {
+        return orma!!.selectFromMessage()
+            .tox_friendpubkeyEq(friend_pubkey)
+            .msg_id_hashEq(message_id_hash)
+            .TRIFA_MESSAGE_TYPEEq(TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value)
+            .toList()?.firstOrNull()
     }
 
     private fun find_message(message_db_id: Long): Message?

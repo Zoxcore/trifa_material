@@ -85,6 +85,10 @@ private fun is_for_open_chat(action: MessageAction): Boolean
     {
         return contacts.selectedContactPubkey == action.toxpk
     }
+    if (action is MessageAction.UpdateReactions)
+    {
+        return contacts.selectedContactPubkey == action.toxpk
+    }
     if (action is MessageAction.ReceiveMessagesBulkWithClear)
     {
         return contacts.selectedContactPubkey == action.toxpk
