@@ -169,7 +169,7 @@ https://github.com/Zoxcore/trifa_material/releases/download/nightly/bom_runtimec
 ## Custom fonts
 ```NotoColorEmoji.ttf```<br>
 downloaded from this repo https://github.com/googlefonts/noto-emoji<br>
-https://github.com/googlefonts/noto-emoji/raw/main/fonts/NotoColorEmoji.ttf
+https://github.com/googlefonts/noto-emoji/raw/main/2D/fonts/NotoColorEmoji.ttf
 
 
 ```NotoSans-Regular.ttf```<br>
@@ -179,7 +179,17 @@ both downloaded from https://fonts.google.com/noto/specimen/Noto+Sans<br>
 ```Noto-COLRv1_normal_chars_removed.ttf```<br>
 
 this is made by removing all normal characters like SPACE and NUMBERS from ```Noto-COLRv1.ttf```
-(from this repo https://github.com/googlefonts/noto-emoji/tree/main/fonts)
+(from this repo https://github.com/googlefonts/noto-emoji/tree/main/2D/fonts)
+
+### Updating the fonts
+```
+tools/update_noto_fonts_docker.sh
+```
+(runs in docker, nothing needs to be installed. without docker: ```pip install fonttools``` and ```tools/update_noto_fonts.sh```)<br>
+this downloads the latest ```NotoColorEmoji.ttf``` and ```Noto-COLRv1.ttf``` and rebuilds
+```Noto-COLRv1_normal_chars_removed.ttf``` (with ```tools/noto_font_tool.py strip-emoji```).<br>
+add ```--with-noto-sans``` to also rebuild ```NotoSans-Regular.ttf``` and ```NotoSans-SemiBold.ttf```
+from the latest Noto Sans variable font (https://github.com/google/fonts/tree/main/ofl/notosans).
 
 
 
