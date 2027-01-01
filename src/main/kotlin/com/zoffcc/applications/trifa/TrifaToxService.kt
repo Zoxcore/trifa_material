@@ -1289,9 +1289,9 @@ class TrifaToxService
                         // val peer_has_signature = (peer_info[4] as? Int) ?: 0
                         // val peer_last_seen = (peer_info[5] as? Long) ?: 0L
                         val peer_name = peer_info[6] as? String
-                        val peer_role = (peer_info[7] as? Int) ?: 2 // 2 == TOX_GROUP_ROLE_USER
+                        var peer_role = (peer_info[7] as? Int) ?: 2 // 2 == TOX_GROUP_ROLE_USER
 
-                        // 3. If the peer is online, query Toxcore for their live IP address
+                        // 3. If the peer is online, query Toxcore for their live IP address and role
                         var ip_addr_str = ""
                         if (peer_connection_status != 0) // 0 == TOX_CONNECTION_NONE
                         {
@@ -1304,12 +1304,18 @@ class TrifaToxService
                                     if (tox_peer_id != -1L)
                                     {
                                         ip_addr_str = get_group_peer_ip_str(group_number, tox_peer_id)
+                                        // HINT: the middleware gets a new role only some seconds later
+                                        val live_role = tox_group_peer_get_role(group_number, tox_peer_id)
+                                        if (live_role >= 0)
+                                        {
+                                            peer_role = live_role
+                                        }
                                     }
                                 }
                             }
                             catch (_: Exception)
                             {
-                                // IP resolution failed, but we still want to show the peer
+                                // IP or role lookup failed, but we still want to show the peer
                             }
                         }
 
