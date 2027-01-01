@@ -1,9 +1,17 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection", "PackageDirectoryMismatch")
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -13,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.toRect
 import androidx.compose.ui.graphics.BlendMode
@@ -21,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppText
@@ -40,6 +50,13 @@ private val FOLDED_TEXT_HEIGHT = 210.dp
 private val MIN_HIDDEN_HEIGHT = 70.dp
 // the text starts to fade out at this part of its height (0 is the top, 1 the bottom)
 private const val FADE_OUT_START = 0.45f
+
+// the sizes of the button "Show more"
+private val FOLD_BUTTON_GAP = 3.dp
+private val FOLD_BUTTON_PADDING_START = 12.dp
+private val FOLD_BUTTON_PADDING_END = 7.dp
+private val FOLD_BUTTON_PADDING_VERTICAL = 3.dp
+private val FOLD_BUTTON_ARROW_SIZE = 16.dp
 
 /**
  * The messages that the user has unfolded in the open chat.
@@ -85,7 +102,7 @@ val LocalFoldingList = compositionLocalOf<LazyListState?> { null }
  * case "Show more" is below it, in the middle of the bubble.
  */
 @Composable
-fun ColumnScope.FoldableText(message_id: Long, content: @Composable () -> Unit)
+fun ColumnScope.FoldableText(message_id: Long, ui_scale: Float, content: @Composable () -> Unit)
 {
     val list_state = LocalFoldingList.current
     if (list_state == null)
@@ -126,27 +143,47 @@ fun ColumnScope.FoldableText(message_id: Long, content: @Composable () -> Unit)
     // HINT: for a text that is not long the button has no size, so it can not be seen or clicked
     FoldButton(
         is_unfolded = is_unfolded,
+        ui_scale = ui_scale,
         modifier = Modifier.align(Alignment.CenterHorizontally).only_if { hidden_height > 0 },
         onClick = { change_folding(list_state, message_id, !is_unfolded, hidden_height) }
     )
 }
 
-/** The words "Show more" or "Show less" below the text. */
+/** The small round button "Show more" or "Show less" below the text. */
 @Composable
-private fun FoldButton(is_unfolded: Boolean, modifier: Modifier, onClick: () -> Unit)
+private fun FoldButton(is_unfolded: Boolean, ui_scale: Float, modifier: Modifier, onClick: () -> Unit)
 {
     var button_text = i18n("ui.bubble.show_more")
+    var arrow = Icons.Filled.KeyboardArrowDown
     if (is_unfolded)
     {
         button_text = i18n("ui.bubble.show_less")
+        arrow = Icons.Filled.KeyboardArrowUp
     }
-    AppText(
-        text = button_text,
-        style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.caption),
-        fontWeight = FontWeight.Medium,
-        color = AppTheme.colors.base.link_text,
-        modifier = modifier.clickable(onClick = onClick)
-    )
+    Row(
+        modifier = modifier
+            .padding(vertical = FOLD_BUTTON_GAP)
+            .clip(AppTheme.shapes.pill)
+            .background(AppTheme.colors.base.tonal_background)
+            .clickable(onClick = onClick)
+            .padding(start = FOLD_BUTTON_PADDING_START * ui_scale, end = FOLD_BUTTON_PADDING_END * ui_scale,
+                top = FOLD_BUTTON_PADDING_VERTICAL * ui_scale, bottom = FOLD_BUTTON_PADDING_VERTICAL * ui_scale),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        AppText(
+            text = button_text,
+            style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.caption * ui_scale, lineHeight = TextUnit.Unspecified),
+            fontWeight = FontWeight.SemiBold,
+            color = AppTheme.colors.base.tonal_text,
+            maxLines = 1
+        )
+        Icon(
+            imageVector = arrow,
+            contentDescription = button_text,
+            tint = AppTheme.colors.base.tonal_text,
+            modifier = Modifier.size(FOLD_BUTTON_ARROW_SIZE * ui_scale)
+        )
+    }
 }
 
 /** Takes no space and draws nothing while [is_visible] is false. */

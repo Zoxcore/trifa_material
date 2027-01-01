@@ -93,7 +93,7 @@ fun GroupChatMessage(isMyMessage: Boolean,
         }
         else
         {
-            FoldableText(groupmessage.msgDatabaseId) {
+            FoldableText(groupmessage.msgDatabaseId, ui_scale) {
                 MessageTextWithLinks(groupmessage.text, ui_scale)
             }
         }

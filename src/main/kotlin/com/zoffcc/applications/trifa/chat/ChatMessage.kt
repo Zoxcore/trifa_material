@@ -116,7 +116,7 @@ fun ChatMessage(isMyMessage: Boolean,
         }
         else
         {
-            FoldableText(message.msgDatabaseId) {
+            FoldableText(message.msgDatabaseId, ui_scale) {
                 MessageTextWithLinks(message.text, ui_scale)
             }
         }
