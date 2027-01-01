@@ -2262,6 +2262,7 @@ class MainActivity
             {
             }
             HelperMessageEdit.use_waiting_edits(toxpk, msg_id_as_hex_string)
+            HelperMessageReaction.show_reactions(toxpk, msg_id_as_hex_string)
             send_friend_msg_receipt_v2_wrapper(friend_number, msg_type,
                 msg_id_buffer, (pin_timestamp / 1000))
         }
@@ -2610,6 +2611,7 @@ class MainActivity
             {
             }
             HelperMessageEdit.use_waiting_edits(original_sender_pubkey, msg_id_as_hex_string)
+            HelperMessageReaction.show_reactions(original_sender_pubkey, msg_id_as_hex_string)
 
             send_friend_msg_receipt_v2_wrapper(friend_number_real_sender,
                 msg_type, msg_id_buffer,

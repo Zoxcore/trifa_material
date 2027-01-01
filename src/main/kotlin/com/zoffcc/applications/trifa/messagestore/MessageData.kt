@@ -31,7 +31,8 @@ data class UIMessage(
     val previousfileposTimeMs: Long = 0L,
     val filename_fullpath: String?,
     val file_state: Int = ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value,
-    val is_edited: Boolean = false
+    val is_edited: Boolean = false,
+    val reactions: MessageReactions = NO_REACTIONS
 ) {
     constructor(
         user: User,
@@ -58,7 +59,8 @@ data class UIMessage(
         previousfileposTimeMs: Long = 0L,
         filename_fullpath: String?,
         file_state: Int = ToxVars.TOX_FILE_CONTROL.TOX_FILE_CONTROL_PAUSE.value,
-        is_edited: Boolean = false
+        is_edited: Boolean = false,
+        reactions: MessageReactions = NO_REACTIONS
     ) : this(
         user = user,
         timeMs = timeMs,
@@ -85,7 +87,8 @@ data class UIMessage(
         previousfileposTimeMs = previousfileposTimeMs,
         filename_fullpath = filename_fullpath,
         file_state = file_state,
-        is_edited = is_edited
+        is_edited = is_edited,
+        reactions = reactions
     )
 }
 
