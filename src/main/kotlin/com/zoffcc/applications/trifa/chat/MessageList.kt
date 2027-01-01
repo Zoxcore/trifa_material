@@ -63,7 +63,8 @@ private val JUMP_TO_BOTTOM_BUTTON_SIZE = 40.dp
  * If it is not 0, a button at the top of the list loads them.
  * [keep_bottom_when_list_gets_shorter]: a box that appears above the
  * input makes the list shorter; stay at the bottom then.
- * [is_searching]: long messages are not folded, so that the found text can be seen.
+ * [search_text] is marked in the messages, null if the user does not search.
+ * While searching long messages are not folded, so that the found text can be seen.
  */
 @Composable
 internal fun <T> MessageList(selectedRoomId: String?,
@@ -73,7 +74,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
                              older_messages_count: () -> Int,
                              onLoadFullHistory: () -> Unit,
                              keep_bottom_when_list_gets_shorter: Boolean,
-                             is_searching: Boolean,
+                             search_text: String?,
                              log_name: String,
                              messageContent: @Composable (item: T, is_first_in_cluster: Boolean, is_last_in_cluster: Boolean) -> Unit)
 {
@@ -82,7 +83,7 @@ internal fun <T> MessageList(selectedRoomId: String?,
 
     remember(selectedRoomId) { UnfoldedMessages.chat_is_shown(selectedRoomId) }
     var folding_list: LazyListState? = listState
-    if (is_searching)
+    if (search_text != null)
     {
         folding_list = null
     }
@@ -263,7 +264,11 @@ internal fun <T> MessageList(selectedRoomId: String?,
                 val next_message = messages.getOrNull(index + 1)
                 val is_first = (previous_message == null) || (sender(previous_message) != sender(item))
                 val is_last = (next_message == null) || (sender(next_message) != sender(item))
-                CompositionLocalProvider(LocalMessageListPlace provides list_place, LocalFoldingList provides folding_list) {
+                CompositionLocalProvider(
+                    LocalMessageListPlace provides list_place,
+                    LocalFoldingList provides folding_list,
+                    LocalSearchText provides search_text
+                ) {
                     messageContent(item, is_first, is_last)
                 }
             }

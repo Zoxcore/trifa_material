@@ -43,7 +43,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
         onLoadFullHistory = { groupstore.fullHistoryActive(true) },
         // HINT: the private chat banner can appear above the input
         keep_bottom_when_list_gets_shorter = true,
-        is_searching = groups.groupmessageFilterActive && (!groups.groupmessageFilterString.isNullOrBlank()),
+        search_text = active_search_text(groups.groupmessageFilterActive, groups.groupmessageFilterString),
         log_name = "GroupMessages"
     ) { item, is_first, is_last ->
         GroupChatMessage(

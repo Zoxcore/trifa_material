@@ -99,6 +99,7 @@ All paths are below `src/main/`.
 | audio/video device selectors and their dialog | `mainwindow/AvDeviceSelectors.kt` |
 | which screen is shown | `mainwindow/MainContent.kt` |
 | friend chat / group chat | `chat/ChatApp.kt`; the list is `MessageList.kt` (used by `Messages.kt` and `GroupMessages.kt`); one bubble is `ChatMessage.kt` / `GroupChatMessage.kt`; both fill the frame in `ChatBubbleLayout.kt` and use the parts in `ChatBubbleParts.kt` |
+| marks on the found text while searching | `chat/SearchMarks.kt` |
 | "Show more" and "Show less" in long messages | `chat/MessageFolding.kt` |
 | input field | `chat/MessageInputField.kt` (used by `SendMessage.kt` and `GroupSendMessage.kt`) |
 | private chat lock in a group | `chat/GroupPrivateLock.kt` (state), `chat/GroupPrivateLockUi.kt` (banner, peer picker) |

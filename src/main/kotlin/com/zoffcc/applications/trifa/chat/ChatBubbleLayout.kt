@@ -478,14 +478,16 @@ fun UrlHighlightTextView(
                 val linkText = text.substring(span.beginIndex, span.endIndex)
                 val linkAnnotation = LinkAnnotation.Url(
                     url = linkText,
-                    styles = androidx.compose.ui.text.TextLinkStyles(style = urlStyle),
                     linkInteractionListener = {
                         onClick(linkText)
                     }
                 )
 
+                // HINT: the color is not in "linkAnnotation", there it would win over a search mark
                 withLink(linkAnnotation) {
-                    append(linkText)
+                    withStyle(style = urlStyle) {
+                        append(linkText)
+                    }
                 }
 
                 lastIndex = span.endIndex
@@ -502,7 +504,7 @@ fun UrlHighlightTextView(
 
     // BasicText seamlessly handles modern native LinkAnnotations out-of-the-box
     BasicText(
-        text = annotatedString,
+        text = with_search_marks(annotatedString),
         modifier = modifier,
         style = style
     )

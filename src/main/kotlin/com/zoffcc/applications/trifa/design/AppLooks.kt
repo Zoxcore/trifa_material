@@ -108,6 +108,7 @@ val DARK_LOOK = AppLook(
             synced_text = Color(0xFFE6A8DF),
             private_marker_text = Color(0xFFF0C27A),
             action_bar_border = Color.White.copy(alpha = 0.12f),
+            search_mark_background = Color(0xFFF5C842),
             quote_background = Color(0xFF3C4043),
             input_icon = Color.LightGray,
             emoji_text = DARK_TEXT,
