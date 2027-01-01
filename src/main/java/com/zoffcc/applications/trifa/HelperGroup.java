@@ -321,6 +321,7 @@ public class HelperGroup {
         try
         {
             TrifaToxService.Companion.getOrma().deleteFromGroupDB().group_identifierEq(group_identifier.toLowerCase()).execute();
+            GroupSilentPeers.forget_group(group_identifier);
         }
         catch (Exception e)
         {

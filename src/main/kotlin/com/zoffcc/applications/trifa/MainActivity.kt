@@ -4142,7 +4142,7 @@ class MainActivity
                         }
                     } catch (_: Exception) {
                     }
-                    if (group_notification_silent == false)
+                    if ((group_notification_silent == false) && (!GroupSilentPeers.is_silent(groupid, tox_peerpk)))
                     {
                         HelperNotification.displayNotification(i18nF("ui.notify.new_group_message", grptitle))
                     }
