@@ -2,6 +2,9 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.trifa.design.components.AppTextButton
+import com.zoffcc.applications.trifa.design.components.AppText
+import com.zoffcc.applications.trifa.HelperGeneric.PeerPubkeyShort
 import com.zoffcc.applications.trifa.design.components.AppDropdownSelector
 import com.zoffcc.applications.trifa.settings.SettingsGroup
 import GroupActions
@@ -118,6 +121,8 @@ fun GroupSettingDetails(selectedGroupId: String?)
                 MessageRepository.set_group_notification_silent(selectedGroupId, group_notification_silent)
             })
 
+        SilentPeersOfGroup(selectedGroupId)
+
         // ---- who may write in this group ----
         var group_voice_state = ToxVars.Tox_Group_Voice_State.TOX_GROUP_VOICE_STATE_ALL.value
         val group_voice_state_tmp = GroupActions.voice_state(selectedGroupId)
@@ -181,6 +186,47 @@ fun GroupSettingDetails(selectedGroupId: String?)
         SettingsButton(text = "DEBUG: Dump saved offline peers to logfile", onClick = {
             dump_saved_offline_peers_to_log(selectedGroupId)
         })
+        }
+    }
+}
+
+/**
+ * All peers of this group that do not create notifications, with a button to switch
+ * them on again. Peers who are offline are not always in the peer list, but they are here.
+ * Shows nothing if there are no such peers.
+ */
+@Composable
+private fun SilentPeersOfGroup(group_id: String?)
+{
+    if (group_id.isNullOrEmpty())
+    {
+        return
+    }
+    val silent_peers = GroupSilentPeers.get_silent_peers(group_id)
+    if (silent_peers.isEmpty())
+    {
+        return
+    }
+    SettingsGroup(i18n("ui.group_settings.silent_peers")) {
+        for (peer_pubkey in silent_peers)
+        {
+            // HINT: the name comes from the saved messages, a peer who never wrote has none
+            val peer_text = remember(group_id, peer_pubkey) {
+                val peer_name = HelperGroup.group_get_last_know_peername(group_id.lowercase(), peer_pubkey)
+                if (peer_name.isNullOrEmpty())
+                {
+                    PeerPubkeyShort(peer_pubkey)
+                }
+                else
+                {
+                    peer_name + " / " + PeerPubkeyShort(peer_pubkey)
+                }
+            }
+            DetailItem(label = peer_text, description = peer_text, label_may_wrap = true) {
+                AppTextButton(onClick = { GroupSilentPeers.set_silent(group_id, peer_pubkey, false) }) {
+                    AppText(i18n("ui.group_settings.silent_peer_switch_on"))
+                }
+            }
         }
     }
 }
