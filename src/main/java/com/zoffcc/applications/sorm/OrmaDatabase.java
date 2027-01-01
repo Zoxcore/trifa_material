@@ -1367,6 +1367,33 @@ public class OrmaDatabase
     }
 
 
+    public MessageReaction selectFromMessageReaction()
+    {
+        MessageReaction ret = new MessageReaction();
+        ret.sql_start = "SELECT * FROM \"MessageReaction\"";
+        return ret;
+    }
+
+    public long insertIntoMessageReaction(MessageReaction obj)
+    {
+        return obj.insert();
+    }
+
+    public MessageReaction updateMessageReaction()
+    {
+        MessageReaction ret = new MessageReaction();
+        ret.sql_start = "UPDATE \"MessageReaction\"";
+        return ret;
+    }
+
+    public MessageReaction deleteFromMessageReaction()
+    {
+        MessageReaction ret = new MessageReaction();
+        ret.sql_start = "DELETE FROM \"MessageReaction\"";
+        return ret;
+    }
+
+
     public RelayListDB selectFromRelayListDB()
     {
         RelayListDB ret = new RelayListDB();
