@@ -78,6 +78,7 @@ fun ChatMessage(isMyMessage: Boolean,
         onEdit = { onEditSelected(message) },
         can_edit = { HelperMessageEdit.can_edit_message(message.id) },
         time_line = {
+            ReactionsInBubble(message, ui_scale)
             if (message.is_edited)
             {
                 EditedMark(message)

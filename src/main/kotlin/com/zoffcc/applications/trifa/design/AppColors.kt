@@ -249,6 +249,12 @@ class ChatBubbleColors(
     // the bar with reply, emoji and delete that appears over a message
     val action_bar_border: Color = Color.Black.copy(alpha = 0.08f),
 
+    // the emoji reactions in a bubble, and our own emoji in the action bar
+    val own_reaction_background: Color = Color(0xFFD5EEE9),
+    val own_reaction_border: Color = Color(0xFF168574),
+    val friend_reaction_background: Color = Color(0xFFE8E8E8),
+    val friend_reaction_border: Color = Color(0xFFC4C4C4),
+
     // the found text in a message while the user searches
     val search_mark_background: Color = Color(0xFFFFE14D),
     val search_mark_text: Color = Color.Black,
