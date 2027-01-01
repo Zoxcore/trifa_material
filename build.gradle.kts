@@ -207,8 +207,6 @@ dependencies {
     //
     implementation("com.squareup.okhttp3:okhttp:5.5.1")
     implementation("ca.gosyer:kotlin-multiplatform-appdirs:1.2.0")
-    implementation("com.sksamuel.scrimage:scrimage-core:4.6.11")
-    implementation("com.sksamuel.scrimage:scrimage-webp:4.6.11")
     implementation("com.google.code.gson:gson:2.15.0")
     implementation("io.github.alexzhirkevich:qrose:1.3.1")
     implementation("com.vanniktech:emoji-ios:0.21.0")
@@ -309,11 +307,6 @@ compose.desktop {
             val iconsRoot = project.file("resources")
             System.err.println("iconsRoot=$iconsRoot")
             macOS {
-                // --- scrimage needs this set ONLY for macos arm
-                // --- scrimage needs this set ONLY for macos arm
-                // jvmArgs += listOf("-Dcom.sksamuel.scrimage.webp.platform=mac-arm64")
-                // --- scrimage needs this set ONLY for macos arm
-                // --- scrimage needs this set ONLY for macos arm
                 System.err.println("iconFile=" + iconsRoot.resolve("icon-mac.icns"))
                 iconFile.set(iconsRoot.resolve("icon-mac.icns"))
                 bundleID = "com.zoffcc.applications.trifamaterial"
