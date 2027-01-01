@@ -2357,7 +2357,7 @@ class MainActivity
             }
         }
 
-        /** Our own relay has sent us an edit that a friend has made while we were offline. */
+        /** Our own relay has sent us an edit or a reaction that a friend has made while we were offline. */
         private fun sync_messagev2_edit(relay_number: Long, raw_data: ByteArray?, raw_data_length: Long, sync_id_buffer: ByteBuffer, friend_pubkey: String?)
         {
             // HINT: an edit from somebody who is not a friend is ignored, but the relay
@@ -2367,7 +2367,16 @@ class MainActivity
             {
                 // HINT: the array is larger than the edit, at the end there are only zeros
                 val raw_edit = raw_data.copyOf(raw_data_length.toInt())
-                if (!HelperMessageEdit.receive_edit(friend_pubkey, raw_edit))
+                val is_done: Boolean
+                if (HelperMessageReaction.is_reaction(raw_edit))
+                {
+                    is_done = HelperMessageReaction.receive_reaction(friend_pubkey, raw_edit)
+                }
+                else
+                {
+                    is_done = HelperMessageEdit.receive_edit(friend_pubkey, raw_edit)
+                }
+                if (!is_done)
                 {
                     return
                 }
