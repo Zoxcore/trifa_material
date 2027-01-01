@@ -12,6 +12,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
@@ -53,10 +54,10 @@ private const val FADE_OUT_START = 0.45f
 
 // the sizes of the button "Show more"
 private val FOLD_BUTTON_GAP = 3.dp
-private val FOLD_BUTTON_PADDING_START = 12.dp
-private val FOLD_BUTTON_PADDING_END = 7.dp
-private val FOLD_BUTTON_PADDING_VERTICAL = 3.dp
-private val FOLD_BUTTON_ARROW_SIZE = 16.dp
+private val FOLD_BUTTON_PADDING_START = 9.dp
+private val FOLD_BUTTON_PADDING_END = 5.dp
+private val FOLD_BUTTON_PADDING_VERTICAL = 1.dp
+private val FOLD_BUTTON_ARROW_SIZE = 14.dp
 
 /**
  * The messages that the user has unfolded in the open chat.
@@ -149,7 +150,10 @@ fun ColumnScope.FoldableText(message_id: Long, ui_scale: Float, content: @Compos
     )
 }
 
-/** The small round button "Show more" or "Show less" below the text. */
+/**
+ * The small round button "Show more" or "Show less" below the text.
+ * It has the same colors as the round "jump to bottom" button of the chat.
+ */
 @Composable
 private fun FoldButton(is_unfolded: Boolean, ui_scale: Float, modifier: Modifier, onClick: () -> Unit)
 {
@@ -164,7 +168,7 @@ private fun FoldButton(is_unfolded: Boolean, ui_scale: Float, modifier: Modifier
         modifier = modifier
             .padding(vertical = FOLD_BUTTON_GAP)
             .clip(AppTheme.shapes.pill)
-            .background(AppTheme.colors.base.tonal_background)
+            .background(MaterialTheme.colorScheme.primaryContainer)
             .clickable(onClick = onClick)
             .padding(start = FOLD_BUTTON_PADDING_START * ui_scale, end = FOLD_BUTTON_PADDING_END * ui_scale,
                 top = FOLD_BUTTON_PADDING_VERTICAL * ui_scale, bottom = FOLD_BUTTON_PADDING_VERTICAL * ui_scale),
@@ -173,14 +177,14 @@ private fun FoldButton(is_unfolded: Boolean, ui_scale: Float, modifier: Modifier
         AppText(
             text = button_text,
             style = AppTheme.type.subtitle.copy(fontSize = AppTheme.text.caption * ui_scale, lineHeight = TextUnit.Unspecified),
-            fontWeight = FontWeight.SemiBold,
-            color = AppTheme.colors.base.tonal_text,
+            fontWeight = FontWeight.Normal,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
             maxLines = 1
         )
         Icon(
             imageVector = arrow,
             contentDescription = button_text,
-            tint = AppTheme.colors.base.tonal_text,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
             modifier = Modifier.size(FOLD_BUTTON_ARROW_SIZE * ui_scale)
         )
     }
