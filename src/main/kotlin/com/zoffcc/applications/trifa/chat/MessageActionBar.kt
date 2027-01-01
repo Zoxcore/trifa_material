@@ -10,6 +10,7 @@ import androidx.compose.foundation.PointerMatcher
 import androidx.compose.foundation.TooltipArea
 import androidx.compose.foundation.TooltipPlacement
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
@@ -41,6 +42,7 @@ import androidx.compose.ui.unit.sp
 // HINT: sizes that only this file uses
 private val ACTION_BAR_BORDER_WIDTH = 0.5.dp
 private val ACTION_BAR_SEPARATOR_WIDTH = 1.dp
+private val ACTION_MARK_BORDER_WIDTH = 1.5.dp
 private val ACTION_TOOLTIP_OFFSET_Y = 8.dp
 
 /**
@@ -77,12 +79,21 @@ private val BAR_PADDING_HORIZONTAL = 4.dp
 private fun ActionBarItem(
     ui_scale: Float,
     onClick: () -> Unit,
+    is_marked: Boolean = false,
     content: @Composable () -> Unit,
 ) {
+    var mark: Modifier = Modifier
+    if (is_marked)
+    {
+        mark = Modifier
+            .background(AppTheme.colors.chat.own_reaction_background)
+            .border(ACTION_MARK_BORDER_WIDTH, AppTheme.colors.chat.own_reaction_border, CircleShape)
+    }
     Box(
         modifier = Modifier
             .size((ACTION_BUTTON_SIZE * ui_scale).dp)
             .clip(CircleShape)
+            .then(mark)
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center
     ) {
@@ -90,9 +101,13 @@ private fun ActionBarItem(
     }
 }
 
+/** The emojis at the start of the action bar. [own_emoji] is marked, it is our reaction to the message. */
+class ActionBarEmojis(val emojis: List<String>, val own_emoji: String)
+
 /**
  * The floating action bar.
  *
+ * @param emojis null if there is no emoji for this message
  * @param onEditSelected null if this message can not be edited, then there is no button for it
  * @param onDismiss called on right click, so the caller can hide the bar until the next hover
  */
@@ -101,6 +116,7 @@ private fun ActionBarItem(
 fun MessageActionBar(
     ui_scale: Float,
     isMyMessage: Boolean,
+    emojis: ActionBarEmojis?,
     onEmojiSelected: (String) -> Unit,
     onCopySelected: () -> Unit,
     onReplySelected: () -> Unit,
@@ -130,24 +146,31 @@ fun MessageActionBar(
             )
         ) {
             // --- EMOJI REACTIONS SECTION ---
-            val emojis = listOf("👍", "👎", "❤️")
-            emojis.forEach { emoji ->
-                ActionBarItem(ui_scale = ui_scale, onClick = { onEmojiSelected(emoji) }) {
-                    AppText(
-                        text = emoji,
-                        fontSize = (ACTION_EMOJI_SIZE * ui_scale).sp
-                    )
+            if (emojis != null)
+            {
+                for (emoji in emojis.emojis)
+                {
+                    ActionBarItem(
+                        ui_scale = ui_scale,
+                        onClick = { onEmojiSelected(emoji) },
+                        is_marked = (emoji == emojis.own_emoji)
+                    ) {
+                        AppText(
+                            text = emoji,
+                            fontSize = (ACTION_EMOJI_SIZE * ui_scale).sp
+                        )
+                    }
                 }
-            }
 
-            // Subtle vertical separator line between reactions and actions
-            Box(
-                modifier = Modifier
-                    .padding(horizontal = AppTheme.spacing.tiny_plus)
-                    .width(ACTION_BAR_SEPARATOR_WIDTH)
-                    .height((ACTION_SEPARATOR_HEIGHT * ui_scale).dp)
-                    .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
-            )
+                // Subtle vertical separator line between reactions and actions
+                Box(
+                    modifier = Modifier
+                        .padding(horizontal = AppTheme.spacing.tiny_plus)
+                        .width(ACTION_BAR_SEPARATOR_WIDTH)
+                        .height((ACTION_SEPARATOR_HEIGHT * ui_scale).dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f))
+                )
+            }
 
             // --- COPY ACTION BUTTON ---
             TooltipArea(

@@ -91,7 +91,8 @@ private val NAME_PILL_OUTER_PADDING = 1.dp
  * calls [onEmoji], [onReply] and [onDelete] ([onDelete] only after the
  * user said yes in a dialog). "Copy" copies [message_text]. The edit button
  * calls [onEdit]. It is only there if [can_edit] says yes, this is asked in
- * the background each time the mouse comes over the message.
+ * the background each time the mouse comes over the message. It is the same
+ * for the [emojis] and [can_use_emojis].
  *
  * @param border_color the color of a border around the bubble, null for no border
  */
@@ -110,6 +111,8 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
                      onEmoji: (String) -> Unit,
                      onEdit: (() -> Unit)? = null,
                      can_edit: () -> Boolean = { false },
+                     emojis: ActionBarEmojis? = null,
+                     can_use_emojis: () -> Boolean = { true },
                      time_line: @Composable RowScope.() -> Unit,
                      content: @Composable ColumnScope.() -> Unit)
 {
@@ -134,6 +137,13 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
         if (isHovered && (onEdit != null))
         {
             show_edit_button = withContext(Dispatchers.IO) { can_edit() }
+        }
+    }
+    var show_emojis by remember { mutableStateOf(false) }
+    LaunchedEffect(isHovered) {
+        if (isHovered && (emojis != null))
+        {
+            show_emojis = withContext(Dispatchers.IO) { can_use_emojis() }
         }
     }
     var on_edit_selected: (() -> Unit)? = null
@@ -204,6 +214,7 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             ui_scale = ui_scale,
             isMyMessage = isMyMessage,
             bubble_place = bubble_place,
+            emojis = if (show_emojis) emojis else null,
             onHoverChanged = { isBarHovered = it },
             onEmojiSelected = onEmoji,
             onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
