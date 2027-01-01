@@ -25,6 +25,7 @@ import com.zoffcc.applications.trifa.ToxVars
 import com.zoffcc.applications.trifa.ToxVars.TOX_GROUP_CHAT_ID_SIZE
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import com.zoffcc.applications.trifa.lists.GroupItem
+import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import java.nio.ByteBuffer
 import java.util.Random
 import com.zoffcc.applications.trifa.HelperGeneric.force_update_group_peerlist_ui
@@ -67,6 +68,12 @@ object GroupActions
             val peernum = tox_group_peer_by_public_key(group_num, peer_pubkey)
             val result = tox_group_mod_kick_peer(group_num, peernum)
             force_update_group_peerlist_ui(groupId)
+            if (result == TOX_GROUP_ACTION_OK)
+            {
+                // HINT: Tox sends no "peer exit" event for a peer that we have kicked, and it
+                //       still has the peer for a moment. So take him out of the list here
+                grouppeerstore.remove(GroupPeerItem(groupID = groupId, name = "", connectionStatus = 0, pubkey = peer_pubkey, peerRole = 2))
+            }
             return result == TOX_GROUP_ACTION_OK
         }
         catch (_: Exception)
