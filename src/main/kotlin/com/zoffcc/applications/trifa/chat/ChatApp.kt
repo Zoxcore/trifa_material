@@ -188,6 +188,8 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                 AppChatBackground(modifier = Modifier.fillMaxSize())
                 Column(modifier = Modifier.fillMaxSize()) {
                     var activeReplyTarget by remember { mutableStateOf<UIMessage?>(null) }
+                    var activeEmojiTarget by remember { mutableStateOf<UIMessage?>(null) }
+                    var activeEmojiText by remember { mutableStateOf<String?>(null) }
                     // HINT: starts again with null when another friend is selected
                     var activeEditTarget by remember(selectedContactPubkey) { mutableStateOf<UIMessage?>(null) }
 
@@ -216,6 +218,11 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     MessageRepository.delete_friend_message(selectedContactPubkey, chosenMessage.id)
                                 })
                             },
+                            onEmojiSelected = { chosenMessage, emoji_text ->
+                                activeEditTarget = null
+                                activeEmojiTarget = chosenMessage
+                                activeEmojiText = emoji_text
+                            },
                             onEditSelected = { chosenMessage ->
                                 activeEditTarget = chosenMessage
                             }
@@ -233,6 +240,9 @@ fun ChatApp(focusRequester: FocusRequester, displayTextField: Boolean = true, se
                                     selectedContactPubkey = selectedContactPubkey,
                                     replyingTo = activeReplyTarget,
                                     onCancelReply = { activeReplyTarget = null },
+                                    emojiingTo = activeEmojiTarget,
+                                    emojiText = activeEmojiText,
+                                    onCancelEmoji = { activeEmojiTarget = null ; activeEmojiText = null },
                                     editing = message_editing(activeEditTarget) { activeEditTarget = null },
                                     onEditLastMessage = {
                                         val last_message = messagestore.state.messages.lastOrNull { it.user == myUser }

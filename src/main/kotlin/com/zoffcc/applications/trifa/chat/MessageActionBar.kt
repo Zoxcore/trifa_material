@@ -108,6 +108,9 @@ private fun ActionBarItem(
  */
 class ActionBarEmojis(val emojis: List<String>, val own_emoji: String, val with_more: Boolean = false)
 
+/** Without reactions an emoji is only put into the input field, together with the message. */
+val QUOTE_EMOJIS = ActionBarEmojis(listOf("\uD83D\uDC4D", "\uD83D\uDC4E", "\u2764\uFE0F"), own_emoji = "")
+
 /**
  * The floating action bar.
  *
