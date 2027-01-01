@@ -25,6 +25,7 @@ import com.zoffcc.applications.trifa.HelperMessage.set_message_state_from_id
 import com.zoffcc.applications.trifa.HelperMessage.tox_friend_send_message_wrapper
 import com.zoffcc.applications.trifa.HelperMessage.update_message_in_db_messageid
 import com.zoffcc.applications.trifa.HelperMessage.update_message_in_db_resend_count
+import com.zoffcc.applications.trifa.MainActivity.Companion.PREF__ngc_mid_active
 import com.zoffcc.applications.trifa.MainActivity.Companion.ROTATE_INCOMING_NGC_VIDEO
 import com.zoffcc.applications.trifa.MainActivity.Companion.audio_queue_full_trigger
 import com.zoffcc.applications.trifa.MainActivity.Companion.getNativeLibGITHASH
@@ -53,15 +54,15 @@ import com.zoffcc.applications.trifa.ToxVars.TOX_HASH_LENGTH
 import com.zoffcc.applications.trifa.ToxVars.TOX_MAX_NGC_FILESIZE
 import com.zoffcc.applications.trifa.ToxVars.TOX_MESSAGEV2_MAX_TEXT_LENGTH
 import com.zoffcc.applications.trifa.ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH
+import com.zoffcc.applications.trifa.TrifaToxService.Companion.load_grouppeers
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
+import com.zoffcc.applications.trifa.TrifaToxService.Companion.update_group_peers_ui_from_middleware
 import com.zoffcc.applications.trifa.utils.make_small_picture
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
-import grouppeerstore
 import groupstore
 import messagestore
 import myUser
-import com.zoffcc.applications.trifa.lists.GroupPeerItem
 import org.jetbrains.skia.Bitmap
 import java.io.File
 import java.io.FileInputStream
@@ -1233,13 +1234,29 @@ object HelperGeneric {
         return false
     }
 
+    /**
+     * Loads the peer list again, if this group is open. For changes that the
+     * list does not notice by itself, for example a new role.
+     */
     fun force_update_group_peerlist_ui(group_id: String)
     {
         try
         {
-            // HINT: this is not pretty but it does the job for now :-(
-            grouppeerstore.update(GroupPeerItem(ip_addr = "127.0.0.1", groupID = group_id, name = "x", connectionStatus = 0, pubkey = "x", peerRole = 0))
-        } catch (e: Exception)
+            if (groupstore.stateFlow.value.selectedGroupId != group_id)
+            {
+                return
+            }
+
+            if (PREF__ngc_mid_active)
+            {
+                update_group_peers_ui_from_middleware(group_id)
+            }
+            else
+            {
+                load_grouppeers(group_id)
+            }
+        }
+        catch (e: Exception)
         {
             IgnoredErrors.log("HelperGeneric.kt:force_update_group_peerlist_ui", e)
         }
