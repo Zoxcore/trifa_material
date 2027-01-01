@@ -791,6 +791,19 @@ class MainActivity
         @JvmStatic
         external fun tox_util_friend_send_correct_message_v2(friend_number: Long, raw_message: ByteBuffer?, raw_message_len: Long): Int
 
+        // HINT: these 4 functions are for emoji reactions to a message. the emoji bytes are not checked by the C code
+        @JvmStatic
+        external fun tox_messagev2_reaction_wrap(action: Int, emoji: ByteBuffer?, emoji_length: Long, alter_id: ByteBuffer?, ts_sec: Long, ts_ms: Long, raw_message: ByteBuffer?, msgid: ByteBuffer?): Long
+
+        @JvmStatic
+        external fun tox_messagev2_get_reaction(raw_message: ByteBuffer?, raw_message_len: Long, alter_id: ByteBuffer?, emoji: ByteBuffer?): Int
+
+        @JvmStatic
+        external fun tox_util_friend_can_reaction_v2(friend_number: Long): Int
+
+        @JvmStatic
+        external fun tox_util_friend_send_reaction_v2(friend_number: Long, is_relay: Int, raw_message: ByteBuffer?, raw_message_len: Long): Int
+
         // --------------- Message V2 -------------
         // --------------- Message V2 -------------
         // --------------- Message V2 -------------

@@ -1707,9 +1707,18 @@ public class ToxVars
     public static int TOX_MESSAGEV2_MAX_HEADER_SIZE = (32 + 4 + 2 + 1);
 
     /**
-     * The only type of change to an older MessageV2 Message that we use: a new text
+     * A change to an older MessageV2 Message: a new text
      */
     public static int TOX_MESSAGEV2_ALTER_TYPE_CORRECT = 1;
+
+    /**
+     * A change to an older MessageV2 Message: an emoji reaction
+     */
+    public static int TOX_MESSAGEV2_ALTER_TYPE_REACTION = 2;
+
+    public static int TOX_MESSAGEV2_REACTION_ACTION_SET = 1;
+    public static int TOX_MESSAGEV2_REACTION_ACTION_REMOVE = 2;
+    public static int TOX_MESSAGEV2_REACTION_MAX_EMOJI_LENGTH = 64;
 
     /**
      * Maximum size of MessageV2 Filetransfers (overall size including any overhead)
