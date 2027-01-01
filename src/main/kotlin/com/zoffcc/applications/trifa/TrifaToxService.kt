@@ -1340,33 +1340,41 @@ class TrifaToxService
             }
         }
 
+        /**
+         * Reads all peers of the group from Tox and shows them. The whole list
+         * is replaced in one step, so the user never sees a half filled list.
+         */
         fun load_grouppeers(groupID: String)
         {
             val groupnum = HelperGroup.tox_group_by_groupid__wrapper(groupID)
-            val num_peers: Long = tox_group_peer_count(groupnum)
-            val group_peerlist = tox_group_get_peerlist(groupnum)
-            if (num_peers > 0)
+            val peer_ids = tox_group_get_peerlist(groupnum)
+            if (peer_ids == null)
             {
-                group_peerlist!!.forEach {
-                    val ip_addr_str = get_group_peer_ip_str(groupnum, it)
-                    val peer_pubkey = tox_group_peer_get_public_key(groupnum, it)
-                    val peer_name = tox_group_peer_get_name(groupnum, it)
-                    val peer_connection_status = tox_group_peer_get_connection_status(groupnum, it)
-                    val peer_role = tox_group_peer_get_role(groupnum, it)
-                    try
-                    {
-                        grouppeerstore.add(item = GroupPeerItem(
-                            ip_addr = ip_addr_str,
-                            name = if (peer_name != null) peer_name else ("peer " + it),
-                            connectionStatus = peer_connection_status,
-                            pubkey = peer_pubkey!!,
-                            peerRole = peer_role,
-                            groupID = groupID))
-                    } catch (_: Exception)
-                    {
-                    }
+                return
+            }
+
+            val new_peers_list = mutableListOf<GroupPeerItem>()
+            for (peer_id in peer_ids)
+            {
+                try
+                {
+                    // HINT: null means that the peer has just left the group
+                    val peer_pubkey = tox_group_peer_get_public_key(groupnum, peer_id) ?: continue
+                    val peer_name = tox_group_peer_get_name(groupnum, peer_id)
+                    new_peers_list.add(GroupPeerItem(
+                        ip_addr = get_group_peer_ip_str(groupnum, peer_id),
+                        name = if (peer_name != null) peer_name else ("peer " + peer_id),
+                        connectionStatus = tox_group_peer_get_connection_status(groupnum, peer_id),
+                        pubkey = peer_pubkey,
+                        peerRole = tox_group_peer_get_role(groupnum, peer_id),
+                        groupID = groupID))
+                }
+                catch (_: Exception)
+                {
+                    // HINT: one broken peer must not hide all the others
                 }
             }
+            grouppeerstore.replaceForGroup(groupID, new_peers_list)
         }
 
         fun resend_push_for_v3_messages()
