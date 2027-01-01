@@ -245,6 +245,46 @@ object HelperMessageReaction
         }
     }
 
+    /**
+     * We got a msgV2 receipt. Returns true if it was for a reaction.
+     *
+     * [sender_pubkey] is the friend, or the relay that keeps the reaction for him until he is online.
+     */
+    @JvmStatic
+    fun receipt_for_reaction(sender_pubkey: String, reaction_id_hash: String): Boolean
+    {
+        try
+        {
+            val reaction = find_sent_reaction(sender_pubkey, reaction_id_hash)
+            if (reaction != null)
+            {
+                orma!!.updateMessageReaction().idEq(reaction.id).msg_id_hashEq(reaction_id_hash)
+                    .read(true).raw_msgv2_bytes("").execute()
+                return true
+            }
+
+            val friend_pubkey = HelperRelay.get_friend_of_relay(sender_pubkey) ?: return false
+            val reaction_at_relay = find_sent_reaction(friend_pubkey, reaction_id_hash)
+            if (reaction_at_relay != null)
+            {
+                orma!!.updateMessageReaction().idEq(reaction_at_relay.id).msg_id_hashEq(reaction_id_hash)
+                    .msg_at_relay(true).execute()
+                return true
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:receipt_for_reaction", e)
+        }
+        return false
+    }
+
+    private fun find_sent_reaction(friend_pubkey: String, reaction_id_hash: String): MessageReaction?
+    {
+        return orma!!.selectFromMessageReaction().tox_friendpubkeyEq(friend_pubkey).directionEq(DIRECTION_SENT)
+            .msg_id_hashEq(reaction_id_hash).readEq(false).toList()?.firstOrNull()
+    }
+
     /** Edits and reactions are both changes to an older message. Is this one a reaction? */
     fun is_reaction(raw_message: ByteArray): Boolean
     {
