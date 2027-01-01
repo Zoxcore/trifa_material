@@ -2282,6 +2282,23 @@ class MainActivity
             }
         }
 
+        // HINT: called by the JNI code. a friend has reacted to a message, or has removed his reaction
+        @JvmStatic
+        @Suppress("unused")
+        fun android_tox_callback_friend_reaction_v2_cb_method(friend_number: Long, raw_message: ByteArray?, length: Long)
+        {
+            val friend_pubkey = tox_friend_get_public_key(friend_number)
+            if ((friend_pubkey == null) || (friend_pubkey == "-1") || (raw_message == null))
+            {
+                return
+            }
+
+            if (HelperMessageReaction.receive_reaction(friend_pubkey, raw_message))
+            {
+                HelperMessageEdit.send_edit_receipt(friend_number, raw_message)
+            }
+        }
+
         @JvmStatic
         @Suppress("unused")
         fun android_tox_callback_friend_sync_message_v2_cb_method(friend_number: Long, ts_sec: Long, ts_ms: Long, raw_message: ByteArray?, raw_message_length: Long, raw_data: ByteArray?, raw_data_length: Long)
