@@ -12,6 +12,7 @@ import com.zoffcc.applications.trifa.HelperGeneric.bytebuffer_to_hexstring
 import com.zoffcc.applications.trifa.HelperGeneric.hexstring_to_bytebuffer
 import com.zoffcc.applications.trifa.HelperGeneric.is_friend_online_real
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_get_name
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_reaction
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_ts_ms
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_ts_sec
@@ -21,6 +22,9 @@ import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_reaction_v2
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_send_reaction_v2
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
+import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18nF
+import contactstore
+import globalstore
 import messagestore
 import java.nio.ByteBuffer
 import java.util.concurrent.ConcurrentLinkedQueue
@@ -340,6 +344,7 @@ object HelperMessageReaction
             if (save_if_newer(reaction))
             {
                 show_reactions(reaction.tox_friendpubkey, reaction.message_id_hash)
+                notify_about_reaction(reaction)
             }
             return true
         }
@@ -475,6 +480,33 @@ object HelperMessageReaction
         {
             IgnoredErrors.log("HelperMessageReaction.kt:show_reactions", e)
         }
+    }
+
+    /** Only if the friend has reacted to one of our messages, not if he has removed his reaction. */
+    private fun notify_about_reaction(reaction: MessageReaction)
+    {
+        try
+        {
+            val message = find_message_by_hash(reaction.tox_friendpubkey, reaction.message_id_hash) ?: return
+            if ((message.direction != DIRECTION_SENT) || reaction.emoji.isEmpty() || sees_chat(reaction.tox_friendpubkey))
+            {
+                return
+            }
+            val friend_number = tox_friend_by_public_key(reaction.tox_friendpubkey)
+            val friend_name = FriendAlias.display_name(reaction.tox_friendpubkey, tox_friend_get_name(friend_number))
+            HelperNotification.displayNotification(i18nF("ui.notify.new_reaction", friend_name ?: ""))
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:notify_about_reaction", e)
+        }
+    }
+
+    /** HINT: the same rule as for the notification of a new message, see received_message_to_db(). */
+    private fun sees_chat(friend_pubkey: String): Boolean
+    {
+        return globalstore.isFocused() && (!globalstore.isMinimized()) &&
+                contactstore.state.visible && (contactstore.state.selectedContactPubkey == friend_pubkey)
     }
 
     private fun find_message_by_hash(friend_pubkey: String, message_id_hash: String): Message?
