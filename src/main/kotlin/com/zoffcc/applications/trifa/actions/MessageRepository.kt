@@ -1,6 +1,7 @@
 @file:Suppress("FunctionName", "LocalVariableName", "SpellCheckingInspection")
 
 import com.zoffcc.applications.trifa.HelperMessageEdit
+import com.zoffcc.applications.trifa.HelperMessageReaction
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 
 /*
@@ -18,7 +19,7 @@ import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 object MessageRepository
 {
     /**
-     * Deletes one message of a friend chat from the database, with all its older texts.
+     * Deletes one message of a friend chat from the database, with all its older texts and reactions.
      */
     fun delete_friend_message(friend_pubkey: String?, message_db_id: Long): Boolean
     {
@@ -35,6 +36,7 @@ object MessageRepository
             if (message != null)
             {
                 HelperMessageEdit.delete_edits_of_message(message)
+                HelperMessageReaction.delete_reactions_of_message(message)
             }
             return true
         }
