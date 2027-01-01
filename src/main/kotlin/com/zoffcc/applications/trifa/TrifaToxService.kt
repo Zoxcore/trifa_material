@@ -2529,4 +2529,32 @@ fun upgrade_db_schema_do(old_version: Int, new_version: Int)
         // @formatter:on
         run_multi_sql(update_002)
     }
+
+    if (new_version == 18)
+    {
+        // @formatter:off
+        val update_001 = "CREATE TABLE IF NOT EXISTS MessageReaction ( " +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT, " +
+                "tox_friendpubkey  TEXT NOT NULL, " +
+                "direction  INTEGER NOT NULL, " +
+                "message_id_hash  TEXT NOT NULL, " +
+                "msg_id_hash  TEXT NOT NULL, " +
+                "ts_sec  INTEGER NOT NULL, " +
+                "ts_ms  INTEGER NOT NULL DEFAULT 0, " +
+                "rcvd_timestamp  INTEGER NOT NULL DEFAULT 0, " +
+                "emoji  TEXT NOT NULL DEFAULT '', " +
+                "raw_msgv2_bytes  TEXT, " +
+                "read  BOOLEAN NOT NULL DEFAULT false, " +
+                "msg_at_relay  BOOLEAN NOT NULL DEFAULT false " +
+                ");"
+        // @formatter:on
+        run_multi_sql(update_001)
+
+        // @formatter:off
+        val update_002 = "CREATE UNIQUE INDEX IF NOT EXISTS index_message_id_hash_on_MessageReaction ON MessageReaction (tox_friendpubkey, direction, message_id_hash);\n" +
+                "CREATE INDEX IF NOT EXISTS index_msg_id_hash_on_MessageReaction ON MessageReaction (tox_friendpubkey, direction, msg_id_hash);\n" +
+                "CREATE INDEX IF NOT EXISTS index_resend_on_MessageReaction ON MessageReaction (direction, read, msg_at_relay, ts_sec, ts_ms);"
+        // @formatter:on
+        run_multi_sql(update_002)
+    }
 }
