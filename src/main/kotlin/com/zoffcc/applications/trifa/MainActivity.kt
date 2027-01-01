@@ -2638,6 +2638,10 @@ class MainActivity
                 {
                     return
                 }
+                if (HelperMessageReaction.receipt_for_reaction(toxpk, message_id_hash_as_hex_string))
+                {
+                    return
+                }
                 val m_try = orma!!.selectFromMessage().
                     msg_id_hashEq(message_id_hash_as_hex_string).
                     tox_friendpubkeyEq(toxpk).directionEq(TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value).

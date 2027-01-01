@@ -709,6 +709,7 @@ public class HelperMessage {
         final String message_id_hash_as_hex_string = msg_id_as_hex_string_wrapped;
 
         HelperMessageEdit.receipt_for_edit(real_sender_as_hex_string.toUpperCase(), message_id_hash_as_hex_string);
+        HelperMessageReaction.receipt_for_reaction(real_sender_as_hex_string.toUpperCase(), message_id_hash_as_hex_string);
 
         try
         {
