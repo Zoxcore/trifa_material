@@ -33,6 +33,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
                            onEmojiSelected: (UIGroupMessage, String) -> Unit)
 {
     val grpmsgs by groupmessagestore.stateFlow.collectAsState()
+    val groups by groupstore.stateFlow.collectAsState()
     MessageList(
         selectedRoomId = selectedGroupId,
         messages = grpmsgs.groupmessages,
@@ -42,6 +43,7 @@ internal fun GroupMessages(ui_scale: Float, selectedGroupId: String?,
         onLoadFullHistory = { groupstore.fullHistoryActive(true) },
         // HINT: the private chat banner can appear above the input
         keep_bottom_when_list_gets_shorter = true,
+        is_searching = groups.groupmessageFilterActive && (!groups.groupmessageFilterString.isNullOrBlank()),
         log_name = "GroupMessages"
     ) { item, is_first, is_last ->
         GroupChatMessage(

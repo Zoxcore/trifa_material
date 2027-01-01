@@ -93,7 +93,9 @@ fun GroupChatMessage(isMyMessage: Boolean,
         }
         else
         {
-            MessageTextWithLinks(groupmessage.text, ui_scale)
+            FoldableText(groupmessage.msgDatabaseId) {
+                MessageTextWithLinks(groupmessage.text, ui_scale)
+            }
         }
     }
 }
