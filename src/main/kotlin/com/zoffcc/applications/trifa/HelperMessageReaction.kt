@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa
 
+import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.sorm.MessageReaction
 import com.zoffcc.applications.trifa.HelperGeneric.bytesToHex
 import com.zoffcc.applications.trifa.HelperGeneric.bytebuffer_to_hexstring
@@ -135,6 +136,20 @@ object HelperMessageReaction
             .msg_at_relay(reaction.msg_at_relay)
             .execute()
         return true
+    }
+
+    /** Deletes the reactions of both persons to this message. HINT: delete the message first. */
+    fun delete_reactions_of_message(message: Message)
+    {
+        if (message.msg_id_hash.isNullOrEmpty())
+        {
+            // not a msgV2 message, or it was not sent yet. so there are no reactions
+            return
+        }
+        orma!!.deleteFromMessageReaction()
+            .tox_friendpubkeyEq(message.tox_friendpubkey)
+            .message_id_hashEq(message.msg_id_hash)
+            .execute()
     }
 
     private fun time_of(reaction: MessageReaction): Long
