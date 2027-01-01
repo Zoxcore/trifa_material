@@ -56,6 +56,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -410,7 +411,7 @@ fun FileCard(file_name: String,
         Spacer(modifier = Modifier.width(AppTheme.spacing.small_plus * ui_scale))
         Column(modifier = Modifier.weight(1f)) {
             AppText(
-                text = file_name,
+                text = with_search_marks(AnnotatedString(file_name)),
                 fontFamily = DefaultFont,
                 fontWeight = FontWeight.SemiBold,
                 fontSize = AppTheme.text.body_small * ui_scale,
