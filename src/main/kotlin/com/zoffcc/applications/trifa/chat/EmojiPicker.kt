@@ -31,7 +31,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.CenterEnd
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntRect
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Popup
+import androidx.compose.ui.window.PopupPositionProvider
+import androidx.compose.ui.window.PopupProperties
 import com.zoffcc.applications.trifa.design.AppTheme
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.ui.Tooltip
@@ -40,11 +48,13 @@ import kotlinx.coroutines.launch
 
 /*
  * The box with all emojis, sorted into categories. It is used above the
- * message input field. The emojis come from EmojiData.kt.
+ * message input field, and as a popup to react to a message. The emojis come
+ * from EmojiData.kt.
  */
 
 private val EMOJI_PICKER_WIDTH = 250.dp
 val EMOJI_PICKER_HEIGHT = 230.dp
+private val EMOJI_PICKER_GAP = 8.dp
 private val EMOJI_BUTTON_SIZE = 40.dp
 private val EMOJI_CATEGORY_BUTTON_SIZE = 30.dp
 // HINT: an emoji is first drawn as an empty text and filled in a moment later,
@@ -119,5 +129,38 @@ fun EmojiPicker(on_pick: (String) -> Unit)
                 )
             }
         }
+    }
+}
+
+/** All emojis above or below a message. A click outside of it or the key Escape closes it. */
+@Composable
+fun EmojiPickerPopup(isMyMessage: Boolean, onPick: (String) -> Unit, onDismiss: () -> Unit)
+{
+    val gap_px = with(LocalDensity.current) { EMOJI_PICKER_GAP.roundToPx() }
+    val position = remember(isMyMessage, gap_px) { BesideMessagePosition(isMyMessage, gap_px) }
+    Popup(popupPositionProvider = position, onDismissRequest = onDismiss, properties = PopupProperties(focusable = true)) {
+        EmojiPicker(on_pick = onPick)
+    }
+}
+
+/** Above the message, or below it if there is not enough space. Never outside of the window. */
+private class BesideMessagePosition(private val isMyMessage: Boolean, private val gap_px: Int) : PopupPositionProvider
+{
+    override fun calculatePosition(anchorBounds: IntRect, windowSize: IntSize,
+                                   layoutDirection: LayoutDirection, popupContentSize: IntSize): IntOffset
+    {
+        var x = anchorBounds.left + gap_px
+        if (isMyMessage)
+        {
+            x = anchorBounds.right - popupContentSize.width - gap_px
+        }
+        var y = anchorBounds.top - popupContentSize.height - gap_px
+        if (y < 0)
+        {
+            y = anchorBounds.bottom + gap_px
+        }
+        x = x.coerceAtMost(windowSize.width - popupContentSize.width)
+        y = y.coerceAtMost(windowSize.height - popupContentSize.height)
+        return IntOffset(x.coerceAtLeast(0), y.coerceAtLeast(0))
     }
 }

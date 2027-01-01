@@ -50,7 +50,7 @@ fun reaction_emojis(own_emoji: String): ActionBarEmojis
     {
         emojis = listOf(own_emoji) + QUICK_EMOJIS
     }
-    return ActionBarEmojis(emojis, own_emoji)
+    return ActionBarEmojis(emojis, own_emoji, with_more = true)
 }
 
 /** A click on our own emoji removes it. */
