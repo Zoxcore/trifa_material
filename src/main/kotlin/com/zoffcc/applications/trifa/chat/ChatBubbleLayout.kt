@@ -139,6 +139,7 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             show_edit_button = withContext(Dispatchers.IO) { can_edit() }
         }
     }
+    var show_all_emojis by remember { mutableStateOf(false) }
     var show_emojis by remember { mutableStateOf(false) }
     LaunchedEffect(isHovered) {
         if (isHovered && (emojis != null))
@@ -217,12 +218,24 @@ fun ChatBubbleLayout(isMyMessage: Boolean,
             emojis = if (show_emojis) emojis else null,
             onHoverChanged = { isBarHovered = it },
             onEmojiSelected = onEmoji,
+            onMoreEmojisSelected = { show_all_emojis = true },
             onCopySelected = { clipboardManager.setText(AnnotatedString(message_text)) },
             onReplySelected = onReply,
             onEditSelected = on_edit_selected,
             onDeleteSelected = { showDeleteDialog = true },
             onDismiss = { isForceHidden = true }
         )
+        if (show_all_emojis)
+        {
+            EmojiPickerPopup(
+                isMyMessage = isMyMessage,
+                onPick = { emoji ->
+                    show_all_emojis = false
+                    onEmoji(emoji)
+                },
+                onDismiss = { show_all_emojis = false }
+            )
+        }
     }
 
     if (showDeleteDialog)

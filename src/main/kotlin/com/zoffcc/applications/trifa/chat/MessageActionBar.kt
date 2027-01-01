@@ -25,6 +25,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Reply
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.runtime.Composable
@@ -101,8 +102,11 @@ private fun ActionBarItem(
     }
 }
 
-/** The emojis at the start of the action bar. [own_emoji] is marked, it is our reaction to the message. */
-class ActionBarEmojis(val emojis: List<String>, val own_emoji: String)
+/**
+ * The emojis at the start of the action bar. [own_emoji] is marked, it is our reaction to the
+ * message. [with_more] adds a button for all other emojis.
+ */
+class ActionBarEmojis(val emojis: List<String>, val own_emoji: String, val with_more: Boolean = false)
 
 /**
  * The floating action bar.
@@ -118,6 +122,7 @@ fun MessageActionBar(
     isMyMessage: Boolean,
     emojis: ActionBarEmojis?,
     onEmojiSelected: (String) -> Unit,
+    onMoreEmojisSelected: () -> Unit,
     onCopySelected: () -> Unit,
     onReplySelected: () -> Unit,
     onEditSelected: (() -> Unit)?,
@@ -159,6 +164,26 @@ fun MessageActionBar(
                             text = emoji,
                             fontSize = (ACTION_EMOJI_SIZE * ui_scale).sp
                         )
+                    }
+                }
+                if (emojis.with_more)
+                {
+                    TooltipArea(
+                        tooltip = { ActionTooltip(text = i18n("ui.bubble.react"), ui_scale = ui_scale) },
+                        tooltipPlacement = TooltipPlacement.CursorPoint(
+                            alignment = Alignment.BottomCenter,
+                            offset = DpOffset(0.dp, ACTION_TOOLTIP_OFFSET_Y)
+                        ),
+                        delayMillis = 400
+                    ) {
+                        ActionBarItem(ui_scale = ui_scale, onClick = onMoreEmojisSelected) {
+                            Icon(
+                                imageVector = Icons.Default.Add,
+                                contentDescription = i18n("ui.bubble.react"),
+                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f),
+                                modifier = Modifier.size((ACTION_ICON_SIZE * ui_scale).dp)
+                            )
+                        }
                     }
                 }
 
