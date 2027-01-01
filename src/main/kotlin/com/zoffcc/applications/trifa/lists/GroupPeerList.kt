@@ -2,6 +2,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.GroupSilentPeers
 import com.zoffcc.applications.trifa.design.components.AppText
 import com.zoffcc.applications.trifa.design.components.AppDialog
 import com.zoffcc.applications.trifa.design.components.AppOutlinedTextField
@@ -233,6 +234,18 @@ fun peer_context_menu_items(item: GroupPeerItem,
     menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_private_message")) {
         onSendOnePrivateMessage()
     })
+    if (GroupSilentPeers.is_silent(item.groupID, item.pubkey))
+    {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_not_silent")) {
+            GroupSilentPeers.set_silent(item.groupID, item.pubkey, false)
+        })
+    }
+    else
+    {
+        menu_items_list.add(ContextMenuItem(i18n("ui.peer.menu_silent")) {
+            GroupSilentPeers.set_silent(item.groupID, item.pubkey, true)
+        })
+    }
     return menu_items_list
 }
 

@@ -19,6 +19,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import com.zoffcc.applications.trifa.GroupSilentPeers
 import com.zoffcc.applications.trifa.utils.InternationalizationUtils.i18n
 import com.zoffcc.applications.trifa.design.components.AppText
 import androidx.compose.material3.Switch
@@ -82,6 +83,7 @@ class PeerRowState(
     val tooltip: String,
     val role: Int,
     val connection_status: Int,
+    val is_silent: Boolean,
     val collapsed: Boolean
 )
 
@@ -101,6 +103,12 @@ fun peer_row_state(grouppeerItem: GroupPeerItem, private_switch_hint: Boolean, c
     if (private_switch_hint)
     {
         switch_hint_text = i18nF("ui.tip.switch_private_chat", show_peer_name) + "\n\n"
+    }
+    val is_silent = GroupSilentPeers.is_silent(grouppeerItem.groupID, grouppeerItem.pubkey)
+    var silent_text = ""
+    if (is_silent)
+    {
+        silent_text = i18n("ui.tip.peer_silent") + "\n"
     }
     var text = show_peer_name
     var max_lines = 2
@@ -122,10 +130,12 @@ fun peer_row_state(grouppeerItem: GroupPeerItem, private_switch_hint: Boolean, c
         has_ip_line = has_ip_line,
         tooltip = switch_hint_text + i18n("ui.tip.name") + " " + grouppeerItem.name + "\n" +
                 i18n("ui.tip.role") + " " + GroupPeerRoleAsStringLong(grouppeerItem.peerRole) + "\n" +
+                silent_text +
                 "Pubkey: " + grouppeerItem.pubkey + "\n" +
                 "IP: " + grouppeerItem.ip_addr,
         role = grouppeerItem.peerRole,
         connection_status = grouppeerItem.connectionStatus,
+        is_silent = is_silent,
         collapsed = collapsed
     )
 }
@@ -202,7 +212,8 @@ fun PeerRowLayout(state: PeerRowState, modifier: Modifier = Modifier)
         {
             ConnectionIndicator(
                 modifier = Modifier.padding(end = PEER_ROW_INDICATOR_END_PADDING).requiredSize(PEER_ROW_INDICATOR_SIZE),
-                isConnected = state.connection_status
+                isConnected = state.connection_status,
+                is_silent = state.is_silent
             )
         }
     }
