@@ -4,13 +4,23 @@ package com.zoffcc.applications.trifa
 
 import com.zoffcc.applications.sorm.Message
 import com.zoffcc.applications.sorm.MessageReaction
+import com.zoffcc.applications.trifa.HelperFriend.main_get_friend
 import com.zoffcc.applications.trifa.HelperGeneric.bytesToHex
 import com.zoffcc.applications.trifa.HelperGeneric.bytebuffer_to_hexstring
+import com.zoffcc.applications.trifa.HelperGeneric.hexstring_to_bytebuffer
+import com.zoffcc.applications.trifa.HelperGeneric.is_friend_online_real
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_friend_by_public_key
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_reaction
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_ts_ms
 import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_get_ts_sec
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_reaction_wrap
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_messagev2_size
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_correct_message_v2
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_can_reaction_v2
+import com.zoffcc.applications.trifa.MainActivity.Companion.tox_util_friend_send_reaction_v2
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
 import java.nio.ByteBuffer
+import java.util.concurrent.ConcurrentLinkedQueue
 
 /*
  * Emoji reactions to msgV2 text messages (MessageV2 "reaction").
@@ -26,11 +36,214 @@ object HelperMessageReaction
 {
     private const val TAG = "trifa.Hlp.MsgReact"
     private const val MS_PER_SEC = 1000L
+    private const val MSG_VERSION_V2 = 1
+    private const val MAX_RESEND_PER_ROUND = 10
+    // HINT: the receiver is the friend himself, or the relay of the friend
+    private const val TO_FRIEND = 0
+    private const val TO_RELAY = 1
+    // HINT: the action is sent before the emoji
+    private const val ACTION_LENGTH = 1L
 
     // HINT: a raw msgV2 starts with: id of the message, seconds (4 bytes), milliseconds (2 bytes)
     private const val ALTER_TYPE_POSITION = ToxVars.TOX_HASH_LENGTH + 4 + 2
 
     private val DIRECTION_RECEIVED = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_RECVD.value
+    private val DIRECTION_SENT = TRIFAGlobals.TRIFA_MSG_DIRECTION.TRIFA_MSG_DIRECTION_SENT.value
+
+    /** The user wants to react to this message. An empty emoji removes the reaction. */
+    private class NewReaction(val message_db_id: Long, val emoji: String)
+
+    // HINT: filled by the UI, emptied by the tox thread
+    private val new_reactions = ConcurrentLinkedQueue<NewReaction>()
+
+    /**
+     * Can the user react to this message now? Only to text messages that were sent as msgV2, and
+     * only if the friend can use reactions. An older app would take the emoji as the new text of
+     * the message.
+     */
+    fun can_react_to_message(message_db_id: Long): Boolean
+    {
+        try
+        {
+            val message = find_message(message_db_id) ?: return false
+            return (message.msg_version == MSG_VERSION_V2) &&
+                    (message.TRIFA_MESSAGE_TYPE == TRIFAGlobals.TRIFA_MSG_TYPE.TRIFA_MSG_TYPE_TEXT.value) &&
+                    (!message.msg_id_hash.isNullOrEmpty()) &&
+                    friend_can_use_reactions(message.tox_friendpubkey)
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:can_react_to_message", e)
+            return false
+        }
+    }
+
+    private fun friend_can_use_reactions(friend_pubkey: String): Boolean
+    {
+        val friend_number = tox_friend_by_public_key(friend_pubkey)
+        if (is_friend_online_real(friend_number) != 0)
+        {
+            return tox_util_friend_can_reaction_v2(friend_number) == 1
+        }
+        // the friend is offline. use what we have saved when he was online the last time
+        val capabilities = main_get_friend(friend_pubkey)?.capabilities ?: ToxVars.TOX_CAPABILITY_BASIC
+        return (capabilities and ToxVars.TOX_CAPABILITY_MSGV2_REACTION) != 0L
+    }
+
+    /**
+     * Sets or changes our reaction to a message, an empty [emoji] removes it. Can be called from
+     * the UI, the work is done in the tox thread.
+     */
+    fun react_to_message(message_db_id: Long, emoji: String)
+    {
+        new_reactions.add(NewReaction(message_db_id, emoji))
+    }
+
+    /** HINT: only for the tox thread. It is called very often, almost always there is nothing to do. */
+    fun send_new_reactions()
+    {
+        while (true)
+        {
+            val new_reaction = new_reactions.poll() ?: return
+            try
+            {
+                use_new_reaction(new_reaction)
+            }
+            catch (e: Exception)
+            {
+                IgnoredErrors.log("HelperMessageReaction.kt:send_new_reactions", e)
+            }
+        }
+    }
+
+    private fun use_new_reaction(new_reaction: NewReaction)
+    {
+        if (!can_react_to_message(new_reaction.message_db_id))
+        {
+            return
+        }
+        val message = find_message(new_reaction.message_db_id) ?: return
+        val reaction = make_reaction(message, new_reaction.emoji) ?: return
+        if (save_if_newer(reaction))
+        {
+            send_reaction(reaction)
+        }
+    }
+
+    /** Returns null if nothing would change, or if it is not possible. */
+    private fun make_reaction(message: Message, emoji: String): MessageReaction?
+    {
+        val last = find_reaction(message.tox_friendpubkey, DIRECTION_SENT, message.msg_id_hash)
+        val last_emoji = last?.emoji ?: ""
+        if (emoji == last_emoji)
+        {
+            return null
+        }
+
+        // HINT: the reaction with the newest time wins. If the clock of this computer was changed
+        //       then the new reaction must still be newer than the last one
+        var time_ms = System.currentTimeMillis()
+        if (last != null)
+        {
+            time_ms = maxOf(time_ms, time_of(last) + 1)
+        }
+
+        val emoji_bytes = emoji.toByteArray(Charsets.UTF_8)
+        var action = ToxVars.TOX_MESSAGEV2_REACTION_ACTION_REMOVE
+        var emoji_buffer: ByteBuffer? = null
+        if (emoji_bytes.isNotEmpty())
+        {
+            action = ToxVars.TOX_MESSAGEV2_REACTION_ACTION_SET
+            emoji_buffer = ByteBuffer.allocateDirect(emoji_bytes.size)
+            emoji_buffer.put(emoji_bytes)
+        }
+
+        val alter_id = hexstring_to_bytebuffer(message.msg_id_hash) ?: return null
+        val raw_size = tox_messagev2_size(ACTION_LENGTH + emoji_bytes.size,
+            ToxVars.TOX_FILE_KIND.TOX_FILE_KIND_MESSAGEV2_ALTER.value.toLong(),
+            ToxVars.TOX_MESSAGEV2_ALTER_TYPE_REACTION.toLong())
+        val raw_buffer = ByteBuffer.allocateDirect(raw_size.toInt())
+        val reaction_id = ByteBuffer.allocateDirect(ToxVars.TOX_HASH_LENGTH)
+        val raw_length = tox_messagev2_reaction_wrap(action, emoji_buffer, emoji_bytes.size.toLong(), alter_id,
+            time_ms / MS_PER_SEC, time_ms % MS_PER_SEC, raw_buffer, reaction_id)
+        if (raw_length < 1)
+        {
+            Log.i(TAG, "make_reaction: error " + raw_length)
+            return null
+        }
+
+        val reaction = MessageReaction()
+        reaction.tox_friendpubkey = message.tox_friendpubkey
+        reaction.direction = DIRECTION_SENT
+        reaction.message_id_hash = message.msg_id_hash
+        reaction.msg_id_hash = bytebuffer_to_hexstring(reaction_id, true)
+        reaction.ts_sec = time_ms / MS_PER_SEC
+        reaction.ts_ms = time_ms % MS_PER_SEC
+        reaction.emoji = emoji
+        reaction.raw_msgv2_bytes = bytebuffer_to_hexstring(raw_buffer, true)
+        return reaction
+    }
+
+    /**
+     * Sends a reaction to the friend, or to his relay if he is offline. Returns false if that is
+     * not possible now. It is sent again later until we get a receipt.
+     */
+    private fun send_reaction(reaction: MessageReaction): Boolean
+    {
+        // HINT: always check the friend, also if it is sent to his relay. The relay can not know
+        //       if the app of the friend is too old
+        if (!friend_can_use_reactions(reaction.tox_friendpubkey))
+        {
+            return false
+        }
+
+        var receiver_type = TO_FRIEND
+        var receiver_number = tox_friend_by_public_key(reaction.tox_friendpubkey)
+        if (is_friend_online_real(receiver_number) == 0)
+        {
+            if (reaction.msg_at_relay)
+            {
+                return false
+            }
+            val relay_pubkey = HelperRelay.get_relay_for_friend(reaction.tox_friendpubkey) ?: return false
+            receiver_type = TO_RELAY
+            receiver_number = tox_friend_by_public_key(relay_pubkey)
+            // HINT: this is also not 1 if the relay is offline
+            if (tox_util_friend_can_correct_message_v2(receiver_number) != 1)
+            {
+                return false
+            }
+        }
+        val raw_buffer = hexstring_to_bytebuffer(reaction.raw_msgv2_bytes) ?: return false
+        return tox_util_friend_send_reaction_v2(receiver_number, receiver_type, raw_buffer,
+            raw_buffer.capacity().toLong()) == 0
+    }
+
+    /** Sends all reactions without a receipt again, the oldest first. HINT: only for the tox thread. */
+    fun resend_reactions()
+    {
+        try
+        {
+            val reactions = orma!!.selectFromMessageReaction().directionEq(DIRECTION_SENT).readEq(false)
+                .orderByTs_secAsc().orderByTs_msAsc().toList() ?: return
+            var sent_count = 0
+            for (reaction in reactions)
+            {
+                if (send_reaction(reaction))
+                {
+                    sent_count++
+                }
+                if (sent_count >= MAX_RESEND_PER_ROUND)
+                {
+                    break
+                }
+            }
+        }
+        catch (e: Exception)
+        {
+            IgnoredErrors.log("HelperMessageReaction.kt:resend_reactions", e)
+        }
+    }
 
     /** Edits and reactions are both changes to an older message. Is this one a reaction? */
     fun is_reaction(raw_message: ByteArray): Boolean
@@ -155,6 +368,11 @@ object HelperMessageReaction
     private fun time_of(reaction: MessageReaction): Long
     {
         return (reaction.ts_sec * MS_PER_SEC) + reaction.ts_ms
+    }
+
+    private fun find_message(message_db_id: Long): Message?
+    {
+        return orma!!.selectFromMessage().idEq(message_db_id).toList()?.firstOrNull()
     }
 
     /** The reaction of one person to this message. */

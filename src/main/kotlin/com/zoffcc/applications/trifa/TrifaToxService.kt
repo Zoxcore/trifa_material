@@ -184,6 +184,7 @@ class TrifaToxService
 
             health.check_if_due()
             HelperMessageEdit.send_new_edits()
+            HelperMessageReaction.send_new_reactions()
             resend_pending_messages()
             start_queued_outgoing_filetransfers()
             refresh_friend_ip_info()
@@ -503,8 +504,9 @@ class TrifaToxService
             {
                 last_resend_pending_messages2_ms = System.currentTimeMillis();
                 resend_v2_messages(false)
-                // HINT: after the messages, so that a message is sent before its edits
+                // HINT: after the messages, so that a message is sent before its edits and reactions
                 HelperMessageEdit.resend_edits()
+                HelperMessageReaction.resend_reactions()
             }
 
             if ((last_resend_pending_messages3_ms + (120 * 1000)) < System.currentTimeMillis())
