@@ -18,6 +18,7 @@
 
 package com.zoffcc.applications.trifa.lists
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.padding
 import com.zoffcc.applications.trifa.design.AppTheme
 import androidx.compose.foundation.background
@@ -35,13 +36,24 @@ val notConnectedColor: Color = Color.Transparent
 // HINT: a ring in the color of the list around the dot, so the dot is
 //       easy to see when it sits on the edge of an avatar
 private val CONNECTION_DOT_RING_WIDTH = 2.dp
+private val SILENT_RING_WIDTH = 3.dp
 
+/**
+ * The dot that shows if somebody is online. [is_silent] draws only a ring: this
+ * group peer does not create notifications.
+ */
 @Composable
 fun ConnectionIndicator(
     modifier: Modifier = Modifier.size(16.dp),
     isConnected: Int,
+    is_silent: Boolean = false,
 ) = Box(
-    modifier = if (isConnected == 0)
+    modifier = if (is_silent)
+            modifier
+            .background(AppTheme.colors.base.panel_background, CircleShape)
+            .padding(CONNECTION_DOT_RING_WIDTH)
+            .border(SILENT_RING_WIDTH, silent_ring_color(isConnected), CircleShape)
+         else if (isConnected == 0)
             modifier
             .background(getConnectionColor(isConnected), CircleShape)
          else
@@ -50,6 +62,16 @@ fun ConnectionIndicator(
             .padding(CONNECTION_DOT_RING_WIDTH)
             .background(getConnectionColor(isConnected), CircleShape)
 )
+
+private fun silent_ring_color(connection_status: Int): Color
+{
+    // HINT: normally there is no dot for somebody who is offline. A silent peer still needs his ring
+    if (connection_status == 0)
+    {
+        return AppTheme.colors.base.outline
+    }
+    return getConnectionColor(connection_status)
+}
 
 fun getConnectionColor(connection_status : Int): Color {
     return when(connection_status) {
