@@ -7,8 +7,6 @@ import MessageAction
 import SnackBarToast
 import UIMessage
 import avstatestore
-import com.sksamuel.scrimage.ImmutableImage
-import com.sksamuel.scrimage.webp.WebpWriter
 import com.vanniktech.emoji.search.SearchEmojiManager
 import com.zoffcc.applications.sorm.Filetransfer
 import com.zoffcc.applications.sorm.Message
@@ -56,6 +54,7 @@ import com.zoffcc.applications.trifa.ToxVars.TOX_MAX_NGC_FILESIZE
 import com.zoffcc.applications.trifa.ToxVars.TOX_MESSAGEV2_MAX_TEXT_LENGTH
 import com.zoffcc.applications.trifa.ToxVars.TOX_MSGV3_MAX_MESSAGE_LENGTH
 import com.zoffcc.applications.trifa.TrifaToxService.Companion.orma
+import com.zoffcc.applications.trifa.utils.make_small_picture
 import com.zoffcc.applications.trifa_material.trifa_material.BuildConfig
 import globalstore
 import grouppeerstore
@@ -441,6 +440,10 @@ object HelperGeneric {
         }
     }
 
+    /**
+     * Makes the picture [ofw] small enough to be sent to the group [groupid].
+     * The small picture is a new file. Returns [ofw] unchanged if that is not possible.
+     */
     fun shrink_image_file(ofw: MainActivity.Companion.outgoing_file_wrapped, groupid: String?): MainActivity.Companion.outgoing_file_wrapped
     {
         if (groupid == null)
@@ -448,92 +451,40 @@ object HelperGeneric {
             return ofw
         }
 
-        val ret = MainActivity.Companion.outgoing_file_wrapped()
-        ret.filename_wrapped = ofw.filename_wrapped
-        ret.filepath_wrapped = ofw.filepath_wrapped
-        ret.file_size_wrapped = ofw.file_size_wrapped
-
         try
         {
-            val ff1 = File(ofw.filepath_wrapped + File.separator + ofw.filename_wrapped)
-            Log.i(TAG, "shrink_image_file:file_before=" + ff1.canonicalPath)
-            Log.i(TAG, "shrink_image_file:fsize_before=" + ff1.length())
-            var new_len = ff1.length()
-            var max_width = 800
-            val filename_out = HelperFiletransfer.
+            val original_file = File(ofw.filepath_wrapped + File.separator + ofw.filename_wrapped)
+            val small_picture = make_small_picture(original_file, TOX_MAX_NGC_FILESIZE)
+            if (small_picture == null)
+            {
+                Log.i(TAG, "shrink_image_file:can not make it small enough")
+                return ofw
+            }
+
+            val group_dir = File(VFS_FILE_DIR + File.separator + groupid.lowercase())
+            group_dir.mkdirs()
+            val small_filename = HelperFiletransfer.
                 get_incoming_filetransfer_local_filename(
                     ofw.filename_wrapped, groupid.lowercase()
                 )
-            val ff2 = File(VFS_FILE_DIR + File.separator + groupid.lowercase(), filename_out)
-            File(VFS_FILE_DIR + File.separator + groupid.lowercase()).mkdirs()
-            val qualityies = intArrayOf(70, 50, 30, 10, 4, 2, 1, 0)
-            var count = 0
-            var quality = qualityies[count]
-            while (new_len > TOX_MAX_NGC_FILESIZE)
-            {
-                Log.i(TAG, "shrink_image_file:ff1a=" + ff1.absolutePath + " ff1c=" + ff1.canonicalPath +  " ff2c=" + ff2.canonicalPath)
-                ImmutableImage.loader().fromFile(ff1).scaleToWidth(max_width).
-                    output(WebpWriter().withQ(quality), ff2.canonicalPath)
-                new_len = ff2.length()
-                Log.i(TAG, "shrink_image_file:fsize_after=" +
-                        new_len + " " + quality + " " + max_width + " " + ff2.absolutePath)
-                count++
-                if (count < qualityies.size)
-                {
-                    quality = qualityies[count]
-                    Log.i(TAG, "shrink_image_file:A:count=" + count + " qualityies.length=" + qualityies.size + " quality=" + quality)
-                } else
-                {
-                    Log.i(TAG, "shrink_image_file:B:count=" + count + " qualityies.length=" + qualityies.size + " quality=" + quality)
-                }
-                if (quality > 0)
-                {
-                    max_width = max_width - 20
-                } else
-                {
-                    max_width = max_width / 2
-                    if (max_width < 30)
-                    {
-                        max_width = 30
-                    }
-                }
-                if (max_width <= 30)
-                {
-                    ret.filename_wrapped = ff2.name
-                    ret.filepath_wrapped = ff2.parent
-                    ret.file_size_wrapped = new_len
-                    Log.i(TAG, "shrink_image_file:done:1:" +
-                            ret.filename_wrapped + " " + ret.filepath_wrapped + " " + ret.file_size_wrapped)
-                    return(ret)
-                }
-                if (new_len <= TOX_MAX_NGC_FILESIZE)
-                {
-                    ret.filename_wrapped = ff2.name
-                    ret.filepath_wrapped = ff2.parent
-                    ret.file_size_wrapped = new_len
-                    Log.i(TAG, "shrink_image_file:done:1:" +
-                            ret.filename_wrapped + " " + ret.filepath_wrapped + " " + ret.file_size_wrapped)
-                    return(ret)
-                } else
-                {
-                    try
-                    {
-                        ff2.delete()
-                        Log.i(TAG, "shrink_image_file:temp file deleted:002")
-                    } catch (ignored: java.lang.Exception)
-                    {
-                        IgnoredErrors.log("HelperGeneric.kt:shrink_image_file", ignored)
-                    }
-                }
-            }
-            Log.i(TAG, "shrink_image_file:fsize_after:END=" + ff1.length() + " " + ff1.absolutePath)
-        } catch (e: java.lang.Exception)
-        {
-            Log.i(TAG, "shrink_image_file:compressToFile:EE003:" + e.message)
-            e.printStackTrace()
+            val small_file = File(group_dir, small_filename)
+            small_file.writeBytes(small_picture)
+            Log.i(TAG, "shrink_image_file:" + original_file.length() + " -> " + small_file.length() + " bytes")
+
+            val ret = MainActivity.Companion.outgoing_file_wrapped()
+            ret.filename_wrapped = small_file.name
+            ret.filepath_wrapped = small_file.parent
+            ret.file_size_wrapped = small_file.length()
+            return ret
         }
-        return(ret)
+        catch (e: Throwable)
+        {
+            // HINT: Throwable, because a very big file can also end in an OutOfMemoryError
+            Log.i(TAG, "shrink_image_file:EE:" + e.message)
+            return ofw
+        }
     }
+
     @Throws(IOException::class)
     fun io_file_copy(src: File?, dst: File?)
     {
