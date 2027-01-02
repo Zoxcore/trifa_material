@@ -18,7 +18,7 @@ plugins {
 }
 
 group = "com.zoffcc.applications.trifa_material"
-version = "1.0.91"
+version = "1.0.92"
 val appName = "trifa_material"
 
 val build_with_appimage = false
